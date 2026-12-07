@@ -36,7 +36,7 @@ Map of all documents: `Docs/Docs/DOCUMENT_INDEX.md`. When organizing the project
 - After each task record the real changes and check results in `Docs/Docs/PROJECT_STATUS.md` and in the task report; use `PASS`/`FAIL`/`NOT RUN`. An architectural decision goes to `DECISIONS.md` only after the owner agrees.
 
 ## Project layout
-The layout follows the sibling game `../Planet_IO` (`Assets/_Project`, layered assemblies, `Tools/`, `Assets/TemplateSources`). Layer names come from `Docs/Docs/ARCHITECTURE.md`. Create a folder or asmdef only when a task needs it; never add empty placeholders for future systems.
+The layout follows the sibling game `../Planet_IO` (`Assets/_Project`, layered assemblies, `Tools/`, `Assets/UnityTemplates`). Layer names come from `Docs/Docs/ARCHITECTURE.md`. Create a folder or asmdef only when a task needs it; never add empty placeholders for future systems.
 
 ```
 Assets/
@@ -53,10 +53,10 @@ Assets/
     Scenes/                     # prototype scenes, later production scenes
     Settings/                   # configs, rendering profiles, scene-flow data
     Tests/EditMode, Tests/PlayMode
-  TemplateSources/              # junctions into ../UnityTemplates, generated, ignored by git except .meta
+  UnityTemplates/               # junctions into ../UnityTemplates, generated, ignored by git except .meta
   ThirdPartyAssets/             # imported packs exactly as downloaded, with their license files; never edited
 Docs/                           # design package: README, AGENTS copy, Tasks/, Docs/*.md, asset audits and reports
-Tools/                          # PowerShell/Python helpers, Link-UnityTemplates.ps1
+Tools/                          # PowerShell/Python helpers
 ```
 
 - Assembly names are `LifeSim.<Layer>`, root namespace `LifeSim.<Layer>`; dependencies point inward (Presentation/Infrastructure -> Application -> Domain; Bootstrap references all; no cycles). Tests live in `LifeSim.EditModeTests` / `LifeSim.PlayModeTests`.
@@ -70,10 +70,10 @@ Tools/                          # PowerShell/Python helpers, Link-UnityTemplates
 
 ## Reusing UnityTemplates
 - `../UnityTemplates` (sibling checkout, `MODULES.md`, per-module `README.md`) is the shared library for reusable systems. Before writing any generic system (timers, pause, save, settings, input and rebinding, scene flow, startup, audio, localization, tutorials, state machines, stats, wallet, inventory, quests, interaction, NavMesh movement, cameras, UI helpers) read its module README and reuse the module. If a module does not fit, say why in the task report and implement a project-specific version; do not fork it into this repository.
-- Link modules only through `Tools/Link-UnityTemplates.ps1`: add the unit (for example `Modules/Core/Save`) to its `$units` list, run it with Unity closed or let Unity refresh afterwards. The linker fetches the configured upstream and fast-forwards the current branch only when the checkout is clean and can be updated without a merge; it never switches branches or overwrites local changes. If updating is unsafe or unavailable, it warns and links the current local files. It does not require a commit pin. The script creates Windows junctions under `Assets/TemplateSources/`; the junction directories are git-ignored (add each new one to `.gitignore`), the adjacent `.meta` files are versioned. On a fresh checkout run the script before opening Unity.
+- Link modules only through `../UnityTemplates/Tools/Link-UnityTemplates.ps1`: add the unit (for example `Modules/Core/Save`) to `UnityTemplates.txt` in the project root and run the script with Unity closed. It links each unit's `Runtime` and `Editor` folders and their dependencies as Windows junctions under `Assets/UnityTemplates/`, removes links no longer listed and adds the ignore lines to `.gitignore`; the adjacent `.meta` files are versioned. On a fresh checkout run the script before opening Unity.
 - Linked files are the UnityTemplates working tree. Never edit them from this project unless the task is explicitly a template change; then say so in the report. Never copy template sources into `Assets/_Project`.
 - Reference template assemblies by name from our asmdefs (`RD.Foundation`, ...) and add a template package requirement to the manifest only with authorization. Linked today: `Foundation` (`RD.Foundation`, `RD.Pause`, `RD.Timers`, `RD.Foundation.Spatial`); it compiles with zero errors in the project's Unity 7 Editor, but no `LifeSim.*` assembly references it yet (the prototype camera rules are self-contained).
-- Templates and this project both run Unity 7 (`7000.0.0a23`); `Tools/Link-UnityTemplates.ps1` refuses to link when the two Editor versions differ (`-AllowVersionMismatch` overrides it, only after a compile check). Verify that a newly linked unit compiles with zero errors in this Editor before building on it, and report incompatibilities.
+- Templates and this project both run Unity 7 (`7000.0.0a23`); check that the sibling Editor version matches before linking. Verify that a newly linked unit compiles with zero errors in this Editor before building on it, and report incompatibilities.
 
 ## Technology stack
 Owner decision, 2026-12-07; it overrides the older package docs where they differ.

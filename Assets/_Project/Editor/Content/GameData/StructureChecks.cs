@@ -8,7 +8,7 @@ namespace LifeSim.Editor.Content
 		private const string NamesCatalog = "Names";
 
 		private static readonly Regex IdPattern = new Regex("^[a-z0-9][a-z0-9_.\\-]*$");
-		private static readonly Regex IndexRowPattern = new Regex("\\|\\s*([A-Za-z]+)\\.csv\\s*\\|\\s*(\\d+)\\s*\\|");
+		private static readonly Regex IndexRowPattern = new Regex("\\|\\s*(Texts/)?([A-Za-z]+)\\.csv\\s*\\|\\s*(\\d+)\\s*\\|");
 
 		public static void Run(GameDataSet set, ValidationReport report)
 		{
@@ -197,14 +197,15 @@ namespace LifeSim.Editor.Content
 
 			foreach (Match match in IndexRowPattern.Matches(set.CatalogIndexText))
 			{
-				CsvTable table = set.Get(match.Groups[1].Value);
+				bool isText = match.Groups[1].Success;
+				CsvTable table = isText ? set.GetTexts(match.Groups[2].Value) : set.Get(match.Groups[2].Value);
 
 				if (table == null)
 				{
 					continue;
 				}
 
-				int listed = int.Parse(match.Groups[2].Value);
+				int listed = int.Parse(match.Groups[3].Value);
 
 				if (listed != table.Rows.Count)
 				{

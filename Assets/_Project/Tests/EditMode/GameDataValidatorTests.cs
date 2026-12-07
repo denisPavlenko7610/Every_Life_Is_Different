@@ -19,40 +19,140 @@ namespace LifeSim.Tests
 		{
 			return new Dictionary<string, string>
 			{
-				{ "Items", Csv("id,name_en,name_ru,category,price,quality,comfort,footprint_w_m,footprint_d_m,placement,actions,edition", "bed_basic,Bed,Кровать,bed,180,1,0,1,2,floor,sleep,demo") },
-				{ "Food", Csv("id,name_en,name_ru,kind,price,hunger,edition", "bread,Bread,Хлеб,ingredient,3,10,demo", "toast,Toast,Тост,meal,4,30,demo") },
-				{ "Recipes", Csv("id,name_en,name_ru,ingredients,output,skill_min,minutes,equipment,edition", "make_toast,Toast,Тост,bread:1,toast:1,0,5,bed_basic,demo") },
-				{ "Actions", Csv("id,name_en,name_ru,minutes,effects,edition", "sleep,Sleep,Спать,480,energy:+85,demo", "cook,Cook,Готовить,0,recipe_defined,demo") },
-				{ "SocialActions", Csv("id,name_en,name_ru,minutes,edition", "chat,Chat,Беседа,15,demo") },
-				{ "Careers", Csv("id,name_en,name_ru,skill,level_min,pay_hour,shift_hours,days_per_week,edition", "waiter,Waiter,Официант,communication,0,16,8,5,demo") },
-				{ "Projects", Csv("id,name_en,name_ru,skill,skill_min,pay_min,pay_max,edition", "remote_data,Data,Данные,communication,0,65,100,full") },
-				{ "Skills", Csv("id,name_en,name_ru,level_min,level_max,edition", "communication,Communication,Общение,0,10,demo") },
-				{ "Traits", Csv("id,name_en,name_ru,conflicts,edition", "ambitious,Ambitious,Амбициозный,laid_back,demo", "laid_back,Laid back,Спокойный,ambitious,demo") },
-				{ "Values", Csv("id,name_en,name_ru,edition", "security,Security,Безопасность,demo") },
-				{ "Interests", Csv("id,name_en,name_ru,edition", "music,Music,Музыка,demo") },
-				{ "Housing", Csv("id,name_en,name_ru,weekly_rent,purchase_price,capacity,edition", "studio,Studio,Студия,300,20000,1,demo") },
-				{ "Goals", Csv("id,name_en,name_ru,value,edition", "get_job,Get a job,Работа,security,demo") },
-				{ "Trends", Csv("id,name_en,name_ru,edition", "coffee,Coffee,Кофе,demo") },
+				{ "Items", Csv("id,category,price,quality,comfort,footprint_w_m,footprint_d_m,placement,actions,edition", "bed_basic,bed,180,1,0,1,2,floor,sleep,demo") },
+				{ "Food", Csv("id,kind,price,hunger,edition", "bread,ingredient,3,10,demo", "toast,meal,4,30,demo") },
+				{ "Recipes", Csv("id,ingredients,output,skill_min,minutes,equipment,edition", "make_toast,bread:1,toast:1,0,5,bed_basic,demo") },
+				{ "Actions", Csv("id,minutes,effects,edition", "sleep,480,energy:+85,demo", "cook,0,recipe_defined,demo") },
+				{ "SocialActions", Csv("id,minutes,edition", "chat,15,demo") },
+				{ "Careers", Csv("id,skill,level_min,pay_hour,shift_hours,days_per_week,edition", "waiter,communication,0,16,8,5,demo") },
+				{ "Projects", Csv("id,skill,skill_min,pay_min,pay_max,edition", "remote_data,communication,0,65,100,full") },
+				{ "Skills", Csv("id,level_min,level_max,edition", "communication,0,10,demo") },
+				{ "Traits", Csv("id,conflicts,edition", "ambitious,laid_back,demo", "laid_back,ambitious,demo") },
+				{ "Values", Csv("id,edition", "security,demo") },
+				{ "Interests", Csv("id,edition", "music,demo") },
+				{ "Housing", Csv("id,weekly_rent,purchase_price,capacity,edition", "studio,300,20000,1,demo") },
+				{ "Goals", Csv("id,value,edition", "get_job,security,demo") },
+				{ "Trends", Csv("id,edition", "coffee,demo") },
 				{ "EventRules", Csv("id,fact_type,visibility,edition", "rule.job,job_started,public,demo") },
-				{ "Emotions", Csv("id,name_en,name_ru,edition", "joy,Joy,Радость,demo") },
-				{ "DialogueTemplates", Csv("id,intent,arguments,en,ru,edition", "dialogue.greet.01,greet,name,Hi {name}!,Привет {name}!,demo") },
-				{ "NewsTemplates", Csv("id,fact_type,visibility,arguments,title_en,title_ru,body_en,body_ru,edition", "news.job.01,job_started,public,employer,Job,Работа,{employer} hires,{employer} нанимает,demo") },
-				{ "UIStrings", Csv("key,en,ru", "hud.day,Day {day},День {day}") },
-				{ "StartingConditions", Csv("id,name_en,name_ru,cash,edition", "standard,Standard,Обычный,500,demo") },
+				{ "Emotions", Csv("id,edition", "joy,demo") },
+				{ "DialogueTemplates", Csv("id,intent,arguments,edition", "dialogue.greet.01,greet,name,demo") },
+				{ "NewsTemplates", Csv("id,fact_type,visibility,arguments,edition", "news.job.01,job_started,public,employer,demo") },
+				{ "StartingConditions", Csv("id,cash,edition", "standard,500,demo") },
 				{ "Names", Csv("id,given,family,group", "name.001,Alex,,given", "family.001,,Morgan,family") },
-				{ "BusinessTypes", Csv("id,name_en,name_ru,staff_min,staff_max,edition", "cafe,Cafe,Кафе,2,5,full") },
+				{ "BusinessTypes", Csv("id,staff_min,staff_max,edition", "cafe,2,5,full") },
 				{ "Parameters", Csv("system,key,value", "needs,start,75") },
 				{ "AssetBindings", Csv("logical_id,prefab_guid,license_record,status,definition_catalog,edition", "bed_basic,,,UNVERIFIED,Items.csv,demo", "bread,,,UNVERIFIED,Food.csv,demo", "toast,,,UNVERIFIED,Food.csv,demo") },
-				{ "Clothing", Csv("id,name_en,name_ru,slot,price,edition", "tshirt,T-shirt,Футболка,top,20,demo") },
-				{ "Employers", Csv("id,name_en,name_ru,edition", "cafe_co,Cafe Co,Кафе Ко,full") },
-				{ "Services", Csv("id,name_en,name_ru,price,edition", "haircut,Haircut,Стрижка,20,demo") },
-				{ "Activities", Csv("id,name_en,name_ru,min_people,max_people,edition", "dinner,Dinner,Ужин,2,4,demo") }
+				{ "Clothing", Csv("id,slot,price,edition", "tshirt,top,20,demo") },
+				{ "Employers", Csv("id,edition", "cafe_co,full") },
+				{ "Services", Csv("id,price,edition", "haircut,20,demo") },
+				{ "Activities", Csv("id,min_people,max_people,edition", "dinner,2,4,demo") }
 			};
+		}
+
+		private static readonly string[] Locales = { "en", "ru", "uk", "zh_cn", "es", "pt_br", "de", "fr", "ja", "pl", "ko", "tr", "zh_tw" };
+
+		private static readonly Dictionary<string, KeyValuePair<string, string[]>> TextOwners = new Dictionary<string, KeyValuePair<string, string[]>>
+		{
+			{ "Items", new KeyValuePair<string, string[]>("item", new[] { "name", "description" }) },
+			{ "Food", new KeyValuePair<string, string[]>("food", new[] { "name", "description" }) },
+			{ "Recipes", new KeyValuePair<string, string[]>("recipe", new[] { "name" }) },
+			{ "Actions", new KeyValuePair<string, string[]>("action", new[] { "name" }) },
+			{ "SocialActions", new KeyValuePair<string, string[]>("social", new[] { "name" }) },
+			{ "Careers", new KeyValuePair<string, string[]>("career", new[] { "name", "description" }) },
+			{ "Projects", new KeyValuePair<string, string[]>("project", new[] { "name", "description" }) },
+			{ "Skills", new KeyValuePair<string, string[]>("skill", new[] { "name", "description" }) },
+			{ "Traits", new KeyValuePair<string, string[]>("trait", new[] { "name", "description" }) },
+			{ "Values", new KeyValuePair<string, string[]>("value", new[] { "name", "description" }) },
+			{ "Interests", new KeyValuePair<string, string[]>("interest", new[] { "name" }) },
+			{ "Housing", new KeyValuePair<string, string[]>("housing", new[] { "name", "description" }) },
+			{ "Goals", new KeyValuePair<string, string[]>("goal", new[] { "name" }) },
+			{ "Trends", new KeyValuePair<string, string[]>("trend", new[] { "name" }) },
+			{ "EventRules", new KeyValuePair<string, string[]>("event_rule", new[] { "name" }) },
+			{ "Emotions", new KeyValuePair<string, string[]>("emotion", new[] { "name" }) },
+			{ "DialogueTemplates", new KeyValuePair<string, string[]>("dialogue", new[] { "text" }) },
+			{ "NewsTemplates", new KeyValuePair<string, string[]>("news", new[] { "title", "body" }) },
+			{ "StartingConditions", new KeyValuePair<string, string[]>("start", new[] { "name" }) },
+			{ "Names", new KeyValuePair<string, string[]>("name_pool", new[] { "name" }) },
+			{ "BusinessTypes", new KeyValuePair<string, string[]>("business", new[] { "name" }) },
+			{ "Parameters", new KeyValuePair<string, string[]>("parameter", new[] { "name" }) },
+			{ "AssetBindings", new KeyValuePair<string, string[]>("asset", new[] { "name" }) },
+			{ "Clothing", new KeyValuePair<string, string[]>("clothing", new[] { "name" }) },
+			{ "Employers", new KeyValuePair<string, string[]>("employer", new[] { "name" }) },
+			{ "Services", new KeyValuePair<string, string[]>("service", new[] { "name" }) },
+			{ "Activities", new KeyValuePair<string, string[]>("activity", new[] { "name" }) }
+		};
+
+		private static readonly Dictionary<string, string> TextOverrides = new Dictionary<string, string>
+		{
+			{ "dialogue.dialogue.greet.01.text", "Hi {name}!" },
+			{ "news.news.job.01.body", "{employer} hires" },
+			{ "hud.day", "Day {day}" }
+		};
+
+		private static string TextRow(string key)
+		{
+			string value = TextOverrides.TryGetValue(key, out string overridden) ? overridden : "Text " + key;
+
+			return key + string.Concat(System.Linq.Enumerable.Repeat("," + value, Locales.Length));
+		}
+
+		internal static string TextHeader()
+		{
+			return "key," + string.Join(",", Locales);
+		}
+
+		internal static Dictionary<string, string> BaselineTexts(Dictionary<string, string> data)
+		{
+			Dictionary<string, string> texts = new Dictionary<string, string>();
+
+			foreach (KeyValuePair<string, KeyValuePair<string, string[]>> owner in TextOwners)
+			{
+				if (!data.TryGetValue(owner.Key, out string csv))
+				{
+					continue;
+				}
+
+				List<string> lines = new List<string> { TextHeader() };
+
+				foreach (CsvRow row in CsvTable.Parse(owner.Key + ".csv", csv).Rows)
+				{
+					string id = row.Get("id");
+
+					if (owner.Key == "Parameters")
+					{
+						id = row.Get("system") + "." + row.Get("key");
+					}
+					else if (owner.Key == "AssetBindings")
+					{
+						id = row.Get("definition_catalog").Replace(".csv", string.Empty).ToLowerInvariant() + "." + row.Get("logical_id");
+					}
+
+					foreach (string field in owner.Value.Value)
+					{
+						lines.Add(TextRow(owner.Value.Key + "." + id + "." + field));
+					}
+				}
+
+				texts[owner.Key] = Csv(lines.ToArray());
+			}
+
+			texts["UIStrings"] = Csv(TextHeader(), TextRow("hud.day"));
+
+			return texts;
 		}
 
 		private static ValidationReport Validate(Dictionary<string, string> data, GameDataValidationOptions options = null)
 		{
-			return GameDataValidator.Validate(GameDataSet.FromTexts(data, null), options);
+			return GameDataValidator.Validate(GameDataSet.FromTexts(data, BaselineTexts(data), null), options);
+		}
+
+		private static ValidationReport ValidateTexts(string catalog, string text)
+		{
+			Dictionary<string, string> data = Baseline();
+			Dictionary<string, string> texts = BaselineTexts(data);
+			texts[catalog] = text;
+
+			return GameDataValidator.Validate(GameDataSet.FromTexts(data, texts, null), null);
 		}
 
 		private static ValidationReport ValidateWith(string catalog, string text, GameDataValidationOptions options = null)
@@ -114,7 +214,7 @@ namespace LifeSim.Tests
 		[Test]
 		public void RowWithWrongFieldCount_IsReportedWithLine()
 		{
-			ValidationReport report = ValidateWith("Skills", Csv("id,name_en,name_ru,level_min,level_max,edition", "communication,Communication,Общение,0,10,demo", "broken,Broken,Сломан,0,10"));
+			ValidationReport report = ValidateWith("Skills", Csv("id,level_min,level_max,edition", "communication,0,10,demo", "broken,0,10"));
 			ValidationFinding finding = Single(report, "GD003");
 
 			Assert.AreEqual("Skills.csv", finding.File);
@@ -144,7 +244,7 @@ namespace LifeSim.Tests
 		[Test]
 		public void MissingRequiredColumn_IsError()
 		{
-			ValidationFinding finding = Single(ValidateWith("Skills", Csv("id,name_en,name_ru,level_min,level_max", "communication,Communication,Общение,0,10")), "GD004");
+			ValidationFinding finding = Single(ValidateWith("Skills", Csv("id,level_min,level_max", "communication,0,10")), "GD004");
 
 			Assert.AreEqual("edition", finding.Field);
 		}
@@ -152,17 +252,17 @@ namespace LifeSim.Tests
 		[Test]
 		public void EmptyRequiredValue_IsErrorWithLineAndField()
 		{
-			ValidationFinding finding = Single(ValidateWith("Skills", Csv("id,name_en,name_ru,level_min,level_max,edition", "communication,,Общение,0,10,demo")), "GD005");
+			ValidationFinding finding = Single(ValidateWith("Clothing", Csv("id,slot,price,edition", "tshirt,,20,demo")), "GD005");
 
 			Assert.AreEqual(2, finding.Line);
-			Assert.AreEqual("name_en", finding.Field);
+			Assert.AreEqual("slot", finding.Field);
 			Assert.IsNotEmpty(finding.Suggestion);
 		}
 
 		[Test]
 		public void DuplicateId_IsErrorOnSecondRow()
 		{
-			ValidationFinding finding = Single(ValidateWith("Skills", Csv("id,name_en,name_ru,level_min,level_max,edition", "communication,A,А,0,10,demo", "communication,B,Б,0,10,demo")), "GD006");
+			ValidationFinding finding = Single(ValidateWith("Skills", Csv("id,level_min,level_max,edition", "communication,0,10,demo", "communication,0,10,demo")), "GD006");
 
 			Assert.AreEqual(3, finding.Line);
 		}
@@ -178,19 +278,19 @@ namespace LifeSim.Tests
 		[Test]
 		public void IdWithUppercaseOrSpaces_IsError()
 		{
-			Assert.AreEqual("id", Single(ValidateWith("Skills", Csv("id,name_en,name_ru,level_min,level_max,edition", "Bad Id,A,А,0,10,demo")), "GD007").Field);
+			Assert.AreEqual("id", Single(ValidateWith("Skills", Csv("id,level_min,level_max,edition", "Bad Id,0,10,demo")), "GD007").Field);
 		}
 
 		[Test]
 		public void UnknownEdition_IsError()
 		{
-			Assert.AreEqual("edition", Single(ValidateWith("Skills", Csv("id,name_en,name_ru,level_min,level_max,edition", "communication,A,А,0,10,both")), "GD008").Field);
+			Assert.AreEqual("edition", Single(ValidateWith("Skills", Csv("id,level_min,level_max,edition", "communication,0,10,both")), "GD008").Field);
 		}
 
 		[Test]
 		public void NegativePrice_IsOutOfRange()
 		{
-			ValidationReport report = ValidateWith("Items", Csv("id,name_en,name_ru,category,price,quality,comfort,footprint_w_m,footprint_d_m,placement,actions,edition", "bed_basic,Bed,Кровать,bed,-5,1,0,1,2,floor,sleep,demo"));
+			ValidationReport report = ValidateWith("Items", Csv("id,category,price,quality,comfort,footprint_w_m,footprint_d_m,placement,actions,edition", "bed_basic,bed,-5,1,0,1,2,floor,sleep,demo"));
 
 			Assert.AreEqual("price", Single(report, "GD011").Field);
 		}
@@ -198,7 +298,7 @@ namespace LifeSim.Tests
 		[Test]
 		public void QualityOutsideOneToThree_IsOutOfRange()
 		{
-			ValidationReport report = ValidateWith("Items", Csv("id,name_en,name_ru,category,price,quality,comfort,footprint_w_m,footprint_d_m,placement,actions,edition", "bed_basic,Bed,Кровать,bed,180,4,0,1,2,floor,sleep,demo"));
+			ValidationReport report = ValidateWith("Items", Csv("id,category,price,quality,comfort,footprint_w_m,footprint_d_m,placement,actions,edition", "bed_basic,bed,180,4,0,1,2,floor,sleep,demo"));
 
 			Assert.AreEqual("quality", Single(report, "GD011").Field);
 		}
@@ -206,7 +306,7 @@ namespace LifeSim.Tests
 		[Test]
 		public void ComfortAboveTwenty_IsOutOfRange()
 		{
-			ValidationReport report = ValidateWith("Items", Csv("id,name_en,name_ru,category,price,quality,comfort,footprint_w_m,footprint_d_m,placement,actions,edition", "bed_basic,Bed,Кровать,bed,180,1,21,1,2,floor,sleep,demo"));
+			ValidationReport report = ValidateWith("Items", Csv("id,category,price,quality,comfort,footprint_w_m,footprint_d_m,placement,actions,edition", "bed_basic,bed,180,1,21,1,2,floor,sleep,demo"));
 
 			Assert.AreEqual("comfort", Single(report, "GD011").Field);
 		}
@@ -214,7 +314,7 @@ namespace LifeSim.Tests
 		[Test]
 		public void NumberWithCommaDecimal_IsNotANumber()
 		{
-			ValidationReport report = ValidateWith("Items", Csv("id,name_en,name_ru,category,price,quality,comfort,footprint_w_m,footprint_d_m,placement,actions,edition", "bed_basic,Bed,Кровать,bed,\"1,5\",1,0,1,2,floor,sleep,demo"));
+			ValidationReport report = ValidateWith("Items", Csv("id,category,price,quality,comfort,footprint_w_m,footprint_d_m,placement,actions,edition", "bed_basic,bed,\"1,5\",1,0,1,2,floor,sleep,demo"));
 
 			Assert.AreEqual("price", Single(report, "GD010").Field);
 		}
@@ -222,7 +322,7 @@ namespace LifeSim.Tests
 		[Test]
 		public void FractionalWholeNumber_IsError()
 		{
-			ValidationReport report = ValidateWith("Housing", Csv("id,name_en,name_ru,weekly_rent,purchase_price,capacity,edition", "studio,Studio,Студия,300,20000,1.5,demo"));
+			ValidationReport report = ValidateWith("Housing", Csv("id,weekly_rent,purchase_price,capacity,edition", "studio,300,20000,1.5,demo"));
 
 			Assert.AreEqual("capacity", Single(report, "GD011").Field);
 		}
@@ -230,7 +330,7 @@ namespace LifeSim.Tests
 		[Test]
 		public void PayMinAbovePayMax_IsError()
 		{
-			ValidationReport report = ValidateWith("Projects", Csv("id,name_en,name_ru,skill,skill_min,pay_min,pay_max,edition", "remote_data,Data,Данные,communication,0,200,100,full"));
+			ValidationReport report = ValidateWith("Projects", Csv("id,skill,skill_min,pay_min,pay_max,edition", "remote_data,communication,0,200,100,full"));
 
 			Assert.AreEqual(2, Single(report, "GD012").Line);
 		}
@@ -238,7 +338,7 @@ namespace LifeSim.Tests
 		[Test]
 		public void ZeroMinutesWithoutDerivedMarker_IsWarning()
 		{
-			ValidationFinding finding = Single(ValidateWith("Actions", Csv("id,name_en,name_ru,minutes,effects,edition", "sleep,Sleep,Спать,480,energy:+85,demo", "cook,Cook,Готовить,0,energy:+1,demo")), "GD013");
+			ValidationFinding finding = Single(ValidateWith("Actions", Csv("id,minutes,effects,edition", "sleep,480,energy:+85,demo", "cook,0,energy:+1,demo")), "GD013");
 
 			Assert.AreEqual(ValidationSeverity.Warning, finding.Severity);
 			Assert.AreEqual(3, finding.Line);
@@ -247,7 +347,7 @@ namespace LifeSim.Tests
 		[Test]
 		public void ItemActionThatDoesNotExist_IsReferenceError()
 		{
-			ValidationReport report = ValidateWith("Items", Csv("id,name_en,name_ru,category,price,quality,comfort,footprint_w_m,footprint_d_m,placement,actions,edition", "bed_basic,Bed,Кровать,bed,180,1,0,1,2,floor,sleep;nap,demo"));
+			ValidationReport report = ValidateWith("Items", Csv("id,category,price,quality,comfort,footprint_w_m,footprint_d_m,placement,actions,edition", "bed_basic,bed,180,1,0,1,2,floor,sleep;nap,demo"));
 
 			ValidationFinding finding = Single(report, "GD020");
 
@@ -258,7 +358,7 @@ namespace LifeSim.Tests
 		[Test]
 		public void CommaAsListSeparator_IsReported()
 		{
-			ValidationReport report = ValidateWith("Items", Csv("id,name_en,name_ru,category,price,quality,comfort,footprint_w_m,footprint_d_m,placement,actions,edition", "bed_basic,Bed,Кровать,bed,180,1,0,1,2,floor,\"sleep,nap\",demo"));
+			ValidationReport report = ValidateWith("Items", Csv("id,category,price,quality,comfort,footprint_w_m,footprint_d_m,placement,actions,edition", "bed_basic,bed,180,1,0,1,2,floor,\"sleep,nap\",demo"));
 
 			Assert.AreEqual("actions", Single(report, "GD021").Field);
 		}
@@ -266,7 +366,7 @@ namespace LifeSim.Tests
 		[Test]
 		public void RecipeIngredientWithoutQuantity_IsError()
 		{
-			ValidationReport report = ValidateWith("Recipes", Csv("id,name_en,name_ru,ingredients,output,skill_min,minutes,equipment,edition", "make_toast,Toast,Тост,bread,toast:1,0,5,bed_basic,demo"));
+			ValidationReport report = ValidateWith("Recipes", Csv("id,ingredients,output,skill_min,minutes,equipment,edition", "make_toast,bread,toast:1,0,5,bed_basic,demo"));
 
 			Assert.AreEqual("ingredients", Single(report, "GD022").Field);
 		}
@@ -274,7 +374,7 @@ namespace LifeSim.Tests
 		[Test]
 		public void RecipeOutputThatIsNotFood_IsReferenceError()
 		{
-			ValidationReport report = ValidateWith("Recipes", Csv("id,name_en,name_ru,ingredients,output,skill_min,minutes,equipment,edition", "make_toast,Toast,Тост,bread:1,ghost:1,0,5,bed_basic,demo"));
+			ValidationReport report = ValidateWith("Recipes", Csv("id,ingredients,output,skill_min,minutes,equipment,edition", "make_toast,bread:1,ghost:1,0,5,bed_basic,demo"));
 
 			Assert.AreEqual("output", Single(report, "GD020").Field);
 		}
@@ -282,7 +382,7 @@ namespace LifeSim.Tests
 		[Test]
 		public void RecipeEquipmentThatIsNotAnItem_IsReferenceError()
 		{
-			ValidationReport report = ValidateWith("Recipes", Csv("id,name_en,name_ru,ingredients,output,skill_min,minutes,equipment,edition", "make_toast,Toast,Тост,bread:1,toast:1,0,5,oven_missing,demo"));
+			ValidationReport report = ValidateWith("Recipes", Csv("id,ingredients,output,skill_min,minutes,equipment,edition", "make_toast,bread:1,toast:1,0,5,oven_missing,demo"));
 
 			Assert.AreEqual("equipment", Single(report, "GD020").Field);
 		}
@@ -290,15 +390,15 @@ namespace LifeSim.Tests
 		[Test]
 		public void CareerSkillAndGoalValue_MustExist()
 		{
-			Assert.AreEqual("skill", Single(ValidateWith("Careers", Csv("id,name_en,name_ru,skill,level_min,pay_hour,shift_hours,days_per_week,edition", "waiter,Waiter,Официант,nothing,0,16,8,5,demo")), "GD020").Field);
-			Assert.AreEqual("value", Single(ValidateWith("Goals", Csv("id,name_en,name_ru,value,edition", "get_job,Get a job,Работа,nothing,demo")), "GD020").Field);
+			Assert.AreEqual("skill", Single(ValidateWith("Careers", Csv("id,skill,level_min,pay_hour,shift_hours,days_per_week,edition", "waiter,nothing,0,16,8,5,demo")), "GD020").Field);
+			Assert.AreEqual("value", Single(ValidateWith("Goals", Csv("id,value,edition", "get_job,nothing,demo")), "GD020").Field);
 		}
 
 		[Test]
 		public void DemoItemWithFullOnlyAction_IsAllowedBecauseAvailabilityIsFilteredByEdition()
 		{
 			Dictionary<string, string> data = Baseline();
-			data["Actions"] = Csv("id,name_en,name_ru,minutes,effects,edition", "sleep,Sleep,Спать,480,energy:+85,full", "cook,Cook,Готовить,0,recipe_defined,demo");
+			data["Actions"] = Csv("id,minutes,effects,edition", "sleep,480,energy:+85,full", "cook,0,recipe_defined,demo");
 			ValidationReport report = Validate(data);
 
 			Assert.AreEqual(0, report.CountOf("GD024"));
@@ -310,9 +410,9 @@ namespace LifeSim.Tests
 		{
 			Dictionary<string, string> data = Baseline();
 			data["Food"] = Csv(
-				"id,name_en,name_ru,kind,price,hunger,edition",
-				"bread,Bread,Хлеб,ingredient,3,10,full",
-				"toast,Toast,Тост,meal,4,30,demo");
+				"id,kind,price,hunger,edition",
+				"bread,ingredient,3,10,full",
+				"toast,meal,4,30,demo");
 			ValidationReport report = Validate(data);
 
 			Assert.AreEqual(ValidationSeverity.Warning, Single(report, "GD024").Severity);
@@ -323,9 +423,9 @@ namespace LifeSim.Tests
 		public void FullItemWithFullOnlyAction_IsNotReported()
 		{
 			Dictionary<string, string> data = Baseline();
-			data["Actions"] = Csv("id,name_en,name_ru,minutes,effects,edition", "sleep,Sleep,Спать,480,energy:+85,full", "cook,Cook,Готовить,0,recipe_defined,demo");
-			data["Items"] = Csv("id,name_en,name_ru,category,price,quality,comfort,footprint_w_m,footprint_d_m,placement,actions,edition", "bed_basic,Bed,Кровать,bed,180,1,0,1,2,floor,sleep,full");
-			data["Recipes"] = Csv("id,name_en,name_ru,ingredients,output,skill_min,minutes,equipment,edition", "make_toast,Toast,Тост,bread:1,toast:1,0,5,bed_basic,full");
+			data["Actions"] = Csv("id,minutes,effects,edition", "sleep,480,energy:+85,full", "cook,0,recipe_defined,demo");
+			data["Items"] = Csv("id,category,price,quality,comfort,footprint_w_m,footprint_d_m,placement,actions,edition", "bed_basic,bed,180,1,0,1,2,floor,sleep,full");
+			data["Recipes"] = Csv("id,ingredients,output,skill_min,minutes,equipment,edition", "make_toast,bread:1,toast:1,0,5,bed_basic,full");
 			data["AssetBindings"] = Csv("logical_id,prefab_guid,license_record,status,definition_catalog,edition", "bed_basic,,,UNVERIFIED,Items.csv,full", "bread,,,UNVERIFIED,Food.csv,demo", "toast,,,UNVERIFIED,Food.csv,demo");
 
 			Assert.AreEqual(0, Validate(data).CountOf("GD024"));
@@ -334,7 +434,7 @@ namespace LifeSim.Tests
 		[Test]
 		public void TraitConflictWithoutReverse_IsError()
 		{
-			ValidationReport report = ValidateWith("Traits", Csv("id,name_en,name_ru,conflicts,edition", "ambitious,Ambitious,Амбициозный,laid_back,demo", "laid_back,Laid back,Спокойный,,demo"));
+			ValidationReport report = ValidateWith("Traits", Csv("id,conflicts,edition", "ambitious,laid_back,demo", "laid_back,,demo"));
 			ValidationFinding finding = Single(report, "GD023");
 
 			Assert.AreEqual(2, finding.Line);
@@ -344,9 +444,9 @@ namespace LifeSim.Tests
 		public void AdditionalTraitConflict_CompletesSymmetricPair()
 		{
 			ValidationReport report = ValidateWith("Traits", Csv(
-				"id,name_en,name_ru,conflicts,additional_conflicts,edition",
-				"adventurous,Adventurous,Авантюрный,,cautious,demo",
-				"cautious,Cautious,Осторожный,adventurous,,demo"));
+				"id,conflicts,additional_conflicts,edition",
+				"adventurous,,cautious,demo",
+				"cautious,adventurous,,demo"));
 
 			Assert.IsFalse(report.HasErrors, report.ToText(0));
 		}
@@ -355,31 +455,43 @@ namespace LifeSim.Tests
 		public void UnknownAdditionalTraitConflict_IsError()
 		{
 			ValidationReport report = ValidateWith("Traits", Csv(
-				"id,name_en,name_ru,conflicts,additional_conflicts,edition",
-				"adventurous,Adventurous,Авантюрный,,missing_trait,demo"));
+				"id,conflicts,additional_conflicts,edition",
+				"adventurous,,missing_trait,demo"));
 
 			Assert.AreEqual("additional_conflicts", Single(report, "GD020").Field);
+		}
+
+		private static string UiRow(string key, string english, string other)
+		{
+			string[] cells = new string[Locales.Length];
+
+			for (int index = 0; index < Locales.Length; index++)
+			{
+				cells[index] = index == 0 ? english : other;
+			}
+
+			return key + "," + string.Join(",", cells);
 		}
 
 		[Test]
 		public void PlaceholdersThatDifferBetweenLanguages_AreError()
 		{
-			ValidationReport report = ValidateWith("UIStrings", Csv("key,en,ru", "hud.day,Day {day},День {number}"));
+			ValidationReport report = ValidateTexts("UIStrings", Csv(TextHeader(), UiRow("hud.day", "Day {day}", "День {number}")));
 
-			Assert.AreEqual("ru", Single(report, "GD031").Field);
+			Assert.AreEqual(12, report.CountOf("GD031"));
 		}
 
 		[Test]
 		public void MalformedPlaceholder_IsError()
 		{
-			Assert.AreEqual(1, ValidateWith("UIStrings", Csv("key,en,ru", "hud.day,Day {day,День {day}")).CountOf("GD030"));
-			Assert.AreEqual(2, ValidateWith("UIStrings", Csv("key,en,ru", "hud.day,Day {1},День {1}")).CountOf("GD030"));
+			Assert.AreEqual(13, ValidateTexts("UIStrings", Csv(TextHeader(), UiRow("hud.day", "Day {day", "Day {day"))).CountOf("GD030"));
+			Assert.AreEqual(13, ValidateTexts("UIStrings", Csv(TextHeader(), UiRow("hud.day", "Day {1}", "Day {1}"))).CountOf("GD030"));
 		}
 
 		[Test]
 		public void UndeclaredDialogueArgument_IsError()
 		{
-			ValidationReport report = ValidateWith("DialogueTemplates", Csv("id,intent,arguments,en,ru,edition", "dialogue.greet.01,greet,,Hi {name}!,Привет {name}!,demo"));
+			ValidationReport report = ValidateWith("DialogueTemplates", Csv("id,intent,arguments,edition", "dialogue.greet.01,greet,,demo"));
 
 			Assert.AreEqual("arguments", Single(report, "GD032").Field);
 		}
@@ -387,18 +499,88 @@ namespace LifeSim.Tests
 		[Test]
 		public void UnusedDeclaredArgument_IsInfoOnly()
 		{
-			ValidationReport report = ValidateWith("DialogueTemplates", Csv("id,intent,arguments,en,ru,edition", "dialogue.greet.01,greet,name;mood,Hi {name}!,Привет {name}!,demo"));
+			ValidationReport report = ValidateWith("DialogueTemplates", Csv("id,intent,arguments,edition", "dialogue.greet.01,greet,name;mood,demo"));
 
 			Assert.AreEqual(ValidationSeverity.Info, Single(report, "GD033").Severity);
 			Assert.IsFalse(report.HasErrors);
 		}
 
 		[Test]
+		public void MissingTextFile_IsError()
+		{
+			Dictionary<string, string> data = Baseline();
+			Dictionary<string, string> texts = BaselineTexts(data);
+			texts.Remove("Items");
+
+			ValidationFinding finding = Single(GameDataValidator.Validate(GameDataSet.FromTexts(data, texts, null), null), "GD040");
+
+			Assert.AreEqual(ValidationSeverity.Error, finding.Severity);
+			Assert.AreEqual("Texts/Items.csv", finding.File);
+		}
+
+		[Test]
+		public void MissingLocaleColumn_IsError()
+		{
+			ValidationReport report = ValidateTexts("UIStrings", Csv("key,en,ru", "hud.day,Day {day},День {day}"));
+
+			Assert.AreEqual(11, report.CountOf("GD041"));
+		}
+
+		[Test]
+		public void MissingTextKey_IsErrorOnTheDataRow()
+		{
+			ValidationFinding finding = Single(ValidateTexts("Recipes", Csv(TextHeader())), "GD042");
+
+			Assert.AreEqual("Recipes.csv", finding.File);
+			Assert.AreEqual(2, finding.Line);
+			Assert.AreEqual("name", finding.Field);
+		}
+
+		[Test]
+		public void EmptyTranslation_IsErrorForThatLocale()
+		{
+			string row = "item.bed_basic.name,Bed,Кровать,,ліжко,Cama,Cama,Bett,Lit,ベッド,Łóżko,침대,Yatak,床";
+			ValidationReport report = ValidateTexts("Items", Csv(TextHeader(), row, TextRow("item.bed_basic.description")));
+			ValidationFinding finding = Single(report, "GD043");
+
+			Assert.AreEqual("uk", finding.Field);
+		}
+
+		[Test]
+		public void TextWithoutDataRow_IsWarning()
+		{
+			ValidationReport report = ValidateTexts("Skills", Csv(TextHeader(), TextRow("skill.communication.name"), TextRow("skill.communication.description"), TextRow("skill.ghost.name")));
+			ValidationFinding finding = Single(report, "GD044");
+
+			Assert.AreEqual(ValidationSeverity.Warning, finding.Severity);
+			Assert.IsFalse(report.HasErrors);
+		}
+
+		[Test]
+		public void RepeatedTextKey_IsError()
+		{
+			ValidationReport report = ValidateTexts("UIStrings", Csv(TextHeader(), TextRow("hud.day"), TextRow("hud.day")));
+
+			Assert.AreEqual(1, report.CountOf("GD045"));
+		}
+
+		[Test]
+		public void UnknownTextFile_IsWarning()
+		{
+			Dictionary<string, string> data = Baseline();
+			Dictionary<string, string> texts = BaselineTexts(data);
+			texts["Mystery"] = Csv(TextHeader(), TextRow("x.y"));
+
+			Assert.AreEqual(ValidationSeverity.Warning, Single(GameDataValidator.Validate(GameDataSet.FromTexts(data, texts, null), null), "GD046").Severity);
+		}
+
+		[Test]
 		public void NewsBodyPlaceholderMismatch_IsError()
 		{
-			ValidationReport report = ValidateWith("NewsTemplates", Csv("id,fact_type,visibility,arguments,title_en,title_ru,body_en,body_ru,edition", "news.job.01,job_started,public,employer,Job,Работа,{employer} hires,hires,demo"));
+			string row = "news.news.job.01.body,{employer} hires,hires,{employer} hires,{employer} hires,{employer} hires,{employer} hires,{employer} hires,{employer} hires,{employer} hires,{employer} hires,{employer} hires,{employer} hires,{employer} hires";
+			ValidationReport report = ValidateTexts("NewsTemplates", Csv(TextHeader(), TextRow("news.news.job.01.title"), row));
 
-			Assert.AreEqual("body_ru", Single(report, "GD031").Field);
+			Assert.AreEqual("ru", Single(report, "GD031").Field);
 		}
 
 		[Test]
@@ -432,10 +614,10 @@ namespace LifeSim.Tests
 		{
 			Dictionary<string, string> data = Baseline();
 			data["Items"] = Csv(
-				"id,name_en,name_ru,category,price,quality,comfort,footprint_w_m,footprint_d_m,placement,actions,edition",
-				"bed_basic,Bed,Кровать,bed,180,1,0,1,2,floor,sleep,demo",
-				"backpack,Backpack,Рюкзак,decor,55,1,0,0.32,0.2,floor,,full");
-			data["Clothing"] = Csv("id,name_en,name_ru,slot,price,edition", "backpack,Backpack,Рюкзак,accessory,55,full");
+				"id,category,price,quality,comfort,footprint_w_m,footprint_d_m,placement,actions,edition",
+				"bed_basic,bed,180,1,0,1,2,floor,sleep,demo",
+				"backpack,decor,55,1,0,0.32,0.2,floor,,full");
+			data["Clothing"] = Csv("id,slot,price,edition", "backpack,accessory,55,full");
 			data["AssetBindings"] = Csv(
 				"logical_id,prefab_guid,license_record,status,definition_catalog,edition",
 				"bed_basic,,,UNVERIFIED,Items.csv,demo",
@@ -540,10 +722,10 @@ namespace LifeSim.Tests
 		[Test]
 		public void ReportText_ListsSeverityRuleFileLineFieldAndSuggestion()
 		{
-			ValidationReport report = ValidateWith("Skills", Csv("id,name_en,name_ru,level_min,level_max,edition", "communication,,Общение,0,10,demo"));
+			ValidationReport report = ValidateWith("Clothing", Csv("id,slot,price,edition", "tshirt,,20,demo"));
 			string text = report.ToText(0);
 
-			StringAssert.Contains("ERROR GD005 Skills.csv:2 [name_en]", text);
+			StringAssert.Contains("ERROR GD005 Clothing.csv:2 [slot]", text);
 			StringAssert.Contains("-> Fill the field", text);
 			StringAssert.Contains("GD005: 1", text);
 		}
@@ -551,7 +733,7 @@ namespace LifeSim.Tests
 		[Test]
 		public void ReportText_LimitsDetailsPerRule()
 		{
-			ValidationReport report = ValidateWith("Skills", Csv("id,name_en,name_ru,level_min,level_max,edition", "a,,А,0,10,demo", "b,,Б,0,10,demo", "c,,В,0,10,demo"));
+			ValidationReport report = ValidateWith("Clothing", Csv("id,slot,price,edition", "a,,20,demo", "b,,20,demo", "c,,20,demo"));
 			string text = report.ToText(1);
 
 			StringAssert.Contains("2 more in the full report", text);
@@ -566,9 +748,17 @@ namespace LifeSim.Tests
 
 			try
 			{
-				foreach (KeyValuePair<string, string> pair in Baseline())
+				Dictionary<string, string> baseline = Baseline();
+				Directory.CreateDirectory(Path.Combine(directory, "Texts"));
+
+				foreach (KeyValuePair<string, string> pair in baseline)
 				{
 					File.WriteAllText(Path.Combine(directory, pair.Key + ".csv"), pair.Value);
+				}
+
+				foreach (KeyValuePair<string, string> pair in BaselineTexts(baseline))
+				{
+					File.WriteAllText(Path.Combine(directory, "Texts", pair.Key + ".csv"), pair.Value);
 				}
 
 				string before = string.Join("|", Directory.GetFiles(directory));
@@ -600,6 +790,14 @@ namespace LifeSim.Tests
 			Assert.AreEqual(0, report.CountOf("GD001"), report.ToText(5));
 			Assert.AreEqual(0, report.CountOf("GD003"), report.ToText(5));
 			Assert.AreEqual(0, report.CountOf("GD004"), report.ToText(5));
+			Assert.AreEqual(0, report.CountOf("GD030"), report.ToText(5));
+			Assert.AreEqual(0, report.CountOf("GD031"), report.ToText(5));
+			Assert.AreEqual(0, report.CountOf("GD040"), report.ToText(5));
+			Assert.AreEqual(0, report.CountOf("GD041"), report.ToText(5));
+			Assert.AreEqual(0, report.CountOf("GD042"), report.ToText(5));
+			Assert.AreEqual(0, report.CountOf("GD043"), report.ToText(5));
+			Assert.AreEqual(0, report.CountOf("GD044"), report.ToText(5));
+			Assert.AreEqual(0, report.CountOf("GD045"), report.ToText(5));
 		}
 	}
 }

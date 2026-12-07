@@ -1,0 +1,203 @@
+using System;
+using System.Collections.Generic;
+
+namespace LifeSim.Domain.Economy
+{
+	public sealed class Ledger
+	{
+		public const string OpeningCategory = "opening";
+		public const string OpeningSource = "external.opening";
+		public const string OpeningCause = "opening balance";
+		public const string OpeningPrefix = "open:";
+
+		private readonly Dictionary<string, AccountState> _accounts = new Dictionary<string, AccountState>(StringComparer.Ordinal);
+		private readonly Dictionary<string, Transaction> _byId = new Dictionary<string, Transaction>(StringComparer.Ordinal);
+		private readonly List<Transaction> _entries = new List<Transaction>();
+
+		public IReadOnlyList<Transaction> Entries => _entries.AsReadOnly();
+
+		public IReadOnlyList<string> AccountIds
+		{
+			get
+			{
+				List<string> ids = new List<string>(_accounts.Keys);
+				ids.Sort(StringComparer.Ordinal);
+
+				return ids.AsReadOnly();
+			}
+		}
+
+		public void OpenAccount(string accountId, string ownerId, Money opening, long time)
+		{
+			if (string.IsNullOrWhiteSpace(accountId))
+			{
+				throw new ArgumentException("Account id must not be empty.", nameof(accountId));
+			}
+
+			if (string.IsNullOrWhiteSpace(ownerId))
+			{
+				throw new ArgumentException("Owner id must not be empty.", nameof(ownerId));
+			}
+
+			if (opening.IsNegative)
+			{
+				throw new ArgumentOutOfRangeException(nameof(opening), "Opening balance must not be negative.");
+			}
+
+			if (_accounts.ContainsKey(accountId))
+			{
+				throw new InvalidOperationException("Account '" + accountId + "' already exists.");
+			}
+
+			_accounts.Add(accountId, new AccountState(ownerId));
+
+			if (opening.IsPositive)
+			{
+				Transaction transaction = new Transaction(
+					OpeningPrefix + accountId,
+					Party.ForExternal(OpeningSource),
+					Party.ForAccount(accountId),
+					opening,
+					OpeningCategory,
+					time,
+					OpeningCause);
+				Post(transaction);
+			}
+		}
+
+		public bool HasAccount(string accountId)
+		{
+			return accountId != null && _accounts.ContainsKey(accountId);
+		}
+
+		public string OwnerOf(string accountId)
+		{
+			return Require(accountId).OwnerId;
+		}
+
+		public Money BalanceOf(string accountId)
+		{
+			return Require(accountId).Balance;
+		}
+
+		public Money RecomputeBalance(string accountId)
+		{
+			Require(accountId);
+			Money balance = Money.Zero;
+
+			foreach (Transaction entry in _entries)
+			{
+				if (!entry.Credit.IsExternal && entry.Credit.Id == accountId)
+				{
+					balance += entry.Amount;
+				}
+
+				if (!entry.Debit.IsExternal && entry.Debit.Id == accountId)
+				{
+					balance -= entry.Amount;
+				}
+			}
+
+			return balance;
+		}
+
+		public bool IsConsistent()
+		{
+			foreach (KeyValuePair<string, AccountState> pair in _accounts)
+			{
+				if (pair.Value.Balance != RecomputeBalance(pair.Key) || pair.Value.Balance.IsNegative)
+				{
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		public PostResult Post(Transaction transaction)
+		{
+			if (transaction == null)
+			{
+				throw new ArgumentNullException(nameof(transaction));
+			}
+
+			if (_byId.TryGetValue(transaction.Id, out Transaction existing))
+			{
+				return new PostResult(existing.HasSameContent(transaction) ? PostStatus.AlreadyPosted : PostStatus.IdConflict);
+			}
+
+			AccountState payer = null;
+			AccountState payee = null;
+
+			if (!TryResolve(transaction.Debit, out payer) || !TryResolve(transaction.Credit, out payee))
+			{
+				return new PostResult(PostStatus.UnknownAccount);
+			}
+
+			if (payer != null && payer.Balance < transaction.Amount)
+			{
+				return new PostResult(PostStatus.InsufficientFunds);
+			}
+
+			Money payeeBalance;
+
+			try
+			{
+				payeeBalance = payee == null ? Money.Zero : payee.Balance + transaction.Amount;
+			}
+			catch (OverflowException)
+			{
+				return new PostResult(PostStatus.LimitExceeded);
+			}
+
+			if (payer != null)
+			{
+				payer.Balance -= transaction.Amount;
+			}
+
+			if (payee != null)
+			{
+				payee.Balance = payeeBalance;
+			}
+
+			_byId.Add(transaction.Id, transaction);
+			_entries.Add(transaction);
+
+			return new PostResult(PostStatus.Posted);
+		}
+
+		private bool TryResolve(Party party, out AccountState state)
+		{
+			state = null;
+
+			if (party.IsExternal)
+			{
+				return true;
+			}
+
+			return _accounts.TryGetValue(party.Id, out state);
+		}
+
+		private AccountState Require(string accountId)
+		{
+			if (accountId == null || !_accounts.TryGetValue(accountId, out AccountState state))
+			{
+				throw new KeyNotFoundException("Account '" + accountId + "' does not exist.");
+			}
+
+			return state;
+		}
+
+		private sealed class AccountState
+		{
+			public AccountState(string ownerId)
+			{
+				OwnerId = ownerId;
+			}
+
+			public string OwnerId { get; }
+
+			public Money Balance { get; set; }
+		}
+	}
+}

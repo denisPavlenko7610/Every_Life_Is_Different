@@ -84,47 +84,45 @@ namespace LifeSim.Editor.Content
 		public static readonly string[] Catalogs =
 		{
 			"Items", "Food", "Recipes", "Actions", "SocialActions", "Careers", "Projects", "Skills", "Traits", "Values",
-			"Interests", "Housing", "Goals", "Trends", "EventRules", "Emotions", "DialogueTemplates", "NewsTemplates", "UIStrings", "StartingConditions",
+			"Interests", "Housing", "Goals", "Trends", "EventRules", "Emotions", "DialogueTemplates", "NewsTemplates", "StartingConditions",
 			"Names", "BusinessTypes", "Parameters", "AssetBindings", "Clothing", "Employers", "Services", "Activities"
 		};
 
 		public static readonly IReadOnlyDictionary<string, string[]> KeyColumns = new Dictionary<string, string[]>
 		{
 			{ "Parameters", new[] { "system", "key" } },
-			{ "AssetBindings", new[] { "definition_catalog", "logical_id" } },
-			{ "UIStrings", new[] { "key" } }
+			{ "AssetBindings", new[] { "definition_catalog", "logical_id" } }
 		};
 
 		public static readonly IReadOnlyDictionary<string, string[]> RequiredColumns = new Dictionary<string, string[]>
 		{
-			{ "Items", new[] { "id", "name_en", "name_ru", "category", "price", "quality", "comfort", "footprint_w_m", "footprint_d_m", "placement", "edition" } },
-			{ "Food", new[] { "id", "name_en", "name_ru", "kind", "price", "hunger", "edition" } },
-			{ "Recipes", new[] { "id", "name_en", "name_ru", "ingredients", "output", "skill_min", "minutes", "edition" } },
-			{ "Actions", new[] { "id", "name_en", "name_ru", "minutes", "edition" } },
-			{ "SocialActions", new[] { "id", "name_en", "name_ru", "minutes", "edition" } },
-			{ "Careers", new[] { "id", "name_en", "name_ru", "skill", "level_min", "pay_hour", "shift_hours", "days_per_week", "edition" } },
-			{ "Projects", new[] { "id", "name_en", "name_ru", "skill", "skill_min", "pay_min", "pay_max", "edition" } },
-			{ "Skills", new[] { "id", "name_en", "name_ru", "edition" } },
-			{ "Traits", new[] { "id", "name_en", "name_ru", "edition" } },
-			{ "Values", new[] { "id", "name_en", "name_ru", "edition" } },
-			{ "Interests", new[] { "id", "name_en", "name_ru", "edition" } },
-			{ "Housing", new[] { "id", "name_en", "name_ru", "weekly_rent", "purchase_price", "capacity", "edition" } },
-			{ "Goals", new[] { "id", "name_en", "name_ru", "value", "edition" } },
-			{ "Trends", new[] { "id", "name_en", "name_ru", "edition" } },
+			{ "Items", new[] { "id", "category", "price", "quality", "comfort", "footprint_w_m", "footprint_d_m", "placement", "edition" } },
+			{ "Food", new[] { "id", "kind", "price", "hunger", "edition" } },
+			{ "Recipes", new[] { "id", "ingredients", "output", "skill_min", "minutes", "edition" } },
+			{ "Actions", new[] { "id", "minutes", "edition" } },
+			{ "SocialActions", new[] { "id", "minutes", "edition" } },
+			{ "Careers", new[] { "id", "skill", "level_min", "pay_hour", "shift_hours", "days_per_week", "edition" } },
+			{ "Projects", new[] { "id", "skill", "skill_min", "pay_min", "pay_max", "edition" } },
+			{ "Skills", new[] { "id", "edition" } },
+			{ "Traits", new[] { "id", "edition" } },
+			{ "Values", new[] { "id", "edition" } },
+			{ "Interests", new[] { "id", "edition" } },
+			{ "Housing", new[] { "id", "weekly_rent", "purchase_price", "capacity", "edition" } },
+			{ "Goals", new[] { "id", "value", "edition" } },
+			{ "Trends", new[] { "id", "edition" } },
 			{ "EventRules", new[] { "id", "fact_type", "visibility", "edition" } },
-			{ "Emotions", new[] { "id", "name_en", "name_ru", "edition" } },
-			{ "DialogueTemplates", new[] { "id", "intent", "arguments", "en", "ru", "edition" } },
-			{ "NewsTemplates", new[] { "id", "fact_type", "visibility", "arguments", "title_en", "title_ru", "body_en", "body_ru", "edition" } },
-			{ "UIStrings", new[] { "key", "en", "ru" } },
-			{ "StartingConditions", new[] { "id", "name_en", "name_ru", "cash", "edition" } },
+			{ "Emotions", new[] { "id", "edition" } },
+			{ "DialogueTemplates", new[] { "id", "intent", "arguments", "edition" } },
+			{ "NewsTemplates", new[] { "id", "fact_type", "visibility", "arguments", "edition" } },
+			{ "StartingConditions", new[] { "id", "cash", "edition" } },
 			{ "Names", new[] { "id", "given", "family", "group" } },
-			{ "BusinessTypes", new[] { "id", "name_en", "name_ru", "edition" } },
+			{ "BusinessTypes", new[] { "id", "edition" } },
 			{ "Parameters", new[] { "system", "key", "value" } },
 			{ "AssetBindings", new[] { "logical_id", "prefab_guid", "license_record", "status", "definition_catalog", "edition" } },
-			{ "Clothing", new[] { "id", "name_en", "name_ru", "slot", "price", "edition" } },
-			{ "Employers", new[] { "id", "name_en", "name_ru", "edition" } },
-			{ "Services", new[] { "id", "name_en", "name_ru", "price", "edition" } },
-			{ "Activities", new[] { "id", "name_en", "name_ru", "edition" } }
+			{ "Clothing", new[] { "id", "slot", "price", "edition" } },
+			{ "Employers", new[] { "id", "edition" } },
+			{ "Services", new[] { "id", "price", "edition" } },
+			{ "Activities", new[] { "id", "edition" } }
 		};
 
 		public static readonly string[] EmptyAllowedRequired = { "prefab_guid", "license_record", "arguments", "given", "family" };
@@ -214,7 +212,7 @@ namespace LifeSim.Editor.Content
 
 		public static bool HasEdition(string catalog)
 		{
-			return catalog != "UIStrings" && catalog != "Names" && catalog != "Parameters";
+			return catalog != "Names" && catalog != "Parameters";
 		}
 	}
 }

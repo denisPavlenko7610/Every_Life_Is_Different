@@ -8,8 +8,6 @@ namespace LifeSim.Domain.Content
 	{
 		public ItemDefinition(
 			string id,
-			string nameEn,
-			string nameRu,
 			string category,
 			int priceMinorUnits,
 			int quality,
@@ -21,8 +19,6 @@ namespace LifeSim.Domain.Content
 			EditionAvailability edition)
 		{
 			DefinitionValidation.RequireId(id, nameof(id));
-			DefinitionValidation.RequireText(nameEn, nameof(nameEn));
-			DefinitionValidation.RequireText(nameRu, nameof(nameRu));
 			DefinitionValidation.RequireText(category, nameof(category));
 			DefinitionValidation.RequireNonNegative(priceMinorUnits, nameof(priceMinorUnits));
 			DefinitionValidation.RequireRange(quality, 1, 3, nameof(quality));
@@ -33,8 +29,6 @@ namespace LifeSim.Domain.Content
 			DefinitionValidation.RequireEdition(edition, nameof(edition));
 
 			Id = id;
-			NameEn = nameEn;
-			NameRu = nameRu;
 			Category = category;
 			PriceMinorUnits = priceMinorUnits;
 			Quality = quality;
@@ -48,9 +42,7 @@ namespace LifeSim.Domain.Content
 
 		public string Id { get; }
 
-		public string NameEn { get; }
-
-		public string NameRu { get; }
+		public string NameKey => ContentTextKeys.Name("item", Id);
 
 		public string Category { get; }
 

@@ -27,7 +27,7 @@ namespace LifeSim.Editor.Content.Localization
 		private const string LocaleDirectory = TableDirectory + "/Locales";
 		private const string StateAssetPath = "Assets/_Project/Editor/Content/Localization/GameDataLocalizationImportState.asset";
 		private const string InteractionScenePath = "Assets/_Project/Scenes/Prototypes/InteractionPrototype.unity";
-		private const string ApprovedLocalizationStatus = "owner_reviewed_final";
+		private const string TextsDirectory = "Texts";
 		private const string UiStringsCatalog = "UIStrings";
 		private const string ActionsCatalog = "Actions";
 		private const string ItemsCatalog = "Items";
@@ -279,31 +279,21 @@ namespace LifeSim.Editor.Content.Localization
 			ValidateCsvTable(actions, ActionsCatalog + ".csv", issues);
 			ValidateCsvTable(items, ItemsCatalog + ".csv", issues);
 			ValidateColumns(uiStrings, UiStringsCatalog + ".csv", "key", string.Empty, issues);
-			ValidateColumns(actions, ActionsCatalog + ".csv", "id", "name_", issues);
-			ValidateColumns(items, ItemsCatalog + ".csv", "id", "name_", issues);
+			ValidateColumns(actions, ActionsCatalog + ".csv", "key", string.Empty, issues);
+			ValidateColumns(items, ItemsCatalog + ".csv", "key", string.Empty, issues);
 
-			if (actions != null && !actions.HasColumn("localization_status"))
-			{
-				AddIssue(issues, "LOC003", ActionsCatalog + ".csv", 1, string.Empty, "Required localization_status column is missing.");
-			}
-
-			if (items != null && !items.HasColumn("localization_status"))
-			{
-				AddIssue(issues, "LOC003", ItemsCatalog + ".csv", 1, string.Empty, "Required localization_status column is missing.");
-			}
-
-			HashSet<string> actionIds = new HashSet<string>(StringComparer.Ordinal);
-			HashSet<string> itemIds = new HashSet<string>(StringComparer.Ordinal);
+			HashSet<string> actionKeys = new HashSet<string>(StringComparer.Ordinal);
+			HashSet<string> itemKeys = new HashSet<string>(StringComparer.Ordinal);
 
 			foreach (string key in requiredKeys)
 			{
-				if (TryGetContentId(key, "action.", ".name", out string actionId))
+				if (TryGetContentId(key, "action.", ".name", out _))
 				{
-					actionIds.Add(actionId);
+					actionKeys.Add(key);
 				}
-				else if (TryGetContentId(key, "item.", ".name", out string itemId))
+				else if (TryGetContentId(key, "item.", ".name", out _))
 				{
-					itemIds.Add(itemId);
+					itemKeys.Add(key);
 				}
 			}
 
@@ -323,8 +313,8 @@ namespace LifeSim.Editor.Content.Localization
 				}
 			}
 
-			AddContentEntries(actions, ActionsCatalog, actionIds, "action.", entries, issues);
-			AddContentEntries(items, ItemsCatalog, itemIds, "item.", entries, issues);
+			AddContentEntries(actions, ActionsCatalog, actionKeys, entries, issues);
+			AddContentEntries(items, ItemsCatalog, itemKeys, entries, issues);
 
 			foreach (string key in requiredKeys)
 			{
@@ -344,65 +334,23 @@ namespace LifeSim.Editor.Content.Localization
 		private static void AddContentEntries(
 			CsvTable table,
 			string catalogName,
-			HashSet<string> requiredIds,
-			string keyPrefix,
+			HashSet<string> requiredKeys,
 			Dictionary<string, GameDataLocalizationEntry> entries,
 			List<GameDataLocalizationIssue> issues)
 		{
-			if (requiredIds.Count == 0 || table == null || !table.HasColumn("id"))
+			if (requiredKeys.Count == 0 || table == null || !table.HasColumn("key"))
 			{
 				return;
 			}
 
-			Dictionary<string, CsvRow> matchedRows = new Dictionary<string, CsvRow>(StringComparer.Ordinal);
-
 			foreach (CsvRow row in table.Rows)
 			{
-				string id = row.Get("id").Trim();
+				string key = row.Get("key").Trim();
 
-				if (!requiredIds.Contains(id))
+				if (requiredKeys.Contains(key))
 				{
-					continue;
+					AddEntry(row, key, catalogName + ".csv", string.Empty, entries, issues);
 				}
-
-				if (id.Length == 0)
-				{
-					AddIssue(issues, "LOC004", catalogName + ".csv", row.Line, string.Empty, "Used content ID is empty.");
-					continue;
-				}
-
-				if (matchedRows.ContainsKey(id))
-				{
-					AddIssue(issues, "LOC005", catalogName + ".csv", row.Line, id, "Used content ID is duplicated.");
-					continue;
-				}
-
-				matchedRows.Add(id, row);
-			}
-
-			foreach (string id in requiredIds)
-			{
-				if (!matchedRows.TryGetValue(id, out CsvRow row))
-				{
-					AddIssue(issues, "LOC006", catalogName + ".csv", 0, keyPrefix + id + ".name", "Used content ID is missing from the source catalog.");
-					continue;
-				}
-
-				string status = row.Get("localization_status").Trim();
-
-				if (!string.Equals(status, ApprovedLocalizationStatus, StringComparison.Ordinal))
-				{
-					AddIssue(
-						issues,
-						"LOC007",
-						catalogName + ".csv",
-						row.Line,
-						keyPrefix + id + ".name",
-						"Localization status '" + (status.Length == 0 ? "<empty>" : status) + "' is not approved; set it to " + ApprovedLocalizationStatus + " only after owner review.");
-					continue;
-				}
-
-				AddEntry(row, keyPrefix + id + ".name", catalogName + ".csv", "name_", entries, issues);
 			}
 		}
 
@@ -659,7 +607,7 @@ namespace LifeSim.Editor.Content.Localization
 
 			foreach (string catalogName in new[] { UiStringsCatalog, ActionsCatalog, ItemsCatalog })
 			{
-				string path = Path.Combine(directory, catalogName + GameDataSet.CsvExtension);
+				string path = Path.Combine(directory, TextsDirectory, catalogName + GameDataSet.CsvExtension);
 
 				if (!File.Exists(path))
 				{
