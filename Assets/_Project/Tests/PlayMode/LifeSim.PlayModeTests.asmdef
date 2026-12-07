@@ -1,0 +1,25 @@
+{
+    "name": "LifeSim.PlayModeTests",
+    "rootNamespace": "LifeSim.PlayModeTests",
+    "references": [
+        "LifeSim.Application",
+        "LifeSim.Interaction",
+        "LifeSim.Presentation",
+        "LifeSim.Bootstrap",
+        "VContainer",
+        "UnityEngine.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

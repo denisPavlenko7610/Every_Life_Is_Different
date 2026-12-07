@@ -1,0 +1,127 @@
+:root {
+    --color-panel: rgb(244, 241, 234);
+    --color-surface: rgb(255, 255, 255);
+    --color-text: rgb(40, 56, 47);
+    --color-text-secondary: rgb(83, 100, 88);
+    --color-accent: rgb(66, 107, 87);
+    --color-accent-hover: rgb(54, 90, 72);
+    --color-accent-pressed: rgb(42, 74, 59);
+    --color-border: rgb(204, 213, 202);
+    --color-negative: rgb(160, 59, 56);
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --radius: 8px;
+    --font-size-base: 18px;
+}
+
+.hud-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-font-definition: url("project://database/Assets/_Project/Art/Fonts/Noto_Sans,Nunito,Nunito_Sans/Noto_Sans/static/NotoSans-Regular.ttf");
+    font-size: var(--font-size-base);
+    color: var(--color-text);
+}
+
+.hidden {
+    display: none;
+}
+
+.panel {
+    background-color: var(--color-panel);
+    border-color: var(--color-border);
+    border-width: 1px;
+    border-radius: var(--radius);
+    padding: var(--space-3);
+}
+
+.menu {
+    position: absolute;
+    min-width: 220px;
+}
+
+.menu__title {
+    -unity-font-style: bold;
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-2);
+}
+
+.menu__actions {
+    flex-direction: column;
+}
+
+.status {
+    position: absolute;
+    left: 50%;
+    bottom: var(--space-5);
+    width: 420px;
+    margin-left: -210px;
+    flex-direction: column;
+}
+
+.status__text {
+    margin-bottom: var(--space-2);
+}
+
+.status__track {
+    height: 10px;
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+    border-width: 1px;
+    border-radius: 5px;
+    margin-bottom: var(--space-3);
+    overflow: hidden;
+}
+
+.status__fill {
+    height: 100%;
+    width: 0;
+    background-color: var(--color-accent);
+}
+
+.button {
+    min-height: 40px;
+    margin: 0 0 var(--space-1) 0;
+    padding: var(--space-2) var(--space-4);
+    color: var(--color-surface);
+    background-color: var(--color-accent);
+    border-width: 2px;
+    border-color: var(--color-accent);
+    border-radius: var(--radius);
+    -unity-text-align: middle-center;
+}
+
+.button:hover {
+    background-color: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+}
+
+.button:active {
+    background-color: var(--color-accent-pressed);
+    border-color: var(--color-accent-pressed);
+}
+
+.button:focus {
+    border-color: var(--color-text);
+}
+
+.toast {
+    position: absolute;
+    left: 50%;
+    top: var(--space-5);
+    width: 420px;
+    margin-left: -210px;
+    padding: var(--space-3) var(--space-4);
+    background-color: var(--color-surface);
+    border-color: var(--color-negative);
+    border-width: 2px;
+    border-radius: var(--radius);
+    color: var(--color-text);
+    -unity-text-align: middle-center;
+    white-space: normal;
+}

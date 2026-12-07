@@ -160,3 +160,19 @@ x86/
 # Built Visual Studio Code Extensions
 *.vsix
 .idea
+
+# Live UnityTemplates sources linked by Tools/Link-UnityTemplates.ps1; folder .meta files stay versioned.
+/Assets/TemplateSources/Foundation/Runtime/
+Docs/Screenshots
+.junie
+
+# Keep Unity package manifests versioned (the NuGet-style pattern above ignores Packages/*)
+!/Packages/manifest.json
+!/Packages/packages-lock.json
+
+# Local/secret files from GIT_WORKFLOW example
+*.pidb
+*.tmp
+steam_appid.txt
+.env
+*.slnx

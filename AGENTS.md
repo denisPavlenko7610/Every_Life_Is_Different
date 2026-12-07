@@ -1,0 +1,96 @@
+# Instructions for coding agents — LifeSim (A Life of Your Own)
+
+This file is authoritative for the repository root. `Docs/AGENTS.md` is the unchanged copy shipped with the design package; keep both consistent and report any conflict instead of silently picking one.
+
+Read `Docs/README.md`, `Docs/Docs/DOCUMENT_INDEX.md`, `Docs/Docs/GDD.md`, `Docs/Docs/ARCHITECTURE.md`, `Docs/Docs/DECISIONS.md` and the current task in `Docs/Tasks/` before edits. For simulation work also read `Docs/Docs/SIMULATION.md` and `Docs/Docs/CONTENT.md`. For art work read `Docs/Docs/ART_ASSETS.md` and the latest `Docs/Docs/AssetAudit_*.md`. The package files were unpacked one level deep: `Docs/GDD.md` in a package file means `Docs/Docs/GDD.md` here, `Tasks/001_*.md` means `Docs/Tasks/001_*.md`. Implement only the explicit current task, not the complete design. Existing repository conventions and user instructions take precedence over the package.
+
+## Rules
+- Use the installed Unity version and existing packages. Never upgrade Unity, change render pipeline, add paid dependencies, enable cloud services or introduce packages without explicit authorization. Inspect manifest and ProjectVersion.txt first. The project runs Unity 7 (`7000.0.0a23`, moved there by the owner on 2026-12-07); do not assume a C# feature or API beyond what compiles in the installed Editor.
+- Preserve uncommitted work, assets, GUIDs, .meta files and existing scenes. The user may import assets while you work: re-check `git status` before relying on it. No destructive git commands, no replacing README or AGENTS in an existing repository without reconciliation. Never commit secrets, downloaded ZIP files or paid content. Commit only when asked.
+- Runtime gameplay must work offline. Simulation is the source of truth; presentation, news and dialogue do not mutate it directly. Keep C# simulation independent from MonoBehaviour/UnityEngine where practical. Explicit stable IDs, injected random streams and game time; no frame-rate-dependent economic/social outcomes. Use integer monetary minor units.
+- Keep code small and coherent; avoid generic managers, speculative frameworks, ECS/Jobs, global service locators, broad event buses or reflection unless a demonstrated requirement justifies them. Reuse compatible existing modules when present; do not invent missing modules. Dependency injection is VContainer (see "Technology stack"); do not add R3 or any other DI/reactive library just because it is listed in the architecture.
+- Separate serialized definitions from mutable state. Do not mutate ScriptableObject assets during gameplay. Avoid hard-coded asset paths in gameplay logic. Keep third-party assets separate, record provenance and licenses. Do not fabricate model filenames, animation clips or asset counts.
+- User-visible text uses stable localization keys when gameplay UI is implemented. Keep code identifiers in English. Docs/report may be Russian. Maintain accessible UI and optional pause.
+- Design reference (owner decision, 2026-12-07): UI and most design references (HUD, needs/mood panels, interaction and social menus, live-mode feel, life-sim conventions) follow a mix of The Sims 4/5 and inZOI, inspired by them but never an exact copy. Take structure and UX conventions, recombine them into our own layouts, naming, icons and palette; never copy their art, icons, fonts, logos, sounds or exact screen layouts (see `Docs/Docs/SUPPORT_ASSETS.md`). The 3D art family stays as set in `Docs/Docs/ART_ASSETS.md` unless the owner changes it.
+- For editor tooling, make generation idempotent, validate inputs, never silently overwrite hand-edited assets/scenes. Prefer explicit editor menu invocation. Put editor-only APIs in Editor assemblies/folders. Save generated changes only inside approved project directories.
+- Test task-specific behaviors; run available Unity EditMode/PlayMode or build checks when possible. If Unity is unavailable, give exact manual steps and mark tests NOT RUN, not passed. Do not invent verification or screenshots.
+- End each task with changes, files, verification results, remaining blockers, decisions, manual steps and a narrow proposed next task. Update task status/decision log if necessary, not the entire GDD without approval.
+
+## Documentation v0.4 (structure and editions)
+Map of all documents: `Docs/Docs/DOCUMENT_INDEX.md`. When organizing the project also use `Docs/Docs/PROJECT_STRUCTURE.md`, `CODE_CONVENTIONS.md`, `SCENES_PREFABS.md`, `ASSET_PIPELINE.md` and `GIT_WORKFLOW.md` (same folder). They are proposed baselines; apply them gradually, only inside the current task, and never as a reason for a mass reorganization of existing files (that needs the owner's agreement, a separate commit and preserved GUIDs/.meta).
+- Where those documents differ from this file or the real repository, this file and the repository win. Known differences:
+
+| Document says | This repository |
+|---|---|
+| `Assets/LifeSim/...`, `ThirdParty/` | `Assets/_Project/...`, `Assets/ThirdPartyAssets/` |
+| asmdef `LifeSim.Tests.EditMode` / `PlayMode` | `LifeSim.EditModeTests` / `LifeSim.PlayModeTests` |
+| XML docs and comments, `CancellationToken` | no comments, `Awaitable` |
+| no DI until agreed | VContainer (owner decision) |
+| `Docs/AGENTS.md`: do not assume Unity 7 | the project runs Unity 7 `7000.0.0a23` |
+
+- Demo and Full are built from one Unity project and one codebase (`GAME_EDITIONS.md`, `DEMO_DESIGN.md`, `DEMO_SAVE_TRANSFER.md`, `BUILD_PIPELINE.md`, `STEAM_INTEGRATION.md`, `EDITION_TEST_MATRIX.md`). Do not implement editions, build profiles, Steam integration or demo-save transfer unless the current task says so. Until then: no `if (demo)` or edition define symbols in simulation rules, no global `Resources` catalogs, no static singletons, the game clock, random streams and world state owned by one session that can be disposed and recreated.
+- `Docs/Docs/GameData/` (v0.5, start at its `README.md` and `CATALOG_INDEX.md`) holds preliminary CSV catalogs and balance rules: proposals for playtests, not an import-ready or production dataset. Use it only when the current task says so, never import it into Unity or copy its numbers into code on your own.
+- `Docs/Tasks/TASK_LIST.md` is the ordered plan of tasks 003–113 toward the full game. It is a plan, not authorization: implement only the task the owner names, read its "Прочитать" line first, and stop at "Владелец:" items instead of guessing.
+- Do not create empty modules, folders or asmdefs to match the target structure.
+- After each task record the real changes and check results in `Docs/Docs/PROJECT_STATUS.md` and in the task report; use `PASS`/`FAIL`/`NOT RUN`. An architectural decision goes to `DECISIONS.md` only after the owner agrees.
+
+## Project layout
+The layout follows the sibling game `../Planet_IO` (`Assets/_Project`, layered assemblies, `Tools/`, `Assets/TemplateSources`). Layer names come from `Docs/Docs/ARCHITECTURE.md`. Create a folder or asmdef only when a task needs it; never add empty placeholders for future systems.
+
+```
+Assets/
+  _Project/                     # everything this game owns
+    Art/                        # project materials, textures, fonts, variants of third-party assets (originals untouched)
+    Editor/                     # editor-only tools, asmdef LifeSim.Editor
+    Prefabs/
+    Runtime/
+      Domain/                   # pure C# rules and data, no UnityEngine where feasible (create with the first simulation task)
+      Application/              # clock, commands, composition contracts
+      Presentation/             # MonoBehaviours, camera, input, animation, UI (asmdef LifeSim.Presentation)
+      Infrastructure/           # storage, asset providers, localization
+      Bootstrap/                # composition root, the only place that sees concrete implementations
+    Scenes/                     # prototype scenes, later production scenes
+    Settings/                   # configs, rendering profiles, scene-flow data
+    Tests/EditMode, Tests/PlayMode
+  TemplateSources/              # junctions into ../UnityTemplates, generated, ignored by git except .meta
+  ThirdPartyAssets/             # imported packs exactly as downloaded, with their license files; never edited
+Docs/                           # design package: README, AGENTS copy, Tasks/, Docs/*.md, asset audits and reports
+Tools/                          # PowerShell/Python helpers, Link-UnityTemplates.ps1, UnityTemplates.revision
+```
+
+- Assembly names are `LifeSim.<Layer>`, root namespace `LifeSim.<Layer>`; dependencies point inward (Presentation/Infrastructure -> Application -> Domain; Bootstrap references all; no cycles). Tests live in `LifeSim.EditModeTests` / `LifeSim.PlayModeTests`.
+- Put camera, movement and other numeric rules in pure static classes with EditMode tests; keep MonoBehaviours thin (see `Runtime/Presentation/Cameras`).
+- Scenes generated by an editor tool contain a marker root object (`__GeneratedByVisualPrototypeBuilder` for the visual prototype) and are rebuilt only after confirmation; scenes without the marker are never overwritten.
+
+## Assets
+- Use assets that are already in the project first: `Assets/ThirdPartyAssets/Packs` (3D), `UI`, `Audio` and project variants in `Assets/_Project/Art`. Audit what is really imported (see the latest `Docs/Docs/AssetAudit_*.md`) before asking for anything; never assume a model, clip or texture exists.
+- If nothing imported fits, search the internet for candidates, do not pick one silently. Prefer free CC0/permissive packs (budget for 3D is $0, Quaternius family first, see `Docs/Docs/ART_ASSETS.md`), verify the license on the author's page, and give the user 2-4 options, each with name, URL, license, size or model count, and what it would cover.
+- Download only the option the user chooses, and say filename, source and size before downloading. Keep the archive outside the repository, import it under `Assets/ThirdPartyAssets/Packs/<Pack>/` with its license file and `.meta` files, never commit archives, then record it in `Docs/Docs/ASSET_REGISTER.csv` and the asset audit. Never download paid content.
+
+## Reusing UnityTemplates
+- `../UnityTemplates` (sibling checkout, `MODULES.md`, per-module `README.md`) is the shared library for reusable systems. Before writing any generic system (timers, pause, save, settings, input and rebinding, scene flow, startup, audio, localization, tutorials, state machines, stats, wallet, inventory, quests, interaction, NavMesh movement, cameras, UI helpers) read its module README and reuse the module. If a module does not fit, say why in the task report and implement a project-specific version; do not fork it into this repository.
+- Link modules only through `Tools/Link-UnityTemplates.ps1`: add the unit (for example `Modules/Core/Save`) to its `$units` list, run it with Unity closed or let Unity refresh afterwards, and keep `Tools/UnityTemplates.revision` at a commit that contains every linked unit. The script creates Windows junctions under `Assets/TemplateSources/`; the junction directories are git-ignored (add each new one to `.gitignore`), the adjacent `.meta` files are versioned. On a fresh checkout run the script before opening Unity.
+- Linked files are the UnityTemplates working tree. Never edit them from this project unless the task is explicitly a template change; then say so in the report. Never copy template sources into `Assets/_Project`.
+- Reference template assemblies by name from our asmdefs (`RD.Foundation`, ...) and add a template package requirement to the manifest only with authorization. Linked today: `Foundation` (`RD.Foundation`, `RD.Pause`, `RD.Timers`, `RD.Foundation.Spatial`); it compiles with zero errors in the project's Unity 7 Editor, but no `LifeSim.*` assembly references it yet (the prototype camera rules are self-contained).
+- Templates and this project both run Unity 7 (`7000.0.0a23`); `Tools/Link-UnityTemplates.ps1` refuses to link when the two Editor versions differ (`-AllowVersionMismatch` overrides it, only after a compile check). Verify that a newly linked unit compiles with zero errors in this Editor before building on it, and report incompatibilities.
+
+## Technology stack
+Owner decision, 2026-12-07; it overrides the older package docs where they differ.
+- Unity 7 and its current features first: prefer the modern built-in API over legacy or deprecated ones (for example `FindAnyObjectByType`/`FindObjectsByType` without sort mode, URP volume overrides for shadows and exposure, Awaitable, UI Toolkit). When an API is marked obsolete in the Editor, use its replacement.
+- UI is UI Toolkit everywhere: UXML + USS + `UIDocument`, localization keys for text, runtime and editor tools alike. No new uGUI/Canvas/TextMeshPro screens, no IMGUI. Pointer-over-UI checks for camera and world input must query UI Toolkit panels, not `EventSystem.IsPointerOverGameObject`.
+- Async is `Awaitable`; UniTask is not used.
+- Dependency injection is VContainer: one `LifetimeScope` composition root in `Runtime/Bootstrap`, constructor injection, no service locators or statics. VContainer 1.19.0 is in `Packages/manifest.json` (added with the owner's permission for Task 002); do not add other packages without authorization.
+
+## Code style
+- C#: tabs (width 4), Allman braces, `PascalCase` types and members, `_camelCase` private fields, explicit local types instead of `var`, a blank line between logical blocks and before `return`. No code comments or XML docs; express intent through names, constants and validation. Apply to code you add or edit, do not reformat untouched lines.
+- Use Unity `Awaitable` for async code, never UniTask and not `Task`; no `FindObjectOfType`/`GameObject.Find` in per-frame methods; name keys, timings and thresholds with constants. Assume Enter Play Mode without domain reload: reset or annotate mutable statics.
+- Use the Input System package already installed (`Active Input Handling` is `Input System Package (New)`); do not call `UnityEngine.Input`.
+
+## Task list
+- Plan of work until release: `Docs/Tasks/TASK_LIST.md`. Take tasks in list order, one at a time; do nothing from the next task.
+- When a task from this list is done and reported (report in `Docs/Docs/TaskNNN_Report.md`, `PROJECT_STATUS.md` updated), delete its block (`### NNN · ...`) from `TASK_LIST.md` and its spec file `Docs/Tasks/NNN_*.md` if one exists. The report stays. A dependency on a number that is no longer in the list counts as done.
+- Do not delete a task that has a failed or NOT RUN acceptance item the owner has not accepted; a Gate task is deleted only when it passed.
+
+## Unity workflow
+- Drive the open Editor with the `unity` CLI (skill `unity-cli`: `unity status`, `unity command console status`, `unity command script eval --file ...`, `unity command test run`); do not hand-edit scene or prefab YAML or invent GUIDs. If the Editor is busy importing it reports `unreachable`: wait, do not kill it.
+- A task is verified only by what was actually run: compile state, console errors, EditMode/PlayMode results, scene inspection. Everything else is `NOT RUN`.
