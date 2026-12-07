@@ -33,6 +33,17 @@ namespace LifeSim.Domain.Content
 			_actions = new ReadOnlyDictionary<string, ActionDefinition>(actionMap);
 		}
 
+		public IReadOnlyList<FoodDefinition> AllFood
+		{
+			get
+			{
+				List<FoodDefinition> food = new List<FoodDefinition>(_food.Values);
+				food.Sort((left, right) => string.CompareOrdinal(left.Id, right.Id));
+
+				return food.AsReadOnly();
+			}
+		}
+
 		public bool TryGetItem(string id, out ItemDefinition definition)
 		{
 			return _items.TryGetValue(id, out definition);

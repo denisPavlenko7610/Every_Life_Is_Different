@@ -9,6 +9,7 @@ namespace LifeSim.Editor.Content
 		public const string CatalogIndexFileName = "CATALOG_INDEX.md";
 
 		private readonly Dictionary<string, CsvTable> _tables = new Dictionary<string, CsvTable>();
+		private readonly Dictionary<string, CsvTable> _textTables = new Dictionary<string, CsvTable>();
 
 		private GameDataSet(string catalogIndexText)
 		{
@@ -19,9 +20,18 @@ namespace LifeSim.Editor.Content
 
 		public IReadOnlyCollection<string> CatalogNames => _tables.Keys;
 
+		public IReadOnlyCollection<string> TextCatalogNames => _textTables.Keys;
+
 		public CsvTable Get(string catalog)
 		{
 			_tables.TryGetValue(catalog, out CsvTable table);
+
+			return table;
+		}
+
+		public CsvTable GetTexts(string catalog)
+		{
+			_textTables.TryGetValue(catalog, out CsvTable table);
 
 			return table;
 		}
@@ -37,12 +47,36 @@ namespace LifeSim.Editor.Content
 				set._tables[catalog] = CsvTable.Parse(catalog + CsvExtension, File.ReadAllText(path));
 			}
 
+			string textDirectory = Path.Combine(directory, TextSchema.DirectoryName);
+
+			if (Directory.Exists(textDirectory))
+			{
+				foreach (string path in Directory.GetFiles(textDirectory, "*" + CsvExtension))
+				{
+					string catalog = Path.GetFileNameWithoutExtension(path);
+					set._textTables[catalog] = CsvTable.Parse(TextSchema.DirectoryName + "/" + catalog + CsvExtension, File.ReadAllText(path));
+				}
+			}
+
 			return set;
 		}
 
 		public static GameDataSet FromTexts(IReadOnlyDictionary<string, string> csvByCatalog, string catalogIndexText)
 		{
+			return FromTexts(csvByCatalog, null, catalogIndexText);
+		}
+
+		public static GameDataSet FromTexts(IReadOnlyDictionary<string, string> csvByCatalog, IReadOnlyDictionary<string, string> textsByCatalog, string catalogIndexText)
+		{
 			GameDataSet set = new GameDataSet(catalogIndexText);
+
+			if (textsByCatalog != null)
+			{
+				foreach (KeyValuePair<string, string> pair in textsByCatalog)
+				{
+					set._textTables[pair.Key] = CsvTable.Parse(TextSchema.DirectoryName + "/" + pair.Key + CsvExtension, pair.Value);
+				}
+			}
 
 			foreach (KeyValuePair<string, string> pair in csvByCatalog)
 			{

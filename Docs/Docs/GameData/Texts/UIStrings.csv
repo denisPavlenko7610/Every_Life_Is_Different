@@ -1,0 +1,334 @@
+﻿key,en,ru,uk,zh_cn,es,pt_br,de,fr,ja,pl,ko,tr,zh_tw
+menu.new_game,New life,Новая жизнь,Нове життя,新生活,Nueva vida,Nova vida,Neues Leben,Nouvelle vie,新しい人生,Nowe życie,새로운 삶,Yeni hayat,新生活
+menu.continue,Continue,Продолжить,Продовжити,继续,Continuar,Continuar,Fortsetzen,Continuer,続ける,Kontynuuj,계속하기,Devam et,繼續
+menu.load,Load game,Загрузить игру,Завантажити гру,读取存档,Cargar partida,Carregar jogo,Spiel laden,Charger une partie,ロード,Wczytaj grę,게임 불러오기,Oyun yükle,讀取存檔
+menu.settings,Settings,Настройки,Налаштування,设置,Ajustes,Configurações,Einstellungen,Paramètres,設定,Ustawienia,설정,Ayarlar,設定
+menu.exit,Quit,Выйти,Вийти,退出,Salir,Sair,Beenden,Quitter,終了,Zakończ,종료,Çıkış,退出
+menu.credits,Credits,Авторы,Автори,制作人员,Créditos,Créditos,Mitwirkende,Crédits,クレジット,Twórcy,제작진,Emeği geçenler,製作人員
+menu.demo,Demo,Демоверсия,Демоверсія,试玩版,Demo,Demo,Demo,Démo,体験版,Demo,체험판,Demo,試玩版
+world.seed,World seed,Код мира,Код світу,世界种子,Semilla del mundo,Semente do mundo,Welt-Seed,Graine du monde,ワールドシード,Ziarno świata,월드 시드,Dünya tohumu,世界種子
+world.randomize,Randomize,Сгенерировать случайно,Згенерувати випадково,随机生成,Generar al azar,Gerar aleatoriamente,Zufällig erzeugen,Générer au hasard,ランダム生成,Losuj,무작위 생성,Rastgele oluştur,隨機生成
+world.start,Begin your life,Начать жизнь,Почати життя,开始人生,Comenzar tu vida,Começar sua vida,Dein Leben beginnen,Commencer ta vie,人生を始める,Rozpocznij życie,인생 시작하기,Hayatına başla,開始人生
+world.difficulty,Starting conditions,Стартовые условия,Початкові умови,初始条件,Condiciones iniciales,Condições iniciais,Startbedingungen,Conditions de départ,初期条件,Warunki początkowe,시작 조건,Başlangıç koşulları,初始條件
+world.intensity,Story intensity,Интенсивность событий,Інтенсивність подій,事件强度,Intensidad de eventos,Intensidade dos eventos,Ereignisintensität,Intensité des événements,イベントの激しさ,Intensywność zdarzeń,이벤트 강도,Olay yoğunluğu,事件強度
+world.cozy,Calm life,Спокойная жизнь,Спокійне життя,平静生活,Vida tranquila,Vida tranquila,Ruhiges Leben,Vie tranquille,穏やかな人生,Spokojne życie,평온한 삶,Sakin hayat,平靜生活
+world.balanced,Natural life,Естественная жизнь,Природне життя,自然生活,Vida natural,Vida natural,Natürliches Leben,Vie naturelle,自然な人生,Naturalne życie,자연스러운 삶,Doğal hayat,自然生活
+world.dynamic,Unpredictable life,Непредсказуемая жизнь,Непередбачуване життя,多变人生,Vida impredecible,Vida imprevisível,Unberechenbares Leben,Vie imprévisible,予測不能な人生,Nieprzewidywalne życie,예측 불가능한 삶,Öngörülemez hayat,多變人生
+character.name,Name,Имя,Ім’я,姓名,Nombre,Nome,Name,Nom,名前,Imię,이름,Ad,姓名
+character.appearance,Appearance,Внешность,Зовнішність,外貌,Apariencia,Aparência,Aussehen,Apparence,外見,Wygląd,외모,Görünüm,外貌
+character.traits,Traits,Черты характера,Риси характеру,性格特征,Rasgos,Traços,Charakterzüge,Traits de caractère,性格特性,Cechy charakteru,성격 특성,Karakter özellikleri,性格特徵
+character.interests,Interests,Интересы,Інтереси,兴趣,Intereses,Interesses,Interessen,Centres d’intérêt,興味,Zainteresowania,관심사,İlgi alanları,興趣
+character.values,Values,Ценности,Цінності,价值观,Valores,Valores,Werte,Valeurs,価値観,Wartości,가치관,Değerler,價值觀
+hud.day,Day {day},День {day},День {day},第{day}天,Día {day},Dia {day},Tag {day},Jour {day},{day}日目,Dzień {day},{day}일차,{day}. gün,第{day}天
+hud.money,Balance: {amount},Баланс: {amount},Баланс: {amount},余额：{amount},Saldo: {amount},Saldo: {amount},Kontostand: {amount},Solde : {amount},残高：{amount},Saldo: {amount},잔액: {amount},Bakiye: {amount},餘額：{amount}
+hud.pause,Pause,Пауза,Пауза,暂停,Pausa,Pausa,Pause,Pause,一時停止,Pauza,일시 정지,Duraklat,暫停
+hud.speed1,Normal speed,Обычная скорость,Звичайна швидкість,正常速度,Velocidad normal,Velocidade normal,Normales Tempo,Vitesse normale,通常速度,Normalna prędkość,보통 속도,Normal hız,正常速度
+hud.speed3,Fast,Быстро,Швидко,快速,Rápido,Rápido,Schnell,Rapide,高速,Szybko,빠르게,Hızlı,快速
+hud.speed10,Very fast,Очень быстро,Дуже швидко,极快,Muy rápido,Muito rápido,Sehr schnell,Très rapide,超高速,Bardzo szybko,매우 빠르게,Çok hızlı,極快
+hud.actions,Action queue,Очередь действий,Черга дій,行动队列,Cola de acciones,Fila de ações,Aktionswarteschlange,File d’actions,行動キュー,Kolejka czynności,행동 대기열,Eylem sırası,行動佇列
+hud.cancel_action,Cancel action,Отменить действие,Скасувати дію,取消行动,Cancelar acción,Cancelar ação,Aktion abbrechen,Annuler l’action,行動を取り消す,Anuluj czynność,행동 취소,Eylemi iptal et,取消行動
+need.hunger,Hunger,Голод,Голод,饥饿,Hambre,Fome,Hunger,Faim,空腹,Głód,허기,Açlık,飢餓
+need.energy,Energy,Энергия,Енергія,精力,Energía,Energia,Energie,Énergie,体力,Energia,기력,Enerji,精力
+need.hygiene,Hygiene,Гигиена,Гігієна,卫生,Higiene,Higiene,Hygiene,Hygiène,衛生,Higiena,위생,Hijyen,衛生
+need.social,Social,Общение,Спілкування,社交,Vida social,Socialização,Sozialkontakt,Vie sociale,交流,Kontakty społeczne,사교,Sosyalleşme,社交
+need.fun,Fun,Удовольствие,Розваги,娱乐,Diversión,Diversão,Spaß,Divertissement,楽しさ,Rozrywka,재미,Eğlence,娛樂
+need.comfort,Comfort,Комфорт,Комфорт,舒适度,Comodidad,Conforto,Komfort,Confort,快適さ,Komfort,편안함,Konfor,舒適度
+need.critical,{need}: critically low,{need}: критический уровень,{need}: критичний рівень,{need}：严重不足,{need}: nivel crítico,{need}: nível crítico,{need}: kritischer Stand,{need} : niveau critique,{need}：危険な低さ,{need}: poziom krytyczny,{need}: 위험 수준,{need}: kritik düzey,{need}：嚴重不足
+panel.character,Character,Персонаж,Персонаж,角色,Personaje,Personagem,Charakter,Personnage,キャラクター,Postać,캐릭터,Karakter,角色
+panel.relationships,Relationships,Отношения,Стосунки,人际关系,Relaciones,Relacionamentos,Beziehungen,Relations,人間関係,Relacje,관계,İlişkiler,人際關係
+panel.skills,Skills,Навыки,Навички,技能,Habilidades,Habilidades,Fähigkeiten,Compétences,スキル,Umiejętności,기술,Beceriler,技能
+panel.career,Career,Карьера,Кар’єра,职业,Carrera,Carreira,Karriere,Carrière,キャリア,Kariera,커리어,Kariyer,職業
+panel.finances,Finances,Финансы,Фінанси,财务,Finanzas,Finanças,Finanzen,Finances,家計,Finanse,재정,Mali durum,財務
+panel.inventory,Inventory,Инвентарь,Інвентар,物品栏,Inventario,Inventário,Inventar,Inventaire,持ち物,Ekwipunek,인벤토리,Envanter,物品欄
+panel.home,Home,Дом,Дім,住宅,Hogar,Lar,Zuhause,Foyer,住まい,Dom,집,Ev,住宅
+panel.build,Build & buy,Покупка и обустройство,Купівля й облаштування,建造与购买,Construir y comprar,Construir e comprar,Bauen & kaufen,Construction et achats,建築・購入,Budowanie i zakupy,건축 및 구매,İnşa ve satın alma,建造與購買
+panel.phone,Phone,Телефон,Телефон,手机,Teléfono,Celular,Telefon,Téléphone,スマートフォン,Telefon,휴대폰,Telefon,手機
+panel.news,Life Feed,Лента жизни,Стрічка життя,生活动态,Noticias de vida,Feed da vida,Lebensfeed,Fil de vie,ライフフィード,Aktualności życia,생활 소식,Hayat akışı,生活動態
+panel.journal,Life journal,Хроника жизни,Хроніка життя,人生日志,Diario de vida,Diário de vida,Lebenstagebuch,Journal de vie,人生の記録,Dziennik życia,인생 일지,Hayat günlüğü,人生日誌
+panel.calendar,Calendar,Календарь,Календар,日历,Calendario,Calendário,Kalender,Calendrier,カレンダー,Kalendarz,달력,Takvim,日曆
+panel.goals,Goals,Цели,Цілі,目标,Metas,Metas,Ziele,Objectifs,目標,Cele,목표,Hedefler,目標
+panel.business,Business,Бизнес,Бізнес,经营,Negocio,Negócio,Unternehmen,Entreprise,ビジネス,Firma,사업,İşletme,經營
+panel.household,Household,Домохозяйство,Домогосподарство,家庭,Unidad doméstica,Unidade doméstica,Haushalt,Foyer domestique,世帯,Gospodarstwo domowe,가구,Hane,家庭
+common.confirm,Confirm,Подтвердить,Підтвердити,确认,Confirmar,Confirmar,Bestätigen,Confirmer,確定,Potwierdź,확인,Onayla,確認
+common.cancel,Cancel,Отмена,Скасувати,取消,Cancelar,Cancelar,Abbrechen,Annuler,キャンセル,Anuluj,취소,İptal et,取消
+common.back,Back,Назад,Назад,返回,Atrás,Voltar,Zurück,Retour,戻る,Wstecz,뒤로,Geri,返回
+common.close,Close,Закрыть,Закрити,关闭,Cerrar,Fechar,Schließen,Fermer,閉じる,Zamknij,닫기,Kapat,關閉
+common.accept,Accept,Принять,Прийняти,接受,Aceptar,Aceitar,Annehmen,Accepter,承諾,Zaakceptuj,수락,Kabul et,接受
+common.decline,Decline,Отказаться,Відмовитися,拒绝,Rechazar,Recusar,Ablehnen,Refuser,断る,Odrzuć,거절,Reddet,拒絕
+common.apply,Apply,Подать заявку,Подати заявку,申请,Solicitar,Candidatar-se,Bewerben,Postuler,応募する,Aplikuj,지원하기,Başvur,申請
+common.buy,Buy,Купить,Купити,购买,Comprar,Comprar,Kaufen,Acheter,購入,Kup,구매,Satın al,購買
+common.sell,Sell,Продать,Продати,出售,Vender,Vender,Verkaufen,Vendre,売却,Sprzedaj,판매,Sat,出售
+common.search,Search,Поиск,Пошук,搜索,Buscar,Buscar,Suchen,Rechercher,検索,Szukaj,검색,Ara,搜索
+common.filter,Filter,Фильтр,Фільтр,筛选,Filtrar,Filtrar,Filter,Filtrer,絞り込み,Filtruj,필터,Filtrele,篩選
+common.loading,Loading…,Загрузка…,Завантаження…,加载中…,Cargando…,Carregando…,Laden…,Chargement…,読み込み中…,Wczytywanie…,불러오는 중…,Yükleniyor…,載入中…
+common.none,Nothing here yet,Пока здесь ничего нет,Поки тут нічого немає,这里暂时没有内容,Aún no hay nada aquí,Ainda não há nada aqui,Hier ist noch nichts,Il n’y a encore rien ici,まだ何もありません,Na razie nic tu nie ma,아직 아무것도 없습니다,Henüz burada hiçbir şey yok,這裡暫時沒有內容
+common.unavailable,Unavailable,Недоступно,Недоступно,不可用,No disponible,Indisponível,Nicht verfügbar,Indisponible,利用不可,Niedostępne,사용 불가,Kullanılamıyor,不可用
+error.money,Not enough money.,Недостаточно денег.,Недостатньо грошей.,资金不足。,No tienes suficiente dinero.,Dinheiro insuficiente.,Nicht genug Geld.,Pas assez d’argent.,お金が足りません。,Za mało pieniędzy.,돈이 부족합니다.,Yeterli para yok.,資金不足。
+error.busy,Someone is using this.,Предмет занят.,Предмет зайнятий.,有人正在使用。,Alguien lo está usando.,Alguém está usando isso.,Das wird gerade benutzt.,Quelqu’un l’utilise.,誰かが使用中です。,Ktoś tego używa.,다른 사람이 사용 중입니다.,Bunu biri kullanıyor.,有人正在使用。
+error.unreachable,No accessible path.,Нет доступного пути.,Немає доступного шляху.,没有可通行的路径。,No hay un camino accesible.,Não há um caminho acessível.,Kein erreichbarer Weg.,Aucun chemin accessible.,通れる経路がありません。,Brak dostępnej drogi.,이동 가능한 경로가 없습니다.,Ulaşılabilir yol yok.,沒有可通行的路徑。
+error.item_missing,Required item is missing.,Нет необходимого предмета.,Немає потрібного предмета.,缺少所需物品。,Falta el objeto necesario.,Falta o item necessário.,Benötigter Gegenstand fehlt.,L’objet requis est manquant.,必要なアイテムがありません。,Brakuje wymaganego przedmiotu.,필요한 아이템이 없습니다.,Gerekli eşya eksik.,缺少所需物品。
+error.skill,"Requires {skill}, level {level}.","Требуется навык «{skill}», уровень {level}.","Потрібна навичка «{skill}», рівень {level}.",需要技能{skill}达到{level}级。,"Requiere {skill}, nivel {level}.","Requer {skill}, nível {level}.","Erfordert {skill}, Stufe {level}.","Nécessite {skill}, niveau {level}.",{skill}のレベル{level}が必要です。,"Wymaga umiejętności {skill}, poziom {level}.",{skill} 기술 {level}레벨이 필요합니다.,"{skill}, seviye {level} gerekiyor.",需要技能{skill}達到{level}級。
+error.consent,The other person declined.,Другой персонаж отказался.,Інший персонаж відмовився.,对方拒绝了。,La otra persona rechazó la propuesta.,A outra pessoa recusou.,Die andere Person hat abgelehnt.,L’autre personne a refusé.,相手は断りました。,Druga osoba odmówiła.,상대방이 거절했습니다.,Diğer kişi reddetti.,對方拒絕了。
+error.expired,This offer has expired.,Срок предложения истёк.,Термін пропозиції минув.,此提议已过期。,La oferta ha caducado.,A oferta expirou.,Dieses Angebot ist abgelaufen.,Cette offre a expiré.,この提案は期限切れです。,Oferta wygasła.,제안이 만료되었습니다.,Bu teklifin süresi doldu.,此提議已過期。
+error.vacancy_closed,This position is no longer available.,Вакансия больше недоступна.,Вакансія більше недоступна.,该职位已不再开放。,El puesto ya no está disponible.,A vaga não está mais disponível.,Diese Stelle ist nicht mehr verfügbar.,Ce poste n’est plus disponible.,この求人は終了しました。,Stanowisko nie jest już dostępne.,이 채용 공고는 마감되었습니다.,Bu pozisyon artık açık değil.,該職位已不再開放。
+error.placement,This object cannot be placed here.,Нельзя поставить предмет здесь.,Не можна розмістити предмет тут.,无法在此放置物品。,No se puede colocar aquí.,Não é possível colocar este objeto aqui.,Dieser Gegenstand kann hier nicht platziert werden.,Impossible de placer cet objet ici.,ここには配置できません。,Nie można umieścić tu tego przedmiotu.,여기에 물건을 배치할 수 없습니다.,Bu nesne buraya yerleştirilemez.,無法在此放置物品。
+error.edition,Available in the full game.,Доступно в полной игре.,Доступно в повній грі.,完整版游戏中可用。,Disponible en el juego completo.,Disponível no jogo completo.,Im vollständigen Spiel verfügbar.,Disponible dans le jeu complet.,製品版で利用できます。,Dostępne w pełnej wersji gry.,정식 버전에서 이용할 수 있습니다.,Tam oyunda kullanılabilir.,完整版游戲中可用。
+error.save,Could not save the game.,Не удалось сохранить игру.,Не вдалося зберегти гру.,无法保存游戏。,No se pudo guardar la partida.,Não foi possível salvar o jogo.,Spiel konnte nicht gespeichert werden.,Impossible de sauvegarder la partie.,セーブできませんでした。,Nie udało się zapisać gry.,게임을 저장하지 못했습니다.,Oyun kaydedilemedi.,無法儲存游戲。
+error.load,Could not load this save.,Не удалось загрузить сохранение.,Не вдалося завантажити збереження.,无法读取此存档。,No se pudo cargar esta partida.,Não foi possível carregar este jogo salvo.,Spielstand konnte nicht geladen werden.,Impossible de charger cette sauvegarde.,セーブデータを読み込めませんでした。,Nie udało się wczytać zapisu.,저장 데이터를 불러오지 못했습니다.,Bu kayıt yüklenemedi.,無法讀取此存檔。
+error.save_incompatible,This save requires a compatible game version.,Для сохранения требуется совместимая версия игры.,Для збереження потрібна сумісна версія гри.,此存档需要兼容的游戏版本。,Esta partida requiere una versión compatible del juego.,Este arquivo requer uma versão compatível do jogo.,Dieser Spielstand benötigt eine kompatible Spielversion.,Cette sauvegarde nécessite une version compatible du jeu.,このデータには互換性のあるゲームバージョンが必要です。,Ten zapis wymaga zgodnej wersji gry.,이 저장 데이터에는 호환되는 게임 버전이 필요합니다.,Bu kayıt uyumlu bir oyun sürümü gerektiriyor.,此存檔需要相容的游戲版本。
+career.pay,Hourly pay: {amount},Оплата в час: {amount},Оплата за годину: {amount},时薪：{amount},Sueldo por hora: {amount},Pagamento por hora: {amount},Stundenlohn: {amount},Salaire horaire : {amount},時給：{amount},Stawka godzinowa: {amount},시급: {amount},Saatlik ücret: {amount},時薪：{amount}
+career.shift,Shift: {start}–{end},Смена: {start}–{end},Зміна: {start}–{end},班次：{start}–{end},Turno: {start}–{end},Turno: {start}–{end},Schicht: {start}–{end},Service : {start}–{end},勤務時間：{start}～{end},Zmiana: {start}–{end},근무 시간: {start}~{end},Vardiya: {start}–{end},班次：{start}–{end}
+career.requirements,Requirements,Требования,Вимоги,要求,Requisitos,Requisitos,Anforderungen,Conditions requises,応募条件,Wymagania,요구 조건,Gereksinimler,要求
+career.application_sent,Application submitted.,Заявка отправлена.,Заявку надіслано.,申请已提交。,Solicitud enviada.,Candidatura enviada.,Bewerbung abgeschickt.,Candidature envoyée.,応募しました。,Wysłano zgłoszenie.,지원서를 제출했습니다.,Başvuru gönderildi.,申請已送出。
+career.offer,Job offer,Предложение работы,Пропозиція роботи,工作邀请,Oferta de empleo,Oferta de emprego,Jobangebot,Offre d’emploi,採用オファー,Oferta pracy,채용 제안,İş teklifi,工作邀請
+career.no_vacancies,No matching vacancies right now.,Сейчас нет подходящих вакансий.,Наразі немає відповідних вакансій.,目前没有合适的职位。,No hay vacantes adecuadas ahora.,Não há vagas compatíveis no momento.,Derzeit keine passenden Stellen.,Aucun poste correspondant pour le moment.,現在、条件に合う求人はありません。,Obecnie brak pasujących ofert.,현재 적합한 채용 공고가 없습니다.,Şu anda uygun açık pozisyon yok.,目前沒有合適的職位。
+finance.income,Income,Доходы,Доходи,收入,Ingresos,Receitas,Einnahmen,Revenus,収入,Dochody,수입,Gelir,收入
+finance.expenses,Expenses,Расходы,Витрати,支出,Gastos,Despesas,Ausgaben,Dépenses,支出,Wydatki,지출,Giderler,支出
+finance.rent_due,Rent due: {amount} on day {day}.,"Аренда: {amount}, срок — день {day}.","Оренда: {amount}, термін — день {day}.",租金{amount}，第{day}天到期。,"Alquiler: {amount}, vence el día {day}.","Aluguel: {amount}, vence no dia {day}.","Miete: {amount}, fällig an Tag {day}.","Loyer : {amount}, à payer le jour {day}.",家賃：{amount}、{day}日目が支払期限。,"Czynsz: {amount}, termin — dzień {day}.","임대료: {amount}, 납부일 {day}일차.","Kira: {amount}, son ödeme {day}. gün.",租金{amount}，第{day}天到期。
+finance.resale,Resale value: {amount},Цена продажи: {amount},Ціна перепродажу: {amount},转售价值：{amount},Valor de reventa: {amount},Valor de revenda: {amount},Wiederverkaufswert: {amount},Valeur de revente : {amount},売却価格：{amount},Wartość odsprzedaży: {amount},재판매 가격: {amount},İkinci el satış değeri: {amount},轉售價值：{amount}
+relation.liking,Liking,Симпатия,Симпатія,好感,Simpatía,Simpatia,Sympathie,Sympathie,好感度,Sympatia,호감,Sempati,好感
+relation.trust,Trust,Доверие,Довіра,信任,Confianza,Confiança,Vertrauen,Confiance,信頼,Zaufanie,신뢰,Güven,信任
+relation.respect,Respect,Уважение,Повага,尊重,Respeto,Respeito,Respekt,Respect,尊敬,Szacunek,존중,Saygı,尊重
+relation.romance,Romantic interest,Романтический интерес,Романтичний інтерес,恋爱意向,Interés romántico,Interesse romântico,Romantisches Interesse,Intérêt amoureux,恋愛感情,Zainteresowanie romantyczne,연애 감정,Romantik ilgi,戀愛意向
+relation.tension,Tension,Напряжение,Напруження,紧张关系,Tensión,Tensão,Spannung,Tension,緊張感,Napięcie,긴장,Gerginlik,緊張關係
+relation.unknown,Not known,Неизвестно,Невідомо,未知,Desconocido,Desconhecido,Unbekannt,Inconnu,不明,Nieznane,알 수 없음,Bilinmiyor,未知
+build.rotate,Rotate,Повернуть,Повернути,旋转,Girar,Girar,Drehen,Pivoter,回転,Obróć,회전,Döndür,旋轉
+build.place,Place,Разместить,Розмістити,放置,Colocar,Colocar,Platzieren,Placer,配置,Umieść,배치,Yerleştir,放置
+build.move,Move,Переместить,Перемістити,移动,Mover,Mover,Verschieben,Déplacer,移動,Przenieś,이동,Taşı,移動
+build.colors,Colors,Цвета,Кольори,颜色,Colores,Cores,Farben,Couleurs,色,Kolory,색상,Renkler,顏色
+build.invalid,Blocked placement,Размещение невозможно,Розміщення неможливе,放置受阻,Colocación bloqueada,Posicionamento bloqueado,Platzierung blockiert,Placement bloqué,配置不可,Nie można umieścić,배치 불가,Yerleştirme engellendi,放置受阻
+news.world,World,Мир,Світ,世界,Mundo,Mundo,Welt,Monde,世界,Świat,세계,Dünya,世界
+news.local,Neighborhood,Район,Район,社区,Barrio,Bairro,Nachbarschaft,Quartier,近所,Okolica,동네,Mahalle,社區
+news.personal,Personal,Личное,Особисте,个人,Personal,Pessoal,Persönlich,Personnel,個人,Osobiste,개인,Kişisel,個人
+news.jobs,Jobs,Вакансии,Вакансії,招聘,Empleo,Vagas,Stellen,Emplois,求人,Oferty pracy,채용,İş ilanları,招聘
+news.listings,Listings,Объявления,Оголошення,公告,Anuncios,Anúncios,Anzeigen,Annonces,お知らせ,Ogłoszenia,게시물,İlanlar,公告
+journal.causes,Known causes,Известные причины,Відомі причини,已知原因,Causas conocidas,Causas conhecidas,Bekannte Ursachen,Causes connues,判明している原因,Znane przyczyny,알려진 원인,Bilinen nedenler,已知原因
+journal.effects,Known consequences,Известные последствия,Відомі наслідки,已知后果,Consecuencias conocidas,Consequências conhecidas,Bekannte Folgen,Conséquences connues,判明している結果,Znane skutki,알려진 결과,Bilinen sonuçlar,已知後果
+journal.empty,Your story is just beginning.,Твоя история только начинается.,Твоя історія лише починається.,你的故事才刚刚开始。,Tu historia acaba de comenzar.,Sua história está só começando.,Deine Geschichte hat gerade erst begonnen.,Ton histoire ne fait que commencer.,あなたの物語は始まったばかり。,Twoja historia dopiero się zaczyna.,당신의 이야기는 이제 시작입니다.,Hikâyen daha yeni başlıyor.,你的故事才剛剛開始。
+demo.end_title,Your life has only just begun.,Твоя жизнь только начинается.,Твоє життя лише починається.,你的人生才刚刚开始。,Tu vida acaba de comenzar.,Sua vida está só começando.,Dein Leben hat gerade erst begonnen.,Ta vie ne fait que commencer.,あなたの人生は始まったばかり。,Twoje życie dopiero się zaczyna.,당신의 인생은 이제 시작입니다.,Hayatın daha yeni başlıyor.,你的人生才剛剛開始。
+demo.end_body,Your first seven days are over. See how your choices shaped this world.,"Первые семь дней завершены. Посмотри, как твои решения изменили мир.","Перші сім днів завершилися. Поглянь, як твої рішення змінили цей світ.",最初的七天已经结束。看看你的选择如何改变了这个世界。,Tus primeros siete días han terminado. Descubre cómo tus decisiones han dado forma a este mundo.,Seus primeiros sete dias terminaram. Veja como suas escolhas moldaram este mundo.,"Deine ersten sieben Tage sind vorbei. Sieh, wie deine Entscheidungen diese Welt geprägt haben.",Tes sept premiers jours sont écoulés. Découvre comment tes choix ont façonné ce monde.,最初の7日間が終わりました。あなたの選択が世界をどう変えたか見てみましょう。,"Pierwsze siedem dni dobiegło końca. Zobacz, jak twoje decyzje ukształtowały ten świat.",첫 7일이 끝났습니다. 당신의 선택이 세상을 어떻게 바꾸었는지 확인해 보세요.,İlk yedi günün sona erdi. Seçimlerinin bu dünyayı nasıl şekillendirdiğini gör.,最初的七天已經結束。看看你的選擇如何改變了這個世界。
+demo.new_life,Start another life,Начать другую жизнь,Почати інше життя,开始另一段人生,Empezar otra vida,Começar outra vida,Ein anderes Leben beginnen,Commencer une autre vie,別の人生を始める,Rozpocznij inne życie,다른 삶 시작하기,Başka bir hayata başla,開始另一段人生
+demo.wishlist,Add to wishlist,Добавить в желаемое,Додати до списку бажаного,添加至愿望单,Añadir a la lista de deseados,Adicionar à lista de desejos,Zur Wunschliste hinzufügen,Ajouter à la liste de souhaits,ウィッシュリストに追加,Dodaj do listy życzeń,찜 목록에 추가,İstek listesine ekle,添加至願望清單
+demo.full,View full game,Открыть полную игру,Переглянути повну гру,查看完整版游戏,Ver juego completo,Ver jogo completo,Vollständiges Spiel ansehen,Voir le jeu complet,製品版を見る,Zobacz pełną wersję,정식 게임 보기,Tam oyunu görüntüle,查看完整版游戲
+demo.save_export,Export save,Экспортировать сохранение,Експортувати збереження,导出存档,Exportar partida,Exportar jogo salvo,Spielstand exportieren,Exporter la sauvegarde,セーブデータをエクスポート,Eksportuj zapis,저장 데이터 내보내기,Kaydı dışa aktar,匯出存檔
+demo.import,Import demo save,Импортировать сохранение демо,Імпортувати збереження демо,导入试玩版存档,Importar partida de la demo,Importar jogo salvo da demo,Demo-Spielstand importieren,Importer la sauvegarde de la démo,体験版のデータをインポート,Importuj zapis demo,체험판 저장 데이터 가져오기,Demo kaydını içe aktar,匯入試玩版存檔
+demo.import_ok,Your life continues.,Твоя жизнь продолжается.,Твоє життя триває.,你的人生继续。,Tu vida continúa.,Sua vida continua.,Dein Leben geht weiter.,Ta vie continue.,あなたの人生は続きます。,Twoje życie trwa dalej.,당신의 인생은 계속됩니다.,Hayatın devam ediyor.,你的人生繼續。
+demo.import_fail,Could not import this save. Your original file is unchanged.,Не удалось импортировать сохранение. Исходный файл не изменён.,Не вдалося імпортувати збереження. Початковий файл не змінено.,无法导入此存档。原始文件未被修改。,No se pudo importar la partida. El archivo original no ha cambiado.,Não foi possível importar o jogo salvo. O arquivo original não foi alterado.,Spielstand konnte nicht importiert werden. Die Originaldatei ist unverändert.,Impossible d’importer cette sauvegarde. Le fichier original reste inchangé.,データをインポートできませんでした。元のファイルは変更されていません。,Nie udało się zaimportować zapisu. Oryginalny plik pozostał bez zmian.,저장 데이터를 가져오지 못했습니다. 원본 파일은 변경되지 않았습니다.,Kayıt içe aktarılamadı. Orijinal dosya değişmedi.,無法匯入此存檔。原始檔案未被修改。
+tutorial.welcome,This is your new home. What happens next is up to you.,Это твой новый дом. Что будет дальше — решать тебе.,Це твій новий дім. Що буде далі — вирішувати тобі.,这是你的新家。接下来会发生什么，由你决定。,Este es tu nuevo hogar. Lo que pase después depende de ti.,Este é o seu novo lar. O que acontece depois depende de você.,"Das ist dein neues Zuhause. Wie es weitergeht, liegt an dir.",Voici ton nouveau chez-toi. À toi de décider de la suite.,ここがあなたの新しい家です。これから先はあなた次第です。,"To twój nowy dom. Co stanie się dalej, zależy od ciebie.",이곳은 당신의 새 집입니다. 앞으로 어떻게 살아갈지는 당신에게 달려 있습니다.,Burası yeni evin. Bundan sonra ne olacağı sana bağlı.,這是你的新家。接下來會發生甚麼，由你決定。
+tutorial.select,Select an object to see available actions.,"Выбери предмет, чтобы увидеть доступные действия.","Вибери предмет, щоб побачити доступні дії.",选择物品以查看可用操作。,Selecciona un objeto para ver las acciones disponibles.,Selecione um objeto para ver as ações disponíveis.,"Wähle einen Gegenstand, um verfügbare Aktionen zu sehen.",Sélectionne un objet pour voir les actions disponibles.,オブジェクトを選ぶと可能な行動が表示されます。,"Wybierz przedmiot, aby zobaczyć dostępne czynności.",물건을 선택하면 가능한 행동을 볼 수 있습니다.,Kullanılabilir eylemleri görmek için bir nesne seç.,選擇物品以查看可用操作。
+tutorial.needs,Keep an eye on your needs. You can pause at any time.,Следи за потребностями. В любой момент можно поставить игру на паузу.,Стеж за потребами. Можна будь-коли поставити гру на паузу.,留意你的需求。你可以随时暂停。,Vigila tus necesidades. Puedes pausar en cualquier momento.,Fique de olho nas necessidades. Você pode pausar a qualquer momento.,Behalte deine Bedürfnisse im Auge. Du kannst jederzeit pausieren.,Surveille tes besoins. Tu peux mettre le jeu en pause à tout moment.,欲求に注意しましょう。いつでも一時停止できます。,Pilnuj swoich potrzeb. Możesz w każdej chwili wstrzymać grę.,욕구를 잘 살펴보세요. 언제든지 일시 정지할 수 있습니다.,İhtiyaçlarını takip et. İstediğin zaman oyunu duraklatabilirsin.,留意你的需求。你可以隨時暫停。
+tutorial.jobs,Check your phone for current job openings.,Проверь вакансии в телефоне.,Перевір актуальні вакансії в телефоні.,在手机上查看当前招聘信息。,Consulta las vacantes actuales en tu teléfono.,Confira as vagas atuais no celular.,Schau auf deinem Telefon nach offenen Stellen.,Consulte les offres d’emploi sur ton téléphone.,スマートフォンで募集中の仕事を確認しましょう。,Sprawdź aktualne oferty pracy w telefonie.,휴대폰에서 현재 채용 공고를 확인하세요.,Güncel iş ilanları için telefonuna bak.,在手機上查看當前招聘資訊。
+tutorial.people,People around you have their own lives and plans.,У окружающих есть собственная жизнь и планы.,У людей навколо є власне життя й плани.,周围的人都有自己的生活和计划。,Las personas que te rodean tienen sus propias vidas y planes.,As pessoas ao seu redor têm suas próprias vidas e planos.,Die Menschen um dich herum haben ihr eigenes Leben und eigene Pläne.,Les gens autour de toi ont leur propre vie et leurs projets.,周りの人々にも、それぞれの生活や予定があります。,Ludzie wokół ciebie mają własne życie i plany.,주변 사람들도 자신만의 삶과 계획이 있습니다.,Çevrendeki insanların kendi hayatları ve planları var.,周圍的人都有自己的生活和計劃。
+tutorial.news,The Life Feed shows changes that really happened in your world.,Лента жизни показывает реальные изменения твоего мира.,"Стрічка життя показує зміни, що справді відбулися у твоєму світі.",生活动态展示你的世界中实际发生的变化。,Las Noticias de vida muestran cambios que realmente ocurrieron en tu mundo.,O Feed da vida mostra mudanças que realmente aconteceram no seu mundo.,"Der Lebensfeed zeigt Veränderungen, die in deiner Welt wirklich passiert sind.",Le Fil de vie montre les changements qui ont réellement eu lieu dans ton monde.,ライフフィードには、世界で実際に起きた変化が表示されます。,"Aktualności życia pokazują zmiany, które naprawdę zaszły w twoim świecie.",생활 소식에는 세계에서 실제로 일어난 변화가 표시됩니다.,"Hayat akışı, dünyanda gerçekten gerçekleşen değişiklikleri gösterir.",生活動態展示你的世界中實際發生的變化。
+tutorial.journal,Your journal records important events and known connections.,В хронике записываются важные события и известные связи.,У хроніці записуються важливі події та відомі зв’язки.,人生日志记录重要事件及其已知联系。,Tu diario registra los eventos importantes y sus conexiones conocidas.,Seu diário registra eventos importantes e conexões conhecidas.,Dein Tagebuch hält wichtige Ereignisse und bekannte Zusammenhänge fest.,Ton journal consigne les événements importants et leurs liens connus.,人生の記録には重要な出来事と判明している関連性が残ります。,Dziennik zapisuje ważne wydarzenia i znane powiązania.,일지에는 중요한 사건과 알려진 연관성이 기록됩니다.,Günlüğün önemli olayları ve bilinen bağlantıları kaydeder.,人生日誌記錄重要事件及其已知聯絡。
+tutorial.done,You're ready to live your own story.,Теперь ты готов прожить собственную историю.,Тепер можна прожити власну історію.,现在，去书写属于你自己的故事吧。,Ya puedes vivir tu propia historia.,Agora você pode viver sua própria história.,Jetzt bist du bereit für deine eigene Geschichte.,Tu peux maintenant vivre ta propre histoire.,さあ、あなただけの物語を始めましょう。,Teraz możesz przeżyć własną historię.,이제 자신만의 이야기를 살아갈 준비가 되었습니다.,Artık kendi hikâyeni yaşamaya hazırsın.,現在，去書寫屬於你自己的故事吧。
+settings.language,Language,Язык,Мова,语言,Idioma,Idioma,Sprache,Langue,言語,Język,언어,Dil,語言
+settings.music,Music volume,Громкость музыки,Гучність музики,音乐音量,Volumen de música,Volume da música,Musiklautstärke,Volume de la musique,音楽の音量,Głośność muzyki,음악 볼륨,Müzik ses düzeyi,音樂音量
+settings.sfx,Sound effects,Звуковые эффекты,Звукові ефекти,音效,Efectos de sonido,Efeitos sonoros,Soundeffekte,Effets sonores,効果音,Efekty dźwiękowe,효과음,Ses efektleri,音效
+settings.ambience,Ambient sounds,Окружение,Звуки оточення,环境音,Sonidos ambientales,Sons ambientes,Umgebungsgeräusche,Sons ambiants,環境音,Dźwięki otoczenia,환경음,Ortam sesleri,環境音
+settings.ui_scale,UI scale,Масштаб интерфейса,Масштаб інтерфейсу,界面缩放,Escala de interfaz,Escala da interface,UI-Skalierung,Échelle de l’interface,UIスケール,Skala interfejsu,UI 크기,Arayüz ölçeği,介面縮放
+settings.graphics,Graphics,Графика,Графіка,画面,Gráficos,Gráficos,Grafik,Graphismes,グラフィック,Grafika,그래픽,Grafik,畫面
+settings.fullscreen,Fullscreen,Полноэкранный режим,Повноекранний режим,全屏,Pantalla completa,Tela cheia,Vollbild,Plein écran,フルスクリーン,Pełny ekran,전체 화면,Tam ekran,全螢幕
+settings.autonomy,Character autonomy,Автономность персонажа,Автономність персонажа,角色自主行动,Autonomía del personaje,Autonomia do personagem,Charakterautonomie,Autonomie du personnage,キャラクターの自律行動,Autonomia postaci,캐릭터 자율 행동,Karakter özerkliği,角色自主行動
+settings.subtitles,Subtitles,Субтитры,Субтитри,字幕,Subtítulos,Legendas,Untertitel,Sous-titres,字幕,Napisy,자막,Altyazılar,字幕
+menu.resume,Resume,Продолжить игру,Продовжити гру,继续游戏,Reanudar,Retomar,Weiterspielen,Reprendre,ゲームに戻る,Wznów grę,게임 재개,Oyuna devam et,繼續游戲
+menu.save,Save game,Сохранить игру,Зберегти гру,保存游戏,Guardar partida,Salvar jogo,Spiel speichern,Sauvegarder,セーブ,Zapisz grę,게임 저장,Oyunu kaydet,儲存游戲
+menu.main_menu,Main menu,Главное меню,Головне меню,主菜单,Menú principal,Menu principal,Hauptmenü,Menu principal,メインメニュー,Menu główne,메인 메뉴,Ana menü,主菜單
+menu.quit_confirm,Quit the game?,Выйти из игры?,Вийти з гри?,退出游戏？,¿Salir del juego?,Sair do jogo?,Spiel beenden?,Quitter le jeu ?,ゲームを終了しますか？,Zakończyć grę?,게임을 종료할까요?,Oyundan çıkılsın mı?,退出遊戲？
+menu.unsaved,Unsaved progress will be lost.,Несохранённый прогресс будет потерян.,Незбережений прогрес буде втрачено.,未保存的进度将丢失。,Se perderá el progreso no guardado.,O progresso não salvo será perdido.,Nicht gespeicherter Fortschritt geht verloren.,La progression non sauvegardée sera perdue.,保存していない進行状況は失われます。,Niezapisany postęp zostanie utracony.,저장하지 않은 진행 상황은 사라집니다.,Kaydedilmemiş ilerleme kaybolacak.,未儲存的進度將丟失。
+save.slot,Save slot,Ячейка сохранения,Комірка збереження,存档栏位,Ranura de guardado,Espaço de salvamento,Speicherplatz,Emplacement de sauvegarde,セーブスロット,Miejsce zapisu,저장 슬롯,Kayıt yuvası,存檔欄位
+save.empty,Empty slot,Пустая ячейка,Порожня комірка,空栏位,Ranura vacía,Espaço vazio,Leerer Speicherplatz,Emplacement vide,空きスロット,Puste miejsce,빈 슬롯,Boş yuva,空欄位
+save.autosave,Autosave,Автосохранение,Автозбереження,自动存档,Guardado automático,Salvamento automático,Automatische Speicherung,Sauvegarde automatique,オートセーブ,Autozapis,자동 저장,Otomatik kayıt,自動存檔
+save.saved,Game saved.,Игра сохранена.,Гру збережено.,游戏已保存。,Partida guardada.,Jogo salvo.,Spiel gespeichert.,Partie sauvegardée.,セーブしました。,Zapisano grę.,게임이 저장되었습니다.,Oyun kaydedildi.,游戲已儲存。
+save.overwrite,Overwrite this save?,Перезаписать сохранение?,Перезаписати збереження?,覆盖此存档？,¿Sobrescribir esta partida?,Sobrescrever este jogo salvo?,Diesen Spielstand überschreiben?,Écraser cette sauvegarde ?,このデータを上書きしますか？,Nadpisać ten zapis?,이 저장 데이터를 덮어쓸까요?,Bu kaydın üzerine yazılsın mı?,覆蓋此存檔？
+save.delete,Delete this save?,Удалить сохранение?,Видалити збереження?,删除此存档？,¿Eliminar esta partida?,Excluir este jogo salvo?,Diesen Spielstand löschen?,Supprimer cette sauvegarde ?,このデータを削除しますか？,Usunąć ten zapis?,이 저장 데이터를 삭제할까요?,Bu kayıt silinsin mi?,刪除此存檔？
+save.deleting_warning,This cannot be undone.,Это действие нельзя отменить.,Цю дію не можна скасувати.,此操作无法撤销。,Esta acción no se puede deshacer.,Essa ação não pode ser desfeita.,Dies kann nicht rückgängig gemacht werden.,Cette action est irréversible.,この操作は取り消せません。,Tej operacji nie można cofnąć.,이 작업은 되돌릴 수 없습니다.,Bu işlem geri alınamaz.,此操作無法撤銷。
+save.last_played,Last played,Последняя игра,Останній сеанс гри,上次游玩,Última partida,Última sessão,Zuletzt gespielt,Dernière partie,最終プレイ,Ostatnia rozgrywka,마지막 플레이,Son oynama,上次游玩
+save.version,Save version: {version},Версия сохранения: {version},Версія збереження: {version},存档版本：{version},Versión del guardado: {version},Versão do arquivo: {version},Spielstandversion: {version},Version de sauvegarde : {version},セーブバージョン：{version},Wersja zapisu: {version},저장 버전: {version},Kayıt sürümü: {version},存檔版本：{version}
+save.no_saves,No saved games.,Нет сохранённых игр.,Немає збережених ігор.,没有存档。,No hay partidas guardadas.,Não há jogos salvos.,Keine Spielstände vorhanden.,Aucune partie sauvegardée.,セーブデータがありません。,Brak zapisanych gier.,저장된 게임이 없습니다.,Kayıtlı oyun yok.,沒有存檔。
+common.yes,Yes,Да,Так,是,Sí,Sim,Ja,Oui,はい,Tak,예,Evet,是
+common.no,No,Нет,Ні,否,No,Não,Nein,Non,いいえ,Nie,아니요,Hayır,否
+common.next,Next,Далее,Далі,下一步,Siguiente,Avançar,Weiter,Suivant,次へ,Dalej,다음,İleri,下一步
+common.previous,Previous,Назад,Назад,上一步,Anterior,Anterior,Zurück,Précédent,前へ,Wstecz,이전,Önceki,上一步
+common.reset,Reset,Сбросить,Скинути,重置,Restablecer,Redefinir,Zurücksetzen,Réinitialiser,リセット,Resetuj,초기화,Sıfırla,重設
+common.retry,Retry,Повторить попытку,Спробувати знову,重试,Reintentar,Tentar novamente,Erneut versuchen,Réessayer,再試行,Ponów próbę,다시 시도,Tekrar dene,重試
+common.details,Details,Подробнее,Докладніше,详情,Detalles,Detalhes,Details,Détails,詳細,Szczegóły,상세 정보,Ayrıntılar,詳情
+common.all,All,Все,Усі,全部,Todo,Tudo,Alle,Tout,すべて,Wszystko,전체,Tümü,全部
+common.sort,Sort,Сортировка,Сортування,排序,Ordenar,Ordenar,Sortieren,Trier,並べ替え,Sortuj,정렬,Sırala,排序
+common.price,Price,Цена,Ціна,价格,Precio,Preço,Preis,Prix,価格,Cena,가격,Fiyat,價格
+common.quantity,Quantity,Количество,Кількість,数量,Cantidad,Quantidade,Menge,Quantité,数量,Ilość,수량,Miktar,數量
+common.total,Total: {amount},Итого: {amount},Разом: {amount},合计：{amount},Total: {amount},Total: {amount},Gesamt: {amount},Total : {amount},合計：{amount},Razem: {amount},합계: {amount},Toplam: {amount},合計：{amount}
+common.duration,Duration,Длительность,Тривалість,时长,Duración,Duração,Dauer,Durée,所要時間,Czas trwania,소요 시간,Süre,時長
+common.on,On,Вкл.,Увімк.,开启,Activado,Ativado,An,Activé,オン,Wł.,켜기,Açık,開啓
+common.off,Off,Выкл.,Вимк.,关闭,Desactivado,Desativado,Aus,Désactivé,オフ,Wył.,끄기,Kapalı,關閉
+common.pending,Pending,Ожидание,Очікування,待处理,Pendiente,Pendente,Ausstehend,En attente,保留中,Oczekuje,대기 중,Beklemede,待處理
+common.completed,Completed,Завершено,Завершено,已完成,Completado,Concluído,Abgeschlossen,Terminé,完了,Ukończono,완료,Tamamlandı,已完成
+common.failed,Failed,Не удалось,Не вдалося,失败,Fallido,Falhou,Fehlgeschlagen,Échec,失敗,Niepowodzenie,실패,Başarısız,失敗
+common.no_results,No results found.,Ничего не найдено.,Нічого не знайдено.,未找到结果。,No se encontraron resultados.,Nenhum resultado encontrado.,Keine Ergebnisse gefunden.,Aucun résultat trouvé.,結果がありません。,Nie znaleziono wyników.,검색 결과가 없습니다.,Sonuç bulunamadı.,未找到結果。
+settings.master,Master volume,Общая громкость,Загальна гучність,主音量,Volumen general,Volume geral,Gesamtlautstärke,Volume général,マスター音量,Głośność ogólna,전체 음량,Ana ses düzeyi,主音量
+settings.resolution,Resolution,Разрешение,Роздільна здатність,分辨率,Resolución,Resolução,Auflösung,Résolution,解像度,Rozdzielczość,해상도,Çözünürlük,分辨率
+settings.windowed,Windowed,Оконный режим,Віконний режим,窗口模式,Modo ventana,Modo janela,Fenstermodus,Mode fenêtré,ウィンドウモード,Tryb okienkowy,창 모드,Pencere modu,視窗模式
+settings.borderless,Borderless window,Окно без рамки,Вікно без рамки,无边框窗口,Ventana sin bordes,Janela sem bordas,Randloses Fenster,Fenêtre sans bordure,ボーダーレスウィンドウ,Okno bez ramek,테두리 없는 창,Kenarlıksız pencere,無邊框視窗
+settings.vsync,Vertical sync,Вертикальная синхронизация,Вертикальна синхронізація,垂直同步,Sincronización vertical,Sincronização vertical,Vertikale Synchronisation,Synchronisation verticale,垂直同期,Synchronizacja pionowa,수직 동기화,Dikey eşitleme,垂直同步
+settings.fps_limit,Frame rate limit,Ограничение FPS,Обмеження FPS,帧率上限,Límite de FPS,Limite de FPS,Bildratenlimit,Limite d’IPS,フレームレート上限,Limit FPS,프레임 제한,Kare hızı sınırı,影格率上限
+settings.quality,Graphics quality,Качество графики,Якість графіки,画质,Calidad gráfica,Qualidade gráfica,Grafikqualität,Qualité graphique,画質,Jakość grafiki,그래픽 품질,Grafik kalitesi,畫質
+settings.low,Low,Низкое,Низька,低,Baja,Baixa,Niedrig,Faible,低,Niska,낮음,Düşük,低
+settings.medium,Medium,Среднее,Середня,中,Media,Média,Mittel,Moyenne,中,Średnia,중간,Orta,中
+settings.high,High,Высокое,Висока,高,Alta,Alta,Hoch,Élevée,高,Wysoka,높음,Yüksek,高
+settings.controls,Controls,Управление,Керування,操作,Controles,Controles,Steuerung,Commandes,操作設定,Sterowanie,조작,Kontroller,操作
+settings.camera_sensitivity,Camera sensitivity,Чувствительность камеры,Чутливість камери,镜头灵敏度,Sensibilidad de cámara,Sensibilidade da câmera,Kameraempfindlichkeit,Sensibilité de la caméra,カメラ感度,Czułość kamery,카메라 감도,Kamera hassasiyeti,鏡頭靈敏度
+settings.restore_defaults,Restore defaults,Восстановить настройки по умолчанию,Відновити типові налаштування,恢复默认设置,Restaurar valores predeterminados,Restaurar padrões,Standardeinstellungen wiederherstellen,Rétablir les paramètres par défaut,初期設定に戻す,Przywróć ustawienia domyślne,기본값 복원,Varsayılanları geri yükle,恢復預設設定
+settings.keep_changes,Keep these changes?,Сохранить эти изменения?,Зберегти ці зміни?,保留这些更改？,¿Conservar estos cambios?,Manter essas alterações?,Diese Änderungen beibehalten?,Conserver ces modifications ?,変更を維持しますか？,Zachować zmiany?,변경 사항을 유지할까요?,Bu değişiklikler korunsun mu?,保留這些更改？
+settings.revert,Revert changes,Отменить изменения,Скасувати зміни,还原更改,Revertir cambios,Reverter alterações,Änderungen rückgängig machen,Annuler les modifications,変更を元に戻す,Cofnij zmiany,변경 사항 되돌리기,Değişiklikleri geri al,還原更改
+settings.text_size,Text size,Размер текста,Розмір тексту,文字大小,Tamaño del texto,Tamanho do texto,Textgröße,Taille du texte,文字サイズ,Rozmiar tekstu,텍스트 크기,Metin boyutu,文字大小
+settings.accessibility,Accessibility,Специальные возможности,Доступність,辅助功能,Accesibilidad,Acessibilidade,Barrierefreiheit,Accessibilité,アクセシビリティ,Dostępność,접근성,Erişilebilirlik,輔助功能
+world.seed_copy,Copy world seed,Копировать код мира,Копіювати код світу,复制世界种子,Copiar semilla del mundo,Copiar semente do mundo,Welt-Seed kopieren,Copier la graine du monde,ワールドシードをコピー,Kopiuj ziarno świata,월드 시드 복사,Dünya tohumunu kopyala,複製世界種子
+world.generating,Generating your world…,Генерация мира…,Генерування світу…,正在生成世界…,Generando tu mundo…,Gerando seu mundo…,Deine Welt wird erzeugt…,Création de ton monde…,ワールド生成中…,Generowanie świata…,세계 생성 중…,Dünyan oluşturuluyor…,正在生成世界…
+character.first_name,First name,Имя,Ім’я,名,Nombre,Nome,Vorname,Prénom,名,Imię,이름,Ad,名
+character.last_name,Last name,Фамилия,Прізвище,姓,Apellido,Sobrenome,Nachname,Nom de famille,姓,Nazwisko,성,Soyad,姓
+character.random_name,Random name,Случайное имя,Випадкове ім’я,随机姓名,Nombre aleatorio,Nome aleatório,Zufälliger Name,Nom aléatoire,ランダムな名前,Losowe imię,무작위 이름,Rastgele ad,隨機姓名
+character.outfit,Outfit,Наряд,Вбрання,服装,Conjunto,Traje,Outfit,Tenue,服装,Strój,의상,Kıyafet,服裝
+character.preview,Preview,Предпросмотр,Попередній перегляд,预览,Vista previa,Prévia,Vorschau,Aperçu,プレビュー,Podgląd,미리 보기,Önizleme,預覽
+hud.resume_time,Resume time,Возобновить время,Відновити плин часу,恢复时间流动,Reanudar el tiempo,Retomar o tempo,Zeit fortsetzen,Relancer le temps,時間を進める,Wznów upływ czasu,시간 흐름 재개,Zamanı devam ettir,恢復時間流動
+hud.time,Time: {time},Время: {time},Час: {time},时间：{time},Hora: {time},Hora: {time},Uhrzeit: {time},Heure : {time},時刻：{time},Godzina: {time},시간: {time},Saat: {time},時間：{time}
+hud.current_action,Current action,Текущее действие,Поточна дія,当前行动,Acción actual,Ação atual,Aktuelle Aktion,Action en cours,現在の行動,Bieżąca czynność,현재 행동,Mevcut eylem,當前行動
+hud.queue_empty,No queued actions.,Нет действий в очереди.,Немає дій у черзі.,行动队列为空。,No hay acciones en cola.,Não há ações na fila.,Keine Aktionen in der Warteschlange.,Aucune action en attente.,待機中の行動はありません。,Brak czynności w kolejce.,대기 중인 행동이 없습니다.,Sırada eylem yok.,行動佇列為空。
+hud.clear_queue,Clear action queue,Очистить очередь действий,Очистити чергу дій,清空行动队列,Vaciar cola de acciones,Limpar fila de ações,Aktionswarteschlange leeren,Vider la file d’actions,行動キューをクリア,Wyczyść kolejkę czynności,행동 대기열 비우기,Eylem sırasını temizle,清空行動佇列
+hud.action_progress,Action progress,Прогресс действия,Поступ дії,行动进度,Progreso de acción,Progresso da ação,Aktionsfortschritt,Progression de l’action,行動の進行状況,Postęp czynności,행동 진행도,Eylem ilerlemesi,行動進度
+error.action_unavailable,This action is not available right now.,Это действие сейчас недоступно.,Ця дія зараз недоступна.,此行动目前不可用。,Esta acción no está disponible ahora.,Esta ação não está disponível no momento.,Diese Aktion ist derzeit nicht verfügbar.,Cette action est indisponible pour le moment.,現在この行動はできません。,Ta czynność jest obecnie niedostępna.,현재 이 행동을 할 수 없습니다.,Bu eylem şu anda kullanılamıyor.,此行動目前不可用。
+error.queue_full,The action queue is full.,Очередь действий заполнена.,Черга дій заповнена.,行动队列已满。,La cola de acciones está llena.,A fila de ações está cheia.,Die Aktionswarteschlange ist voll.,La file d’actions est pleine.,行動キューがいっぱいです。,Kolejka czynności jest pełna.,행동 대기열이 가득 찼습니다.,Eylem sırası dolu.,行動佇列已滿。
+error.target_gone,The target is no longer available.,Цель действия больше недоступна.,Ціль дії більше недоступна.,行动目标已不可用。,El objetivo ya no está disponible.,O alvo não está mais disponível.,Das Ziel ist nicht mehr verfügbar.,La cible n’est plus disponible.,対象はもう利用できません。,Cel nie jest już dostępny.,대상을 더 이상 이용할 수 없습니다.,Hedef artık mevcut değil.,行動目標已不可用。
+error.schedule,This conflicts with your schedule.,Это конфликтует с расписанием.,Це суперечить розкладу.,这与你的日程冲突。,Esto coincide con otro compromiso.,Isso conflita com sua agenda.,Das überschneidet sich mit deinem Zeitplan.,Cela entre en conflit avec ton emploi du temps.,予定が重なっています。,To koliduje z twoim harmonogramem.,일정이 겹칩니다.,"Bu, programınla çakışıyor.",這與你的日程衝突。
+error.closed,This place is closed.,Это место закрыто.,Це місце зачинено.,此场所已关闭。,Este lugar está cerrado.,Este local está fechado.,Dieser Ort ist geschlossen.,Ce lieu est fermé.,この施設は閉まっています。,To miejsce jest zamknięte.,이 장소는 문을 닫았습니다.,Burası kapalı.,此場所已關閉。
+error.invalid_name,Enter a valid name.,Введите корректное имя.,Введи коректне ім’я.,请输入有效姓名。,Introduce un nombre válido.,Insira um nome válido.,Gib einen gültigen Namen ein.,Saisis un nom valide.,有効な名前を入力してください。,Wpisz prawidłowe imię.,올바른 이름을 입력하세요.,Geçerli bir ad gir.,請輸入有效姓名。
+error.requirements,Requirements not met.,Требования не выполнены.,Вимоги не виконано.,未满足要求。,No se cumplen los requisitos.,Requisitos não atendidos.,Voraussetzungen nicht erfüllt.,Conditions non remplies.,条件を満たしていません。,Wymagania niespełnione.,요구 조건을 충족하지 못했습니다.,Gereksinimler karşılanmadı.,未滿足要求。
+error.stock,Not enough stock.,Недостаточно товара в наличии.,Недостатньо товару в наявності.,库存不足。,No hay existencias suficientes.,Estoque insuficiente.,Nicht genug auf Lager.,Stock insuffisant.,在庫が足りません。,Za mało towaru w magazynie.,재고가 부족합니다.,Stok yetersiz.,庫存不足。
+error.permission,You do not have permission.,У тебя нет разрешения.,У тебе немає дозволу.,你没有权限。,No tienes permiso.,Você não tem permissão.,Du hast keine Berechtigung.,Tu n’as pas l’autorisation.,権限がありません。,Nie masz uprawnień.,권한이 없습니다.,İznin yok.,你沒有權限。
+error.relationship,The relationship requirements are not met.,Условия отношений не выполнены.,Умови стосунків не виконано.,未满足关系要求。,No se cumplen los requisitos de relación.,Os requisitos de relacionamento não foram atendidos.,Beziehungsvoraussetzungen nicht erfüllt.,Les conditions de relation ne sont pas remplies.,関係性の条件を満たしていません。,Nie spełniono wymagań dotyczących relacji.,관계 조건을 충족하지 못했습니다.,İlişki koşulları karşılanmadı.,未滿足關係要求。
+error.already_applied,You have already applied.,Ты уже подал заявку.,Заявку вже подано.,你已提交申请。,Ya has presentado una solicitud.,Você já se candidatou.,Du hast dich bereits beworben.,Tu as déjà postulé.,すでに応募しています。,Zgłoszenie zostało już wysłane.,이미 지원했습니다.,Zaten başvurdun.,你已送出申請。
+error.no_computer,A usable computer is required.,Требуется доступный компьютер.,Потрібен доступний комп’ютер.,需要可用的电脑。,Se necesita un ordenador disponible.,É necessário um computador disponível.,Ein nutzbarer Computer ist erforderlich.,Un ordinateur utilisable est requis.,使用可能なパソコンが必要です。,Wymagany jest dostępny komputer.,사용 가능한 컴퓨터가 필요합니다.,Kullanılabilir bir bilgisayar gerekiyor.,需要可用的電腦。
+error.inventory_full,No room in the inventory.,В инвентаре нет места.,В інвентарі немає місця.,物品栏空间不足。,No hay espacio en el inventario.,Sem espaço no inventário.,Kein Platz im Inventar.,Pas de place dans l’inventaire.,持ち物に空きがありません。,Brak miejsca w ekwipunku.,인벤토리에 공간이 없습니다.,Envanterde yer yok.,物品欄空間不足。
+career.employer,Employer,Работодатель,Роботодавець,雇主,Empleador,Empregador,Arbeitgeber,Employeur,雇用主,Pracodawca,고용주,İşveren,雇主
+career.position,Position,Должность,Посада,职位,Puesto,Cargo,Stelle,Poste,職種,Stanowisko,직책,Pozisyon,職位
+career.unemployed,Unemployed,Без работы,Без роботи,待业,Sin empleo,Sem emprego,Arbeitslos,Sans emploi,無職,Bez pracy,무직,İşsiz,待業
+career.employed,Employed,Трудоустроен,Працевлаштовано,在职,Con empleo,Com emprego,Beschäftigt,En emploi,就業中,Zatrudnienie,재직 중,Çalışıyor,在職
+career.applications,Applications,Заявки,Заявки,申请记录,Solicitudes,Candidaturas,Bewerbungen,Candidatures,応募履歴,Zgłoszenia,지원 내역,Başvurular,申請記錄
+career.interview,Interview,Собеседование,Співбесіда,面试,Entrevista,Entrevista,Vorstellungsgespräch,Entretien,面接,Rozmowa kwalifikacyjna,면접,İş görüşmesi,面試
+career.accept_offer,Accept job offer,Принять предложение работы,Прийняти пропозицію роботи,接受工作邀请,Aceptar oferta de empleo,Aceitar oferta de emprego,Jobangebot annehmen,Accepter l’offre d’emploi,採用オファーを承諾,Przyjmij ofertę pracy,채용 제안 수락,İş teklifini kabul et,接受工作邀請
+career.decline_offer,Decline job offer,Отклонить предложение работы,Відхилити пропозицію роботи,拒绝工作邀请,Rechazar oferta de empleo,Recusar oferta de emprego,Jobangebot ablehnen,Refuser l’offre d’emploi,採用オファーを辞退,Odrzuć ofertę pracy,채용 제안 거절,İş teklifini reddet,拒絕工作邀請
+career.resign,Resign,Уволиться,Звільнитися,辞职,Renunciar,Pedir demissão,Kündigen,Démissionner,退職する,Zrezygnuj z pracy,퇴사하기,İstifa et,辭職
+career.resign_confirm,Leave your current job?,Уволиться с текущей работы?,Звільнитися з поточної роботи?,辞去当前工作？,¿Dejar tu trabajo actual?,Deixar seu emprego atual?,Deinen aktuellen Job kündigen?,Quitter ton emploi actuel ?,現在の仕事を辞めますか？,Zrezygnować z obecnej pracy?,현재 직장을 그만둘까요?,Mevcut işinden ayrılmak istiyor musun?,辭去當前工作？
+career.remote,Remote work,Удалённая работа,Дистанційна робота,远程工作,Trabajo remoto,Trabalho remoto,Remote-Arbeit,Télétravail,リモート勤務,Praca zdalna,원격 근무,Uzaktan çalışma,遠端工作
+career.on_site,On-site work,Работа на месте,Робота на місці,现场办公,Trabajo presencial,Trabalho presencial,Arbeit vor Ort,Travail sur place,現地勤務,Praca na miejscu,현장 근무,Yerinde çalışma,現場辦公
+career.next_shift,Next shift: {time},Следующая смена: {time},Наступна зміна: {time},下一班次：{time},Próximo turno: {time},Próximo turno: {time},Nächste Schicht: {time},Prochain service : {time},次の勤務：{time},Następna zmiana: {time},다음 근무: {time},Sonraki vardiya: {time},下一班次：{time}
+career.performance,Work performance,Эффективность работы,Ефективність роботи,工作表现,Rendimiento laboral,Desempenho no trabalho,Arbeitsleistung,Performance au travail,仕事の成果,Wyniki pracy,업무 성과,İş performansı,工作表現
+career.promotion,Promotion,Повышение,Підвищення,晋升,Ascenso,Promoção,Beförderung,Promotion,昇進,Awans,승진,Terfi,晉升
+career.work_history,Work history,История работы,Історія роботи,工作经历,Historial laboral,Histórico profissional,Beruflicher Werdegang,Historique professionnel,職歴,Historia zatrudnienia,근무 이력,İş geçmişi,工作經歷
+panel.projects,Projects,Проекты,Проєкти,项目,Proyectos,Projetos,Projekte,Projets,プロジェクト,Projekty,프로젝트,Projeler,專案
+project.orders,Freelance orders,Фриланс-заказы,Фриланс-замовлення,自由职业订单,Encargos independientes,Trabalhos freelance,Freelance-Aufträge,Missions freelance,フリーランス案件,Zlecenia freelancerskie,프리랜서 의뢰,Serbest iş siparişleri,自由職業訂單
+project.publications,Publications,Публикации,Публікації,发布作品,Publicaciones,Publicações,Veröffentlichungen,Publications,公開作品,Publikacje,출시 작품,Yayınlar,發佈作品
+project.start,Start project,Начать проект,Почати проєкт,开始项目,Iniciar proyecto,Iniciar projeto,Projekt starten,Lancer le projet,プロジェクト開始,Rozpocznij projekt,프로젝트 시작,Projeyi başlat,開始專案
+project.continue,Continue project,Продолжить проект,Продовжити проєкт,继续项目,Continuar proyecto,Continuar projeto,Projekt fortsetzen,Poursuivre le projet,プロジェクトを続ける,Kontynuuj projekt,프로젝트 계속하기,Projeye devam et,繼續專案
+project.submit,Submit work,Сдать работу,Здати роботу,提交成果,Entregar trabajo,Entregar trabalho,Arbeit einreichen,Remettre le travail,成果物を提出,Oddaj pracę,작업물 제출,İşi teslim et,送出成果
+project.publish,Publish,Опубликовать,Опублікувати,发布,Publicar,Publicar,Veröffentlichen,Publier,公開する,Opublikuj,게시하기,Yayımla,發佈
+project.deadline,"Deadline: {day}, {time}","Срок сдачи: день {day}, {time}","Термін здачі: день {day}, {time}",截止时间：第{day}天 {time},"Entrega: día {day}, {time}","Prazo: dia {day}, {time}","Frist: Tag {day}, {time}","Échéance : jour {day}, {time}",締切：{day}日目 {time},"Termin: dzień {day}, {time}",마감: {day}일차 {time},"Son teslim: {day}. gün, {time}",截止時間：第{day}天 {time}
+project.progress,Progress: {percent},Прогресс: {percent},Прогрес: {percent},进度：{percent},Progreso: {percent},Progresso: {percent},Fortschritt: {percent},Progression : {percent},進捗：{percent},Postęp: {percent},진행도: {percent},İlerleme: {percent},進度：{percent}
+project.reward,Order payment: {amount},Оплата заказа: {amount},Оплата замовлення: {amount},订单报酬：{amount},Pago del encargo: {amount},Pagamento do trabalho: {amount},Auftragsvergütung: {amount},Rémunération : {amount},案件報酬：{amount},Zapłata za zlecenie: {amount},의뢰 보수: {amount},İş ödemesi: {amount},訂單報酬：{amount}
+project.quality,Quality,Качество,Якість,质量,Calidad,Qualidade,Qualität,Qualité,品質,Jakość,품질,Kalite,品質
+project.cost,Production cost: {amount},Затраты на производство: {amount},Виробничі витрати: {amount},制作成本：{amount},Coste de producción: {amount},Custo de produção: {amount},Produktionskosten: {amount},Coût de production : {amount},制作費：{amount},Koszt produkcji: {amount},제작 비용: {amount},Üretim maliyeti: {amount},製作成本：{amount}
+project.cancel_confirm,Cancel this project?,Отменить этот проект?,Скасувати цей проєкт?,取消此项目？,¿Cancelar este proyecto?,Cancelar este projeto?,Dieses Projekt abbrechen?,Annuler ce projet ?,このプロジェクトを中止しますか？,Anulować ten projekt?,이 프로젝트를 취소할까요?,Bu proje iptal edilsin mi?,取消此專案？
+project.sales,Sales,Продажи,Продажі,销量,Ventas,Vendas,Verkäufe,Ventes,売上,Sprzedaż,판매량,Satışlar,銷量
+finance.balance,Balance,Баланс,Баланс,余额,Saldo,Saldo,Kontostand,Solde,残高,Saldo,잔액,Bakiye,餘額
+finance.transactions,Transactions,Операции,Операції,交易记录,Transacciones,Transações,Transaktionen,Transactions,取引履歴,Transakcje,거래 내역,İşlemler,交易記錄
+finance.utilities,Utilities,Коммунальные услуги,Комунальні послуги,水电等杂费,Servicios básicos,Contas de consumo,Nebenkosten,Charges,光熱費,Opłaty za media,공과금,Faturalar,水電等雜費
+finance.rent,Rent,Аренда,Оренда,租金,Alquiler,Aluguel,Miete,Loyer,家賃,Czynsz,임대료,Kira,租金
+finance.pay_rent,Pay rent,Оплатить аренду,Сплатити оренду,支付租金,Pagar alquiler,Pagar aluguel,Miete zahlen,Payer le loyer,家賃を払う,Zapłać czynsz,임대료 납부,Kirayı öde,支付租金
+finance.overdue,Overdue,Просрочено,Прострочено,已逾期,Vencido,Em atraso,Überfällig,En retard,期限超過,Zaległe,연체,Gecikmiş,已逾期
+finance.net,Net income,Чистый доход,Чистий дохід,净收入,Ingresos netos,Receita líquida,Nettoeinkommen,Revenu net,純収入,Dochód netto,순수입,Net gelir,淨收入
+finance.weekly,This week,За неделю,За тиждень,本周,Esta semana,Esta semana,Diese Woche,Cette semaine,今週,W tym tygodniu,이번 주,Bu hafta,本周
+finance.daily,Today,За сегодня,За сьогодні,今天,Hoy,Hoje,Heute,Aujourd’hui,今日,Dzisiaj,오늘,Bugün,今天
+finance.payment_success,Payment completed.,Оплата выполнена.,Оплату здійснено.,支付成功。,Pago completado.,Pagamento concluído.,Zahlung abgeschlossen.,Paiement effectué.,支払いが完了しました。,Płatność zrealizowana.,결제가 완료되었습니다.,Ödeme tamamlandı.,支付成功。
+finance.purchase_confirm,Buy {item} for {amount}?,Купить «{item}» за {amount}?,Купити «{item}» за {amount}?,以{amount}购买{item}？,¿Comprar {item} por {amount}?,Comprar {item} por {amount}?,{item} für {amount} kaufen?,Acheter {item} pour {amount} ?,{item}を{amount}で購入しますか？,Kupić {item} za {amount}?,{item}을(를) {amount}에 구매할까요?,"{item}, {amount} karşılığında satın alınsın mı?",以{amount}購買{item}？
+finance.sell_confirm,Sell {item} for {amount}?,Продать «{item}» за {amount}?,Продати «{item}» за {amount}?,以{amount}出售{item}？,¿Vender {item} por {amount}?,Vender {item} por {amount}?,{item} für {amount} verkaufen?,Vendre {item} pour {amount} ?,{item}を{amount}で売却しますか？,Sprzedać {item} za {amount}?,{item}을(를) {amount}에 판매할까요?,"{item}, {amount} karşılığında satılsın mı?",以{amount}出售{item}？
+relation.acquaintances,Acquaintances,Знакомые,Знайомі,熟人,Conocidos,Conhecidos,Bekannte,Connaissances,知り合い,Znajomi,지인,Tanıdıklar,熟人
+relation.friends,Friends,Друзья,Друзі,朋友,Amigos,Amigos,Freunde,Amis,友達,Przyjaciele,친구,Arkadaşlar,朋友
+relation.family,Family,Семья,Сім’я,家人,Familia,Família,Familie,Famille,家族,Rodzina,가족,Aile,家人
+relation.partner,Partner,Партнёр,Партнер,伴侣,Pareja,Parceiro(a),Partnerperson,Partenaire,パートナー,Partner,연인,Partner,伴侶
+relation.colleagues,Colleagues,Коллеги,Колеги,同事,Colegas,Colegas,Kollegen,Collègues,同僚,Współpracownicy,동료,İş arkadaşları,同事
+relation.last_contact,Last contact,Последний контакт,Останній контакт,最近联系,Último contacto,Último contato,Letzter Kontakt,Dernier contact,最後の交流,Ostatni kontakt,최근 연락,Son iletişim,最近聯絡
+relation.known_interests,Known interests,Известные интересы,Відомі інтереси,已知兴趣,Intereses conocidos,Interesses conhecidos,Bekannte Interessen,Centres d’intérêt connus,判明している興味,Znane zainteresowania,알려진 관심사,Bilinen ilgi alanları,已知興趣
+relation.invite,Invite,Пригласить,Запросити,邀请,Invitar,Convidar,Einladen,Inviter,招待する,Zaproś,초대하기,Davet et,邀請
+relation.invitation,Invitation,Приглашение,Запрошення,邀请函,Invitación,Convite,Einladung,Invitation,招待,Zaproszenie,초대,Davet,邀請函
+relation.invitation_sent,Invitation sent.,Приглашение отправлено.,Запрошення надіслано.,邀请已发送。,Invitación enviada.,Convite enviado.,Einladung gesendet.,Invitation envoyée.,招待を送りました。,Wysłano zaproszenie.,초대를 보냈습니다.,Davet gönderildi.,邀請已發送。
+relation.gift,Give a gift,Подарить подарок,Подарувати подарунок,赠送礼物,Dar un regalo,Dar um presente,Geschenk machen,Offrir un cadeau,プレゼントを贈る,Podaruj prezent,선물하기,Hediye ver,贈送禮物
+phone.contacts,Contacts,Контакты,Контакти,联系人,Contactos,Contatos,Kontakte,Contacts,連絡先,Kontakty,연락처,Kişiler,聯絡人
+phone.messages,Messages,Сообщения,Повідомлення,消息,Mensajes,Mensagens,Nachrichten,Messages,メッセージ,Wiadomości,메시지,Mesajlar,訊息
+phone.unread,Unread,Непрочитанные,Непрочитані,未读,Sin leer,Não lidas,Ungelesen,Non lus,未読,Nieprzeczytane,읽지 않음,Okunmamış,未讀
+phone.mark_read,Mark as read,Отметить прочитанным,Позначити прочитаним,标为已读,Marcar como leído,Marcar como lida,Als gelesen markieren,Marquer comme lu,既読にする,Oznacz jako przeczytane,읽음으로 표시,Okundu olarak işaretle,標為已讀
+phone.no_messages,No messages yet.,Сообщений пока нет.,Повідомлень поки немає.,暂无消息。,Aún no hay mensajes.,Ainda não há mensagens.,Noch keine Nachrichten.,Aucun message pour le moment.,まだメッセージはありません。,Brak wiadomości.,아직 메시지가 없습니다.,Henüz mesaj yok.,暫無訊息。
+calendar.today,Today,Сегодня,Сьогодні,今天,Hoy,Hoje,Heute,Aujourd’hui,今日,Dzisiaj,오늘,Bugün,今天
+calendar.tomorrow,Tomorrow,Завтра,Завтра,明天,Mañana,Amanhã,Morgen,Demain,明日,Jutro,내일,Yarın,明天
+calendar.event,Scheduled event,Запланированное событие,Запланована подія,预定事件,Evento programado,Evento agendado,Geplanter Termin,Événement prévu,予定されたイベント,Zaplanowane wydarzenie,예정된 일정,Planlanmış etkinlik,預定事件
+calendar.empty,No scheduled events.,Нет запланированных событий.,Немає запланованих подій.,暂无日程安排。,No hay eventos programados.,Não há eventos agendados.,Keine geplanten Termine.,Aucun événement prévu.,予定はありません。,Brak zaplanowanych wydarzeń.,예정된 일정이 없습니다.,Planlanmış etkinlik yok.,暫無日程安排。
+calendar.cancel_event,Cancel appointment,Отменить встречу,Скасувати зустріч,取消预约,Cancelar cita,Cancelar compromisso,Termin absagen,Annuler le rendez-vous,予定をキャンセル,Odwołaj spotkanie,약속 취소,Randevuyu iptal et,取消預約
+inventory.use,Use,Использовать,Використати,使用,Usar,Usar,Benutzen,Utiliser,使う,Użyj,사용,Kullan,使用
+inventory.equip,Equip,Экипировать,Спорядити,装备,Equipar,Equipar,Ausrüsten,Équiper,装備する,Załóż,장착,Kuşan,裝備
+inventory.unequip,Unequip,Снять,Зняти,卸下,Desequipar,Desequipar,Ablegen,Déséquiper,装備を外す,Zdejmij,장착 해제,Çıkar,卸下
+inventory.empty,Inventory is empty.,Инвентарь пуст.,Інвентар порожній.,物品栏为空。,El inventario está vacío.,O inventário está vazio.,Das Inventar ist leer.,L’inventaire est vide.,持ち物がありません。,Ekwipunek jest pusty.,인벤토리가 비어 있습니다.,Envanter boş.,物品欄為空。
+inventory.food,Food,Еда,Їжа,食物,Comida,Comida,Lebensmittel,Nourriture,食べ物,Jedzenie,음식,Yiyecek,食物
+inventory.clothing,Clothing,Одежда,Одяг,服装,Ropa,Roupas,Kleidung,Vêtements,衣類,Odzież,의류,Giyim,服裝
+inventory.furniture,Furniture,Мебель,Меблі,家具,Muebles,Móveis,Möbel,Meubles,家具,Meble,가구,Mobilya,傢具
+inventory.equipment,Equipment,Оборудование,Обладнання,设备,Equipamiento,Equipamentos,Ausrüstung,Équipement,機材,Wyposażenie,장비,Ekipman,設備
+inventory.ingredients,Ingredients,Ингредиенты,Інгредієнти,食材,Ingredientes,Ingredientes,Zutaten,Ingrédients,食材,Składniki,재료,Malzemeler,食材
+recipe.ingredients,Required ingredients,Необходимые ингредиенты,Необхідні інгредієнти,所需食材,Ingredientes necesarios,Ingredientes necessários,Benötigte Zutaten,Ingrédients requis,必要な食材,Wymagane składniki,필요한 재료,Gerekli malzemeler,所需食材
+recipe.cook,Cook,Приготовить,Приготувати,烹饪,Cocinar,Cozinhar,Kochen,Cuisiner,料理する,Ugotuj,요리하기,Pişir,烹飪
+recipe.missing,Some ingredients are missing.,Не хватает ингредиентов.,Бракує інгредієнтів.,缺少部分食材。,Faltan algunos ingredientes.,Faltam alguns ingredientes.,Einige Zutaten fehlen.,Il manque des ingrédients.,一部の食材が足りません。,Brakuje części składników.,일부 재료가 부족합니다.,Bazı malzemeler eksik.,缺少部分食材。
+build.catalog,Furniture catalog,Каталог мебели,Каталог меблів,家具目录,Catálogo de muebles,Catálogo de móveis,Möbelkatalog,Catalogue de meubles,家具カタログ,Katalog mebli,가구 카탈로그,Mobilya kataloğu,傢具目錄
+build.floor,Floor,Пол,Підлога,地板,Suelo,Piso,Boden,Sol,床,Podłoga,바닥,Zemin,地板
+build.wall,Wall,Стена,Стіна,墙壁,Pared,Parede,Wand,Mur,壁,Ściana,벽,Duvar,牆壁
+build.undo,Undo,Отменить изменение,Скасувати зміну,撤销,Deshacer,Desfazer,Rückgängig,Annuler,元に戻す,Cofnij,실행 취소,Geri al,撤銷
+build.exit,Exit build mode,Выйти из режима обустройства,Вийти з режиму облаштування,退出建造模式,Salir del modo de construcción,Sair do modo de construção,Baumodus verlassen,Quitter le mode construction,建築モードを終了,Opuść tryb budowania,건축 모드 종료,İnşa modundan çık,退出建造模式
+build.blocked_path,This would block a required path.,Это перекроет необходимый проход.,Це перекриє необхідний прохід.,这会阻挡必要通道。,Esto bloquearía un paso necesario.,Isso bloquearia uma passagem necessária.,Das würde einen erforderlichen Durchgang blockieren.,Cela bloquerait un passage nécessaire.,必要な通路をふさいでしまいます。,To zablokowałoby wymagane przejście.,필수 통로를 막게 됩니다.,"Bu, gerekli bir geçişi engeller.",這會阻擋必要通道。
+home.current,Current home,Текущее жильё,Поточне житло,当前住所,Vivienda actual,Moradia atual,Aktuelles Zuhause,Logement actuel,現在の住まい,Obecne mieszkanie,현재 주거지,Mevcut konut,當前住所
+home.listings,Available homes,Доступное жильё,Доступне житло,可用住房,Viviendas disponibles,Moradias disponíveis,Verfügbare Wohnungen,Logements disponibles,入居可能な住まい,Dostępne mieszkania,이용 가능한 주택,Mevcut konut seçenekleri,可用住房
+home.move,Move home,Переехать,Переїхати,搬家,Mudarse,Mudar de casa,Umziehen,Déménager,引っ越す,Przeprowadź się,이사하기,Taşın,搬家
+home.move_confirm,Move to this home?,Переехать в это жильё?,Переїхати в це житло?,搬到这个住所？,¿Mudarte a esta vivienda?,Mudar para esta moradia?,In dieses Zuhause umziehen?,Emménager dans ce logement ?,この住まいに引っ越しますか？,Przeprowadzić się do tego mieszkania?,이 집으로 이사할까요?,Bu eve taşınılsın mı?,搬到這個住所？
+household.members,Household members,Члены домохозяйства,Члени домогосподарства,家庭成员,Miembros del hogar,Membros da unidade doméstica,Haushaltsmitglieder,Membres du foyer,世帯のメンバー,Członkowie gospodarstwa domowego,가구 구성원,Hane üyeleri,家庭成員
+household.budget,Household budget,Семейный бюджет,Сімейний бюджет,家庭预算,Presupuesto del hogar,Orçamento doméstico,Haushaltsbudget,Budget du foyer,世帯予算,Budżet domowy,가계 예산,Hane bütçesi,家庭預算
+household.shared_expenses,Shared expenses,Общие расходы,Спільні витрати,共同支出,Gastos compartidos,Despesas compartilhadas,Gemeinsame Ausgaben,Dépenses communes,共同支出,Wspólne wydatki,공동 지출,Ortak giderler,共同支出
+household.invite,Invite to move in,Предложить жить вместе,Запропонувати жити разом,邀请同住,Invitar a vivir juntos,Convidar para morar junto,Zum Zusammenziehen einladen,Proposer d’habiter ensemble,同居を提案する,Zaproś do wspólnego zamieszkania,동거 제안,Birlikte yaşamayı teklif et,邀請同住
+business.create,Start a business,Открыть бизнес,Відкрити бізнес,创办企业,Crear un negocio,Abrir um negócio,Unternehmen gründen,Créer une entreprise,起業する,Załóż firmę,사업 시작,İşletme kur,創辦企業
+business.name,Business name,Название бизнеса,Назва бізнесу,企业名称,Nombre del negocio,Nome do negócio,Unternehmensname,Nom de l’entreprise,事業名,Nazwa firmy,사업체 이름,İşletme adı,企業名稱
+business.startup_cost,Startup cost: {amount},Стартовые расходы: {amount},Початкові витрати: {amount},启动成本：{amount},Coste inicial: {amount},Custo inicial: {amount},Gründungskosten: {amount},Coût de lancement : {amount},開業費用：{amount},Koszt rozpoczęcia: {amount},창업 비용: {amount},Kuruluş maliyeti: {amount},啓動成本：{amount}
+business.revenue,Revenue,Выручка,Виторг,营业收入,Facturación,Faturamento,Umsatz,Chiffre d’affaires,売上高,Przychody,매출,Hasılat,營業收入
+business.profit,Profit,Прибыль,Прибуток,利润,Beneficio,Lucro,Gewinn,Bénéfice,利益,Zysk,이익,Kâr,利潤
+business.loss,Loss,Убыток,Збиток,亏损,Pérdida,Prejuízo,Verlust,Perte,損失,Strata,손실,Zarar,虧損
+business.staff,Staff,Персонал,Персонал,员工,Personal,Equipe,Personal,Personnel,従業員,Personel,직원,Personel,員工
+business.payroll,Payroll,Фонд оплаты труда,Фонд оплати праці,工资支出,Nómina,Folha de pagamento,Lohnkosten,Masse salariale,人件費,Koszty wynagrodzeń,인건비,Personel giderleri,薪資支出
+business.hire,Hire,Нанять,Найняти,雇用,Contratar,Contratar,Einstellen,Embaucher,雇う,Zatrudnij,고용하기,İşe al,雇用
+business.dismiss,Dismiss employee,Уволить сотрудника,Звільнити працівника,解雇员工,Despedir empleado,Demitir funcionário,Mitarbeiter entlassen,Licencier,従業員を解雇,Zwolnij pracownika,직원 해고,Çalışanı işten çıkar,解僱員工
+business.stock,Stock,Запасы,Запаси,库存,Existencias,Estoque,Lagerbestand,Stock,在庫,Zapasy,재고,Stok,庫存
+business.restock,Restock,Пополнить запасы,Поповнити запаси,补货,Reabastecer,Repor estoque,Lager auffüllen,Réapprovisionner,在庫を補充,Uzupełnij zapasy,재고 보충,Stok yenile,補貨
+business.margin,Profit margin,Рентабельность продаж,Рентабельність продажів,利润率,Margen de beneficio,Margem de lucro,Gewinnmarge,Marge bénéficiaire,利益率,Marża zysku,이익률,Kâr marjı,利潤率
+business.close,Close business,Закрыть бизнес,Закрити бізнес,关闭企业,Cerrar negocio,Fechar negócio,Unternehmen schließen,Fermer l’entreprise,事業を閉鎖,Zamknij firmę,사업 종료,İşletmeyi kapat,關閉企業
+business.close_confirm,Permanently close this business?,Окончательно закрыть бизнес?,Остаточно закрити бізнес?,永久关闭此企业？,¿Cerrar este negocio definitivamente?,Fechar este negócio definitivamente?,Dieses Unternehmen dauerhaft schließen?,Fermer définitivement cette entreprise ?,この事業を完全に閉鎖しますか？,Zamknąć tę firmę na stałe?,이 사업을 영구적으로 종료할까요?,Bu işletme kalıcı olarak kapatılsın mı?,永久關閉此企業？
+skill.level,Level {level},Уровень {level},Рівень {level},{level}级,Nivel {level},Nível {level},Stufe {level},Niveau {level},レベル{level},Poziom {level},레벨 {level},Seviye {level},{level}級
+skill.experience,Experience,Опыт,Досвід,经验,Experiencia,Experiência,Erfahrung,Expérience,経験値,Doświadczenie,경험치,Deneyim,經驗
+skill.specializations,Specializations,Специализации,Спеціалізації,专精,Especializaciones,Especializações,Spezialisierungen,Spécialisations,専門分野,Specjalizacje,전문 분야,Uzmanlıklar,專精
+goal.active,Active goals,Активные цели,Активні цілі,当前目标,Metas activas,Metas ativas,Aktive Ziele,Objectifs actifs,現在の目標,Aktywne cele,활성 목표,Etkin hedefler,當前目標
+goal.completed,Completed goals,Достигнутые цели,Досягнуті цілі,已完成目标,Metas alcanzadas,Metas concluídas,Erreichte Ziele,Objectifs atteints,達成した目標,Osiągnięte cele,달성한 목표,Tamamlanan hedefler,已完成目標
+goal.progress,Goal progress: {percent},Прогресс цели: {percent},Прогрес цілі: {percent},目标进度：{percent},Progreso de la meta: {percent},Progresso da meta: {percent},Zielfortschritt: {percent},Progression de l’objectif : {percent},目標の進捗：{percent},Postęp celu: {percent},목표 진행도: {percent},Hedef ilerlemesi: {percent},目標進度：{percent}
+goal.track,Track goal,Отслеживать цель,Відстежувати ціль,追踪目标,Seguir meta,Acompanhar meta,Ziel verfolgen,Suivre l’objectif,目標を追跡,Śledź cel,목표 추적,Hedefi takip et,追蹤目標
+emotion.current,Current emotions,Текущие эмоции,Поточні емоції,当前情绪,Emociones actuales,Emoções atuais,Aktuelle Gefühle,Émotions actuelles,現在の感情,Obecne emocje,현재 감정,Mevcut duygular,當前情緒
+emotion.intensity,Intensity,Интенсивность,Інтенсивність,强度,Intensidad,Intensidade,Intensität,Intensité,強さ,Intensywność,강도,Yoğunluk,強度
+news.no_events,No news yet.,Новостей пока нет.,Новин поки немає.,暂无新闻。,Aún no hay noticias.,Ainda não há notícias.,Noch keine Nachrichten.,Pas encore d’actualités.,まだニュースはありません。,Na razie brak wiadomości.,아직 소식이 없습니다.,Henüz haber yok.,暫無新聞。
+news.expired,No longer active,Больше не актуально,Більше не актуально,已失效,Ya no está vigente,Não está mais ativo,Nicht mehr aktuell,N’est plus d’actualité,現在は無効,Już nieaktualne,더 이상 유효하지 않음,Artık etkin değil,已失效
+journal.timeline,Timeline,Хронология,Хронологія,时间线,Cronología,Linha do tempo,Zeitleiste,Chronologie,年表,Oś czasu,타임라인,Zaman çizelgesi,時間線
+journal.no_known_cause,No known cause.,Причина неизвестна.,Причина невідома.,原因未知。,No se conoce la causa.,A causa é desconhecida.,Keine bekannte Ursache.,Aucune cause connue.,原因は不明です。,Brak znanej przyczyny.,알려진 원인이 없습니다.,Bilinen neden yok.,原因未知。
+service.book,Book service,Заказать услугу,Замовити послугу,预约服务,Contratar servicio,Contratar serviço,Dienstleistung buchen,Réserver un service,サービスを予約,Zamów usługę,서비스 예약,Hizmet rezervasyonu yap,預約服務
+service.provider,Service provider,Поставщик услуги,Постачальник послуги,服务提供者,Proveedor de servicios,Prestador de serviço,Dienstleister,Prestataire,サービス提供者,Usługodawca,서비스 제공자,Hizmet sağlayıcı,服務提供者
+service.cancel,Cancel booking,Отменить заказ услуги,Скасувати замовлення послуги,取消服务预约,Cancelar reserva,Cancelar agendamento,Buchung stornieren,Annuler la réservation,予約を取り消す,Anuluj rezerwację,예약 취소,Rezervasyonu iptal et,取消服務預約
+service.completed,Service completed.,Услуга выполнена.,Послугу виконано.,服务已完成。,Servicio completado.,Serviço concluído.,Dienstleistung abgeschlossen.,Service terminé.,サービスが完了しました。,Usługa wykonana.,서비스가 완료되었습니다.,Hizmet tamamlandı.,服務已完成。
+demo.days_remaining,Demo ends on day {day}.,Демоверсия заканчивается в день {day}.,Демоверсія завершується в день {day}.,试玩版于第{day}天结束。,La demo termina el día {day}.,A demo termina no dia {day}.,Die Demo endet an Tag {day}.,La démo se termine le jour {day}.,体験版は{day}日目に終了します。,Demo kończy się w dniu {day}.,체험판은 {day}일차에 종료됩니다.,Demo {day}. gün sona erer.,試玩版於第{day}天結束。
+demo.export_ok,Save exported.,Сохранение экспортировано.,Збереження експортовано.,存档已导出。,Partida exportada.,Jogo salvo exportado.,Spielstand exportiert.,Sauvegarde exportée.,セーブデータをエクスポートしました。,Wyeksportowano zapis.,저장 데이터를 내보냈습니다.,Kayıt dışa aktarıldı.,存檔已匯出。
+demo.export_fail,Could not export the save.,Не удалось экспортировать сохранение.,Не вдалося експортувати збереження.,无法导出存档。,No se pudo exportar la partida.,Não foi possível exportar o jogo salvo.,Spielstand konnte nicht exportiert werden.,Impossible d’exporter la sauvegarde.,セーブデータをエクスポートできませんでした。,Nie udało się wyeksportować zapisu.,저장 데이터를 내보내지 못했습니다.,Kayıt dışa aktarılamadı.,無法匯出存檔。

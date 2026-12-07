@@ -6,8 +6,6 @@ namespace LifeSim.Domain.Content
 	{
 		public ActionDefinition(
 			string id,
-			string nameEn,
-			string nameRu,
 			int minutes,
 			string effectHint,
 			string requirementHint,
@@ -18,14 +16,10 @@ namespace LifeSim.Domain.Content
 			EditionAvailability edition)
 		{
 			DefinitionValidation.RequireId(id, nameof(id));
-			DefinitionValidation.RequireText(nameEn, nameof(nameEn));
-			DefinitionValidation.RequireText(nameRu, nameof(nameRu));
 			DefinitionValidation.RequireNonNegative(minutes, nameof(minutes));
 			DefinitionValidation.RequireEdition(edition, nameof(edition));
 
 			Id = id;
-			NameEn = nameEn;
-			NameRu = nameRu;
 			Minutes = minutes;
 			EffectHint = effectHint ?? string.Empty;
 			RequirementHint = requirementHint ?? string.Empty;
@@ -38,9 +32,7 @@ namespace LifeSim.Domain.Content
 
 		public string Id { get; }
 
-		public string NameEn { get; }
-
-		public string NameRu { get; }
+		public string NameKey => ContentTextKeys.Name("action", Id);
 
 		public int Minutes { get; }
 

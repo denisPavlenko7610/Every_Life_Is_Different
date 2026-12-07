@@ -24,8 +24,6 @@ namespace LifeSim.Domain.Content
 	{
 		public RecipeDefinition(
 			string id,
-			string nameEn,
-			string nameRu,
 			IEnumerable<RecipeIngredient> ingredients,
 			IEnumerable<RecipeIngredient> outputs,
 			int minimumSkillLevel,
@@ -34,15 +32,11 @@ namespace LifeSim.Domain.Content
 			EditionAvailability edition)
 		{
 			DefinitionValidation.RequireId(id, nameof(id));
-			DefinitionValidation.RequireText(nameEn, nameof(nameEn));
-			DefinitionValidation.RequireText(nameRu, nameof(nameRu));
 			DefinitionValidation.RequireNonNegative(minimumSkillLevel, nameof(minimumSkillLevel));
 			DefinitionValidation.RequireNonNegative(minutes, nameof(minutes));
 			DefinitionValidation.RequireEdition(edition, nameof(edition));
 
 			Id = id;
-			NameEn = nameEn;
-			NameRu = nameRu;
 			Ingredients = new ReadOnlyCollection<RecipeIngredient>(DefinitionValidation.CopyValues(ingredients, nameof(ingredients)));
 			Outputs = new ReadOnlyCollection<RecipeIngredient>(DefinitionValidation.CopyValues(outputs, nameof(outputs)));
 
@@ -59,9 +53,7 @@ namespace LifeSim.Domain.Content
 
 		public string Id { get; }
 
-		public string NameEn { get; }
-
-		public string NameRu { get; }
+		public string NameKey => ContentTextKeys.Name("recipe", Id);
 
 		public IReadOnlyList<RecipeIngredient> Ingredients { get; }
 

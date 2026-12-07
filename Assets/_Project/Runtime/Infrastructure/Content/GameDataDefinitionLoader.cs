@@ -60,8 +60,6 @@ namespace LifeSim.Infrastructure.Content
 		{
 			return new ItemDefinition(
 				row.Id,
-				Required(row, "name_en"),
-				Required(row, "name_ru"),
 				Required(row, "category"),
 				ParsePriceMinorUnits(row, "price"),
 				ParseInt(row, "quality"),
@@ -80,8 +78,6 @@ namespace LifeSim.Infrastructure.Content
 
 			return new FoodDefinition(
 				row.Id,
-				Required(row, "name_en"),
-				Required(row, "name_ru"),
 				Required(row, "kind"),
 				ParsePriceMinorUnits(row, "price"),
 				ParseDecimal(row, "hunger"),
@@ -93,8 +89,6 @@ namespace LifeSim.Infrastructure.Content
 		{
 			return new RecipeDefinition(
 				row.Id,
-				Required(row, "name_en"),
-				Required(row, "name_ru"),
 				ParseIngredients(Required(row, "ingredients")),
 				ParseIngredients(Required(row, "output")),
 				ParseInt(row, "skill_min"),
@@ -107,8 +101,6 @@ namespace LifeSim.Infrastructure.Content
 		{
 			return new ActionDefinition(
 				row.Id,
-				Required(row, "name_en"),
-				Required(row, "name_ru"),
 				ParseInt(row, "minutes"),
 				Optional(row, "effects"),
 				Optional(row, "requirements"),
