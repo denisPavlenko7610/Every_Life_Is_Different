@@ -8,7 +8,8 @@ namespace LifeSim.Editor.Content
 		private const string BindingsCatalog = "AssetBindings";
 		private const string KeyColumn = "logical_id";
 
-		private static readonly string[] BoundCatalogs = { "Items", "Food" };
+		private static readonly string[] BoundCatalogs = { "Items", "Food", "Clothing" };
+		private static readonly string[] RequiredBoundCatalogs = { "Items", "Food" };
 		private static readonly Regex GuidPattern = new Regex("^[0-9a-f]{32}$");
 
 		public static void Run(GameDataSet set, CatalogIndex index, GameDataValidationOptions options, ValidationReport report)
@@ -24,11 +25,15 @@ namespace LifeSim.Editor.Content
 
 			foreach (CsvRow row in bindings.Rows)
 			{
-				bound.Add(row.Get(KeyColumn));
-				CheckRow(bindings, row, index, options, report);
+				string owner = CheckRow(bindings, row, index, options, report);
+
+				if (owner != null)
+				{
+					bound.Add(BindingKey(owner, row.Get(KeyColumn)));
+				}
 			}
 
-			foreach (string catalog in BoundCatalogs)
+			foreach (string catalog in RequiredBoundCatalogs)
 			{
 				ReportUnbound(set.Get(catalog), catalog, bound, report);
 			}
@@ -45,21 +50,21 @@ namespace LifeSim.Editor.Content
 			{
 				string id = row.Get("id");
 
-				if (id.Length > 0 && !bound.Contains(id))
+				if (id.Length > 0 && !bound.Contains(BindingKey(catalog, id)))
 				{
 					report.Add(ValidationSeverity.Error, "GD040", table.Name, row.Line, "id", "'" + id + "' has no row in " + BindingsCatalog + GameDataSet.CsvExtension, "Add one binding row with status UNVERIFIED");
 				}
 			}
 		}
 
-		private static void CheckRow(CsvTable table, CsvRow row, CatalogIndex index, GameDataValidationOptions options, ValidationReport report)
+		private static string CheckRow(CsvTable table, CsvRow row, CatalogIndex index, GameDataValidationOptions options, ValidationReport report)
 		{
 			string id = row.Get(KeyColumn);
-			string owner = FindOwner(index, id);
+			string owner = FindOwner(index, id, row.Get("definition_catalog"));
 
 			if (id.Length > 0 && owner == null)
 			{
-				report.Add(ValidationSeverity.Error, "GD041", table.Name, row.Line, KeyColumn, "'" + id + "' is neither an item nor a food", "Remove the row or add the definition");
+				report.Add(ValidationSeverity.Error, "GD041", table.Name, row.Line, KeyColumn, "'" + id + "' is neither an item, food nor clothing", "Remove the row or add the definition");
 			}
 			else if (owner != null)
 			{
@@ -67,10 +72,20 @@ namespace LifeSim.Editor.Content
 			}
 
 			CheckStatus(table, row, options, report);
+
+			return owner;
 		}
 
-		private static string FindOwner(CatalogIndex index, string id)
+		private static string FindOwner(CatalogIndex index, string id, string declared)
 		{
+			foreach (string catalog in BoundCatalogs)
+			{
+				if (declared == catalog + GameDataSet.CsvExtension && index.Contains(catalog, id))
+				{
+					return catalog;
+				}
+			}
+
 			foreach (string catalog in BoundCatalogs)
 			{
 				if (index.Contains(catalog, id))
@@ -80,6 +95,11 @@ namespace LifeSim.Editor.Content
 			}
 
 			return null;
+		}
+
+		private static string BindingKey(string catalog, string id)
+		{
+			return catalog + "|" + id;
 		}
 
 		private static void CheckOwner(CsvTable table, CsvRow row, CatalogIndex index, string id, string owner, ValidationReport report)

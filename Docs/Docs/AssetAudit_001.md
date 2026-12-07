@@ -146,3 +146,25 @@
 ### Не удалено, нужно прослушивание
 
 Остальная музыка Abstraction (около 270 треков, около 800 МБ): оставить 4–6 подходящих после прослушивания.
+
+### Четвёртый проход (по запросу владельца, 07.12.2026): демо-материалы, руководства и превью паков
+
+Критерий: файлы, которые не нужны игре и не участвуют в её сценах, материалах и коде, — демонстрационные сцены и их содержимое, руководства, превью, служебные ссылки. Лицензии сохранены. Файлы, где вместе с инструкцией есть текст лицензии (`Sonniss Readme.txt`), и PDF-руководство Human Basic Motions оставлены: в PDF есть раздел об условиях использования, а локального файла лицензии у пака нет, поэтому удалять его нельзя.
+
+Перед удалением проверены GUID: 217 GUID первого набора и ещё 91 GUID демо-кластера Particle Pack — 0 ссылок из `Assets` и `ProjectSettings` (у кластера — 0 ссылок и за пределами папки пака). После удаления контрольный скан `AssetDatabase.GUIDToAssetPath` по 506 текстовым ассетам: 23 «висячих» GUID, все они были до этой очистки (шаблонные настройки URP и материалы JMO/Particle Pack, у которых в бесплатной версии нет части текстур и шейдеров); ни один не связан с удалённым. Новых ошибок импорта в консоли нет.
+
+| Что удалено | Результат |
+|---|---|
+| Превью паков: `Preview_1…3.jpg` (Downtown), `Preview_1…4.jpg` (Stylized Nature), `Preview.jpg` и `Sushi_Atlas_Help.png` (Sushi), `Preview.png` (Food), `Preview.jpg` (House Interior), `Preview.png` (Kenney Particle Pack) | `Sushi_Atlas.png` не тронут, он используется `M_Sushi_Atlas` |
+| `Downtown City MegaKit[Standard]/Textures/Unreal-Normals/` | Нормали для Unreal; Unity-варианты `T_*_Normal.png` в `Textures/` остались |
+| `Human Animations/Unity Demo Scenes/` (демо-сцена, материалы, текстуры, демо-скрипт, шейдер) и `Scripts/UpperBodyAnimations-SpineProxy.url` | FBX и клипы Human Basic Motions не тронуты, PDF-руководство сохранено |
+| UAL и UAL2: `README.txt`, `Female Mannequin/README.txt`, `Unity_Setup.png`, `Unreal_Setup.png`, `Godot_Setup.png`, `Unreal-Godot/` (два `.glb`-дубля) | `License.txt`, FBX и клипы остались |
+| Cartoon FX Remaster: `Demo Assets/` (Kino Bloom, Demo UI, post-process, демо-сцена `CFXRF Demo.unity`), `Welcome Screen/`, `CFXR Prefabs/Texts/_Make your own text effect.txt` | Все эффекты (`CFXR Prefabs`, `CFXR Assets`) остались; `Kino Bloom License.txt` и `Readme Cartoon FX Remaster FREE.html` (в нём условия лицензии) сохранены |
+| Particle Pack: `TutorialInfo/`, `Readme.asset`, `Scenes/` (демо-сцена и её профиль), `Shared/` (демо-окружение, `Player`, `WorldSpaceLabel`, спрайты-подсказки, демо-скрипты, рампы), `Settings/` (варианты URP-пайплайна пака), `EffectExamples/Misc Effects/Prefabs/Readme_Dissolve_Respawn_.txt` | Все `EffectExamples` (эффекты, материалы, текстуры) остались; проверено, что на `Shared/` и `Settings/` ничего вне пака не ссылалось. `TextMesh Pro/` не тронут: это единственный `TMP Settings` в проекте |
+| Dynamic Weather System: `Documentation/` (5 md), `Example/` (демо-сцена), `Runtime/Demo/WeatherDemoUI.cs` | Скрипты, пресеты и аудио остались; `WeatherDemoUI` нигде не использовался |
+| Аудио: музыкальные `_README.txt` (11), `_TROUBADECK_INFO.txt`, `*Metadata*.png/jpg` (22), `Preview.ogg` Kenney (3), Kenney `.url`-ссылки на сайт и Patreon | `_LICENSE.txt` в каждом музыкальном бандле, треки и `License - GDC Game Audio.pdf` остались; `Sonniss Readme.txt` с текстом лицензии восстановлен |
+| `Effects/kenney_particle-pack/Preview.png` и `UI/**/Overview.html`, `Preview*.png`, `.url` | `License.txt` и PNG-иконки остались |
+| Персонажи Ultimate Modular Men/Women: `Preview.jpg`, `How To Use.txt` | `License.txt`, FBX и материалы остались |
+| 19 пустых папок Kenney (`Vector` и её подпапки, `Unity samples`) с их `.meta` | Остались от предыдущих проходов, содержимого не было |
+
+Итого 272 ассета (112,6 МБ), вместе с `.meta` — 603 файла. Все удаления есть в git-индексе: восстановление `git restore -- <путь>`, пока не выполнен `git add -A` или `git rm`.

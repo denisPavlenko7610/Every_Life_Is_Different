@@ -3,6 +3,7 @@ using System.Collections;
 using LifeSim.Application.Pointer;
 using LifeSim.Application.Text;
 using LifeSim.Bootstrap;
+using LifeSim.Domain.Needs;
 using LifeSim.Interaction.Application;
 using LifeSim.Interaction.Content;
 using LifeSim.Interaction.Domain;
@@ -36,6 +37,7 @@ namespace LifeSim.PlayModeTests
 		private CharacterClipPlayer _clips;
 		private InteractionHudView _hud;
 		private ActionService _service;
+		private ActionEffectsBinder _effects;
 		private ITextProvider _text;
 		private IPointerBlocker _blocker;
 		private InteractionPoint _bed;
@@ -61,6 +63,7 @@ namespace LifeSim.PlayModeTests
 			_mover = _controller.GetComponent<CharacterMover>();
 			_clips = _controller.GetComponentInChildren<CharacterClipPlayer>();
 			_service = scope.Container.Resolve(typeof(ActionService), null) as ActionService;
+			_effects = scope.Container.Resolve(typeof(ActionEffectsBinder), null) as ActionEffectsBinder;
 			_text = scope.Container.Resolve(typeof(ITextProvider), null) as ITextProvider;
 			_blocker = scope.Container.Resolve(typeof(IPointerBlocker), null) as IPointerBlocker;
 
@@ -80,6 +83,7 @@ namespace LifeSim.PlayModeTests
 				}
 			}
 
+			Assert.IsNotNull(_effects);
 			Assert.IsNotNull(_bed);
 			Assert.IsNotNull(_fridge);
 			Assert.IsNotNull(_sofa);
@@ -124,6 +128,44 @@ namespace LifeSim.PlayModeTests
 			Assert.AreEqual(_text.Get(ActionMessages.UnreachableKey), _hud.ToastTextValue);
 			Assert.Less(FlatDistance(start, _controller.transform.position), 0.1f);
 			Assert.AreEqual(MoveStatus.Idle, _mover.Status);
+		}
+
+		[UnityTest, Timeout(120000)]
+		public IEnumerator Sleep_RestoresEnergyOnceWhenCompleted()
+		{
+			NeedsState needs = _effects.NeedsOf(_controller.ActorId);
+			needs.SetPoints(NeedKind.Energy, 10m);
+			int committedBefore = _effects.Ledger.CommittedCount;
+
+			_controller.RequestAction(_bed, _bed.Actions[0]);
+
+			yield return WaitUntil(() => _service.CurrentOf(_controller.ActorId) == null && _controller.VisualStateName == "Standing");
+
+			Assert.AreEqual(95m, needs.PointsOf(NeedKind.Energy));
+			Assert.AreEqual(committedBefore + 1, _effects.Ledger.CommittedCount);
+		}
+
+		[UnityTest, Timeout(120000)]
+		public IEnumerator Sleep_CancelledMidwayKeepsOnlyReceivedEnergy()
+		{
+			NeedsState needs = _effects.NeedsOf(_controller.ActorId);
+			needs.SetPoints(NeedKind.Energy, 10m);
+			int committedBefore = _effects.Ledger.CommittedCount;
+
+			_controller.RequestAction(_bed, _bed.Actions[0]);
+
+			yield return WaitUntil(() => _controller.IsPosed);
+			yield return new WaitForSeconds(1f);
+
+			_controller.RequestMove(_bed.ApproachPosition);
+
+			yield return WaitUntil(() => _service.CurrentOf(_controller.ActorId) == null);
+
+			decimal energy = needs.PointsOf(NeedKind.Energy);
+			Assert.Greater(energy, 10m);
+			Assert.Less(energy, 95m);
+			Assert.AreEqual(committedBefore, _effects.Ledger.CommittedCount);
+			Assert.IsNull(_service.Reservations.OwnerOf(_bed.SlotId));
 		}
 
 		[UnityTest, Timeout(120000)]

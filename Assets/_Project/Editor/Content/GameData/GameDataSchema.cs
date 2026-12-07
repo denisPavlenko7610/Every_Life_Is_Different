@@ -91,7 +91,7 @@ namespace LifeSim.Editor.Content
 		public static readonly IReadOnlyDictionary<string, string[]> KeyColumns = new Dictionary<string, string[]>
 		{
 			{ "Parameters", new[] { "system", "key" } },
-			{ "AssetBindings", new[] { "logical_id" } },
+			{ "AssetBindings", new[] { "definition_catalog", "logical_id" } },
 			{ "UIStrings", new[] { "key" } }
 		};
 
@@ -196,14 +196,15 @@ namespace LifeSim.Editor.Content
 
 		public static readonly ReferenceRule[] References =
 		{
-			new ReferenceRule("Items", "actions", "Actions", false, true),
+			new ReferenceRule("Items", "actions", "Actions", false, false),
 			new ReferenceRule("Recipes", "ingredients", "Food", true, true),
 			new ReferenceRule("Recipes", "output", "Food", true, true),
 			new ReferenceRule("Recipes", "equipment", "Items", false, true),
 			new ReferenceRule("Careers", "skill", "Skills", false, true),
 			new ReferenceRule("Projects", "skill", "Skills", false, true),
 			new ReferenceRule("Goals", "value", "Values", false, true),
-			new ReferenceRule("Traits", "conflicts", "Traits", false, false)
+			new ReferenceRule("Traits", "conflicts", "Traits", false, false),
+			new ReferenceRule("Traits", "additional_conflicts", "Traits", false, false)
 		};
 
 		public static string[] KeyColumnsOf(string catalog)

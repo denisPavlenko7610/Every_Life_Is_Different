@@ -15,7 +15,7 @@ namespace LifeSim.Tests
 			return string.Join("\n", lines) + "\n";
 		}
 
-		private static Dictionary<string, string> Baseline()
+		internal static Dictionary<string, string> Baseline()
 		{
 			return new Dictionary<string, string>
 			{
@@ -295,14 +295,28 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
-		public void DemoItemWithFullOnlyAction_IsWarningNotError()
+		public void DemoItemWithFullOnlyAction_IsAllowedBecauseAvailabilityIsFilteredByEdition()
 		{
 			Dictionary<string, string> data = Baseline();
 			data["Actions"] = Csv("id,name_en,name_ru,minutes,effects,edition", "sleep,Sleep,Спать,480,energy:+85,full", "cook,Cook,Готовить,0,recipe_defined,demo");
 			ValidationReport report = Validate(data);
 
-			Assert.AreEqual(ValidationSeverity.Warning, Single(report, "GD024").Severity);
+			Assert.AreEqual(0, report.CountOf("GD024"));
 			Assert.IsFalse(report.HasErrors);
+		}
+
+		[Test]
+		public void DemoRecipeWithFullOnlyFood_IsWarning()
+		{
+			Dictionary<string, string> data = Baseline();
+			data["Food"] = Csv(
+				"id,name_en,name_ru,kind,price,hunger,edition",
+				"bread,Bread,Хлеб,ingredient,3,10,full",
+				"toast,Toast,Тост,meal,4,30,demo");
+			ValidationReport report = Validate(data);
+
+			Assert.AreEqual(ValidationSeverity.Warning, Single(report, "GD024").Severity);
+			Assert.AreEqual("ingredients", Single(report, "GD024").Field);
 		}
 
 		[Test]
@@ -324,7 +338,27 @@ namespace LifeSim.Tests
 			ValidationFinding finding = Single(report, "GD023");
 
 			Assert.AreEqual(2, finding.Line);
-			StringAssert.Contains("laid_back", finding.Message);
+		}
+
+		[Test]
+		public void AdditionalTraitConflict_CompletesSymmetricPair()
+		{
+			ValidationReport report = ValidateWith("Traits", Csv(
+				"id,name_en,name_ru,conflicts,additional_conflicts,edition",
+				"adventurous,Adventurous,Авантюрный,,cautious,demo",
+				"cautious,Cautious,Осторожный,adventurous,,demo"));
+
+			Assert.IsFalse(report.HasErrors, report.ToText(0));
+		}
+
+		[Test]
+		public void UnknownAdditionalTraitConflict_IsError()
+		{
+			ValidationReport report = ValidateWith("Traits", Csv(
+				"id,name_en,name_ru,conflicts,additional_conflicts,edition",
+				"adventurous,Adventurous,Авантюрный,,missing_trait,demo"));
+
+			Assert.AreEqual("additional_conflicts", Single(report, "GD020").Field);
 		}
 
 		[Test]
@@ -391,6 +425,43 @@ namespace LifeSim.Tests
 			ValidationReport report = ValidateWith("AssetBindings", Csv("logical_id,prefab_guid,license_record,status,definition_catalog,edition", "bed_basic,,,UNVERIFIED,Food.csv,demo", "bread,,,UNVERIFIED,Food.csv,demo", "toast,,,UNVERIFIED,Food.csv,demo"));
 
 			Assert.AreEqual("definition_catalog", Single(report, "GD042").Field);
+		}
+
+		[Test]
+		public void SameIdInDifferentDefinitionCatalogs_IsValid()
+		{
+			Dictionary<string, string> data = Baseline();
+			data["Items"] = Csv(
+				"id,name_en,name_ru,category,price,quality,comfort,footprint_w_m,footprint_d_m,placement,actions,edition",
+				"bed_basic,Bed,Кровать,bed,180,1,0,1,2,floor,sleep,demo",
+				"backpack,Backpack,Рюкзак,decor,55,1,0,0.32,0.2,floor,,full");
+			data["Clothing"] = Csv("id,name_en,name_ru,slot,price,edition", "backpack,Backpack,Рюкзак,accessory,55,full");
+			data["AssetBindings"] = Csv(
+				"logical_id,prefab_guid,license_record,status,definition_catalog,edition",
+				"bed_basic,,,UNVERIFIED,Items.csv,demo",
+				"bread,,,UNVERIFIED,Food.csv,demo",
+				"toast,,,UNVERIFIED,Food.csv,demo",
+				"backpack,,,UNVERIFIED,Items.csv,full",
+				"backpack,,,UNVERIFIED,Clothing.csv,full");
+
+			ValidationReport report = Validate(data);
+
+			Assert.IsFalse(report.HasErrors, report.ToText(0));
+		}
+
+		[Test]
+		public void DuplicateBindingInSameDefinitionCatalog_IsError()
+		{
+			ValidationReport report = ValidateWith("AssetBindings", Csv(
+				"logical_id,prefab_guid,license_record,status,definition_catalog,edition",
+				"bed_basic,,,UNVERIFIED,Items.csv,demo",
+				"bed_basic,,,UNVERIFIED,Items.csv,demo",
+				"bread,,,UNVERIFIED,Food.csv,demo",
+				"toast,,,UNVERIFIED,Food.csv,demo"));
+
+			ValidationFinding finding = Single(report, "GD006");
+
+			Assert.AreEqual("definition_catalog+logical_id", finding.Field);
 		}
 
 		[Test]

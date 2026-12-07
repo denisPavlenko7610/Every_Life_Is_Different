@@ -1,7 +1,9 @@
 {
     "name": "LifeSim.Application",
     "rootNamespace": "LifeSim.Application",
-    "references": [],
+    "references": [
+        "LifeSim.Domain"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

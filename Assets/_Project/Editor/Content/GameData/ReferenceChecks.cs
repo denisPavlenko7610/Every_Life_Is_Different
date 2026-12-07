@@ -7,6 +7,7 @@ namespace LifeSim.Editor.Content
 	{
 		private const string TraitsCatalog = "Traits";
 		private const string ConflictsColumn = "conflicts";
+		private const string AdditionalConflictsColumn = "additional_conflicts";
 
 		private static readonly Regex TokenPattern = new Regex("^[a-z0-9][a-z0-9_.\\-]*$");
 
@@ -103,7 +104,7 @@ namespace LifeSim.Editor.Content
 
 		private static void CheckTraitSymmetry(CsvTable table, ValidationReport report)
 		{
-			if (table == null || !table.HasColumn(ConflictsColumn) || !table.HasColumn("id"))
+			if (table == null || !table.HasColumn("id") || (!table.HasColumn(ConflictsColumn) && !table.HasColumn(AdditionalConflictsColumn)))
 			{
 				return;
 			}
@@ -112,7 +113,16 @@ namespace LifeSim.Editor.Content
 
 			foreach (CsvRow row in table.Rows)
 			{
-				conflicts[row.Get("id")] = new HashSet<string>(row.Get(ConflictsColumn).Split(GameDataSchema.ListSeparator[0]));
+				string conflictIds = row.Get(ConflictsColumn);
+
+				if (table.HasColumn(AdditionalConflictsColumn) && row.Get(AdditionalConflictsColumn).Length > 0)
+				{
+					conflictIds = conflictIds.Length == 0
+						? row.Get(AdditionalConflictsColumn)
+						: conflictIds + GameDataSchema.ListSeparator + row.Get(AdditionalConflictsColumn);
+				}
+
+				conflicts[row.Get("id")] = new HashSet<string>(conflictIds.Split(GameDataSchema.ListSeparator[0]));
 			}
 
 			foreach (CsvRow row in table.Rows)
@@ -132,7 +142,7 @@ namespace LifeSim.Editor.Content
 					}
 					else if (conflicts.TryGetValue(other, out HashSet<string> reverse) && !reverse.Contains(id))
 					{
-						report.Add(ValidationSeverity.Error, "GD023", table.Name, row.Line, ConflictsColumn, "'" + id + "' lists '" + other + "' but '" + other + "' does not list '" + id + "'", "Add '" + id + "' to " + other + ".conflicts or remove '" + other + "' here");
+						report.Add(ValidationSeverity.Error, "GD023", table.Name, row.Line, ConflictsColumn, "'" + id + "' lists '" + other + "' but '" + other + "' does not list '" + id + "'", "Add the reverse conflict or remove the one-sided reference");
 					}
 				}
 			}
