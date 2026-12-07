@@ -26,6 +26,7 @@ namespace LifeSim.Interaction.Application
 		private readonly List<ActionExecution> _scratch = new List<ActionExecution>();
 
 		public event Action<ActionExecution> ExecutionChanged;
+		public event Action<ActionExecution> Performed;
 
 		public int ActiveCount => _active.Count;
 
@@ -102,6 +103,12 @@ namespace LifeSim.Interaction.Application
 			foreach (ActionExecution execution in _scratch)
 			{
 				execution.Advance(ticks);
+
+				if (execution.Stage == ActionStage.Perform || execution.Outcome == ActionOutcome.Completed)
+				{
+					Performed?.Invoke(execution);
+				}
+
 				PublishIfFinished(execution);
 			}
 		}

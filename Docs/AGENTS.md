@@ -1,14 +1,13 @@
-# Instructions for coding agents — LifeSim
+# Instructions for coding agents — Docs tree
 
-Read README.md, Docs/GDD.md, Docs/ARCHITECTURE.md, Docs/DECISIONS.md and the current task before edits. For simulation work also read Docs/SIMULATION.md and Docs/CONTENT.md. Implement only the explicit current task, not the complete design. Existing repository conventions and user instructions take precedence; report conflicts.
+This file applies only to files under `Docs/`. Follow `../AGENTS.md` for repository-wide rules; this file adds documentation-specific guidance and does not repeat project-wide code, Unity, asset or gameplay policies.
 
-## Rules
-- Use the installed Unity version and existing packages. Never upgrade Unity, change render pipeline, add paid dependencies, enable cloud services or introduce packages without explicit authorization. Inspect manifest and ProjectVersion.txt first. Do not claim Unity 7 availability or assume a specific C# feature level.
-- Preserve uncommitted work, assets, GUIDs, .meta files and existing scenes. No destructive git commands, no replacing README or AGENTS in an existing repository without reconciliation. Never commit secrets, downloaded ZIP files or paid content.
-- Runtime gameplay must work offline. Simulation is the source of truth; presentation, news and dialogue do not mutate it directly. Keep C# simulation independent from MonoBehaviour/UnityEngine where practical. Explicit stable IDs, injected random streams and game time; no frame-rate-dependent economic/social outcomes. Use integer monetary minor units.
-- Keep code small and coherent; avoid generic managers, speculative frameworks, ECS/Jobs, global service locators, broad event buses or reflection unless a demonstrated requirement justifies them. Reuse compatible existing modules when present; do not invent missing modules. Do not add DI/R3 just because they are listed in the architecture.
-- Separate serialized definitions from mutable state. Do not mutate ScriptableObject assets during gameplay. Avoid hard-coded asset paths in gameplay logic. Keep third-party assets separate, record provenance and licenses. Do not fabricate model filenames, animation clips or asset counts.
-- User-visible text uses stable localization keys when gameplay UI is implemented. Keep code identifiers in English. Docs/report may be Russian. Maintain accessible UI and optional pause.
-- For editor tooling, make generation idempotent, validate inputs, never silently overwrite hand-edited assets/scenes. Prefer explicit editor menu invocation. Put editor-only APIs in Editor assemblies/folders. Save generated changes only inside approved project directories.
-- Test task-specific behaviors; run available Unity EditMode/PlayMode or build checks when possible. If Unity is unavailable, give exact manual steps and mark tests NOT RUN, not passed. Do not invent verification or screenshots.
-- End each task with changes, files, verification results, remaining blockers, decisions, manual steps and a narrow proposed next task. Update task status/decision log if necessary, not the entire GDD without approval.
+## Documentation workflow
+
+- Before editing, use `README.md` and `Docs/DOCUMENT_INDEX.md` to orient yourself, then read the relevant specifications and decisions. Read the matching task specification under `Tasks/` when one exists, and consult `TASK_LIST.md` for project planning; the list is not authorization to start unassigned work.
+- The design package was unpacked one level deeper than its original layout: references such as `GDD.md` and `Tasks/001_*.md` in the package correspond here to `Docs/GDD.md` and `Tasks/001_*.md` relative to this file's directory.
+- Keep `DOCUMENT_INDEX.md` and relevant README links accurate when adding, moving or removing documentation. Check references before removing or renaming files, and preserve useful historical findings rather than silently discarding them.
+- Treat design documents and preliminary catalogs as proposals unless an owner decision or verified project status says otherwise. Do not silently resolve contradictions between specifications; report them and seek the owner's decision where needed.
+- The v0.4 structure, conventions, scene, asset-pipeline and edition documents are proposed baselines. Apply them only within the assigned task; do not use them to justify a broad documentation or repository reorganization.
+- Keep status and verification claims evidence-based. Use `PASS`, `FAIL` or `NOT RUN`; cite the relevant check or record manual steps and blockers. Do not claim tests, Unity checks or screenshots that were not actually performed.
+- Keep documentation edits narrow and consistent with the existing language and format. Record approved decisions in `Docs/DECISIONS.md`; do not rewrite the GDD or other broad design documents without authorization.

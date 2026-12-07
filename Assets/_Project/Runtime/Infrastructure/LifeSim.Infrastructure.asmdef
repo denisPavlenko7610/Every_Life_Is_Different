@@ -2,7 +2,8 @@
     "name": "LifeSim.Infrastructure",
     "rootNamespace": "LifeSim.Infrastructure",
     "references": [
-        "LifeSim.Application"
+        "LifeSim.Application",
+        "LifeSim.Domain"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

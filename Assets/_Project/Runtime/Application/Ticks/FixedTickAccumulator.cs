@@ -6,8 +6,7 @@ namespace LifeSim.Application.Ticks
 	{
 		public const int DefaultTicksPerSecond = 10;
 
-		private readonly double _secondsPerTick;
-		private double _remainderSeconds;
+		private double _remainderTicks;
 
 		public FixedTickAccumulator(int ticksPerSecond = DefaultTicksPerSecond)
 		{
@@ -17,7 +16,6 @@ namespace LifeSim.Application.Ticks
 			}
 
 			TicksPerSecond = ticksPerSecond;
-			_secondsPerTick = 1d / ticksPerSecond;
 		}
 
 		public int TicksPerSecond { get; }
@@ -29,16 +27,16 @@ namespace LifeSim.Application.Ticks
 				return 0;
 			}
 
-			_remainderSeconds += deltaSeconds;
-			int ticks = (int)(_remainderSeconds / _secondsPerTick);
-			_remainderSeconds -= ticks * _secondsPerTick;
+			_remainderTicks += (double)deltaSeconds * TicksPerSecond;
+			int ticks = (int)_remainderTicks;
+			_remainderTicks -= ticks;
 
 			return ticks;
 		}
 
 		public void Reset()
 		{
-			_remainderSeconds = 0d;
+			_remainderTicks = 0d;
 		}
 	}
 }

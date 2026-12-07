@@ -1,29 +1,40 @@
 {
-    "name": "LifeSim.Editor",
-    "rootNamespace": "LifeSim.Editor",
-    "references": [
-        "LifeSim.Application",
-        "LifeSim.Interaction",
-        "LifeSim.Infrastructure",
-        "LifeSim.Presentation",
-        "LifeSim.Bootstrap",
-        "Unity.InputSystem",
-        "Unity.AI.Navigation",
-        "Unity.Pipeline.Attributes",
-        "VContainer",
-        "UnityEngine.UI",
-        "Unity.RenderPipelines.Core.Runtime",
-        "Unity.RenderPipelines.Universal.Runtime"
-    ],
-    "includePlatforms": [
-        "Editor"
-    ],
-    "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
-    "autoReferenced": true,
-    "defineConstraints": [],
-    "versionDefines": [],
-    "noEngineReferences": false
+    "name":  "LifeSim.Editor",
+    "rootNamespace":  "LifeSim.Editor",
+    "references":  [
+                       "LifeSim.Application",
+                       "LifeSim.Interaction",
+                       "LifeSim.Infrastructure",
+                       "LifeSim.Presentation",
+                       "LifeSim.Bootstrap",
+                       "Unity.InputSystem",
+                       "Unity.AI.Navigation",
+                       "Unity.Localization",
+                       "Unity.Localization.Editor",
+                       "Unity.Pipeline.Attributes",
+                       "VContainer",
+                       "UnityEngine.UI",
+                       "Unity.RenderPipelines.Core.Runtime",
+                       "Unity.RenderPipelines.Universal.Runtime",
+                       "LifeSim.Domain"
+                   ],
+    "includePlatforms":  [
+                             "Editor"
+                         ],
+    "excludePlatforms":  [
+
+                         ],
+    "allowUnsafeCode":  false,
+    "overrideReferences":  false,
+    "precompiledReferences":  [
+
+                              ],
+    "autoReferenced":  true,
+    "defineConstraints":  [
+
+                          ],
+    "versionDefines":  [
+
+                       ],
+    "noEngineReferences":  false
 }

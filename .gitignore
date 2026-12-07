@@ -163,6 +163,17 @@ x86/
 
 # Live UnityTemplates sources linked by Tools/Link-UnityTemplates.ps1; folder .meta files stay versioned.
 /Assets/TemplateSources/Foundation/Runtime/
+/Assets/TemplateSources/EditorTools/Editor/
+/Assets/TemplateSources/Modules/Core/Save/Runtime/
+/Assets/TemplateSources/Modules/Core/Save/Editor/
+/Assets/TemplateSources/Modules/Core/Audio/Runtime/
+/Assets/TemplateSources/Modules/Core/Audio/Editor/
+/Assets/TemplateSources/Modules/Gameplay/Wallet/Runtime/
+/Assets/TemplateSources/Modules/Gameplay/Wallet/Editor/
+/Assets/TemplateSources/Modules/Gameplay/Inventory/Runtime/
+/Assets/TemplateSources/Modules/Gameplay/Inventory/Editor/
+/Assets/TemplateSources/Modules/AI/NavMeshMovement/Runtime/
+/Assets/TemplateSources/Modules/AI/NavMeshMovement/Editor/
 Docs/Screenshots
 .junie
 

@@ -29,6 +29,7 @@ namespace LifeSim.Interaction.Domain
 	{
 		private readonly SlotReservations _reservations;
 		private int _stageTicks;
+		private int _performedTicks;
 
 		private ActionExecution(ActionCommand command, ActionDefinition definition, SlotReservations reservations)
 		{
@@ -49,6 +50,8 @@ namespace LifeSim.Interaction.Domain
 		public ActionOutcome Outcome { get; private set; }
 
 		public ActionFailure Failure { get; private set; }
+
+		public int PerformedTicks => _performedTicks;
 
 		public float PerformProgress => Stage == ActionStage.Perform ? Math.Min(1f, (float)_stageTicks / Definition.DurationTicks) : Outcome == ActionOutcome.Completed ? 1f : 0f;
 
@@ -92,6 +95,7 @@ namespace LifeSim.Interaction.Domain
 
 			Stage = ActionStage.Perform;
 			_stageTicks = 0;
+			_performedTicks = 0;
 
 			return true;
 		}
@@ -117,6 +121,11 @@ namespace LifeSim.Interaction.Domain
 			}
 
 			_stageTicks += ticks;
+
+			if (Stage == ActionStage.Perform)
+			{
+				_performedTicks = Math.Min(_stageTicks, Definition.DurationTicks);
+			}
 
 			if (Stage == ActionStage.Approach && _stageTicks > Definition.ApproachTimeoutTicks)
 			{

@@ -3,6 +3,7 @@
     "rootNamespace": "LifeSim.Bootstrap",
     "references": [
         "LifeSim.Application",
+        "LifeSim.Domain",
         "LifeSim.Interaction",
         "LifeSim.Infrastructure",
         "LifeSim.Presentation",
