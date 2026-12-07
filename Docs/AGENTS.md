@@ -1,0 +1,14 @@
+# Instructions for coding agents — LifeSim
+
+Read README.md, Docs/GDD.md, Docs/ARCHITECTURE.md, Docs/DECISIONS.md and the current task before edits. For simulation work also read Docs/SIMULATION.md and Docs/CONTENT.md. Implement only the explicit current task, not the complete design. Existing repository conventions and user instructions take precedence; report conflicts.
+
+## Rules
+- Use the installed Unity version and existing packages. Never upgrade Unity, change render pipeline, add paid dependencies, enable cloud services or introduce packages without explicit authorization. Inspect manifest and ProjectVersion.txt first. Do not claim Unity 7 availability or assume a specific C# feature level.
+- Preserve uncommitted work, assets, GUIDs, .meta files and existing scenes. No destructive git commands, no replacing README or AGENTS in an existing repository without reconciliation. Never commit secrets, downloaded ZIP files or paid content.
+- Runtime gameplay must work offline. Simulation is the source of truth; presentation, news and dialogue do not mutate it directly. Keep C# simulation independent from MonoBehaviour/UnityEngine where practical. Explicit stable IDs, injected random streams and game time; no frame-rate-dependent economic/social outcomes. Use integer monetary minor units.
+- Keep code small and coherent; avoid generic managers, speculative frameworks, ECS/Jobs, global service locators, broad event buses or reflection unless a demonstrated requirement justifies them. Reuse compatible existing modules when present; do not invent missing modules. Do not add DI/R3 just because they are listed in the architecture.
+- Separate serialized definitions from mutable state. Do not mutate ScriptableObject assets during gameplay. Avoid hard-coded asset paths in gameplay logic. Keep third-party assets separate, record provenance and licenses. Do not fabricate model filenames, animation clips or asset counts.
+- User-visible text uses stable localization keys when gameplay UI is implemented. Keep code identifiers in English. Docs/report may be Russian. Maintain accessible UI and optional pause.
+- For editor tooling, make generation idempotent, validate inputs, never silently overwrite hand-edited assets/scenes. Prefer explicit editor menu invocation. Put editor-only APIs in Editor assemblies/folders. Save generated changes only inside approved project directories.
+- Test task-specific behaviors; run available Unity EditMode/PlayMode or build checks when possible. If Unity is unavailable, give exact manual steps and mark tests NOT RUN, not passed. Do not invent verification or screenshots.
+- End each task with changes, files, verification results, remaining blockers, decisions, manual steps and a narrow proposed next task. Update task status/decision log if necessary, not the entire GDD without approval.
