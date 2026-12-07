@@ -1,0 +1,17 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/_Project/UI/Screens/InteractionPrototype/Hud.uss" />
+    <ui:VisualElement name="hud-root" class="hud-root" picking-mode="Ignore">
+        <ui:VisualElement name="menu" class="panel menu hidden">
+            <ui:Label name="menu-title" class="menu__title" />
+            <ui:VisualElement name="menu-actions" class="menu__actions" />
+        </ui:VisualElement>
+        <ui:VisualElement name="status" class="panel status hidden">
+            <ui:Label name="status-text" class="status__text" />
+            <ui:VisualElement name="status-track" class="status-track">
+                <ui:VisualElement name="status-fill" class="status__fill" />
+            </ui:VisualElement>
+            <ui:Button name="status-cancel" class="button" />
+        </ui:VisualElement>
+        <ui:Label name="toast" class="toast hidden" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

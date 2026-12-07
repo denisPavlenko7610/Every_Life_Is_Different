@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5eb5f52c315315642aebffc12a937749, type: 3}
+  m_Name: VisualPrototypeConfig
+  m_EditorClassIdentifier: LifeSim.Editor::LifeSim.Editor.Prototype.VisualPrototypeConfig
+  InteriorKitScale: 0.5
+  InteriorAtlas: {fileID: 2800000, guid: a29f338550ad3a348a53a3526709a9f7, type: 3}
+  FloorMain: {fileID: 919132149155446097, guid: d4f3593f015ced64a99696257109d47e, type: 3}
+  FloorKitchen: {fileID: 919132149155446097, guid: 5e57f2800bebe62458f154b8aae396cb, type: 3}
+  WallPlain: {fileID: 919132149155446097, guid: 5e4324c854402b04c9d1fe7a10b74bcb, type: 3}
+  WallDoor: {fileID: 919132149155446097, guid: 4f7ec8e347d58724b8da74b0d1f78ae3, type: 3}
+  WallWindow: {fileID: 919132149155446097, guid: 954e572e67c35864ebf3f7e4ee71e4aa, type: 3}
+  Sofa: {fileID: 919132149155446097, guid: 49cad956354efd048b62c1711271fe19, type: 3}
+  Table: {fileID: 919132149155446097, guid: a8ef15a38e1c9c64895cd8dbb76633c5, type: 3}
+  ChairTall: {fileID: 919132149155446097, guid: 3fe768c00492beb4caa912384a93258b, type: 3}
+  ChairRound: {fileID: 919132149155446097, guid: ea83975b26645684eac796d154ab9c4d, type: 3}
+  Fridge: {fileID: 919132149155446097, guid: 71680b14d9d6f994f9e87237a3d6b4e9, type: 3}
+  Oven: {fileID: 919132149155446097, guid: 81ee55049e747a849a9e3f35f40005bf, type: 3}
+  CounterSink: {fileID: 919132149155446097, guid: 786400af04dc40b4ba93ec87e5e87276, type: 3}
+  CounterEnd: {fileID: 919132149155446097, guid: ff4b5e7255c54e64b9b9869391728d45, type: 3}
+  CabinetShelves: {fileID: 919132149155446097, guid: 32da2419e4a0c8b48931c89c08920a06, type: 3}
+  CoffeeTable: {fileID: 919132149155446097, guid: d554c68f1e6319a499edbe3a2c070fc5, type: 3}
+  Carpet: {fileID: 919132149155446097, guid: 2f490103a5e1383469c523fe87446f6b, type: 3}
+  Painting: {fileID: 919132149155446097, guid: 61c1953bd52017046b849940f3ac4966, type: 3}
+  PlantTall: {fileID: 919132149155446097, guid: c39687dfbcc88544da81c7eac66338eb, type: 3}
+  PlantLow: {fileID: 919132149155446097, guid: a15e2df6501a91646a76bc43f7eba3df, type: 3}
+  FloorLamp: {fileID: 919132149155446097, guid: f1a16c21929530948a0b3d5ee548ef1f, type: 3}
+  Sidewalk: {fileID: 919132149155446097, guid: 0a585699ee51c534985fd7456a97c433, type: 3}
+  Asphalt: {fileID: 919132149155446097, guid: 99a1c2d018417b04e96f2de2877ecb83, type: 3}
+  FacadeGroundWindow: {fileID: 919132149155446097, guid: 11527f28f24e47d40bd1ef0e7e24581b, type: 3}
+  FacadeDoorFrame: {fileID: 919132149155446097, guid: 62bd142fc7553494e9d006ff8782ce68, type: 3}
+  FacadeUpperWindow: {fileID: 919132149155446097, guid: a8c9d4321c5ba5346a2ebe30f9019398, type: 3}
+  FacadeCornice: {fileID: 919132149155446097, guid: 84b8d0231d0f28a448ffe5682f8ef927, type: 3}
+  Planter: {fileID: 919132149155446097, guid: 955afa074d6ae5a48b206a5ec8545cf4, type: 3}
+  Bollard: {fileID: 919132149155446097, guid: 8698772cbef77d943aa99fdef3725475, type: 3}
+  Manhole: {fileID: 919132149155446097, guid: 16388c359507b5b429614ebed5d9319d, type: 3}
+  TreeLarge: {fileID: 919132149155446097, guid: 9ccc8e59f9c0bfe4e8544106d06adf95, type: 3}
+  Bush: {fileID: 919132149155446097, guid: 5d3af28268258bf438d6dfaa2f94cc9d, type: 3}
+  Bed: {fileID: 919132149155446097, guid: b6d6fe34578e5b945a0ffc2def6611d4, type: 3}
+  Nightstand: {fileID: 919132149155446097, guid: df3b4776f3801c64b85b731a77eacf63, type: 3}
+  CharacterA: {fileID: 919132149155446097, guid: 450945a2d2cca4549a15f9c5492c923d, type: 3}
+  CharacterB: {fileID: 919132149155446097, guid: a5eb53eb65f799242acd7476264770dd, type: 3}

@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ffcc2442c1b532143930d25477efccb2, type: 3}
+  m_Name: Action_TakeFood
+  m_EditorClassIdentifier: LifeSim.Presentation::LifeSim.Presentation.Interaction.ActionDefinitionAsset
+  _id: take_food
+  _poseKey: interact
+  _durationTicks: 26
+  _approachTimeoutTicks: 300
