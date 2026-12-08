@@ -8,6 +8,8 @@
     --color-accent-pressed: rgb(42, 74, 59);
     --color-border: rgb(204, 213, 202);
     --color-negative: rgb(160, 59, 56);
+    --color-warning: rgb(147, 98, 31);
+    --color-positive: rgb(57, 112, 77);
     --space-1: 4px;
     --space-2: 8px;
     --space-3: 12px;
@@ -23,9 +25,25 @@
     top: 0;
     right: 0;
     bottom: 0;
-    -unity-font-definition: url("project://database/Assets/_Project/Art/Fonts/Noto_Sans,Nunito,Nunito_Sans/Noto_Sans/static/NotoSans-Regular.ttf");
+    -unity-font-definition: url("project://database/Assets/_Project/Art/Fonts/Noto_Sans,Nunito,Nunito_Sans/Nunito/static/Nunito-Regular.ttf");
     font-size: var(--font-size-base);
     color: var(--color-text);
+}
+
+.hud-root.lang-ja {
+    -unity-font-definition: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansJP-Regular.otf");
+}
+
+.hud-root.lang-ko {
+    -unity-font-definition: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansKR-Regular.otf");
+}
+
+.hud-root.lang-zh_cn {
+    -unity-font-definition: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansSC-Regular.otf");
+}
+
+.hud-root.lang-zh_tw {
+    -unity-font-definition: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansTC-Regular.otf");
 }
 
 .hidden {
@@ -42,7 +60,8 @@
 
 .menu {
     position: absolute;
-    min-width: 220px;
+    min-width: 260px;
+    max-width: 440px;
 }
 
 .menu__title {
@@ -55,13 +74,166 @@
     flex-direction: column;
 }
 
-.status {
-    position: absolute;
-    left: 50%;
-    bottom: var(--space-5);
-    width: 420px;
-    margin-left: -210px;
+.menu__entry {
     flex-direction: column;
+    margin-bottom: var(--space-2);
+}
+
+.menu__meta {
+    color: var(--color-text-secondary);
+    white-space: normal;
+}
+
+.menu__reason {
+    color: var(--color-warning);
+    white-space: normal;
+    margin-top: var(--space-1);
+}
+
+.menu__prompt {
+    -unity-font-style: bold;
+    white-space: normal;
+}
+
+.menu__confirm {
+    flex-direction: row;
+    margin-top: var(--space-1);
+}
+
+.menu__confirm .button {
+    flex-grow: 1;
+    margin-right: var(--space-1);
+}
+
+.time-panel {
+    position: absolute;
+    left: var(--space-4);
+    top: var(--space-4);
+    min-width: 260px;
+    flex-direction: column;
+}
+
+.time-panel__row {
+    flex-direction: row;
+    align-items: baseline;
+    flex-wrap: wrap;
+}
+
+.time-panel__day {
+    -unity-font-style: bold;
+    margin-right: var(--space-3);
+}
+
+.time-panel__time {
+    margin-right: var(--space-3);
+}
+
+.time-panel__secondary {
+    color: var(--color-text-secondary);
+}
+
+.time-panel__money {
+    margin-top: var(--space-1);
+    color: var(--color-positive);
+    -unity-font-style: bold;
+}
+
+.time-panel__paused {
+    margin-top: var(--space-1);
+    color: var(--color-warning);
+    -unity-font-style: bold;
+}
+
+.needs-panel {
+    position: absolute;
+    left: var(--space-4);
+    bottom: var(--space-4);
+    min-width: 420px;
+    flex-direction: column;
+}
+
+.needs-panel__list {
+    flex-direction: column;
+}
+
+.need {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: var(--space-1);
+}
+
+.need__name {
+    min-width: 150px;
+    margin-right: var(--space-2);
+}
+
+.need__track {
+    flex-grow: 1;
+    min-width: 140px;
+    height: 10px;
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+    border-width: 1px;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.need__fill {
+    height: 100%;
+    width: 0;
+    background-color: var(--color-accent);
+}
+
+.need__value {
+    min-width: 36px;
+    margin-left: var(--space-2);
+    -unity-text-align: middle-right;
+}
+
+.need__marker {
+    min-width: 28px;
+    margin-left: var(--space-1);
+    -unity-font-style: bold;
+}
+
+.need--warning .need__fill {
+    background-color: var(--color-warning);
+}
+
+.need--warning .need__marker {
+    color: var(--color-warning);
+}
+
+.need--critical .need__fill {
+    background-color: var(--color-negative);
+}
+
+.need--critical .need__marker {
+    color: var(--color-negative);
+}
+
+.need--critical .need__name {
+    -unity-font-style: bold;
+}
+
+.bottom-center {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: var(--space-4);
+    flex-direction: column;
+    align-items: center;
+}
+
+.status {
+    width: 420px;
+    margin-bottom: var(--space-2);
+    flex-direction: column;
+}
+
+.time-controls {
+    flex-direction: row;
+    padding: var(--space-2);
 }
 
 .status__text {
@@ -108,6 +280,48 @@
 
 .button:focus {
     border-color: var(--color-text);
+}
+
+.button:disabled {
+    color: var(--color-text-secondary);
+    background-color: var(--color-border);
+    border-color: var(--color-border);
+    border-style: dashed;
+}
+
+.button--secondary {
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+}
+
+.button--secondary:hover {
+    background-color: var(--color-panel);
+    border-color: var(--color-accent);
+}
+
+.time-controls__button {
+    min-width: 56px;
+    margin: 0 var(--space-1);
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+}
+
+.time-controls__button:hover {
+    background-color: var(--color-panel);
+    border-color: var(--color-accent);
+}
+
+.time-controls__button:active {
+    background-color: var(--color-border);
+}
+
+.time-controls__button.button--active {
+    color: var(--color-surface);
+    background-color: var(--color-accent);
+    border-color: var(--color-text);
+    -unity-font-style: bold;
 }
 
 .toast {

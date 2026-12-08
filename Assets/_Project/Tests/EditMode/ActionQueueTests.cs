@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
-using LifeSim.Domain.Needs;
-using LifeSim.Interaction.Application;
-using LifeSim.Interaction.Domain;
+using LifeSim.Gameplay.Actions;
+using LifeSim.Gameplay.Characters;
+using LifeSim.Gameplay.Content;
+using LifeSim.Gameplay.Needs;
 using NUnit.Framework;
 
 namespace LifeSim.Tests
@@ -15,34 +16,35 @@ namespace LifeSim.Tests
 		private const string SofaSlot = "sofa.slot";
 		private const string FridgeSlot = "fridge.slot";
 		private const int ShortTicks = 10;
+		private const int SleepTicks = 100;
 		private const int ApproachTimeout = 50;
 		private const int CooldownTicks = 100;
 
 		private ActionService _service;
 		private ActionQueueService _queue;
 		private HashSet<string> _missingTargets;
-		private Dictionary<string, NeedsState> _needs;
+		private CharacterRegistry _characters;
 		private List<QueueChange> _changes;
 		private bool _chooserAvailable;
 
 		[SetUp]
 		public void CreateFixture()
 		{
-			_service = new ActionService();
+			_characters = ActionTestWorld.Characters(ActorA, ActorB);
+			_service = CreateService(_characters);
 			_missingTargets = new HashSet<string>();
-			_needs = new Dictionary<string, NeedsState>();
 			_changes = new List<QueueChange>();
 			_chooserAvailable = true;
-			_queue = new ActionQueueService(_service, command => !_missingTargets.Contains(command.TargetId), CooldownTicks, NeedsOf, Choose);
+			_queue = new ActionQueueService(_service, _characters, command => !_missingTargets.Contains(command.TargetId), CooldownTicks, Choose);
 			_queue.Changed += _changes.Add;
 		}
 
 		[Test]
 		public void Enqueue_KeepsPlayerItemsFirstAndInOrder()
 		{
-			int sit = _queue.Enqueue(SitCommand(ActorA), Def("sit"));
-			int autonomous = _queue.Enqueue(SleepCommand(ActorA), Def("sleep"), QueueSource.Autonomy);
-			int eat = _queue.Enqueue(TakeFoodCommand(ActorA), Def("take_food"));
+			int sit = _queue.Enqueue(SitCommand(ActorA)).ItemId;
+			int autonomous = _queue.Enqueue(SleepCommand(ActorA), QueueSource.Autonomy).ItemId;
+			int eat = _queue.Enqueue(TakeFoodCommand(ActorA)).ItemId;
 
 			Assert.That(_queue.QueueOf(ActorA).Select(item => item.Id), Is.EqualTo(new[] { sit, eat, autonomous }));
 			Assert.That(_queue.QueueOf(ActorB), Is.Empty);
@@ -51,9 +53,9 @@ namespace LifeSim.Tests
 		[Test]
 		public void Edit_RemoveReplaceMoveClearPublishChanges()
 		{
-			int first = _queue.Enqueue(SitCommand(ActorA), Def("sit"));
-			int second = _queue.Enqueue(TakeFoodCommand(ActorA), Def("take_food"));
-			int autonomous = _queue.Enqueue(SleepCommand(ActorA), Def("sleep"), QueueSource.Autonomy);
+			int first = _queue.Enqueue(SitCommand(ActorA)).ItemId;
+			int second = _queue.Enqueue(TakeFoodCommand(ActorA)).ItemId;
+			int autonomous = _queue.Enqueue(SleepCommand(ActorA), QueueSource.Autonomy).ItemId;
 			_changes.Clear();
 
 			Assert.That(_queue.Move(ActorA, second, 0), Is.True);
@@ -61,9 +63,9 @@ namespace LifeSim.Tests
 			Assert.That(_queue.Move(ActorA, first, 99), Is.False);
 			Assert.That(_queue.Move(ActorA, autonomous, 0), Is.False);
 
-			Assert.That(_queue.Replace(ActorA, first, SleepCommand(ActorA), Def("sleep")), Is.True);
+			Assert.That(_queue.Replace(ActorA, first, SleepCommand(ActorA)), Is.True);
 			Assert.That(_queue.QueueOf(ActorA)[1].Command.ActionId, Is.EqualTo("sleep"));
-			Assert.Throws<System.ArgumentException>(() => _queue.Replace(ActorA, first, SleepCommand(ActorB), Def("sleep")));
+			Assert.Throws<System.ArgumentException>(() => _queue.Replace(ActorA, first, SleepCommand(ActorB)));
 
 			Assert.That(_queue.Remove(ActorA, second), Is.True);
 			Assert.That(_queue.Remove(ActorA, second), Is.False);
@@ -83,8 +85,8 @@ namespace LifeSim.Tests
 		[Test]
 		public void Advance_StartsItemsOneAfterAnotherAsActionsComplete()
 		{
-			_queue.Enqueue(SitCommand(ActorA), Def("sit"));
-			_queue.Enqueue(TakeFoodCommand(ActorA), Def("take_food"));
+			_queue.Enqueue(SitCommand(ActorA));
+			_queue.Enqueue(TakeFoodCommand(ActorA));
 
 			_queue.Advance(1);
 			Assert.That(_service.CurrentOf(ActorA).Command.ActionId, Is.EqualTo("sit"));
@@ -100,13 +102,13 @@ namespace LifeSim.Tests
 		[Test]
 		public void CancelCurrent_KeepsFutureObligations()
 		{
-			_queue.Enqueue(SitCommand(ActorA), Def("sit"));
-			_queue.Enqueue(TakeFoodCommand(ActorA), Def("take_food"));
+			_queue.Enqueue(SitCommand(ActorA));
+			_queue.Enqueue(TakeFoodCommand(ActorA));
 			_queue.Advance(1);
 
 			Assert.That(_queue.CancelCurrent(ActorA), Is.True);
 			Assert.That(_queue.QueueOf(ActorA).Count, Is.EqualTo(1));
-			Assert.That(_service.Reservations.IsAvailableFor(SofaSlot, ActorB), Is.True);
+			Assert.That(_service.IsSlotFreeFor(SofaSlot, ActorB), Is.True);
 
 			_queue.Advance(1);
 			Assert.That(_service.CurrentOf(ActorA).Command.ActionId, Is.EqualTo("take_food"));
@@ -117,31 +119,32 @@ namespace LifeSim.Tests
 		{
 			foreach (string ending in new[] { "completed", "cancelled", "timeout", "unreachable" })
 			{
-				ActionService service = new ActionService();
-				ActionQueueService queue = new ActionQueueService(service, _ => true, CooldownTicks);
-				queue.Enqueue(SitCommand(ActorA), Def("sit"));
-				queue.Enqueue(TakeFoodCommand(ActorA), Def("take_food"));
+				CharacterRegistry characters = ActionTestWorld.Characters(ActorA, ActorB);
+				ActionService service = CreateService(characters);
+				ActionQueueService queue = new ActionQueueService(service, characters, _ => true, CooldownTicks);
+				queue.Enqueue(SitCommand(ActorA));
+				queue.Enqueue(TakeFoodCommand(ActorA));
 				queue.Advance(1);
 
 				switch (ending)
 				{
 					case "completed":
-						service.NotifyArrived(ActorA);
+						Arrive(service, ActorA);
 						service.Advance(ShortTicks);
 						break;
 					case "cancelled":
-						service.NotifyArrived(ActorA);
+						Arrive(service, ActorA);
 						service.Cancel(ActorA);
 						break;
 					case "timeout":
 						service.Advance(ApproachTimeout + 1);
 						break;
 					default:
-						service.NotifyUnreachable(ActorA);
+						service.NotifyUnreachable(service.CurrentOf(ActorA).ExecutionId);
 						break;
 				}
 
-				Assert.That(service.Reservations.IsAvailableFor(SofaSlot, ActorB), Is.True, ending);
+				Assert.That(service.IsSlotFreeFor(SofaSlot, ActorB), Is.True, ending);
 				queue.Advance(1);
 				Assert.That(service.CurrentOf(ActorA).Command.ActionId, Is.EqualTo("take_food"), ending);
 			}
@@ -150,8 +153,8 @@ namespace LifeSim.Tests
 		[Test]
 		public void StaleTarget_IsRecheckedBeforeStartAndSkippedWithReason()
 		{
-			_queue.Enqueue(SitCommand(ActorA), Def("sit"));
-			_queue.Enqueue(TakeFoodCommand(ActorA), Def("take_food"));
+			_queue.Enqueue(SitCommand(ActorA));
+			_queue.Enqueue(TakeFoodCommand(ActorA));
 			_missingTargets.Add("sofa_basic");
 			_changes.Clear();
 
@@ -165,9 +168,9 @@ namespace LifeSim.Tests
 		[Test]
 		public void OccupiedSlot_SkipsTheItemWithReason()
 		{
-			_service.Submit(SitCommand(ActorB), Def("sit"));
-			_queue.Enqueue(SitCommand(ActorA), Def("sit"));
-			_queue.Enqueue(TakeFoodCommand(ActorA), Def("take_food"));
+			_service.Submit(SitCommand(ActorB));
+			_queue.Enqueue(SitCommand(ActorA));
+			_queue.Enqueue(TakeFoodCommand(ActorA));
 			_changes.Clear();
 
 			_queue.Advance(1);
@@ -179,11 +182,11 @@ namespace LifeSim.Tests
 		[Test]
 		public void Pause_AllowsEditingButNeverStartsActions()
 		{
-			_queue.Enqueue(SitCommand(ActorA), Def("sit"));
+			_queue.Enqueue(SitCommand(ActorA));
 			_queue.Advance(0);
 			Assert.That(_service.CurrentOf(ActorA), Is.Null);
 
-			int added = _queue.Enqueue(TakeFoodCommand(ActorA), Def("take_food"));
+			int added = _queue.Enqueue(TakeFoodCommand(ActorA)).ItemId;
 			_queue.Move(ActorA, added, 0);
 			_queue.Advance(0);
 			Assert.That(_service.CurrentOf(ActorA), Is.Null);
@@ -199,16 +202,16 @@ namespace LifeSim.Tests
 		[Test]
 		public void PlayerCommand_InterruptsOptionalAutonomousAction()
 		{
-			_queue.Enqueue(SleepCommand(ActorA), Def("sleep", 100), QueueSource.Autonomy);
+			_queue.Enqueue(SleepCommand(ActorA), QueueSource.Autonomy);
 			_queue.Advance(1);
-			_service.NotifyArrived(ActorA);
-			Assert.That(_service.Reservations.IsAvailableFor(BedSlot, ActorB), Is.False);
+			Arrive(_service, ActorA);
+			Assert.That(_service.IsSlotFreeFor(BedSlot, ActorB), Is.False);
 			_changes.Clear();
 
-			_queue.Enqueue(SitCommand(ActorA), Def("sit"));
+			_queue.Enqueue(SitCommand(ActorA));
 
 			Assert.That(_service.CurrentOf(ActorA), Is.Null);
-			Assert.That(_service.Reservations.IsAvailableFor(BedSlot, ActorB), Is.True);
+			Assert.That(_service.IsSlotFreeFor(BedSlot, ActorB), Is.True);
 			Assert.That(_changes.Single(change => change.Kind == QueueChangeKind.CurrentInterrupted).InterruptReason, Is.EqualTo(QueueInterruptReason.PlayerPriority));
 
 			_queue.Advance(1);
@@ -218,10 +221,10 @@ namespace LifeSim.Tests
 		[Test]
 		public void PlayerCommand_DoesNotInterruptAPlayerAction()
 		{
-			_queue.Enqueue(SitCommand(ActorA), Def("sit"));
+			_queue.Enqueue(SitCommand(ActorA));
 			_queue.Advance(1);
 
-			_queue.Enqueue(TakeFoodCommand(ActorA), Def("take_food"));
+			_queue.Enqueue(TakeFoodCommand(ActorA));
 
 			Assert.That(_service.CurrentOf(ActorA).Command.ActionId, Is.EqualTo("sit"));
 		}
@@ -231,7 +234,6 @@ namespace LifeSim.Tests
 		{
 			NeedsState needs = NeedsOf(ActorA);
 			needs.SetPoints(NeedKind.Energy, 5m);
-			_queue.Track(ActorA);
 
 			_queue.Advance(1);
 			_queue.Advance(1);
@@ -267,7 +269,7 @@ namespace LifeSim.Tests
 		{
 			NeedsOf(ActorA).SetPoints(NeedKind.Energy, 5m);
 			_queue.SetMode(ActorA, AutonomyMode.BasicNeeds);
-			_queue.Enqueue(SitCommand(ActorA), Def("sit"));
+			_queue.Enqueue(SitCommand(ActorA));
 			_queue.Advance(1);
 			Assert.That(_queue.QueueOf(ActorA).Any(item => item.Source == QueueSource.Autonomy), Is.False);
 
@@ -288,7 +290,7 @@ namespace LifeSim.Tests
 		public void InterruptForCriticalNeed_IsAnOptionNotAnAutomaticAction()
 		{
 			NeedsOf(ActorA).SetPoints(NeedKind.Energy, 5m);
-			_queue.Enqueue(SitCommand(ActorA), Def("sit"));
+			_queue.Enqueue(SitCommand(ActorA));
 			_queue.Advance(1);
 			_queue.Advance(1);
 			Assert.That(_service.CurrentOf(ActorA).Command.ActionId, Is.EqualTo("sit"));
@@ -300,81 +302,109 @@ namespace LifeSim.Tests
 			_chooserAvailable = true;
 			Assert.That(_queue.InterruptForCriticalNeed(ActorA), Is.True);
 			Assert.That(_service.CurrentOf(ActorA).Command.ActionId, Is.EqualTo("sleep"));
-			Assert.That(_service.Reservations.IsAvailableFor(SofaSlot, ActorB), Is.True);
+			Assert.That(_service.IsSlotFreeFor(SofaSlot, ActorB), Is.True);
 			Assert.That(_changes.Single(change => change.Kind == QueueChangeKind.CurrentInterrupted).InterruptReason, Is.EqualTo(QueueInterruptReason.CriticalNeed));
 		}
 
 		[Test]
 		public void ReplaceCurrent_IsExplicitAndKeepsTheQueue()
 		{
-			_queue.Enqueue(SitCommand(ActorA), Def("sit"));
-			_queue.Enqueue(TakeFoodCommand(ActorA), Def("take_food"));
+			_queue.Enqueue(SitCommand(ActorA));
+			_queue.Enqueue(TakeFoodCommand(ActorA));
 			_queue.Advance(1);
 			_changes.Clear();
 
-			SubmitResult result = _queue.ReplaceCurrent(SleepCommand(ActorA), Def("sleep"));
+			SubmitResult result = _queue.ReplaceCurrent(SleepCommand(ActorA));
 
 			Assert.That(result.Started, Is.True);
 			Assert.That(_service.CurrentOf(ActorA).Command.ActionId, Is.EqualTo("sleep"));
 			Assert.That(_queue.QueueOf(ActorA).Count, Is.EqualTo(1));
-			Assert.That(_service.Reservations.IsAvailableFor(SofaSlot, ActorB), Is.True);
+			Assert.That(_service.IsSlotFreeFor(SofaSlot, ActorB), Is.True);
 			Assert.That(_changes.Single().InterruptReason, Is.EqualTo(QueueInterruptReason.ExplicitReplace));
 		}
 
 		[Test]
 		public void InvalidArguments_AreRejected()
 		{
-			Assert.Throws<System.ArgumentNullException>(() => new ActionQueueService(null, _ => true, 0));
-			Assert.Throws<System.ArgumentNullException>(() => new ActionQueueService(_service, null, 0));
-			Assert.Throws<System.ArgumentOutOfRangeException>(() => new ActionQueueService(_service, _ => true, -1));
-			Assert.Throws<System.ArgumentException>(() => _queue.Enqueue(SitCommand(ActorA), Def("sleep")));
+			Assert.Throws<System.ArgumentNullException>(() => new ActionQueueService(null, _characters, _ => true, 0));
+			Assert.Throws<System.ArgumentNullException>(() => new ActionQueueService(_service, null, _ => true, 0));
+			Assert.Throws<System.ArgumentNullException>(() => new ActionQueueService(_service, _characters, null, 0));
+			Assert.Throws<System.ArgumentOutOfRangeException>(() => new ActionQueueService(_service, _characters, _ => true, -1));
+			Assert.Throws<System.Collections.Generic.KeyNotFoundException>(() => _queue.QueueOf("actor.ghost"));
 			Assert.Throws<System.ArgumentOutOfRangeException>(() => _queue.SetMode(ActorA, (AutonomyMode)9));
+		}
+
+		[Test]
+		public void Enqueue_RejectsUnknownActorOrActionWithoutChangingTheQueue()
+		{
+			EnqueueResult ghostActor = _queue.Enqueue(SitCommand("actor.ghost"));
+			EnqueueResult ghostAction = _queue.Enqueue(new ActionCommand(ActorA, "sofa_basic", SofaSlot, "ghost"));
+
+			Assert.That(ghostActor.Accepted, Is.False);
+			Assert.That(ghostActor.Failure, Is.EqualTo(ActionFailure.UnknownActor));
+			Assert.That(ghostAction.Accepted, Is.False);
+			Assert.That(ghostAction.Failure, Is.EqualTo(ActionFailure.UnknownAction));
+			Assert.That(_queue.QueueOf(ActorA), Is.Empty);
+			Assert.That(_changes, Is.Empty);
+		}
+
+		[Test]
+		public void Replace_RejectsAnInvalidReplacementAndKeepsTheOriginalItem()
+		{
+			int item = _queue.Enqueue(SitCommand(ActorA)).ItemId;
+
+			Assert.That(_queue.Replace(ActorA, item, new ActionCommand(ActorA, "bed_basic", BedSlot, "ghost")), Is.False);
+			Assert.That(_queue.QueueOf(ActorA).Single().Command.ActionId, Is.EqualTo("sit"));
+		}
+
+		[Test]
+		public void Enqueue_AcceptsABusySlotBecauseItIsCheckedAgainWhenTheItemStarts()
+		{
+			_service.Submit(SitCommand(ActorB));
+
+			EnqueueResult result = _queue.Enqueue(SitCommand(ActorA));
+
+			Assert.That(result.Accepted, Is.True);
+			Assert.That(_queue.QueueOf(ActorA).Count, Is.EqualTo(1));
+		}
+
+		private static ActionService CreateService(CharacterRegistry characters)
+		{
+			ActionDefinition sit = new ActionDefinition("sit", ShortTicks, "none", "", "", "none", "seat", "", EditionAvailability.AllEditions, ContentStatus.Implemented);
+			ActionDefinition sleep = new ActionDefinition("sleep", SleepTicks, "none", "", "", "none", "bed", "", EditionAvailability.AllEditions, ContentStatus.Implemented);
+			ActionDefinition takeFood = new ActionDefinition("take_food", ShortTicks, "none", "", "", "none", "fridge", "", EditionAvailability.AllEditions, ContentStatus.Implemented);
+
+			return new ActionService(ActionTestWorld.Catalog(sit, sleep, takeFood), characters, ActionTestWorld.Objects(("bed_basic", BedSlot), ("sofa_basic", SofaSlot), ("fridge_basic", FridgeSlot)), GameEdition.Full, ApproachTimeout);
+		}
+
+		private static void Arrive(ActionService service, string actor)
+		{
+			service.NotifyArrived(service.CurrentOf(actor).ExecutionId);
 		}
 
 		private void Perform(string actor, int ticks)
 		{
-			_service.NotifyArrived(actor);
+			Arrive(_service, actor);
 			_service.Advance(ticks);
 		}
 
 		private NeedsState NeedsOf(string actor)
 		{
-			if (!_needs.TryGetValue(actor, out NeedsState state))
-			{
-				state = new NeedsState(new NeedsRules(new[] { 3m, 4m, 2.5m, 2m, 2.5m }, 30m, 15m, 75m));
-				_needs.Add(actor, state);
-			}
-
-			return state;
+			return _characters.Get(actor).Needs;
 		}
 
-		private bool Choose(string actor, NeedSuggestion suggestion, out ActionCommand command, out ActionDefinition definition)
+		private bool Choose(string actor, NeedSuggestion suggestion, out ActionCommand command)
 		{
 			if (!_chooserAvailable)
 			{
 				command = default;
-				definition = null;
 
 				return false;
 			}
 
-			if (suggestion == NeedSuggestion.Sleep)
-			{
-				command = SleepCommand(actor);
-				definition = Def("sleep", 100);
-			}
-			else
-			{
-				command = TakeFoodCommand(actor);
-				definition = Def("take_food");
-			}
+			command = suggestion == NeedSuggestion.Sleep ? SleepCommand(actor) : TakeFoodCommand(actor);
 
 			return true;
-		}
-
-		private static ActionDefinition Def(string id, int duration = ShortTicks)
-		{
-			return new ActionDefinition(id, "label", "pose", duration, ApproachTimeout);
 		}
 
 		private static ActionCommand SitCommand(string actor)

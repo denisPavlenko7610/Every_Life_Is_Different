@@ -3,11 +3,10 @@
     "rootNamespace": "LifeSim.Tests",
     "references": [
         "LifeSim.Presentation",
-        "LifeSim.Interaction",
         "LifeSim.Application",
         "LifeSim.Editor",
         "LifeSim.Infrastructure",
-        "LifeSim.Domain",
+        "LifeSim.Gameplay",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

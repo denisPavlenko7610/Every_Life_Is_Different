@@ -1,16 +1,39 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="project://database/Assets/_Project/UI/Screens/InteractionPrototype/Hud.uss" />
     <ui:VisualElement name="hud-root" class="hud-root" picking-mode="Ignore">
+        <ui:VisualElement name="time-panel" class="panel time-panel">
+            <ui:VisualElement class="time-panel__row">
+                <ui:Label name="day-label" class="time-panel__day" />
+                <ui:Label name="weekday-label" class="time-panel__secondary" />
+            </ui:VisualElement>
+            <ui:VisualElement class="time-panel__row">
+                <ui:Label name="time-label" class="time-panel__time" />
+                <ui:Label name="phase-label" class="time-panel__secondary" />
+            </ui:VisualElement>
+            <ui:Label name="money-label" class="time-panel__money" />
+            <ui:Label name="paused-label" class="time-panel__paused hidden" />
+        </ui:VisualElement>
+        <ui:VisualElement name="needs-panel" class="panel needs-panel">
+            <ui:VisualElement name="needs-list" class="needs-panel__list" />
+        </ui:VisualElement>
+        <ui:VisualElement name="bottom-center" class="bottom-center" picking-mode="Ignore">
+            <ui:VisualElement name="status" class="panel status hidden">
+                <ui:Label name="status-text" class="status__text" />
+                <ui:VisualElement name="status-track" class="status__track">
+                    <ui:VisualElement name="status-fill" class="status__fill" />
+                </ui:VisualElement>
+                <ui:Button name="status-cancel" class="button" />
+            </ui:VisualElement>
+            <ui:VisualElement name="time-controls" class="panel time-controls">
+                <ui:Button name="speed-pause" class="button time-controls__button" />
+                <ui:Button name="speed-1" class="button time-controls__button" />
+                <ui:Button name="speed-3" class="button time-controls__button" />
+                <ui:Button name="speed-10" class="button time-controls__button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement name="menu" class="panel menu hidden">
             <ui:Label name="menu-title" class="menu__title" />
             <ui:VisualElement name="menu-actions" class="menu__actions" />
-        </ui:VisualElement>
-        <ui:VisualElement name="status" class="panel status hidden">
-            <ui:Label name="status-text" class="status__text" />
-            <ui:VisualElement name="status-track" class="status-track">
-                <ui:VisualElement name="status-fill" class="status__fill" />
-            </ui:VisualElement>
-            <ui:Button name="status-cancel" class="button" />
         </ui:VisualElement>
         <ui:Label name="toast" class="toast hidden" picking-mode="Ignore" />
     </ui:VisualElement>

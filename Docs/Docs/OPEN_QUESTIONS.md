@@ -4,7 +4,7 @@
 
 | ID | Вопрос | Следующее действие | Нужно к |
 |---|---|---|---|
-| Q02 | Nunito или Nunito Sans | Проверить оба на EN/UK/RU и выбрать | До UI production |
+| Q02 | Nunito или Nunito Sans | Предварительно Nunito (статический Regular): Nunito Sans доступен только вариативным файлом и в Unity рендерится ExtraLight; кириллица и латиница покрыты; CJK закрыт Noto Sans CJK (Task 016); ждёт взгляда владельца | До UI production |
 | Q03 | Размер и планировка района | Утвердить после greybox и замеров | После 001 |
 | Q04 | Локальные подтверждения лицензий Sushi Restaurant Kit, Phosphor Icons, Human Basic Motions FREE и Dynamic Weather System | Проверить страницы авторов и сохранить подтверждения; см. [AssetAudit_001](AssetAudit_001.md) | До использования в релизе / 095 |
 | Q06 | Темп времени, скорость перемещения и расход потребностей | Измерить на игровом дне; значения GameData пока гипотезы | До 021 |

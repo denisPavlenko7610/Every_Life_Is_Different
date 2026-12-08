@@ -1,19 +1,19 @@
 # Каталог анимаций и контракт взаимодействий
 
-v0.3 · список нужных семантических ключей, НЕ список реально найденных FBX clips. Точные имена, GUID и условия использования заполнить после импорта. Источники-кандидаты: Modular Men/Women, Universal Animation Library 1/2, Mixamo; SUPPORT_ASSETS. Все строки сейчас UNVERIFIED.
+v0.4 · Семантические ключи ниже не означают, что клип существует. Факты аудита Task 017 от 08.12.2026 сняты в Unity Editor 7.0.0a23 и приведены отдельно; структурное совпадение путей костей не является визуальной приёмкой.
 
 | Семантический ID | Назначение | Тип | Fallback до проверки |
 |---|---|---|---|
 | idle | Ожидание | loop | Базовая стойка |
-| walk | Перемещение | loop | Проверенный locomotion |
+| walk | Перемещение | loop | Нейтральная поза до принятия подходящего locomotion |
 | run | Быстрое перемещение | loop | walk, без ложной скорости |
 | turn | Поворот | transition | Плавный yaw |
 | sit_enter / sit_loop / sit_exit | Стул, диван | enter/loop/exit | Не объявлять готовым без позы |
 | sleep_enter / sleep_loop / sleep_exit | Кровать | enter/loop/exit | Логическое действие в debug, не для релиза |
-| eat / drink | Еда | loop | Универсальная hand interaction |
-| cook | Кухня | loop | Упрощённый жест у столешницы |
-| wash | Гигиена | loop | Взаимодействие с приватностью |
-| type / read | Работа и досуг | loop | Сидячая поза с проверенным жестом |
+| eat / drink | Еда | loop | Нейтральный визуальный fallback; не подменять жестом руки |
+| cook | Кухня | loop | Нейтральный визуальный fallback; не имитировать готовку |
+| wash | Гигиена | loop | Нейтральный визуальный fallback; приватность решается отдельно от анимации |
+| type / read | Работа и досуг | loop | Нейтральный визуальный fallback до проверки подходящей позы и жеста |
 | talk / listen | Разговор | loop | Нейтральные верхние слои |
 | wave / handshake | Знакомство | one-shot | wave без физического контакта |
 | hug / kiss | Романтика | paired | Отложить, если контакт выглядит плохо |
@@ -24,6 +24,68 @@ v0.3 · список нужных семантических ключей, НЕ 
 
 ## Реестр фактических клипов
 Для каждого ключа заполнить: pack, relative clip path/GUID, license record, rig/avatar, duration, loop, root motion, pose offsets, masks, event markers, IK sockets, tested model IDs, status, issues. Не привязывать gameplay к строковому имени Animator state. Маппинг animation semantic ID → проверенный clip через presentation catalog. Если клипа нет, статус MISSING, а не выдуманное имя.
+
+## Task 017 — фактический аудит (08.12.2026)
+
+Editor API прочитал вложенные `AnimationClip`, `ModelImporter` и пути transform-кривых без изменения сцены или ThirdPartyAssets. Совпадение путей подтверждает только структурную адресацию кривых; loop seam, якорные смещения, Runtime Animator playback и визуальная пригодность не проверялись.
+
+В `InteractionPrototype` mesh-пути подтвердили соответствие `Adult_A` модели `Casual_Hoodie.fbx`, а `Adult_B` — `Casual.fbx`; у обоих `Animator` нет Avatar и `RuntimeAnimatorController`. Editor-only `AnimationMode.SampleAnimationClip` с точным встроенным `CharacterArmature|Walk` в четверти длительности изменил углы костей на парных моделях: у `Adult_A` плечи ~1.9°, верхние руки ~27.6–28.1°, предплечья ~28.8–29.1°; у `Adult_B` плечи ~3.2°, верхние руки ~28.1–28.9°, предплечья ~28.8–29.1°. После остановки preview `sceneDirty=false`; Scene View не показал различимую деформацию меша, поэтому визуальная проверка и Play Mode остаются `NOT RUN`. Изменение transform-кривых не является приёмкой визуальной совместимости.
+
+### Риги и библиотеки
+
+- `Assets/ThirdPartyAssets/Characters/Ultimate Modular Men- Feb 2022-20261207T115237Z-1-001/Ultimate Modular Men- Feb 2022/Individual Characters/FBX/Casual_Hoodie.fbx` — `Generic`, `NoAvatar`, 62 bones / 85 transforms; встроенные `CharacterArmature|Idle`, `CharacterArmature|Idle_Neutral`, `CharacterArmature|Walk`, `CharacterArmature|Interact` и `CharacterArmature|Wave`. Примеры: `Idle_Neutral` 1.667 с, 30 fps; `Walk` 1.333 с, 30 fps; `Interact` 1.267 с, 30 fps.
+- `Assets/ThirdPartyAssets/Characters/Ultimate Modular Women - April 2022-20261207T115250Z-1-001/Ultimate Modular Women - April 2022/Individual Characters/FBX/Casual.fbx` — `Generic`, `NoAvatar`, 62 bones / 85 transforms; содержит те же названия клипов `Idle`, `Idle_Neutral`, `Walk`, `Interact` и `Wave`. Примеры: `Idle_Neutral` 2.083 с, 24 fps; `Walk` 1.667 с, 24 fps; `Interact` 1.583 с, 24 fps.
+- У двух CharacterArmature-моделей по 63 уникальных transform-пути клипа; все эти пути присутствуют на обеих иерархиях (`63/63`). Перечисленные встроенные клипы имеют `loopTime=false`, `hasRootCurves=false`, `hasMotionCurves=false`; использование их как повторяющихся циклов и визуальная поза не проверены.
+- `Assets/ThirdPartyAssets/Animations/Universal Animation Library 2[Standard]/Female Mannequin/Unity/Mannequin_F.fbx` — файл существует и импортирован как `Generic/NoAvatar`, 65 bones / 68 transforms. Четыре анимационных FBX — `UAL1_Standard.fbx`, `UAL1_Standard_RM.fbx`, `UAL2_Standard.fbx`, `UAL2_Standard_RM.fbx`; каждый содержит 43 клипа, все 43 клипа каждого файла адресуют пути на `Mannequin_F`. У выбранных UAL-кандидатов 66 transform-путей: они разрешаются на Mannequin, но ни один не совпал с CharacterArmature (`0/66`).
+- Проверенные названия UAL-кандидатов: `Armature|Sitting_Idle_Loop` (1.667 с), `Armature|Sitting_Talking_Loop` (2.933 с), `Armature|Sitting_Enter` (1.300 с), `Armature|Sitting_Exit` (1.033 с), `Armature|LayToIdle` (1.533 с). Несмотря на суффиксы `Loop` и `_RM`, у этих импортированных клипов `loopTime=false`, `hasRootCurves=false`, `hasMotionCurves=false`. UAL1/UAL2 лицензированы CC0 1.0 согласно локальным данным `AssetAudit_001.md`.
+- `Human Basic Motions` — 121 FBX согласно `AssetAudit_001.md`; пример `HumanF@Idle01` (2.7 с, 30 fps) и `HumanF@Walk01_Forward` (0.8 с, 30 fps) импортированы как `Human`, `CopyFromOther`, без Avatar. У обоих `loopTime=true`, `hasRootCurves=true`, `hasMotionCurves=false`; их Humanoid-кривые не подтверждают применимость к целевым `Generic/NoAvatar` персонажам. В поиске названий бытовых действий для этого пакета подходящие клипы не выявлены.
+- Структурный результат по UAL означает соответствие его собственному Mannequin, не успешный ретаргет на персонажей игры. Суффикс `_RM`, имя с `Loop` и одинаковое число костей не считать доказательством root motion, зацикливания или совместимости.
+
+### Семантические ключи Task 017
+
+| Ключ | Найденный кандидат | Статус для игровых персонажей | Данные и fallback |
+|---|---|---|---|
+| `idle` | Встроенный `CharacterArmature|Idle_Neutral` в двух FBX персонажей | `UNVERIFIED` — пути совпадают, визуальный тест `NOT RUN` | Loop выключен в клипе; до приёмки — нейтральная поза |
+| `walk` | Встроенный `CharacterArmature|Walk` в двух FBX персонажей | `UNVERIFIED` — пути совпадают, визуальный тест `NOT RUN` | Loop выключен, root/motion curves отсутствуют; до приёмки — без неподтверждённой walk-анимации |
+| `sit` | UAL `Armature|Sitting_Idle_Loop` | `MISSING` для CharacterArmature; структурно подходит только Mannequin | Не использовать вместо проверенной позы; нейтральный fallback |
+| `lie` | UAL2 `Armature|LayToIdle` — переход, не loop-поза | `MISSING` для CharacterArmature | Нейтральный fallback |
+| `eat` | Подходящий клип не подтверждён | `MISSING` | Нейтральный fallback; не имитировать действие |
+| `shower` | Подходящий клип не подтверждён | `MISSING` | Нейтральный fallback; не имитировать действие |
+| `type` | Подходящий клип не подтверждён | `MISSING` | Нейтральный fallback; не имитировать действие |
+| `cook` | Подходящий клип не подтверждён | `MISSING` | Нейтральный fallback; не имитировать действие |
+| `clean` | Подходящий клип не подтверждён | `MISSING` | Нейтральный fallback; не имитировать действие |
+| `read` | Подходящий клип не подтверждён | `MISSING` | Нейтральный fallback; не имитировать действие |
+
+### Выбранный источник и другие бесплатные варианты
+
+KayKit выбран владельцем и скачан только для аудита во временную папку вне репозитория; в проект набор не импортирован. Архив `KayKit_Character_Animations_1.1.zip` — 14,858,957 байт; SHA-256 `65882F31F905AD2E953819648A59287CDEAB8F623908D5EF701971D3758BE20F`. ZIP содержит 14 FBX и 14 GLB файлов категорий `Rig_Medium`/`Rig_Large`, два mannequin FBX/GLB и `License.txt`; индивидуальные клип-имена по ZIP-листингу не определены. Прочитанный внутриархивный `License.txt` подтверждает Creative Commons Zero (CC0), бесплатно для личных, учебных и коммерческих проектов; кредит автора необязателен. Страница автора также указывает, что генеративный AI не использовался. Ни один клип всё ещё не подтверждён на ригах проекта.
+
+1. [Motifect Daily Life Motion Pack](https://motifect.itch.io/motifect-daily-life-motion-pack) — 40 humanoid FBX + BVH, ZIP 12 MB; автор заявляет бесплатное использование в личных и коммерческих играх, но отдельная CC/SPDX-лицензия не указана. Содержит сидение, разговорные жесты, поднятие предметов и двери; AI-assisted, требует отдельного решения владельца.
+2. [KayKit — Character Animations](https://kaylousberg.itch.io/kaykit-character-animations) — 161 humanoid animation; бесплатная запись загрузки `Free 1.1` размером 14 MB, FBX/GLTF, CC0 1.0. Фактический архив `KayKit_Character_Animations_1.1.zip` (14,858,957 байт) скачан вне репозитория; см. SHA-256 выше. Включает сидение, лежание и общие tool/work действия; рассчитан на KayKit Rig Medium/Large, ретаргет на проектные риги не проверен. Автор указывает, что eating/drinking — будущий контент, не включённый в текущий список.
+3. [Adobe Mixamo](https://www.mixamo.com/) — официальная страница указывает тысячи клипов; бесплатно с Adobe ID, размер отдельного FBX и общий размер библиотеки не опубликованы. [FAQ Adobe](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html) разрешает royalty-free использование в личных/коммерческих проектах, включая игры; библиотека предназначена для humanoid, а совместимость с Generic ригами проекта не проверена. Не распространять исходную библиотеку как отдельный набор.
+
+Владелец выбрал KayKit и отдельно разрешил только скачивание архива. Разрешение на импорт в Unity, изменение `Assets`, проверку встроенных clip subassets и runtime-маппинг пока не дано; до него не добавлять ассеты в проект и не менять сцену или код.
+
+## Task 017 — реестр фактических клипов (08.12.2026)
+
+Источник всех клипов — Universal Animation Library 1 и 2 (Quaternius, CC0 1.0, `License.txt` рядом с FBX). Получены Humanoid-ретаргетом: `LifeSim/Animation/Build Household Clips and Avatars` копирует FBX во временную папку, импортирует как Humanoid и сохраняет клипы в `Assets/_Project/Art/Animation/Household/Household_<ключ>.anim`; Avatar целевых моделей — `Avatar_Men_Casual`, `Avatar_Women_Casual` (модели «Humanoid Rig»). Root motion не используется, привязка клипов к ключам задаётся в `CharacterClipPlayer` на персонаже.
+
+| Ключ | Исходный клип | Длина, с | Loop | Статус |
+|---|---|---|---|---|
+| `idle` | UAL1 `Idle_Loop` | 2,50 | да | PASS (кадры, тесты) |
+| `walk` | UAL1 `Walk_Loop` | 1,33 | да | PASS (кадры, тесты) |
+| `interact` | UAL1 `Interact` | 2,00 | да | используется действием `take_food`; кадров нет |
+| `sit_enter` / `sit_loop` / `sit_exit` | UAL1 `Sitting_Enter` / `Sitting_Idle_Loop` / `Sitting_Exit` | 1,30 / 1,67 / 1,03 | нет / да / нет | PASS (диван, кадры, тест последовательности) |
+| `lie_enter` | UAL2 `LayToIdle`, развёрнутый и запечённый | 1,53 | нет | PASS (кровать) |
+| `lie_loop` | UAL2 `LayToIdle`, удержание первого кадра | 0,03 | да | PASS как запасной вариант: без дыхания |
+| `lie_exit` | UAL2 `LayToIdle` | 1,53 | нет | PASS (кровать) |
+| `eat` / `drink` | UAL2 `Consume` (1,33 с) | — | — | кандидат, не подключён |
+| `phone` | UAL2 `Idle_TalkingPhone_Loop` | — | — | кандидат, не подключён |
+| `talk` / `listen` | UAL1 `Idle_Talking_Loop`, `Sitting_Talking_Loop` | — | — | кандидат, не подключён |
+| `pick_up` / `carry` | UAL1 `PickUp_Table`, UAL2 `Walk_Carry_Loop` | — | — | кандидат, не подключён |
+| `shower`, `type`, `cook`, `clean`, `read` | нет | — | — | MISSING, запасной вариант `idle` |
+
+KayKit Character Animations 1.1 (CC0, Rig_Medium) не импортирован: даёт `Lie_Down`, `Lie_Idle`, `Lie_StandUp`, `Sit_Chair_*`, `Sit_Floor_*`, `Hammering`, `Use_Item`, `Interact`, `PickUp`, но не еду, душ, готовку, чтение, работу за компьютером; импорт ради цикла лежания — решение владельца.
 
 ## Исполнение
 Domain action управляет временем и commit; Animator не является единственным источником завершения/награды. Для locomotion сначала in-place + NavMesh; root motion только при согласованной стратегии. Interaction anchor задаёт точную позицию/ориентацию. Руки и предметы — sockets, IK после проверки rig. При отмене гарантирован выход из позы и освобождение слота. Для двух персонажей paired action резервирует оба места и согласие; отсутствие одного участника корректно завершает/отменяет действие. На высокой скорости допустимо сократить визуальные переходы, не менять результат симуляции.

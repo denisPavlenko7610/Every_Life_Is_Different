@@ -27,16 +27,20 @@
 | Ultimate Modular Women | `Characters/Ultimate Modular Women - April 2022-…-001/` | CC0 1.0, `License.txt` | 10 персонажей, 66 FBX | Casual (персонаж B) |
 | Downtown City MegaKit [Standard] | `Packs/Downtown City MegaKit[Standard]/` | CC0 1.0, `License_Standard.txt` | 153 FBX из 315 в полном паке (бесплатное подмножество) | асфальт, тротуар, фасад, кашпо, столбик, люк |
 | Stylized Nature MegaKit [Standard] | `Packs/Stylized Nature MegaKit[Standard]/` | CC0 1.0, `License_Standard.txt` | 68 FBX из 116 (бесплатное подмножество) | дерево CommonTree_1, куст Bush_Common_Flowers |
-| Sushi Restaurant Kit | `Packs/Sushi Restaurant Kit - May 2023/` | **не проверено**: файла лицензии в папке нет (на странице заявлено CC0) | 117 FBX (страница: 108; расхождение не объяснено) | оболочка квартиры и основная мебель |
+| Sushi Restaurant Kit | `Packs/Sushi Restaurant Kit - May 2023/` | CC0 1.0 по странице пака (проверено 08.12.2026), `License.txt` | 117 FBX (страница: 108; расхождение не объяснено) | оболочка квартиры и основная мебель |
 | Ultimate Food Pack | `Packs/Ultimate Food Pack - Oct 2019-…-001/` | CC0 1.0, `License.txt` | 103 FBX = полный пак | не используется |
 | Universal Animation Library [Standard] | `Animations/Universal Animation Library[Standard]/` | CC0 1.0, `License.txt` | 2 FBX, 43 клипа (полный пак: 120+) | не используется (другой скелет, см. 4) |
 | Universal Animation Library 2 [Standard] | `Animations/Universal Animation Library 2[Standard]/` | CC0 1.0, `License.txt` | не аудирован | не используется |
 | Kenney: ui-pack, cursor-pack, game-icons, input-prompts 1.5, particle-pack, аудио | `UI/`, `Effects/`, `Audio/SFX/` | CC0, локальные `License.txt` | не аудированы | не используются |
+| Particle Pack (Unity Technologies) | `Effects/UnityTechnologies/ParticlePack/` | Standard Unity Asset Store EULA (Asset Store id 127325, free), `License.txt` | `EffectExamples`, `TextMesh Pro` | эффекты пока не используются |
+| Cartoon FX Remaster FREE (JMO Assets) | `Effects/JMO Assets/Cartoon FX Remaster/` | Standard Unity Asset Store EULA, текст в `Readme Cartoon FX Remaster FREE.html` | бесплатная выборка эффектов | не используется |
 | Abstraction Music Loop Bundles | `Audio/Music/` | Public Domain CC0, `_LICENSE.txt` в каждом бандле | 336 OGG | не используются |
-| Sonniss GDC 2026 Game Audio Bundle | `Audio/SFX/Sonniss.com-GDC2026-GameAudioBundle/` | есть `License - GDC Game Audio.pdf`; текст не читался | не аудирован | не используется |
-| Phosphor Icons | `UI/phosphor-icons/` | **не проверено**: файла лицензии нет | 18150 SVG | не используется |
-| Human Basic Motions 2.4 FREE (папка `Human Animations`) | `Animations/Human Animations/` | **не проверено**: только PDF-руководство, лицензии нет. Автор Kevin Iglesias — по имени исходной папки при импорте | 121 FBX | не используется; перед релизным использованием проверить условия на странице Asset Store |
-| URP Dynamic Weather System 1.1.0 | `DynamicWeatherSystem/` | **не проверено**: происхождение и лицензия неизвестны | скрипты, пресеты, пример-сцена | не используется; компилируется в текущем Editor |
+| OpenGameArt music: Vaporware, Cozy Puzzle In-Game 2, First Light Particles, Forget Me Not | `Audio/Music/Music/` | CC0 1.0 по страницам ассетов (проверено 08.12.2026), общий `License.txt` | 4 трека | не используются |
+| Incompetech: Wholesome, Relaxing Piano Music, Tranquility Base | `Audio/Music/Music/` | CC BY 4.0 по карточкам треков (проверено 08.12.2026), общий `License.txt` с текстом атрибуции | 3 трека | не используются |
+| Sonniss GDC 2026 Game Audio Bundle | `Audio/SFX/Sonniss.com-GDC2026-GameAudioBundle/` | royalty-free: `License - GDC Game Audio.pdf` + `Readme.txt` (проверено 08.12.2026) | не аудирован | не используется |
+| Phosphor Icons | `UI/phosphor-icons/` | MIT (`LICENSE`, 2020–2024 Phosphor Icons) | 18150 SVG | не используется |
+| Human Basic Motions 2.4 FREE (папка `Human Animations`) | `Animations/Human Animations/` | Standard Unity Asset Store EULA / Fab Standard License (раздел License в PDF-руководстве), `License.txt`. Автор Kevin Iglesias | 121 FBX | не используется |
+| URP Dynamic Weather System 1.1.0 | `DynamicWeatherSystem/` | Standard Unity Asset Store EULA (Asset Store id 370650, издатель CCreaTuMundo, free), `License.txt` | скрипты, пресеты, пример-сцена | не используется; компилируется в текущем Editor |
 
 Все 704 модели из `ThirdPartyAssets` загружаются без ошибок, ни один материал не битый (`null`/Error shader): 0 из 704.
 
@@ -168,3 +172,42 @@
 | 19 пустых папок Kenney (`Vector` и её подпапки, `Unity samples`) с их `.meta` | Остались от предыдущих проходов, содержимого не было |
 
 Итого 272 ассета (112,6 МБ), вместе с `.meta` — 603 файла. Все удаления есть в git-индексе: восстановление `git restore -- <путь>`, пока не выполнен `git add -A` или `git rm`.
+
+### Лицензии сторонних паков: подтверждены и записаны (08.12.2026)
+
+До этой даты в четырёх папках не было файла лицензии. Источники проверены на страницах авторов и издателей, рядом с паками добавлены текстовые `License.txt`.
+
+| Пак | Автор / издатель | Лицензия | Источник | Файл |
+|---|---|---|---|---|
+| Sushi Restaurant Kit | Quaternius | CC0 1.0 (страница пака: 108 моделей, май 2023) | https://quaternius.com/packs/sushirestaurantkit.html | `Packs/Sushi Restaurant Kit - May 2023/License.txt` |
+| Human Basic Motions 2.4 FREE | Kevin Iglesias | Standard Unity Asset Store EULA / Fab Standard License | раздел License в `Human Basic Motions 2.4 FREE.pdf`; https://www.keviniglesias.com/#license | `Animations/Human Animations/License.txt` |
+| URP Dynamic Weather System 1.1.0 | CCreaTuMundo, Asset Store id 370650 | Standard Unity Asset Store EULA, free | https://assetstore.unity.com/packages/tools/particles-effects/urp-dynamic-weather-system-370650 | `DynamicWeatherSystem/License.txt` |
+| Particle Pack 3.3 | Unity Technologies, Asset Store id 127325 | Standard Unity Asset Store EULA, free | https://assetstore.unity.com/packages/vfx/particles/particle-pack-127325 | `Effects/UnityTechnologies/ParticlePack/License.txt` |
+
+Phosphor Icons добавлять не потребовалось: `UI/phosphor-icons/LICENSE` уже содержал MIT (2020–2024 Phosphor Icons). Cartoon FX Remaster FREE содержит условия лицензии в `Readme Cartoon FX Remaster FREE.html` (Standard Unity Asset Store EULA, Appendix 1). Полный текст EULA: https://unity.com/legal/as-terms.
+
+Оговорка по Sushi Restaurant Kit: страница пака указывает CC0, при этом общая лицензия Quaternius (QAL v1.0 от 28.08.2026) распространяется на более поздние релизы и по её тексту не имеет обратной силы; оба варианта разрешают коммерческое использование без указания автора и запрещают перепродажу самих ассетов.
+
+Для Asset Store-ассетов файл фиксирует лицензию и страницу, но не заменяет подтверждение получения из аккаунта: при подготовке релиза (Task 095) сохранить историю загрузок или бесплатного получения.
+
+Все четыре файла импортированы Unity как `TextAsset`, `.meta` созданы редактором; дубликатов GUID в проекте нет (16 268 мета-файлов). Подробности: `OutOfPlan_AssetLicenses_Report.md`.
+
+### Полная проверка лицензий (08.12.2026)
+
+Проверены все импортированные сторонние материалы, а не только паки без локального файла. Итог: у каждой группы ассетов в `Assets/ThirdPartyAssets` есть локальная лицензия или её текст в документации пака.
+
+- Quaternius (8 импортированных паков): House Interior, Modular Men, Modular Women, Downtown City MegaKit, Stylized Nature MegaKit, Universal Animation Library, Universal Animation Library 2, Ultimate Food Pack — CC0 1.0, `License.txt`/`License_Standard.txt`; Sushi Restaurant Kit — CC0 по странице пака, `License.txt`.
+- Kenney (10 импортированных паков): ui-pack, cursor-pack, game-icons, input-prompts 1.5, particle-pack, impact-sounds, interface-sounds, music-jingles, rpg-audio, ui-audio — CC0, `License.txt`/`license.txt`.
+- Анимации и эффекты: Human Basic Motions 2.4 FREE — Asset Store EULA / Fab Standard License (`License.txt` и PDF), Cartoon FX Remaster Free — Asset Store EULA (текст в `Readme Cartoon FX Remaster FREE.html`), Kino Bloom — MIT (`Kino Bloom License.txt`), Particle Pack — Asset Store EULA (`License.txt`).
+- Звук: Sonniss GDC Game Audio Bundle — royalty-free (`License - GDC Game Audio.pdf`, `Readme.txt`), Abstraction Music Loop Bundles — CC0 (`_LICENSE.txt` в каждом из 11 бандлов).
+- UI: Phosphor Icons — MIT (`LICENSE`), шрифты внутри паков Kenney покрыты их CC0.
+
+Шрифты проекта: `_Project/Art/Fonts/…` — Noto Sans, Nunito, Nunito Sans распространяются по OFL, рядом лежат `OFL.txt` и `README.txt`; LiberationSans в `ParticlePack/TextMesh Pro/Fonts` — OFL; иконочные шрифты Phosphor — MIT. Сам TextMesh Pro в этой папке — Unity Companion License v1.4, ссылка добавлена в `ParticlePack/License.txt`.
+
+`ASSET_REGISTER.csv`: 35 строк, 27 со статусом `LICENSE_FILE_PRESENT`; оставшиеся 8 (`Ultimate Furniture Pack`, `Furniture Pack`, `Modular Streets`, `Buildings Pack`, `Ultimate Buildings Pack`, `Ultimate Stylized Nature`, `Cars Pack`, `Universal Base Characters`) в проект не импортированы, поэтому локального файла у них нет и не требуется — они остаются на уровне проверенной страницы.
+
+Проверка: после `AssetDatabase.Refresh()` `unity command console status` — `compilationFailed: false`, 0 ошибок консоли; дубликатов GUID нет (16 407 мета-файлов). Правки только текстовые, тесты не запускались.
+
+### Kenney Furniture Kit 2.0 (Task 018, 08.12.2026)
+
+Импортирован по решению владельца в `Assets/ThirdPartyAssets/Packs/Kenney Furniture Kit/`: 140 FBX и `License.txt` (CC0 1.0, https://kenney.nl/assets/furniture-kit). Архив вне репозитория (5 130 729 байт, SHA-256 `e67652d0932cee41683f74711c03d3e192a2af9979ef8e6b237711f5482d46b0`). Оригиналы моделей не менялись, кроме настройки `globalScale = 0,2` в импортёре использованных FBX. Материалы URP/Lit, розовых нет. Префабы: `Assets/_Project/Prefabs/Furniture/`. Подробности: `Task018_Report.md`.

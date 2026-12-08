@@ -1,4 +1,4 @@
-using LifeSim.Application.Pointer;
+using LifeSim.Presentation.Input;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using VContainer;

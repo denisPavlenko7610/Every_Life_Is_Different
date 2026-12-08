@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using LifeSim.Domain.Content;
-using LifeSim.Domain.Economy;
+using LifeSim.Gameplay.Content;
+using LifeSim.Gameplay.Economy;
 using NUnit.Framework;
 
 namespace LifeSim.Tests
@@ -50,8 +50,43 @@ namespace LifeSim.Tests
 			Assert.That(ledger.RecomputeBalance(Player), Is.EqualTo(ledger.BalanceOf(Player)));
 			Assert.That(ledger.OwnerOf(Player), Is.EqualTo("actor.a"));
 			Assert.That(ledger.AccountIds, Is.EqualTo(new[] { Npc, Player }));
-			Assert.Throws<InvalidOperationException>(() => ledger.OpenAccount(Player, "actor.a", Money.Zero, StartTick));
+			Assert.That(ledger.OpenAccount(Player, "actor.a", Money.Zero, StartTick), Is.EqualTo(OpenAccountStatus.AlreadyExists));
 			Assert.Throws<ArgumentOutOfRangeException>(() => ledger.OpenAccount("x", "y", Money.FromMinorUnits(-1), StartTick));
+		}
+
+		[Test]
+		public void OpenAccount_FailureNeverLeavesAPartiallyOpenedAccount()
+		{
+			Ledger ledger = new Ledger();
+
+			Assert.Throws<ArgumentOutOfRangeException>(() => ledger.OpenAccount(Player, "actor.a", Money.FromUnits(10m), -1));
+			Assert.Throws<ArgumentOutOfRangeException>(() => ledger.OpenAccount(Npc, "actor.b", Money.Zero, -1));
+			Assert.That(ledger.HasAccount(Player), Is.False);
+			Assert.That(ledger.HasAccount(Npc), Is.False);
+			Assert.That(ledger.AccountIds, Is.Empty);
+			Assert.That(ledger.Entries, Is.Empty);
+
+
+			Assert.That(ledger.OpenAccount(Npc, "actor.b", Money.Zero, StartTick), Is.EqualTo(OpenAccountStatus.Opened));
+			Assert.That(ledger.Post(new Transaction(Ledger.OpeningPrefix + Player, Party.ForExternal(Shop), Party.ForAccount(Npc), Money.FromUnits(1m), "test", StartTick, "squat")).IsApplied, Is.True);
+			Assert.That(ledger.OpenAccount(Player, "actor.a", Money.FromUnits(10m), StartTick), Is.EqualTo(OpenAccountStatus.IdConflict));
+			Assert.That(ledger.HasAccount(Player), Is.False);
+			Assert.That(ledger.Entries.Count, Is.EqualTo(1));
+			Assert.That(ledger.IsConsistent(), Is.True);
+		}
+
+		[Test]
+		public void OpenAccount_RepeatedOrConflictingOpeningIsRejectedWithoutChangingTheJournal()
+		{
+			Ledger ledger = new Ledger();
+
+			Assert.That(ledger.OpenAccount(Player, "actor.a", Money.FromUnits(10m), StartTick), Is.EqualTo(OpenAccountStatus.Opened));
+			Assert.That(ledger.OpenAccount(Player, "actor.a", Money.FromUnits(10m), StartTick), Is.EqualTo(OpenAccountStatus.AlreadyExists));
+			Assert.That(ledger.Entries.Count, Is.EqualTo(1));
+			Assert.That(ledger.BalanceOf(Player), Is.EqualTo(Money.FromUnits(10m)));
+			Assert.That(ledger.FindTransaction(Ledger.OpeningPrefix + Player), Is.Not.Null);
+			Assert.That(ledger.FindTransaction("missing"), Is.Null);
+			Assert.That(ledger.IsConsistent(), Is.True);
 		}
 
 		[Test]
@@ -237,7 +272,7 @@ namespace LifeSim.Tests
 				parameters.Add(new ParameterDefinition("economy", "start_cash", startCash.Value, "units", "PROPOSED_NOT_MEASURED", "decimal", null, null, "both", "legacy_contract"));
 			}
 
-			return new GameDataCatalog(new ItemDefinition[0], new FoodDefinition[0], new RecipeDefinition[0], new LifeSim.Domain.Content.ActionDefinition[0], parameters);
+			return new GameDataCatalog(new ItemDefinition[0], new FoodDefinition[0], new RecipeDefinition[0], new LifeSim.Gameplay.Content.ActionDefinition[0], parameters);
 		}
 	}
 }

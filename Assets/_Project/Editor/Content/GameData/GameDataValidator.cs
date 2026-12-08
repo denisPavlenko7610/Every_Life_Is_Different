@@ -16,6 +16,7 @@ namespace LifeSim.Editor.Content
 
 			StructureChecks.Run(set, report);
 			ValueChecks.Run(set, report);
+			StatusChecks.Run(set, report);
 			ReferenceChecks.Run(set, index, report);
 			TextChecks.Run(set, report);
 			AssetBindingChecks.Run(set, index, options ?? new GameDataValidationOptions(), report);

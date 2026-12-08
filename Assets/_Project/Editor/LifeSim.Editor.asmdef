@@ -3,7 +3,6 @@
     "rootNamespace":  "LifeSim.Editor",
     "references":  [
                        "LifeSim.Application",
-                       "LifeSim.Interaction",
                        "LifeSim.Infrastructure",
                        "LifeSim.Presentation",
                        "LifeSim.Bootstrap",
@@ -16,7 +15,7 @@
                        "UnityEngine.UI",
                        "Unity.RenderPipelines.Core.Runtime",
                        "Unity.RenderPipelines.Universal.Runtime",
-                       "LifeSim.Domain"
+                       "LifeSim.Gameplay"
                    ],
     "includePlatforms":  [
                              "Editor"

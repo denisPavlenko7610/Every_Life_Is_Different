@@ -1,0 +1,378 @@
+using LifeSim.Application.Session;
+using LifeSim.Application.Simulation;
+using LifeSim.Gameplay.Actions;
+using LifeSim.Gameplay.Characters;
+using LifeSim.Gameplay.Economy;
+using LifeSim.Gameplay.World;
+using LifeSim.Presentation.Animation;
+using LifeSim.Presentation.Navigation;
+using LifeSim.Presentation.UI.Interaction;
+using UnityEngine;
+using VContainer;
+
+namespace LifeSim.Presentation.Interaction
+{
+	[DisallowMultipleComponent]
+	public sealed class InteractionController : MonoBehaviour
+	{
+		[SerializeField] private CharacterMover _mover;
+		[SerializeField] private CharacterClipPlayer _clips;
+		[SerializeField] private InteractionHudView _hud;
+		[SerializeField] private InteractionPoint[] _points;
+		[SerializeField, Min(0.05f)] private float _transitionSeconds = 0.6f;
+
+		private const string EnterSuffix = "_enter";
+		private const string LoopSuffix = "_loop";
+		private const string ExitSuffix = "_exit";
+
+		private string _actorId;
+		private ActionService _service;
+		private ActionQueueService _queue;
+		private WorldObjectRegistry _objects;
+		private SimulationRunner _runner;
+		private Ledger _ledger;
+		private CharacterRegistry _characters;
+		private VisualState _visualState = VisualState.Standing;
+		private InteractionPoint _trackedPoint;
+		private InteractionPoint _posePoint;
+		private bool _hasGoal;
+		private bool _goalIsApproach;
+		private string _goalExecutionId;
+		private Vector3 _goal;
+		private Vector3 _blendFromPosition;
+		private Quaternion _blendFromRotation;
+		private Vector3 _blendToPosition;
+		private Quaternion _blendToRotation;
+		private float _blendTime;
+		private float _blendSeconds;
+		private string _poseLoopKey;
+		private string _poseExitKey;
+
+		public string ActorId => _actorId;
+
+		public bool IsPosed => _visualState == VisualState.Posed;
+
+		public string VisualStateName => _visualState.ToString();
+
+		private enum VisualState
+		{
+			Standing,
+			Entering,
+			Posed,
+			Exiting
+		}
+
+		[Inject]
+		public void Construct(GameSession session)
+		{
+			if (_service != null)
+			{
+				_service.ExecutionChanged -= OnExecutionChanged;
+			}
+
+			_actorId = session.PlayerActorId;
+			_service = session.Actions;
+			_queue = session.Queue;
+			_objects = session.Objects;
+			_runner = session.Runner;
+			_ledger = session.Ledger;
+			_characters = session.Characters;
+			_service.ExecutionChanged += OnExecutionChanged;
+		}
+
+		private void Start()
+		{
+			foreach (InteractionPoint point in _points)
+			{
+				_objects.Register(point.TargetId, point.DefinitionId, new[] { point.SlotId });
+			}
+		}
+
+		private void OnEnable()
+		{
+			_hud.ActionChosen += OnActionChosen;
+			_hud.CancelRequested += OnCancelRequested;
+		}
+
+		private void OnDisable()
+		{
+			_hud.ActionChosen -= OnActionChosen;
+			_hud.CancelRequested -= OnCancelRequested;
+		}
+
+		private void OnDestroy()
+		{
+			if (_service != null)
+			{
+				_service.ExecutionChanged -= OnExecutionChanged;
+			}
+		}
+
+		private void Update()
+		{
+			if (_service == null)
+			{
+				return;
+			}
+
+			float deltaTime = Time.deltaTime;
+			float timeScale = _runner.TimeScale;
+			_mover.SetTimeScale(timeScale);
+			_clips.SetTimeScale(timeScale);
+			PollArrival();
+			UpdateBlend(deltaTime * timeScale);
+			TryBeginWalk();
+			UpdateLocomotionClip();
+		}
+
+		public void RequestMove(Vector3 destination)
+		{
+			_queue.CancelCurrent(_actorId);
+			_hasGoal = true;
+			_goalIsApproach = false;
+			_goalExecutionId = null;
+			_goal = destination;
+		}
+
+		public ActionAvailability AvailabilityOf(InteractionPoint point, ActionDefinitionAsset action)
+		{
+			bool isSlotFree = _service.IsSlotFreeFor(point.SlotId, _actorId);
+
+			return ActionAvailability.Evaluate(_service.IsContentAvailable(action.Id), isSlotFree, _mover.CanReach(point.ApproachPosition), action.Cost, _ledger.BalanceOf(_characters.Get(_actorId).AccountId));
+		}
+
+		public void OpenMenu(InteractionPoint point, Vector2 screenPosition)
+		{
+			_hud.ShowMenu(point, screenPosition, AvailabilityOf);
+		}
+
+		public void RequestAction(InteractionPoint point, ActionDefinitionAsset action)
+		{
+			ActionCommand command = new ActionCommand(_actorId, point.TargetId, point.SlotId, action.Id);
+			SubmitResult result = _queue.ReplaceCurrent(command);
+
+			if (!result.Started)
+			{
+				_hud.ShowFailure(result.Failure);
+			}
+		}
+
+		public void CancelCurrent()
+		{
+			_queue.CancelCurrent(_actorId);
+		}
+
+		private void OnActionChosen(InteractionPoint point, ActionDefinitionAsset action)
+		{
+			RequestAction(point, action);
+		}
+
+		private void OnCancelRequested()
+		{
+			CancelCurrent();
+		}
+
+		private void OnExecutionChanged(ActionExecution execution)
+		{
+			if (execution.Command.ActorId != _actorId)
+			{
+				return;
+			}
+
+			switch (execution.Stage)
+			{
+				case ActionStage.Approach:
+					_trackedPoint = FindPoint(execution.Command.TargetId);
+					_hasGoal = true;
+					_goalIsApproach = true;
+					_goalExecutionId = execution.ExecutionId;
+					_goal = _trackedPoint.ApproachPosition;
+					break;
+				case ActionStage.Perform:
+					BeginEnter(execution);
+					break;
+				case ActionStage.Finished:
+					BeginFinish();
+					break;
+			}
+		}
+
+		private void PollArrival()
+		{
+			if (_mover.Status != MoveStatus.Arrived)
+			{
+				return;
+			}
+
+			_mover.Stop();
+
+			if (_goalIsApproach && _goalExecutionId != null)
+			{
+				_service.NotifyArrived(_goalExecutionId);
+			}
+		}
+
+		private void TryBeginWalk()
+		{
+			if (!_hasGoal || _visualState != VisualState.Standing)
+			{
+				return;
+			}
+
+			_hasGoal = false;
+
+			if (_mover.TryMoveTo(_goal))
+			{
+				return;
+			}
+
+			if (_goalIsApproach)
+			{
+				_service.NotifyUnreachable(_goalExecutionId);
+			}
+			else
+			{
+				_hud.ShowFailure(ActionFailure.Unreachable);
+			}
+		}
+
+		private void BeginEnter(ActionExecution execution)
+		{
+			_posePoint = _trackedPoint;
+			_mover.Suspend();
+			string poseKey = PoseKeyOf(_posePoint, execution.Command.ActionId);
+			string enterKey = poseKey + EnterSuffix;
+			_poseLoopKey = ResolveLoopKey(poseKey);
+			_poseExitKey = poseKey + ExitSuffix;
+			BeginBlend(_posePoint.AnchorPosition, _posePoint.AnchorRotation, _clips.LengthOf(enterKey));
+			_visualState = VisualState.Entering;
+
+			if (_clips.Has(enterKey))
+			{
+				_clips.PlayThen(enterKey, _poseLoopKey);
+
+				return;
+			}
+
+			_clips.Play(_poseLoopKey);
+		}
+
+		private void BeginFinish()
+		{
+			_hasGoal = _hasGoal && !_goalIsApproach;
+
+			if (_visualState == VisualState.Entering || _visualState == VisualState.Posed)
+			{
+				BeginBlend(_posePoint.ApproachPosition, _posePoint.ApproachRotation, _clips.LengthOf(_poseExitKey));
+				_visualState = VisualState.Exiting;
+
+				if (_clips.Has(_poseExitKey))
+				{
+					_clips.PlayThen(_poseExitKey, CharacterClipPlayer.IdleKey);
+
+					return;
+				}
+
+				_clips.Play(CharacterClipPlayer.IdleKey);
+
+				return;
+			}
+
+			if (_visualState == VisualState.Standing)
+			{
+				_mover.Stop();
+			}
+		}
+
+		private void BeginBlend(Vector3 position, Quaternion rotation, float clipSeconds)
+		{
+			_blendSeconds = Mathf.Max(_transitionSeconds, clipSeconds);
+			_blendFromPosition = transform.position;
+			_blendFromRotation = transform.rotation;
+			_blendToPosition = position;
+			_blendToRotation = rotation;
+			_blendTime = 0f;
+		}
+
+		private void UpdateBlend(float deltaTime)
+		{
+			if (_visualState != VisualState.Entering && _visualState != VisualState.Exiting)
+			{
+				return;
+			}
+
+			_blendTime = Mathf.Min(1f, _blendTime + deltaTime / _blendSeconds);
+			float eased = Mathf.SmoothStep(0f, 1f, _blendTime);
+			transform.SetPositionAndRotation(Vector3.Lerp(_blendFromPosition, _blendToPosition, eased), Quaternion.Slerp(_blendFromRotation, _blendToRotation, eased));
+
+			if (_blendTime < 1f)
+			{
+				return;
+			}
+
+			if (_visualState == VisualState.Entering)
+			{
+				_visualState = VisualState.Posed;
+				_clips.Play(_poseLoopKey);
+
+				return;
+			}
+
+			if (!_mover.Resume(_blendToPosition, _blendToRotation))
+			{
+				Debug.LogError("Character '" + _actorId + "' could not return to the navigation mesh after the action.", this);
+			}
+
+			_visualState = VisualState.Standing;
+			_posePoint = null;
+		}
+
+		private void UpdateLocomotionClip()
+		{
+			if (_visualState != VisualState.Standing)
+			{
+				return;
+			}
+
+			_clips.Play(_mover.IsMoving ? CharacterClipPlayer.WalkKey : CharacterClipPlayer.IdleKey);
+		}
+
+		private string ResolveLoopKey(string poseKey)
+		{
+			string loopKey = poseKey + LoopSuffix;
+
+			if (_clips.Has(loopKey))
+			{
+				return loopKey;
+			}
+
+			return _clips.Has(poseKey) ? poseKey : CharacterClipPlayer.IdleKey;
+		}
+
+		private static string PoseKeyOf(InteractionPoint point, string actionId)
+		{
+			foreach (ActionDefinitionAsset action in point.Actions)
+			{
+				if (action.Id == actionId)
+				{
+					return action.PoseKey;
+				}
+			}
+
+			return CharacterClipPlayer.IdleKey;
+		}
+
+		private InteractionPoint FindPoint(string targetId)
+		{
+			foreach (InteractionPoint point in _points)
+			{
+				if (point.TargetId == targetId)
+				{
+					return point;
+				}
+			}
+
+			throw new System.InvalidOperationException("No interaction point for target " + targetId);
+		}
+	}
+}

@@ -1,0 +1,504 @@
+using System;
+using System.Collections.Generic;
+using LifeSim.Gameplay.Content;
+using LifeSim.Gameplay.Economy;
+
+namespace LifeSim.Gameplay.Kitchen
+{
+	public sealed class KitchenService
+	{
+		public const string GroceriesCategory = "groceries";
+
+		private readonly GameDataCatalog _catalog;
+		private readonly Ledger _ledger;
+		private readonly Pantry _pantry;
+		private readonly Dictionary<string, string> _carried = new Dictionary<string, string>(StringComparer.Ordinal);
+		private readonly HashSet<string> _usedRunIds = new HashSet<string>(StringComparer.Ordinal);
+		private readonly Dictionary<string, Dictionary<string, int>> _reserved = new Dictionary<string, Dictionary<string, int>>(StringComparer.Ordinal);
+
+		public KitchenService(GameDataCatalog catalog, Ledger ledger, Pantry pantry)
+		{
+			_catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
+			_ledger = ledger ?? throw new ArgumentNullException(nameof(ledger));
+			_pantry = pantry ?? throw new ArgumentNullException(nameof(pantry));
+		}
+
+		public Pantry Pantry => _pantry;
+
+		public void AddStartingStock(string storageId, IEnumerable<KeyValuePair<string, int>> stock)
+		{
+			if (stock == null)
+			{
+				throw new ArgumentNullException(nameof(stock));
+			}
+
+			List<KeyValuePair<string, int>> items = new List<KeyValuePair<string, int>>(stock);
+
+			foreach (KeyValuePair<string, int> item in items)
+			{
+				if (!_catalog.TryGetFood(item.Key, out FoodDefinition _))
+				{
+					throw new ArgumentException("Starting stock references unknown food '" + item.Key + "'.", nameof(stock));
+				}
+
+				if (item.Value <= 0)
+				{
+					throw new ArgumentOutOfRangeException(nameof(stock), "Starting stock quantity must be positive.");
+				}
+			}
+
+			FoodStock target = _pantry.StockOf(storageId);
+			List<KeyValuePair<string, int>> additions = Aggregate(items);
+
+			if (!target.TryApply(new KeyValuePair<string, int>[0], additions))
+			{
+				throw new InvalidOperationException("Starting stock does not fit into storage '" + storageId + "'.");
+			}
+		}
+
+		public string CarriedFoodOf(string actorId)
+		{
+			return actorId != null && _carried.TryGetValue(actorId, out string foodId) ? foodId : null;
+		}
+
+		public int AvailableOf(string storageId, string foodId)
+		{
+			if (!_pantry.TryGet(storageId, out FoodStock stock))
+			{
+				return 0;
+			}
+
+			return AvailableIn(storageId, stock, foodId);
+		}
+
+		public TakeFoodStatus TakeFood(string actorId, string storageId, string foodId)
+		{
+			if (string.IsNullOrWhiteSpace(actorId))
+			{
+				throw new ArgumentException("Actor id must not be empty.", nameof(actorId));
+			}
+
+			if (!_catalog.TryGetFood(foodId, out FoodDefinition _))
+			{
+				return TakeFoodStatus.UnknownFood;
+			}
+
+			if (!_pantry.TryGet(storageId, out FoodStock stock))
+			{
+				return TakeFoodStatus.UnknownStorage;
+			}
+
+			if (_carried.ContainsKey(actorId))
+			{
+				return TakeFoodStatus.HandsFull;
+			}
+
+			if (AvailableIn(storageId, stock, foodId) < 1 || !stock.TryRemove(foodId, 1))
+			{
+				return TakeFoodStatus.NotInStock;
+			}
+
+			_carried.Add(actorId, foodId);
+
+			return TakeFoodStatus.Taken;
+		}
+
+		public FoodDefinition ConsumeCarried(string actorId)
+		{
+			if (actorId == null || !_carried.TryGetValue(actorId, out string foodId))
+			{
+				return null;
+			}
+
+			_carried.Remove(actorId);
+			_catalog.TryGetFood(foodId, out FoodDefinition food);
+
+			return food;
+		}
+
+		public PutBackStatus PutBackCarried(string actorId, string storageId)
+		{
+			if (actorId == null || !_carried.TryGetValue(actorId, out string foodId))
+			{
+				return PutBackStatus.NothingCarried;
+			}
+
+			if (!_pantry.TryGet(storageId, out FoodStock stock))
+			{
+				return PutBackStatus.UnknownStorage;
+			}
+
+			if (!stock.CanAdd(foodId, 1))
+			{
+				return PutBackStatus.StorageFull;
+			}
+
+			stock.Add(foodId, 1);
+			_carried.Remove(actorId);
+
+			return PutBackStatus.PutBack;
+		}
+
+		public BuyStatus Buy(string transactionId, string buyerAccountId, string sellerId, string storageId, string foodId, int quantity, long time, GameEdition edition)
+		{
+			if (quantity <= 0)
+			{
+				throw new ArgumentOutOfRangeException(nameof(quantity), "Quantity must be positive.");
+			}
+
+			DefinitionValidation.RequireGameEdition(edition, nameof(edition));
+
+			if (!_catalog.TryGetFood(foodId, out FoodDefinition food))
+			{
+				return BuyStatus.UnknownFood;
+			}
+
+			if (food.Edition == EditionAvailability.FullOnly && edition == GameEdition.Demo)
+			{
+				return BuyStatus.NotInEdition;
+			}
+
+			if (food.PriceMinorUnits <= 0)
+			{
+				return BuyStatus.NotForSale;
+			}
+
+			Money total;
+
+			try
+			{
+				total = Money.FromMinorUnits((long)food.PriceMinorUnits * quantity);
+			}
+			catch (OverflowException)
+			{
+				return BuyStatus.LimitExceeded;
+			}
+
+			Transaction payment = new Transaction(
+				transactionId,
+				Party.ForAccount(buyerAccountId),
+				Party.ForExternal(sellerId),
+				total,
+				GroceriesCategory,
+				time,
+				"buy " + quantity + " " + foodId + " into " + storageId);
+			Transaction existing = _ledger.FindTransaction(transactionId);
+
+			if (existing != null)
+			{
+				return existing.HasSameContent(payment) ? BuyStatus.AlreadyBought : BuyStatus.IdConflict;
+			}
+
+			if (!_ledger.HasAccount(buyerAccountId))
+			{
+				return BuyStatus.UnknownAccount;
+			}
+
+			if (!_pantry.TryGet(storageId, out FoodStock stock))
+			{
+				return BuyStatus.UnknownStorage;
+			}
+
+			if (!stock.CanAdd(foodId, quantity))
+			{
+				return BuyStatus.StorageFull;
+			}
+
+			PostResult result = _ledger.Post(payment);
+
+			switch (result.Status)
+			{
+				case PostStatus.Posted:
+					stock.Add(foodId, quantity);
+
+					return BuyStatus.Bought;
+				case PostStatus.AlreadyPosted:
+					return BuyStatus.AlreadyBought;
+				case PostStatus.InsufficientFunds:
+					return BuyStatus.InsufficientFunds;
+				case PostStatus.UnknownAccount:
+					return BuyStatus.UnknownAccount;
+				case PostStatus.IdConflict:
+					return BuyStatus.IdConflict;
+				default:
+					return BuyStatus.LimitExceeded;
+			}
+		}
+
+		public FoodAssessment Assess(string storageId, string carrierActorId, string buyerAccountId, GameEdition edition)
+		{
+			DefinitionValidation.RequireGameEdition(edition, nameof(edition));
+
+			if (CarriedFoodOf(carrierActorId) != null || HasEdible(storageId))
+			{
+				return new FoodAssessment(FoodSituation.HasFood, null);
+			}
+
+			Money balance = _ledger.HasAccount(buyerAccountId) ? _ledger.BalanceOf(buyerAccountId) : Money.Zero;
+			FoodDefinition cheapest = null;
+
+			foreach (FoodDefinition food in _catalog.AllFood)
+			{
+				if (food.Hunger <= 0m || food.PriceMinorUnits <= 0 || (food.Edition == EditionAvailability.FullOnly && edition == GameEdition.Demo))
+				{
+					continue;
+				}
+
+				if (Money.FromMinorUnits(food.PriceMinorUnits) > balance)
+				{
+					continue;
+				}
+
+				if (cheapest == null || food.PriceMinorUnits < cheapest.PriceMinorUnits || (food.PriceMinorUnits == cheapest.PriceMinorUnits && food.Hunger > cheapest.Hunger))
+				{
+					cheapest = food;
+				}
+			}
+
+			return cheapest == null
+				? new FoodAssessment(FoodSituation.NoFoodNoMoney, null)
+				: new FoodAssessment(FoodSituation.CanBuyCheap, cheapest.Id);
+		}
+
+		public CookStartResult BeginCook(string runId, string recipeId, string storageId, int skillLevel, IReadOnlyCollection<string> equipment, GameEdition edition)
+		{
+			if (string.IsNullOrWhiteSpace(runId))
+			{
+				throw new ArgumentException("Run id must not be empty.", nameof(runId));
+			}
+
+			DefinitionValidation.RequireGameEdition(edition, nameof(edition));
+
+			if (_usedRunIds.Contains(runId))
+			{
+				return Fail(CookFailure.DuplicateRun);
+			}
+
+			if (!_catalog.TryGetRecipe(recipeId, out RecipeDefinition recipe))
+			{
+				return Fail(CookFailure.UnknownRecipe);
+			}
+
+			if (recipe.Status != ContentStatus.Implemented)
+			{
+				return Fail(CookFailure.Unavailable);
+			}
+
+			if (recipe.Edition == EditionAvailability.FullOnly && edition == GameEdition.Demo)
+			{
+				return Fail(CookFailure.NotInEdition);
+			}
+
+			if (skillLevel < recipe.MinimumSkillLevel)
+			{
+				return Fail(CookFailure.SkillTooLow);
+			}
+
+			foreach (string required in recipe.EquipmentIds)
+			{
+				if (equipment == null || !Contains(equipment, required))
+				{
+					return Fail(CookFailure.MissingEquipment);
+				}
+			}
+
+			if (!_pantry.TryGet(storageId, out FoodStock stock))
+			{
+				return Fail(CookFailure.UnknownStorage);
+			}
+
+			if (recipe.Minutes != decimal.Truncate(recipe.Minutes) || recipe.Minutes <= 0m)
+			{
+				throw new FormatException("Recipe '" + recipe.Id + "' must last a positive whole number of minutes.");
+			}
+
+			List<KeyValuePair<string, int>> ingredients = Aggregate(recipe.Ingredients);
+			List<KeyValuePair<string, int>> outputs = Aggregate(recipe.Outputs);
+
+			foreach (KeyValuePair<string, int> ingredient in ingredients)
+			{
+				if (AvailableIn(storageId, stock, ingredient.Key) < ingredient.Value)
+				{
+					return Fail(CookFailure.MissingIngredients);
+				}
+			}
+
+			if (!stock.CanApply(ingredients, outputs))
+			{
+				return Fail(CookFailure.NoRoomForOutput);
+			}
+
+			_usedRunIds.Add(runId);
+			Reserve(storageId, ingredients);
+
+			return new CookStartResult(CookFailure.None, new CookingRun(this, runId, recipe, storageId, (int)recipe.Minutes, ingredients, outputs));
+		}
+
+		public CookCommitStatus CommitCook(CookingRun run, int performedTicks)
+		{
+			if (run == null)
+			{
+				throw new ArgumentNullException(nameof(run));
+			}
+
+			if (!run.IsOwnedBy(this))
+			{
+				return CookCommitStatus.UnknownRun;
+			}
+
+			if (run.State == CookingRunState.Committed)
+			{
+				return CookCommitStatus.AlreadyCommitted;
+			}
+
+			if (run.State != CookingRunState.Running)
+			{
+				return CookCommitStatus.NotRunning;
+			}
+
+			if (performedTicks < run.DurationTicks)
+			{
+				return CookCommitStatus.TooEarly;
+			}
+
+			FoodStock stock = _pantry.StockOf(run.StorageId);
+
+			if (!stock.HasAll(run.Ingredients))
+			{
+				return CookCommitStatus.MissingIngredients;
+			}
+
+			if (!stock.TryApply(run.Ingredients, run.Outputs))
+			{
+				return CookCommitStatus.NoRoomForOutput;
+			}
+
+			Release(run.StorageId, run.Ingredients);
+			run.State = CookingRunState.Committed;
+
+			return CookCommitStatus.Committed;
+		}
+
+		public void CancelCook(CookingRun run)
+		{
+			if (run == null)
+			{
+				throw new ArgumentNullException(nameof(run));
+			}
+
+			if (run.IsOwnedBy(this) && run.State == CookingRunState.Running)
+			{
+				Release(run.StorageId, run.Ingredients);
+				run.State = CookingRunState.Cancelled;
+			}
+		}
+
+		private int AvailableIn(string storageId, FoodStock stock, string foodId)
+		{
+			int reserved = _reserved.TryGetValue(storageId, out Dictionary<string, int> byFood) && byFood.TryGetValue(foodId, out int amount) ? amount : 0;
+
+			return Math.Max(0, stock.QuantityOf(foodId) - reserved);
+		}
+
+		private void Reserve(string storageId, IReadOnlyCollection<KeyValuePair<string, int>> ingredients)
+		{
+			if (!_reserved.TryGetValue(storageId, out Dictionary<string, int> byFood))
+			{
+				byFood = new Dictionary<string, int>(StringComparer.Ordinal);
+				_reserved.Add(storageId, byFood);
+			}
+
+			foreach (KeyValuePair<string, int> ingredient in ingredients)
+			{
+				byFood[ingredient.Key] = (byFood.TryGetValue(ingredient.Key, out int current) ? current : 0) + ingredient.Value;
+			}
+		}
+
+		private void Release(string storageId, IReadOnlyCollection<KeyValuePair<string, int>> ingredients)
+		{
+			if (!_reserved.TryGetValue(storageId, out Dictionary<string, int> byFood))
+			{
+				return;
+			}
+
+			foreach (KeyValuePair<string, int> ingredient in ingredients)
+			{
+				int remaining = (byFood.TryGetValue(ingredient.Key, out int current) ? current : 0) - ingredient.Value;
+
+				if (remaining > 0)
+				{
+					byFood[ingredient.Key] = remaining;
+				}
+				else
+				{
+					byFood.Remove(ingredient.Key);
+				}
+			}
+
+			if (byFood.Count == 0)
+			{
+				_reserved.Remove(storageId);
+			}
+		}
+
+		private bool HasEdible(string storageId)
+		{
+			if (!_pantry.TryGet(storageId, out FoodStock stock))
+			{
+				return false;
+			}
+
+			foreach (KeyValuePair<string, int> item in stock.Items)
+			{
+				if (_catalog.TryGetFood(item.Key, out FoodDefinition food) && food.Hunger > 0m && AvailableIn(storageId, stock, item.Key) > 0)
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		private static List<KeyValuePair<string, int>> Aggregate(IEnumerable<RecipeIngredient> ingredients)
+		{
+			List<KeyValuePair<string, int>> pairs = new List<KeyValuePair<string, int>>();
+
+			foreach (RecipeIngredient ingredient in ingredients)
+			{
+				pairs.Add(new KeyValuePair<string, int>(ingredient.FoodId, ingredient.Quantity));
+			}
+
+			return Aggregate(pairs);
+		}
+
+		private static List<KeyValuePair<string, int>> Aggregate(IEnumerable<KeyValuePair<string, int>> pairs)
+		{
+			SortedDictionary<string, int> sums = new SortedDictionary<string, int>(StringComparer.Ordinal);
+
+			foreach (KeyValuePair<string, int> pair in pairs)
+			{
+				sums[pair.Key] = checked((sums.TryGetValue(pair.Key, out int current) ? current : 0) + pair.Value);
+			}
+
+			return new List<KeyValuePair<string, int>>(sums);
+		}
+
+		private static bool Contains(IReadOnlyCollection<string> equipment, string required)
+		{
+			foreach (string item in equipment)
+			{
+				if (string.Equals(item, required, StringComparison.Ordinal))
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		private static CookStartResult Fail(CookFailure failure)
+		{
+			return new CookStartResult(failure, null);
+		}
+	}
+}

@@ -5,8 +5,8 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using LifeSim.Editor.Content;
-using LifeSim.Interaction.Presentation;
-using LifeSim.Interaction.Content;
+using LifeSim.Presentation.Interaction;
+using LifeSim.Presentation.UI.Interaction;
 using UnityEditor;
 using UnityEditor.Localization;
 using UnityEditor.SceneManagement;
@@ -52,7 +52,7 @@ namespace LifeSim.Editor.Content.Localization
 		private static readonly string[] StaticRuntimeKeys =
 		{
 			"status.approach",
-			"hud.cancel",
+			"common.cancel",
 			ActionMessages.SlotOccupiedKey,
 			ActionMessages.ApproachTimeoutKey,
 			ActionMessages.UnreachableKey

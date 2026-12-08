@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Localization-String-Tables-Ukrainian
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Localization-String-Tables-Ukrainian
+  m_GUID: 9018dbaa1d729f64a8bb482a2dc251ae
+  m_SerializeEntries:
+  - m_GUID: 89ec1d66c10d4d24e8a948af113e04da
+    m_Address: LifeSimStrings_uk
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-uk
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  m_ReadOnly: 1
+  m_Settings: {fileID: 11400000, guid: 31ead481c39ecfb49a525a8212cd18a3, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 451637ac8e1fc73419cb60971819d1eb, type: 2}
+    - {fileID: 11400000, guid: 7af9921d4d3382345bc1405a472a311e, type: 2}
+    m_SchemaDisplayOrder:
+    - Localization-String-Tables-Ukrainian_BundledAssetGroupSchema
+    - Localization-String-Tables-Ukrainian_ContentUpdateGroupSchema
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1

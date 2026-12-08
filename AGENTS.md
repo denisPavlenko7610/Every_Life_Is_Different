@@ -11,7 +11,7 @@ Read `Docs/README.md`, `Docs/Docs/DOCUMENT_INDEX.md`, `Docs/Docs/GDD.md`, `Docs/
 - Keep code small and coherent; avoid generic managers, speculative frameworks, ECS/Jobs, global service locators, broad event buses or reflection unless a demonstrated requirement justifies them. Reuse compatible existing modules when present; do not invent missing modules. Dependency injection is VContainer (see "Technology stack"); do not add R3 or any other DI/reactive library just because it is listed in the architecture.
 - Separate serialized definitions from mutable state. Do not mutate ScriptableObject assets during gameplay. Avoid hard-coded asset paths in gameplay logic. Keep third-party assets separate, record provenance and licenses. Do not fabricate model filenames, animation clips or asset counts.
 - User-visible text uses stable localization keys when gameplay UI is implemented. Keep code identifiers in English. Docs/report may be Russian. Maintain accessible UI and optional pause.
-- All authored text shown to players in the game—including UI, dialogue, news, notifications, tutorials, prompts, tooltips, accessibility text and content labels—must have complete, reviewed translations for every locale in `GameData/UIStrings.csv`: `en` (English), `ru` (Russian), `uk` (Ukrainian), `zh_cn` (Simplified Chinese), `es` (Spanish), `pt_br` (Brazilian Portuguese), `de` (German), `fr` (French), `ja` (Japanese), `pl` (Polish), `ko` (Korean), `tr` (Turkish), and `zh_tw` (Traditional Chinese). The owner accepts the translations already present in GameData as final and reviewed (2026-12-07), regardless of legacy `draft_*` metadata; do not schedule another review of that existing corpus based only on those labels. New or changed player-visible text must have complete, reviewed translations in all 13 locales. Do not ship missing translations or silently rely on another locale as fallback.
+- All authored text shown to players in the game—including UI, dialogue, news, notifications, tutorials, prompts, tooltips, accessibility text and content labels—must have complete, reviewed translations for every locale in `GameData/Texts/UIStrings.csv`: `en` (English), `ru` (Russian), `uk` (Ukrainian), `zh_cn` (Simplified Chinese), `es` (Spanish), `pt_br` (Brazilian Portuguese), `de` (German), `fr` (French), `ja` (Japanese), `pl` (Polish), `ko` (Korean), `tr` (Turkish), and `zh_tw` (Traditional Chinese). The owner accepts the translations already present in GameData as final and reviewed (2026-12-07), regardless of legacy `draft_*` metadata; do not schedule another review of that existing corpus based only on those labels. New or changed player-visible text must have complete, reviewed translations in all 13 locales. Do not ship missing translations or silently rely on another locale as fallback.
 - Design reference (owner decision, 2026-12-07): UI and most design references (HUD, needs/mood panels, interaction and social menus, live-mode feel, life-sim conventions) follow a mix of The Sims 4/5 and inZOI, inspired by them but never an exact copy. Take structure and UX conventions, recombine them into our own layouts, naming, icons and palette; never copy their art, icons, fonts, logos, sounds or exact screen layouts (see `Docs/Docs/SUPPORT_ASSETS.md`). The 3D art family stays as set in `Docs/Docs/ART_ASSETS.md` unless the owner changes it.
 - For editor tooling, make generation idempotent, validate inputs, never silently overwrite hand-edited assets/scenes. Prefer explicit editor menu invocation. Put editor-only APIs in Editor assemblies/folders. Save generated changes only inside approved project directories.
 - Test task-specific behaviors; run available Unity EditMode/PlayMode or build checks when possible. If Unity is unavailable, give exact manual steps and mark tests NOT RUN, not passed. Do not invent verification or screenshots.
@@ -28,6 +28,7 @@ Map of all documents: `Docs/Docs/DOCUMENT_INDEX.md`. When organizing the project
 | XML docs and comments, `CancellationToken` | no comments, `Awaitable` |
 | no DI until agreed | VContainer (owner decision) |
 | `Docs/AGENTS.md`: do not assume Unity 7 | the project runs Unity 7 `7000.0.0a23` |
+| `LifeSim.Domain`, `LifeSim.Interaction`, `Features/` | removed; the layer is `LifeSim.Gameplay` (D30); feature = folder inside a layer |
 
 - Demo and Full are built from one Unity project and one codebase (`GAME_EDITIONS.md`, `DEMO_DESIGN.md`, `DEMO_SAVE_TRANSFER.md`, `BUILD_PIPELINE.md`, `STEAM_INTEGRATION.md`, `EDITION_TEST_MATRIX.md`). Do not implement editions, build profiles, Steam integration or demo-save transfer unless the current task says so. Until then: no `if (demo)` or edition define symbols in simulation rules, no global `Resources` catalogs, no static singletons, the game clock, random streams and world state owned by one session that can be disposed and recreated.
 - `Docs/Docs/GameData/` (v0.5, start at its `README.md` and `CATALOG_INDEX.md`) holds preliminary CSV catalogs and balance rules: proposals for playtests, not an import-ready or production dataset. Use it only when the current task says so, never import it into Unity or copy its numbers into code on your own.
@@ -45,8 +46,8 @@ Assets/
     Editor/                     # editor-only tools, asmdef LifeSim.Editor
     Prefabs/
     Runtime/
-      Domain/                   # pure C# rules and data, no UnityEngine where feasible (create with the first simulation task)
-      Application/              # clock, commands, composition contracts
+      Gameplay/                 # LifeSim.Gameplay: pure C# rules and state, noEngineReferences, no dependencies (D30, replaces Domain)
+      Application/              # LifeSim.Application: simulation runner, text service, noEngineReferences; references Gameplay
       Presentation/             # MonoBehaviours, camera, input, animation, UI (asmdef LifeSim.Presentation)
       Infrastructure/           # storage, asset providers, localization
       Bootstrap/                # composition root, the only place that sees concrete implementations
@@ -59,7 +60,7 @@ Docs/                           # design package: README, AGENTS copy, Tasks/, D
 Tools/                          # PowerShell/Python helpers
 ```
 
-- Assembly names are `LifeSim.<Layer>`, root namespace `LifeSim.<Layer>`; dependencies point inward (Presentation/Infrastructure -> Application -> Domain; Bootstrap references all; no cycles). Tests live in `LifeSim.EditModeTests` / `LifeSim.PlayModeTests`.
+- Assembly names are `LifeSim.<Layer>`, root namespace `LifeSim.<Layer>`; dependencies point inward (Presentation/Infrastructure -> Application -> Gameplay; Bootstrap references all; Presentation never references Infrastructure; no cycles). `ArchitectureTests` enforces this. Tests live in `LifeSim.EditModeTests` / `LifeSim.PlayModeTests`.
 - Put camera, movement and other numeric rules in pure static classes with EditMode tests; keep MonoBehaviours thin (see `Runtime/Presentation/Cameras`).
 - Scenes generated by an editor tool contain a marker root object (`__GeneratedByVisualPrototypeBuilder` for the visual prototype) and are rebuilt only after confirmation; scenes without the marker are never overwritten.
 
@@ -91,6 +92,15 @@ Owner decision, 2026-12-07; it overrides the older package docs where they diffe
 - Plan of work until release: `Docs/TASK_LIST.md`. Take tasks in list order, one at a time; do nothing from the next task.
 - When a task from this list is done and reported (report in `Docs/Docs/TaskNNN_Report.md`, `PROJECT_STATUS.md` updated), delete its block (`### NNN · ...`) from `TASK_LIST.md` and its spec file `Docs/Tasks/NNN_*.md` if one exists. The report stays. A dependency on a number that is no longer in the list counts as done.
 - Do not delete a task that has a failed or NOT RUN acceptance item the owner has not accepted; a Gate task is deleted only when it passed.
+
+## Working procedure for every task (owner regulation, TASK-000, 2026-12-08)
+1. Before starting, read this file and only the relevant docs, code and tests; find the current implementation and reuse its APIs. Do not build a parallel system because you did not look.
+2. Decide which layer and which owner holds the state; keep the asmdef direction. State has one owner; views read and send commands.
+3. Implement only the requested scope: no unrelated refactors, new dependencies or placeholder classes. On conflicting requirements, state the conflict and take the smallest reversible decision or stop that part.
+4. Add or update regression tests for the contract, expected failures and lifecycle (cancel, repeat, stale callback). Run the available checks; never report an unrun check as passed.
+5. Update the docs of the changed contract (`ACTION_SYSTEM`, `SIMULATION`, `PROJECT_STRUCTURE`, `IMPLEMENTATION_STATUS`, `TESTING`, `PROJECT_STATUS`) and the roadmap if needed. A significant architectural decision goes to `DECISIONS.md` after the owner agrees; do not change the architecture silently.
+6. Final report: what was done, changed paths, compile and test results, manual checks and what stayed unchecked, remaining debt. A CSV row or a class declaration is not a finished mechanic.
+Contracts to know before touching them: [ARCHITECTURE](Docs/Docs/ARCHITECTURE.md), [PROJECT_STRUCTURE](Docs/Docs/PROJECT_STRUCTURE.md) §0, [ACTION_SYSTEM](Docs/Docs/ACTION_SYSTEM.md), [SIMULATION](Docs/Docs/SIMULATION.md), [CONTENT_PIPELINE](Docs/Docs/CONTENT_PIPELINE.md), [SAVE_PERSISTENCE](Docs/Docs/SAVE_PERSISTENCE.md) §7, [TESTING](Docs/Docs/TESTING.md), [IMPLEMENTATION_STATUS](Docs/Docs/IMPLEMENTATION_STATUS.md).
 
 ## Unity workflow
 - Drive the open Editor with the `unity` CLI (skill `unity-cli`: `unity status`, `unity command console status`, `unity command script eval --file ...`, `unity command test run`); do not hand-edit scene or prefab YAML or invent GUIDs. If the Editor is busy importing it reports `unreachable`: wait, do not kill it.
