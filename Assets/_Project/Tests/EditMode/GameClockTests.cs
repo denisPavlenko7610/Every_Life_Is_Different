@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using LifeSim.Application.Ticks;
-using LifeSim.Domain.Clock;
+using LifeSim.Application.Simulation;
+using LifeSim.Gameplay.Simulation.Clock;
 using NUnit.Framework;
 
 namespace LifeSim.Tests

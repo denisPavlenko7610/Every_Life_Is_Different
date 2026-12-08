@@ -23,13 +23,13 @@ namespace LifeSim.Tests
 		[Test]
 		public void ValidSourceMapsAllThirteenLocalesAndReviewedContentNames()
 		{
-			GameDataLocalizationImportPlan plan = CreatePlan(CreateSource("owner_reviewed_final", "owner_reviewed_final"));
+			GameDataLocalizationImportPlan plan = CreatePlan(CreateSource());
 
 			Assert.IsTrue(plan.CanApply, plan.ToText());
 			Assert.AreEqual(8, plan.Entries.Count);
-			Assert.AreEqual(LocaleCodes.Length, FindEntry(plan, "hud.cancel").Values.Count);
-			Assert.AreEqual("zh-CN", FindValue(FindEntry(plan, "hud.cancel"), "zh-CN").LocaleCode);
-			Assert.AreEqual("pt-BR", FindValue(FindEntry(plan, "hud.cancel"), "pt-BR").LocaleCode);
+			Assert.AreEqual(LocaleCodes.Length, FindEntry(plan, "common.cancel").Values.Count);
+			Assert.AreEqual("zh-CN", FindValue(FindEntry(plan, "common.cancel"), "zh-CN").LocaleCode);
+			Assert.AreEqual("pt-BR", FindValue(FindEntry(plan, "common.cancel"), "pt-BR").LocaleCode);
 			Assert.IsTrue(plan.Entries.Any(entry => entry.Key == "action.sleep.name"));
 			Assert.IsTrue(plan.Entries.Any(entry => entry.Key == "item.bed_basic.name"));
 		}
@@ -37,7 +37,7 @@ namespace LifeSim.Tests
 		[Test]
 		public void DuplicateKeysAndEmptyTranslationsBlockPlan()
 		{
-			Dictionary<string, string> source = CreateSource("owner_reviewed_final", "owner_reviewed_final", emptyRussianTranslation: true, duplicateUiKey: true);
+			Dictionary<string, string> source = CreateSource(emptyRussianTranslation: true, duplicateUiKey: true);
 			GameDataLocalizationImportPlan plan = CreatePlan(source);
 
 			Assert.IsFalse(plan.CanApply);
@@ -48,7 +48,7 @@ namespace LifeSim.Tests
 		[Test]
 		public void MissingLocaleColumnBlocksPlan()
 		{
-			GameDataLocalizationImportPlan plan = CreatePlan(CreateSource("owner_reviewed_final", "owner_reviewed_final", missingLocaleColumn: "zh_tw"));
+			GameDataLocalizationImportPlan plan = CreatePlan(CreateSource(missingLocaleColumn: "zh_tw"));
 
 			Assert.IsFalse(plan.CanApply);
 			Assert.IsTrue(plan.Issues.Any(issue => issue.Code == "LOC003" && issue.Message.Contains("zh_tw")));
@@ -57,34 +57,28 @@ namespace LifeSim.Tests
 		[Test]
 		public void MismatchedAndMalformedPlaceholdersBlockPlan()
 		{
-			GameDataLocalizationImportPlan mismatchPlan = CreatePlan(CreateSource(
-				"owner_reviewed_final",
-				"owner_reviewed_final",
-				placeholderMismatchLocale: "ru"));
-			GameDataLocalizationImportPlan malformedPlan = CreatePlan(CreateSource(
-				"owner_reviewed_final",
-				"owner_reviewed_final",
-				malformedPlaceholderLocale: "ja"));
+			GameDataLocalizationImportPlan mismatchPlan = CreatePlan(CreateSource(placeholderMismatchLocale: "ru"));
+			GameDataLocalizationImportPlan malformedPlan = CreatePlan(CreateSource(malformedPlaceholderLocale: "ja"));
 
 			Assert.IsTrue(mismatchPlan.Issues.Any(issue => issue.Code == "LOC010"));
 			Assert.IsTrue(malformedPlan.Issues.Any(issue => issue.Code == "LOC009"));
 		}
 
 		[Test]
-		public void UnreviewedContentStatusBlocksNamesAndRuntimeCoverage()
+		public void ContentNameWithoutTextRowBlocksRuntimeCoverage()
 		{
-			GameDataLocalizationImportPlan plan = CreatePlan(CreateSource("draft_ai_review_required", "owner_reviewed_final"));
+			Dictionary<string, string> source = CreateSource(omitContentRows: true);
+			GameDataLocalizationImportPlan plan = CreatePlan(source);
 
 			Assert.IsFalse(plan.CanApply);
 			Assert.IsFalse(plan.Entries.Any(entry => entry.Key == "action.sleep.name"));
-			Assert.IsTrue(plan.Issues.Any(issue => issue.Code == "LOC007" && issue.Key == "action.sleep.name"));
 			Assert.IsTrue(plan.Issues.Any(issue => issue.Code == "LOC012" && issue.Key == "action.sleep.name"));
 		}
 
 		[Test]
 		public void MissingRuntimeKeyBlocksPlan()
 		{
-			Dictionary<string, string> source = CreateSource("owner_reviewed_final", "owner_reviewed_final");
+			Dictionary<string, string> source = CreateSource();
 			GameDataLocalizationImportPlan plan = GameDataLocalizationImporter.CreatePlanFromTexts(
 				source,
 				new[] { "action.sleep.name", "item.bed_basic.name", "action.unknown.name" });
@@ -96,10 +90,10 @@ namespace LifeSim.Tests
 		[Test]
 		public void FingerprintIsDeterministicAndDetectsEditedValues()
 		{
-			GameDataLocalizationImportPlan plan = CreatePlan(CreateSource("owner_reviewed_final", "owner_reviewed_final"));
-			GameDataLocalizationImportPlan repeatedPlan = CreatePlan(CreateSource("owner_reviewed_final", "owner_reviewed_final"));
+			GameDataLocalizationImportPlan plan = CreatePlan(CreateSource());
+			GameDataLocalizationImportPlan repeatedPlan = CreatePlan(CreateSource());
 			List<GameDataLocalizationEntry> editedEntries = new List<GameDataLocalizationEntry>(plan.Entries);
-			GameDataLocalizationEntry original = FindEntry(plan, "hud.cancel");
+			GameDataLocalizationEntry original = FindEntry(plan, "common.cancel");
 			List<GameDataLocalizationValue> editedValues = new List<GameDataLocalizationValue>(original.Values);
 			GameDataLocalizationValue firstValue = editedValues[0];
 			editedValues[0] = new GameDataLocalizationValue(firstValue.LocaleCode, firstValue.Value + " edited", firstValue.IsSmart);
@@ -130,7 +124,7 @@ namespace LifeSim.Tests
 		[Test]
 		public void InvalidPlanCannotBeAppliedOrCreateAssets()
 		{
-			GameDataLocalizationImportPlan plan = CreatePlan(CreateSource("draft_ai_review_required", "draft_ai_review_required"));
+			GameDataLocalizationImportPlan plan = CreatePlan(CreateSource(omitContentRows: true));
 			string[] before = AssetDatabase.GetAllAssetPaths();
 
 			Assert.Throws<InvalidOperationException>(() => GameDataLocalizationImporter.Apply(plan));
@@ -143,8 +137,7 @@ namespace LifeSim.Tests
 		}
 
 		private static Dictionary<string, string> CreateSource(
-			string actionStatus,
-			string itemStatus,
+			bool omitContentRows = false,
 			bool emptyRussianTranslation = false,
 			bool duplicateUiKey = false,
 			string missingLocaleColumn = null,
@@ -152,8 +145,7 @@ namespace LifeSim.Tests
 			string malformedPlaceholderLocale = null)
 		{
 			List<string> uiHeader = new List<string> { "key" };
-			List<string> actionHeader = new List<string> { "id" };
-			List<string> itemHeader = new List<string> { "id" };
+			List<string> contentHeader = new List<string> { "key" };
 
 			foreach (string locale in LocaleCodes)
 			{
@@ -163,20 +155,14 @@ namespace LifeSim.Tests
 				}
 
 				uiHeader.Add(locale);
-				actionHeader.Add("name_" + locale);
-				itemHeader.Add("name_" + locale);
+				contentHeader.Add(locale);
 			}
-
-			uiHeader.Add("integration_status");
-			uiHeader.Add("localization_status");
-			actionHeader.Add("localization_status");
-			itemHeader.Add("localization_status");
 
 			List<string> uiRows = new List<string>();
 			string[] uiKeys =
 			{
 				"status.approach",
-				"hud.cancel",
+				"common.cancel",
 				"msg.slot_occupied",
 				"msg.approach_timeout",
 				"msg.unreachable",
@@ -206,7 +192,7 @@ namespace LifeSim.Tests
 						value = "Value {0";
 					}
 
-					if (key == "hud.cancel" && locale == "ru" && emptyRussianTranslation)
+					if (key == "common.cancel" && locale == "ru" && emptyRussianTranslation)
 					{
 						value = string.Empty;
 					}
@@ -214,8 +200,6 @@ namespace LifeSim.Tests
 					row.Add(value);
 				}
 
-				row.Add("legacy_contract");
-				row.Add("draft_translation");
 				uiRows.Add(ToCsvRow(row));
 			}
 
@@ -227,34 +211,31 @@ namespace LifeSim.Tests
 			return new Dictionary<string, string>(StringComparer.Ordinal)
 			{
 				{ "UIStrings", string.Join("\n", new[] { ToCsvRow(uiHeader) }.Concat(uiRows)) },
-				{ "Actions", string.Join("\n", new[]
-					{
-						ToCsvRow(actionHeader),
-						ToCsvRow(CreateContentRow("sleep", "Sleep", actionStatus, missingLocaleColumn))
-					}) },
-				{ "Items", string.Join("\n", new[]
-					{
-						ToCsvRow(itemHeader),
-						ToCsvRow(CreateContentRow("bed_basic", "Simple bed", itemStatus, missingLocaleColumn))
-					}) }
+				{ "Actions", CreateContentTable(contentHeader, "action.sleep.name", "Sleep", omitContentRows, missingLocaleColumn) },
+				{ "Items", CreateContentTable(contentHeader, "item.bed_basic.name", "Simple bed", omitContentRows, missingLocaleColumn) }
 			};
 		}
 
-		private static List<string> CreateContentRow(string id, string name, string status, string missingLocaleColumn)
+		private static string CreateContentTable(List<string> header, string key, string name, bool omitRow, string missingLocaleColumn)
 		{
-			List<string> row = new List<string> { id };
+			List<string> lines = new List<string> { ToCsvRow(header) };
 
-			foreach (string locale in LocaleCodes)
+			if (!omitRow)
 			{
-				if (locale != missingLocaleColumn)
+				List<string> row = new List<string> { key };
+
+				foreach (string locale in LocaleCodes)
 				{
-					row.Add(name + " " + locale);
+					if (locale != missingLocaleColumn)
+					{
+						row.Add(name + " " + locale);
+					}
 				}
+
+				lines.Add(ToCsvRow(row));
 			}
 
-			row.Add(status);
-
-			return row;
+			return string.Join("\n", lines);
 		}
 
 		private static string ToCsvRow(IReadOnlyList<string> cells)

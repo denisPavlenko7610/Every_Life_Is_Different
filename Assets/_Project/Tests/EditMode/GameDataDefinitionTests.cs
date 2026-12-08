@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using LifeSim.Domain.Content;
 using LifeSim.Editor.Content;
+using LifeSim.Gameplay.Content;
 using LifeSim.Infrastructure.Content;
 using NUnit.Framework;
 using UnityEngine;
@@ -16,8 +16,6 @@ namespace LifeSim.Tests
 		{
 			GameDataDefinitionsAsset asset = CreateAsset(
 				Row(GameDataCatalogKind.Items, "bed_basic",
-					"name_en", "Simple bed",
-					"name_ru", "Простая кровать",
 					"category", "bed",
 					"price", "180",
 					"quality", "1",
@@ -28,23 +26,17 @@ namespace LifeSim.Tests
 					"actions", "sleep;work_shift",
 					"edition", "full"),
 				Row(GameDataCatalogKind.Food, "bread",
-					"name_en", "Bread",
-					"name_ru", "Хлеб",
 					"kind", "ingredient",
 					"price", "3",
 					"hunger", "10",
 					"shelf_days", "4",
 					"edition", "demo"),
 				Row(GameDataCatalogKind.Food, "toast",
-					"name_en", "Toast",
-					"name_ru", "Тост",
 					"kind", "meal",
 					"price", "4",
 					"hunger", "30",
 					"edition", "demo"),
 				Row(GameDataCatalogKind.Recipes, "make_toast",
-					"name_en", "Toast",
-					"name_ru", "Тост",
 					"ingredients", "bread:1",
 					"output", "toast:1",
 					"skill_min", "0",
@@ -52,17 +44,15 @@ namespace LifeSim.Tests
 					"equipment", "bed_basic",
 					"edition", "demo"),
 				Row(GameDataCatalogKind.Actions, "sleep",
-					"name_en", "Sleep",
-					"name_ru", "Спать",
 					"minutes", "480",
 					"effects", "energy:+85",
-					"edition", "demo"),
+					"edition", "demo",
+					"implementation_status", "implemented"),
 				Row(GameDataCatalogKind.Actions, "work_shift",
-					"name_en", "Work shift",
-					"name_ru", "Рабочая смена",
 					"minutes", "0",
 					"effects", "money:+999",
-					"edition", "full"),
+					"edition", "full",
+					"implementation_status", "implemented"),
 				Row(GameDataCatalogKind.Parameters, "needs.start",
 					"system", "needs",
 					"key", "start",
@@ -104,8 +94,6 @@ namespace LifeSim.Tests
 		{
 			GameDataDefinitionsAsset asset = CreateAsset(
 				Row(GameDataCatalogKind.Recipes, "make_ghost",
-					"name_en", "Ghost",
-					"name_ru", "Призрак",
 					"ingredients", "missing_food:1",
 					"output", "missing_food:1",
 					"skill_min", "0",
@@ -128,8 +116,6 @@ namespace LifeSim.Tests
 		{
 			GameDataDefinitionsAsset asset = CreateAsset(
 				Row(GameDataCatalogKind.Food, "food",
-					"name_en", "Food",
-					"name_ru", "Еда",
 					"kind", "meal",
 					"price", "1.235",
 					"hunger", "10",
@@ -202,7 +188,7 @@ namespace LifeSim.Tests
 		public void ImportPlanReportsCsvValidationErrorsWithExactRowAndField()
 		{
 			Dictionary<string, string> data = GameDataValidatorTests.Baseline();
-			data["Items"] = "id,name_en,name_ru,category,price,quality,comfort,footprint_w_m,footprint_d_m,placement,actions,edition\nbed_basic,Bed,Кровать,bed,-1,1,0,1,2,floor,sleep,demo\n";
+			data["Items"] = "id,category,price,quality,comfort,footprint_w_m,footprint_d_m,placement,actions,edition\nbed_basic,bed,-1,1,0,1,2,floor,sleep,demo\n";
 
 			GameDataDefinitionImportPlan plan = GameDataDefinitionImporter.CreatePlan(GameDataSet.FromTexts(data, null), null);
 

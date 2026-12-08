@@ -3,7 +3,9 @@
     "rootNamespace": "LifeSim.Infrastructure",
     "references": [
         "LifeSim.Application",
-        "LifeSim.Domain"
+        "LifeSim.Gameplay",
+        "Unity.Localization",
+        "Unity.ResourceManager"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

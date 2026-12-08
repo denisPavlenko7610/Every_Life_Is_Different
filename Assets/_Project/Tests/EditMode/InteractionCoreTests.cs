@@ -1,8 +1,9 @@
 using System;
-using LifeSim.Application.Text;
-using LifeSim.Application.Ticks;
-using LifeSim.Interaction.Application;
-using LifeSim.Interaction.Domain;
+using LifeSim.Application.Simulation;
+using LifeSim.Gameplay.Actions;
+using LifeSim.Gameplay.Characters;
+using LifeSim.Gameplay.Content;
+using LifeSim.Gameplay.World;
 using NUnit.Framework;
 
 namespace LifeSim.Tests
@@ -20,14 +21,35 @@ namespace LifeSim.Tests
 		private const int SleepTicks = 80;
 		private const int ApproachTimeout = 300;
 
+		private const int SitTicks = 60;
+
+		private int _executionSequence;
+
 		private static ActionDefinition Sleep()
 		{
-			return new ActionDefinition(SleepId, TextKeys.ActionName(SleepId), "lie", SleepTicks, ApproachTimeout);
+			return new ActionDefinition(SleepId, SleepTicks, "energy:+85", "", "", "none", "bed", "", EditionAvailability.AllEditions, ContentStatus.Implemented);
 		}
 
 		private static ActionDefinition Sit()
 		{
-			return new ActionDefinition(SitId, TextKeys.ActionName(SitId), "sit", 60, ApproachTimeout);
+			return new ActionDefinition(SitId, SitTicks, "comfort:+2", "", "", "none", "seat", "", EditionAvailability.AllEditions, ContentStatus.Implemented);
+		}
+
+		private static WorldObjectRegistry Objects()
+		{
+			return ActionTestWorld.Objects((BedTarget, BedSlot), (SofaTarget, SofaSlot));
+		}
+
+		private static ActionService CreateService(out CharacterRegistry characters, int approachTimeout = ApproachTimeout)
+		{
+			characters = ActionTestWorld.Characters(ActorA, ActorB);
+
+			return new ActionService(ActionTestWorld.Catalog(Sleep(), Sit()), characters, Objects(), GameEdition.Full, approachTimeout);
+		}
+
+		private string NextExecutionId()
+		{
+			return "exec.test." + (++_executionSequence);
 		}
 
 		private static ActionCommand SleepBy(string actor)
@@ -43,19 +65,22 @@ namespace LifeSim.Tests
 		[Test]
 		public void TextKeys_BuildCatalogKeysFromIds()
 		{
-			Assert.AreEqual("action.take_food.name", TextKeys.ActionName("take_food"));
-			Assert.AreEqual("item.bed_basic.name", TextKeys.ItemName("bed_basic"));
-			Assert.AreEqual(TextKeys.ActionName(SleepId), Sleep().LabelKey);
+			Assert.AreEqual("action.take_food.name", LifeSim.Gameplay.Content.ContentTextKeys.Name("action", "take_food"));
+			Assert.AreEqual("item.bed_basic.name", LifeSim.Gameplay.Content.ContentTextKeys.Name("item", "bed_basic"));
+			Assert.AreEqual(LifeSim.Gameplay.Content.ContentTextKeys.Name("action", SleepId), Sleep().NameKey);
 		}
 
 		[Test]
-		public void Definition_RejectsInvalidValues()
+		public void Execution_RejectsInvalidInputs()
 		{
-			Assert.Throws<ArgumentException>(() => new ActionDefinition("", "k", "p", 1, 1));
-			Assert.Throws<ArgumentException>(() => new ActionDefinition("a", "", "p", 1, 1));
-			Assert.Throws<ArgumentException>(() => new ActionDefinition("a", "k", "", 1, 1));
-			Assert.Throws<ArgumentOutOfRangeException>(() => new ActionDefinition("a", "k", "p", 0, 1));
-			Assert.Throws<ArgumentOutOfRangeException>(() => new ActionDefinition("a", "k", "p", 1, 0));
+			SlotReservations reservations = new SlotReservations();
+			ActionDefinition instant = new ActionDefinition(SleepId, 0, "none", "", "", "none", "bed", "", EditionAvailability.AllEditions, ContentStatus.Implemented);
+
+			Assert.Throws<ArgumentException>(() => ActionExecution.TryStart("", SleepBy(ActorA), Sleep(), ApproachTimeout, reservations, out ActionExecution _, out ActionFailure _));
+			Assert.Throws<ArgumentNullException>(() => ActionExecution.TryStart("e", SleepBy(ActorA), null, ApproachTimeout, reservations, out ActionExecution _, out ActionFailure _));
+			Assert.Throws<ArgumentException>(() => ActionExecution.TryStart("e", SleepBy(ActorA), instant, ApproachTimeout, reservations, out ActionExecution _, out ActionFailure _));
+			Assert.Throws<ArgumentOutOfRangeException>(() => ActionExecution.TryStart("e", SleepBy(ActorA), Sleep(), 0, reservations, out ActionExecution _, out ActionFailure _));
+			Assert.AreEqual(0, reservations.Count);
 		}
 
 		[Test]
@@ -97,14 +122,14 @@ namespace LifeSim.Tests
 		{
 			SlotReservations reservations = new SlotReservations();
 
-			Assert.IsTrue(ActionExecution.TryStart(SleepBy(ActorA), Sleep(), reservations, out ActionExecution first, out ActionFailure firstFailure));
+			Assert.IsTrue(ActionExecution.TryStart(NextExecutionId(), SleepBy(ActorA), Sleep(), ApproachTimeout, reservations, out ActionExecution first, out ActionFailure firstFailure));
 			Assert.AreEqual(ActionFailure.None, firstFailure);
 			Assert.AreEqual(ActionStage.Approach, first.Stage);
 
-			Assert.IsFalse(ActionExecution.TryStart(SleepBy(ActorB), Sleep(), reservations, out ActionExecution second, out ActionFailure secondFailure));
+			Assert.IsFalse(ActionExecution.TryStart(NextExecutionId(), SleepBy(ActorB), Sleep(), ApproachTimeout, reservations, out ActionExecution second, out ActionFailure secondFailure));
 			Assert.IsNull(second);
 			Assert.AreEqual(ActionFailure.SlotOccupied, secondFailure);
-			Assert.AreEqual(ActorA, reservations.OwnerOf(BedSlot));
+			Assert.AreEqual(first.ExecutionId, reservations.OwnerOf(BedSlot));
 		}
 
 		[Test]
@@ -112,7 +137,7 @@ namespace LifeSim.Tests
 		{
 			SlotReservations reservations = new SlotReservations();
 
-			Assert.Throws<ArgumentException>(() => ActionExecution.TryStart(SleepBy(ActorA), Sit(), reservations, out ActionExecution _, out ActionFailure _));
+			Assert.Throws<ArgumentException>(() => ActionExecution.TryStart(NextExecutionId(), SleepBy(ActorA), Sit(), ApproachTimeout, reservations, out ActionExecution _, out ActionFailure _));
 			Assert.AreEqual(0, reservations.Count);
 		}
 
@@ -122,7 +147,7 @@ namespace LifeSim.Tests
 		public void Execution_CompletesAfterDurationRegardlessOfChunking(int chunk)
 		{
 			SlotReservations reservations = new SlotReservations();
-			ActionExecution.TryStart(SleepBy(ActorA), Sleep(), reservations, out ActionExecution execution, out ActionFailure _);
+			ActionExecution.TryStart(NextExecutionId(), SleepBy(ActorA), Sleep(), ApproachTimeout, reservations, out ActionExecution execution, out ActionFailure _);
 			execution.NotifyArrived();
 			int fed = 0;
 
@@ -143,7 +168,7 @@ namespace LifeSim.Tests
 		public void Execution_ProgressGrowsOnlyWhilePerforming()
 		{
 			SlotReservations reservations = new SlotReservations();
-			ActionExecution.TryStart(SleepBy(ActorA), Sleep(), reservations, out ActionExecution execution, out ActionFailure _);
+			ActionExecution.TryStart(NextExecutionId(), SleepBy(ActorA), Sleep(), ApproachTimeout, reservations, out ActionExecution execution, out ActionFailure _);
 
 			execution.Advance(50);
 			Assert.AreEqual(0f, execution.PerformProgress);
@@ -157,7 +182,7 @@ namespace LifeSim.Tests
 		public void Execution_ArrivalResetsStageTicks()
 		{
 			SlotReservations reservations = new SlotReservations();
-			ActionExecution.TryStart(SleepBy(ActorA), Sleep(), reservations, out ActionExecution execution, out ActionFailure _);
+			ActionExecution.TryStart(NextExecutionId(), SleepBy(ActorA), Sleep(), ApproachTimeout, reservations, out ActionExecution execution, out ActionFailure _);
 
 			execution.Advance(ApproachTimeout);
 			execution.NotifyArrived();
@@ -174,7 +199,7 @@ namespace LifeSim.Tests
 		public void Execution_ApproachTimeoutFailsAndReleasesSlot()
 		{
 			SlotReservations reservations = new SlotReservations();
-			ActionExecution.TryStart(SleepBy(ActorA), Sleep(), reservations, out ActionExecution execution, out ActionFailure _);
+			ActionExecution.TryStart(NextExecutionId(), SleepBy(ActorA), Sleep(), ApproachTimeout, reservations, out ActionExecution execution, out ActionFailure _);
 
 			execution.Advance(ApproachTimeout);
 			Assert.AreEqual(ActionStage.Approach, execution.Stage);
@@ -191,14 +216,14 @@ namespace LifeSim.Tests
 		public void Execution_UnreachableFailsOnlyDuringApproach()
 		{
 			SlotReservations reservations = new SlotReservations();
-			ActionExecution.TryStart(SleepBy(ActorA), Sleep(), reservations, out ActionExecution execution, out ActionFailure _);
+			ActionExecution.TryStart(NextExecutionId(), SleepBy(ActorA), Sleep(), ApproachTimeout, reservations, out ActionExecution execution, out ActionFailure _);
 			execution.NotifyArrived();
 
 			execution.NotifyUnreachable();
 
 			Assert.AreEqual(ActionStage.Perform, execution.Stage);
 
-			ActionExecution.TryStart(SitBy(ActorA), Sit(), reservations, out ActionExecution other, out ActionFailure _);
+			ActionExecution.TryStart(NextExecutionId(), SitBy(ActorA), Sit(), ApproachTimeout, reservations, out ActionExecution other, out ActionFailure _);
 			other.NotifyUnreachable();
 
 			Assert.AreEqual(ActionOutcome.Failed, other.Outcome);
@@ -211,7 +236,7 @@ namespace LifeSim.Tests
 		public void Execution_CancelInAnyStageReleasesSlot(int stage)
 		{
 			SlotReservations reservations = new SlotReservations();
-			ActionExecution.TryStart(SleepBy(ActorA), Sleep(), reservations, out ActionExecution execution, out ActionFailure _);
+			ActionExecution.TryStart(NextExecutionId(), SleepBy(ActorA), Sleep(), ApproachTimeout, reservations, out ActionExecution execution, out ActionFailure _);
 
 			if (stage == 1)
 			{
@@ -230,7 +255,7 @@ namespace LifeSim.Tests
 		public void Execution_FinishIsIdempotentAndCommitsOnce()
 		{
 			SlotReservations reservations = new SlotReservations();
-			ActionExecution.TryStart(SleepBy(ActorA), Sleep(), reservations, out ActionExecution execution, out ActionFailure _);
+			ActionExecution.TryStart(NextExecutionId(), SleepBy(ActorA), Sleep(), ApproachTimeout, reservations, out ActionExecution execution, out ActionFailure _);
 			execution.NotifyArrived();
 			execution.Advance(SleepTicks);
 			Assert.AreEqual(ActionOutcome.Completed, execution.Outcome);
@@ -249,7 +274,7 @@ namespace LifeSim.Tests
 		public void Execution_RejectsNegativeTicks()
 		{
 			SlotReservations reservations = new SlotReservations();
-			ActionExecution.TryStart(SleepBy(ActorA), Sleep(), reservations, out ActionExecution execution, out ActionFailure _);
+			ActionExecution.TryStart(NextExecutionId(), SleepBy(ActorA), Sleep(), ApproachTimeout, reservations, out ActionExecution execution, out ActionFailure _);
 
 			Assert.Throws<ArgumentOutOfRangeException>(() => execution.Advance(-1));
 		}
@@ -298,74 +323,132 @@ namespace LifeSim.Tests
 		[Test]
 		public void Service_SubmitStartsAndPublishesStages()
 		{
-			ActionService service = new ActionService();
+			ActionService service = CreateService(out CharacterRegistry _);
 			int changes = 0;
 			service.ExecutionChanged += _ => changes++;
 
-			SubmitResult result = service.Submit(SleepBy(ActorA), Sleep());
+			SubmitResult result = service.Submit(SleepBy(ActorA));
 
 			Assert.IsTrue(result.Started);
 			Assert.AreSame(result.Execution, service.CurrentOf(ActorA));
+			Assert.AreSame(result.Execution, service.Find(result.Execution.ExecutionId));
 			Assert.AreEqual(1, changes);
 
-			service.NotifyArrived(ActorA);
+			Assert.IsTrue(service.NotifyArrived(result.Execution.ExecutionId));
 			Assert.AreEqual(ActionStage.Perform, result.Execution.Stage);
+			Assert.IsTrue(service.IsPerforming(ActorA, SleepId));
 			Assert.AreEqual(2, changes);
 
 			service.Advance(SleepTicks);
 			Assert.AreEqual(ActionOutcome.Completed, result.Execution.Outcome);
 			Assert.AreEqual(3, changes);
 			Assert.IsNull(service.CurrentOf(ActorA));
-			Assert.AreEqual(0, service.Reservations.Count);
+			Assert.IsNull(service.Find(result.Execution.ExecutionId));
+			Assert.IsNull(service.SlotOwnerOf(BedSlot));
+			Assert.AreEqual(1, service.CommittedEffectCount);
+		}
+
+		[Test]
+		public void Service_AssignsUniqueExecutionIds()
+		{
+			ActionService service = CreateService(out CharacterRegistry _);
+
+			string first = service.Submit(SleepBy(ActorA)).Execution.ExecutionId;
+			string second = service.Submit(SleepBy(ActorA)).Execution.ExecutionId;
+			string third = service.Submit(SitBy(ActorB)).Execution.ExecutionId;
+
+			Assert.That(new[] { first, second, third }, Is.Unique);
 		}
 
 		[Test]
 		public void Service_RejectsOccupiedSlotWithoutTouchingCurrentAction()
 		{
-			ActionService service = new ActionService();
-			service.Submit(SleepBy(ActorA), Sleep());
-			service.Submit(SitBy(ActorB), Sit());
+			ActionService service = CreateService(out CharacterRegistry _);
+			ActionExecution sleeping = service.Submit(SleepBy(ActorA)).Execution;
+			ActionExecution sitting = service.Submit(SitBy(ActorB)).Execution;
 
-			SubmitResult result = service.Submit(SleepBy(ActorB), Sleep());
+			SubmitResult result = service.Submit(SleepBy(ActorB));
 
 			Assert.IsFalse(result.Started);
 			Assert.AreEqual(ActionFailure.SlotOccupied, result.Failure);
-			Assert.AreEqual(SitId, service.CurrentOf(ActorB).Definition.Id);
-			Assert.AreEqual(ActorA, service.Reservations.OwnerOf(BedSlot));
+			Assert.AreSame(sitting, service.CurrentOf(ActorB));
+			Assert.AreEqual(ActionOutcome.None, sitting.Outcome);
+			Assert.AreEqual(sleeping.ExecutionId, service.SlotOwnerOf(BedSlot));
+			Assert.AreEqual(sitting.ExecutionId, service.SlotOwnerOf(SofaSlot));
+		}
+
+		[Test]
+		public void Service_RejectedCommandNeverCancelsTheRunningAction()
+		{
+			ActionService service = CreateService(out CharacterRegistry _);
+			ActionExecution sleeping = service.Submit(SleepBy(ActorA)).Execution;
+
+			Assert.AreEqual(ActionFailure.UnknownActor, service.Submit(SitBy("actor.ghost")).Failure);
+			Assert.AreEqual(ActionFailure.UnknownAction, service.Submit(new ActionCommand(ActorA, SofaTarget, SofaSlot, "ghost")).Failure);
+
+			Assert.AreSame(sleeping, service.CurrentOf(ActorA));
+			Assert.AreEqual(ActionOutcome.None, sleeping.Outcome);
+			Assert.AreEqual(sleeping.ExecutionId, service.SlotOwnerOf(BedSlot));
+		}
+
+		[Test]
+		public void Service_RejectsActionsOutsideTheEdition()
+		{
+			ActionDefinition fullOnly = new ActionDefinition(SleepId, SleepTicks, "none", "", "", "none", "bed", "", EditionAvailability.FullOnly, ContentStatus.Implemented);
+			CharacterRegistry characters = ActionTestWorld.Characters(ActorA);
+			ActionService demo = new ActionService(ActionTestWorld.Catalog(fullOnly), characters, Objects(), GameEdition.Demo);
+			ActionService full = new ActionService(ActionTestWorld.Catalog(fullOnly), characters, Objects(), GameEdition.Full);
+
+			Assert.AreEqual(ActionFailure.Unavailable, demo.Submit(SleepBy(ActorA)).Failure);
+			Assert.IsTrue(full.Submit(SleepBy(ActorA)).Started);
+			Assert.AreEqual(0, demo.ActiveCount);
+		}
+
+		[Test]
+		public void Service_RejectsActionsWithUnsupportedEffectsBeforeStarting()
+		{
+			ActionDefinition broken = new ActionDefinition("broken", 10, "cleanliness:+10", "", "", "none", "floor", "", EditionAvailability.AllEditions, ContentStatus.Implemented);
+			CharacterRegistry characters = ActionTestWorld.Characters(ActorA);
+			ActionService service = new ActionService(ActionTestWorld.Catalog(broken), characters, Objects(), GameEdition.Full);
+
+			SubmitResult result = service.Submit(new ActionCommand(ActorA, BedTarget, BedSlot, "broken"));
+
+			Assert.AreEqual(ActionFailure.Unavailable, result.Failure);
+			Assert.IsNull(service.SlotOwnerOf(BedSlot));
 		}
 
 		[Test]
 		public void Service_NewCommandReplacesCurrentAndReleasesItsSlot()
 		{
-			ActionService service = new ActionService();
-			ActionExecution first = service.Submit(SleepBy(ActorA), Sleep()).Execution;
+			ActionService service = CreateService(out CharacterRegistry _);
+			ActionExecution first = service.Submit(SleepBy(ActorA)).Execution;
 
-			SubmitResult second = service.Submit(SitBy(ActorA), Sit());
+			SubmitResult second = service.Submit(SitBy(ActorA));
 
 			Assert.IsTrue(second.Started);
 			Assert.AreEqual(ActionOutcome.Cancelled, first.Outcome);
-			Assert.IsNull(service.Reservations.OwnerOf(BedSlot));
-			Assert.AreEqual(ActorA, service.Reservations.OwnerOf(SofaSlot));
+			Assert.IsNull(service.SlotOwnerOf(BedSlot));
+			Assert.AreEqual(second.Execution.ExecutionId, service.SlotOwnerOf(SofaSlot));
 			Assert.AreEqual(1, service.ActiveCount);
 		}
 
 		[Test]
 		public void Service_ResubmittingSameSlotReplacesExecution()
 		{
-			ActionService service = new ActionService();
-			ActionExecution first = service.Submit(SleepBy(ActorA), Sleep()).Execution;
+			ActionService service = CreateService(out CharacterRegistry _);
+			ActionExecution first = service.Submit(SleepBy(ActorA)).Execution;
 
-			ActionExecution second = service.Submit(SleepBy(ActorA), Sleep()).Execution;
+			ActionExecution second = service.Submit(SleepBy(ActorA)).Execution;
 
 			Assert.AreNotSame(first, second);
 			Assert.AreEqual(ActionOutcome.Cancelled, first.Outcome);
-			Assert.AreEqual(ActorA, service.Reservations.OwnerOf(BedSlot));
+			Assert.AreEqual(second.ExecutionId, service.SlotOwnerOf(BedSlot));
 		}
 
 		[Test]
 		public void Service_CancelPublishesOnceAndIsIdempotent()
 		{
-			ActionService service = new ActionService();
+			ActionService service = CreateService(out CharacterRegistry _);
 			int cancelled = 0;
 			service.ExecutionChanged += execution =>
 			{
@@ -374,58 +457,128 @@ namespace LifeSim.Tests
 					cancelled++;
 				}
 			};
-			service.Submit(SleepBy(ActorA), Sleep());
+			service.Submit(SleepBy(ActorA));
 
 			Assert.IsTrue(service.Cancel(ActorA));
 			Assert.IsFalse(service.Cancel(ActorA));
+			Assert.IsFalse(service.Cancel("actor.ghost"));
 			Assert.AreEqual(1, cancelled);
-			Assert.AreEqual(0, service.Reservations.Count);
+			Assert.IsNull(service.SlotOwnerOf(BedSlot));
+		}
+
+		[Test]
+		public void Service_CancelTargetingCancelsEveryActorUsingTheTarget()
+		{
+			ActionService service = CreateService(out CharacterRegistry _);
+			ActionExecution a = service.Submit(SleepBy(ActorA)).Execution;
+			ActionExecution b = service.Submit(SitBy(ActorB)).Execution;
+
+			Assert.AreEqual(1, service.CancelTargeting(BedTarget));
+			Assert.AreEqual(0, service.CancelTargeting(BedTarget));
+
+			Assert.AreEqual(ActionOutcome.Cancelled, a.Outcome);
+			Assert.AreEqual(ActionOutcome.None, b.Outcome);
 		}
 
 		[Test]
 		public void Service_ApproachTimeoutFinishesAndPublishesFailure()
 		{
-			ActionService service = new ActionService();
+			ActionService service = CreateService(out CharacterRegistry _);
 			ActionExecution last = null;
 			service.ExecutionChanged += execution => last = execution;
-			service.Submit(SleepBy(ActorA), Sleep());
+			service.Submit(SleepBy(ActorA));
 
 			service.Advance(ApproachTimeout + 1);
 
 			Assert.AreEqual(ActionFailure.ApproachTimeout, last.Failure);
 			Assert.IsNull(service.CurrentOf(ActorA));
-			Assert.AreEqual(0, service.Reservations.Count);
+			Assert.IsNull(service.SlotOwnerOf(BedSlot));
+			Assert.AreEqual(0, service.CommittedEffectCount);
 		}
 
 		[Test]
 		public void Service_UnreachablePublishesFailure()
 		{
-			ActionService service = new ActionService();
+			ActionService service = CreateService(out CharacterRegistry _);
 			ActionExecution last = null;
 			service.ExecutionChanged += execution => last = execution;
-			service.Submit(SleepBy(ActorA), Sleep());
+			ActionExecution execution = service.Submit(SleepBy(ActorA)).Execution;
 
-			service.NotifyUnreachable(ActorA);
+			Assert.IsTrue(service.NotifyUnreachable(execution.ExecutionId));
 
 			Assert.AreEqual(ActionFailure.Unreachable, last.Failure);
 			Assert.IsNull(service.CurrentOf(ActorA));
 		}
 
 		[Test]
+		public void Service_StaleCallbacksAreRejectedByExecutionId()
+		{
+			ActionService service = CreateService(out CharacterRegistry _);
+			ActionExecution first = service.Submit(SleepBy(ActorA)).Execution;
+			ActionExecution second = service.Submit(SitBy(ActorA)).Execution;
+
+			Assert.IsFalse(service.NotifyArrived(first.ExecutionId));
+			Assert.IsFalse(service.NotifyUnreachable(first.ExecutionId));
+			Assert.IsFalse(service.NotifyArrived("exec.unknown"));
+			Assert.IsFalse(service.NotifyArrived(null));
+			Assert.AreEqual(ActionStage.Approach, second.Stage);
+			Assert.AreSame(second, service.CurrentOf(ActorA));
+
+			Assert.IsTrue(service.NotifyArrived(second.ExecutionId));
+			Assert.IsFalse(service.NotifyArrived(second.ExecutionId));
+			Assert.AreEqual(ActionStage.Perform, second.Stage);
+		}
+
+		[Test]
 		public void Service_TwoActorsRunIndependently()
 		{
-			ActionService service = new ActionService();
-			ActionExecution a = service.Submit(SleepBy(ActorA), Sleep()).Execution;
-			ActionExecution b = service.Submit(SitBy(ActorB), Sit()).Execution;
-			service.NotifyArrived(ActorA);
-			service.NotifyArrived(ActorB);
+			ActionService service = CreateService(out CharacterRegistry _);
+			ActionExecution a = service.Submit(SleepBy(ActorA)).Execution;
+			ActionExecution b = service.Submit(SitBy(ActorB)).Execution;
+			service.NotifyArrived(a.ExecutionId);
+			service.NotifyArrived(b.ExecutionId);
 
-			service.Advance(60);
+			service.Advance(SitTicks);
 
 			Assert.AreEqual(ActionStage.Perform, a.Stage);
 			Assert.AreEqual(ActionOutcome.Completed, b.Outcome);
 			Assert.IsNull(service.CurrentOf(ActorB));
 			Assert.IsNotNull(service.CurrentOf(ActorA));
+		}
+
+		[Test]
+		public void Service_DeliversEffectsToTheActorsOwnNeeds()
+		{
+			ActionService service = CreateService(out CharacterRegistry characters);
+			characters.Get(ActorA).Needs.SetPoints(LifeSim.Gameplay.Needs.NeedKind.Energy, 10m);
+			characters.Get(ActorB).Needs.SetPoints(LifeSim.Gameplay.Needs.NeedKind.Energy, 10m);
+			ActionExecution sleeping = service.Submit(SleepBy(ActorA)).Execution;
+			service.NotifyArrived(sleeping.ExecutionId);
+
+			service.Advance(SleepTicks / 2);
+
+			Assert.AreEqual(10m + 85m / 2m, characters.Get(ActorA).Needs.PointsOf(LifeSim.Gameplay.Needs.NeedKind.Energy));
+			Assert.AreEqual(10m, characters.Get(ActorB).Needs.PointsOf(LifeSim.Gameplay.Needs.NeedKind.Energy));
+
+			service.Advance(SleepTicks);
+			service.Advance(SleepTicks);
+
+			Assert.AreEqual(10m + 85m, characters.Get(ActorA).Needs.PointsOf(LifeSim.Gameplay.Needs.NeedKind.Energy));
+			Assert.AreEqual(1, service.CommittedEffectCount);
+		}
+
+		[Test]
+		public void Service_RejectsInvalidConstruction()
+		{
+			CharacterRegistry characters = ActionTestWorld.Characters(ActorA);
+			GameDataCatalog catalog = ActionTestWorld.Catalog(Sleep());
+
+			WorldObjectRegistry objects = Objects();
+
+			Assert.Throws<ArgumentNullException>(() => new ActionService(null, characters, objects, GameEdition.Full));
+			Assert.Throws<ArgumentNullException>(() => new ActionService(catalog, null, objects, GameEdition.Full));
+			Assert.Throws<ArgumentNullException>(() => new ActionService(catalog, characters, null, GameEdition.Full));
+			Assert.Throws<ArgumentOutOfRangeException>(() => new ActionService(catalog, characters, objects, GameEdition.Full, 0));
 		}
 	}
 }

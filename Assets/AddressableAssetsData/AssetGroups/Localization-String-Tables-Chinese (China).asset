@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Localization-String-Tables-Chinese (China)
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Localization-String-Tables-Chinese (China)
+  m_GUID: 9006419b993127845a06c0908b23d043
+  m_SerializeEntries:
+  - m_GUID: 25e8a3f0cec99304d86294ccba6564d5
+    m_Address: LifeSimStrings_zh-CN
+    m_ReadOnly: 1
+    m_SerializedLabels:
+    - Locale-zh-CN
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  m_ReadOnly: 1
+  m_Settings: {fileID: 11400000, guid: 31ead481c39ecfb49a525a8212cd18a3, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 9b14c988c27b80545a1e738701512ebc, type: 2}
+    - {fileID: 11400000, guid: 8a9a508e6e4c8b3478505479c6fa85ae, type: 2}
+    m_SchemaDisplayOrder:
+    - Localization-String-Tables-Chinese (China)_BundledAssetGroupSchema
+    - Localization-String-Tables-Chinese (China)_ContentUpdateGroupSchema
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1

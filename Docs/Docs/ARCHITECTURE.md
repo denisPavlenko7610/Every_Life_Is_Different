@@ -1,6 +1,24 @@
 # Technical architecture — LifeSim
 
-Версия 0.1. Это ориентир, не требование заранее создать все модули. Первый task реализует только визуальный прототип.
+Версия 0.2 (TASK-000, 08.12.2026). Разделы ниже — ориентир, не требование создать все модули; раздел «Принятая архитектура» описывает фактическое устройство, фактическое дерево — [PROJECT_STRUCTURE §0](PROJECT_STRUCTURE.md).
+
+## Принятая архитектура (D30–D34)
+
+| Слой | Сборка | Содержит | Зависит от |
+|---|---|---|---|
+| Gameplay | `LifeSim.Gameplay` | правила и состояние: действия, персонажи, потребности, экономика, кухня, определения контента, часы. Без Unity | — |
+| Application | `LifeSim.Application` | `SimulationRunner`, `GameClockDriver`, `TextService`. Без Unity | Gameplay |
+| Infrastructure | `LifeSim.Infrastructure` | загрузка каталога GameData, чтение Unity String Table | Application, Gameplay |
+| Presentation | `LifeSim.Presentation` | MonoBehaviour: камера, ввод, навигация, анимация, UI Toolkit | Application, Gameplay |
+| Bootstrap | `LifeSim.Bootstrap` | `LifetimeScope` (VContainer), `SimulationTicker`; единственное место, где видны конкретные реализации | все слои |
+
+- **Владение состоянием.** Состояние мира создаёт composition root и передаёт его конструкторами: `GameClock`, `CharacterRegistry` (персонажи и их потребности), `WorldObjectRegistry` (экземпляры объектов и слоты), `Ledger`, `ActionService`, `ActionQueueService`, `KitchenService`. Сцены и представления состояния не владеют, только читают его и отправляют команды.
+- **Время.** Единственный `SimulationRunner` на сессию, его продвигает `SimulationTicker`; порядок шага — [SIMULATION](SIMULATION.md). Контракт действий — [ACTION_SYSTEM](ACTION_SYSTEM.md).
+- **Результаты.** Ожидаемые отказы — typed-результаты, исключения — только нарушение инварианта или неверная настройка.
+- **Проверка границ.** `ArchitectureTests` (EditMode) читает asmdef: Gameplay/Application без Unity и без зависимостей вверх, Presentation не ссылается на Infrastructure, нет циклов и устаревших сборок.
+- **Сессия.** `GameSession` (Application, без Unity) владеет часами, `Ledger`, `CharacterRegistry`, `ActionService`, `ActionQueueService` и `SimulationRunner`; `StartNew` открывает счёт игрока с начальным балансом, `Dispose` отменяет исполнения, освобождает резервы и закрывает runner (`Advance` после этого ничего не делает). Идентичность игрока (`PlayerActorId`, счёт) задаёт `GameSessionSettings`, а не константы представления: `InteractionController` и `LiveHudView` берут её из сессии.
+- **Scope.** Корневого постоянного Application-scope нет (отклонение от «два scope», на решение владельца): каждая сцена имеет свой `LifetimeScope`. `InteractionPrototypeScope` создаёт новую `GameSession` при загрузке сцены и освобождает её в `OnDestroy`, поэтому «новая игра → меню → новая игра» даёт независимые сессии. `MainMenuScope` регистрирует только `TextService`. Язык общий для сцен через `LanguagePreference` (PlayerPrefs, Infrastructure): `TextServiceFactory` читает его при создании и сохраняет при `LanguageChanged`.
+- **Переходы.** `SceneNavigator` (Presentation) ждёт `AsyncOperation.isDone`, отвергает второй запуск и пустое имя; меню блокирует пункт «Новая жизнь» на время загрузки. Сохранение и загрузка игры, внутриигровой возврат в меню (UI) не реализованы. См. [IMPLEMENTATION_STATUS](IMPLEMENTATION_STATUS.md).
 
 ## Технологические решения
 
@@ -14,7 +32,7 @@ Unity URP, версия из `ProjectSettings/ProjectVersion.txt`, при нов
 Assets/
   LifeSim/
     Runtime/
-      Domain/        # pure C# data/rules, no UnityEngine when feasible
+      Gameplay/      # pure C# data/rules, noEngineReferences (бывший Domain, D30)
       Application/   # clock, command execution, composition contracts
       Presentation/  # MonoBehaviour, Unity UI, animation, input, camera
       Infrastructure/ # file storage, asset providers, localization
@@ -28,7 +46,7 @@ Docs/
 Tasks/
 ```
 
-Не создавать пустые папки/asmdef для будущих подсистем без задачи. Для домена asmdef без Unity references при возможности, Application depends on Domain, Presentation/Infrastructure depend on Application/Domain, Composition Root depends on concrete implementations. Не вводить циклические asmdef. ScriptableObject definitions преобразуются в валидированные immutable domain definitions при старте; runtime state не хранится в assets. GameObjects отображают ID и текущее состояние, не являются его владельцами.
+Не создавать пустые папки/asmdef для будущих подсистем без задачи. Gameplay и Application — asmdef без Unity references; Application зависит от Gameplay, Presentation/Infrastructure — от Application/Gameplay, Composition Root (Bootstrap) — от конкретных реализаций. Не вводить циклические asmdef. ScriptableObject definitions преобразуются в валидированные immutable domain definitions при старте; runtime state не хранится в assets. GameObjects отображают ID и текущее состояние, не являются его владельцами.
 
 ## Модули и ответственность
 

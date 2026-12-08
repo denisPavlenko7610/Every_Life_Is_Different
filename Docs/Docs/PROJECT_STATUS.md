@@ -1,6 +1,6 @@
 # Статус проекта
 
-Обновлено 08.12.2026. Единственный источник правды по списку работ — `Docs/TASK_LIST.md` (выполненные задачи из него удаляются).
+Обновлено 08.12.2026 (TASK-000). Единственный источник правды по списку работ — `Docs/TASK_LIST.md` (выполненные задачи из него удаляются).
 
 | Область | Статус | Подтверждение |
 |---|---|---|
@@ -8,7 +8,7 @@
 | Task 001 (визуальный прототип) | ЖДЁТ приёмки владельца (стиль улицы) | `AssetAudit_001.md`; отдельный отчёт задачи в репозитории отсутствует |
 | Task 002 (клик-перемещение, 3 действия) | ЖДЁТ визуальной приёмки владельца | EditMode 53/53 PASS, PlayMode 10/10 PASS, повторная генерация PASS; мышиные клики и визуальная проверка — NOT RUN; отдельный отчёт задачи отсутствует |
 | Генераторы прототипов | УДАЛЕНЫ по решению владельца; сцены, конфигурация и ассеты сохранены | C#-ссылок на удалённые типы нет; `unity recompile` PASS, EditMode 112 тестов без падений |
-| Структурирование Interaction | ВЫПОЛНЕНО по утверждённому плану | `LifeSim.Interaction`, D28; EditMode 53/53 PASS, PlayMode 10/10 PASS |
+| Структурирование Interaction | ЗАМЕНЕНО TASK-000: сборка `LifeSim.Interaction` и `Features/` удалены, слои Gameplay/Application/Infrastructure/Presentation/Bootstrap | D28 заменено D30; см. строку TASK-000 |
 | Task 003 (пакет решений) | ВЫПОЛНЕНА | `DECISIONS.md` D20–D27; отдельный отчёт задачи в репозитории отсутствует |
 | Task 004 (гигиена репозитория) | ВЫПОЛНЕНА | коммиты `45d095f69`, `e4b06dd66`; консоль без `IOException`; push не выполнялся; отдельный отчёт задачи в репозитории отсутствует |
 | Безопасная очистка истории Git (вне плана) | Реализована только в `.bat`; PASS: preview и блокировка `--apply` на грязной копии; NOT RUN: перепись истории и push | `OutOfPlan_GitHistoryCleanup_Report.md`; отдельные Python-файлы не добавлены |
@@ -20,6 +20,12 @@
 | Task 011 (очередь действий и автономия) | ВЫПОЛНЕНА на уровне логики; в сцену/HUD не подключена (нужен UI с локализацией) | `Task011_Report.md`; EditMode 181/181 PASS (16 новых); PlayMode NOT RUN |
 | Task 012 (деньги и ledger) | ВЫПОЛНЕНА; `RD.Wallet` не использован (обоснование в отчёте) | `Task012_Report.md`; EditMode 194/194 PASS (13 новых); стартовый баланс из каталога 50 000 minor units; PlayMode NOT RUN |
 | Task 013 (еда, рецепты, покупка продуктов) | ВЫПОЛНЕНА на уровне логики; в сцену не подключена; стартовые запасы заданы константой, подтвердить | `Task013_Report.md`; EditMode 208/208 PASS (14 новых); PlayMode NOT RUN |
+| Task 014 (локализация v1) | ВЫПОЛНЕНО: GameData разделён на `Texts/`, валидатор, `TextService` (6 файлов), импорт Unity String Table `LifeSimStrings` (13 локалей), HUD и scope переведены, legacy удалён; `RD.Localization` проверен и отвергнут | `Task014_Report.md`; EditMode 282/282 PASS, PlayMode 12/12 PASS, Console 0 ошибок; ручная смена языка в Play NOT RUN (нет переключателя) |
+| Task 015 (HUD v1 и управление временем) | ВЫПОЛНЕНА: часы, потребности и баланс в HUD (UI Toolkit), пауза и ×1/×3/×10 влияют на мир, длительности действий в игровых минутах; Q02 — Nunito; CJK-шрифта нет | `Task015_Report.md`; EditMode 287/287 PASS, PlayMode 21/21 PASS, Console 0 ошибок; 720p/1440p физически, 16:10 NOT RUN |
+| Task 016 (контекстное меню v2, причины отказов) | ВЫПОЛНЕНА: недоступные действия с причиной и путём, длительность/цена, подтверждение только дорогих и необратимых, заготовка меню персонажа; списание цены не реализовано; CJK-шрифт Noto Sans CJK подключён | `Task016_Report.md`; EditMode 292/292 PASS, PlayMode 30/30 PASS, Console 0 ошибок; 720p/1440p физически, меню персонажа в сцене NOT RUN |
+| Task 017 (анимации бытовых действий) | ВЫПОЛНЕНА: клипы UAL ретаргетированы через Humanoid (idle, walk, interact, sit×3, lie×3), статичные позы удалены; еда, душ, готовка, чтение, работа — MISSING, запасной вариант idle | `Task017_Report.md`; EditMode 344/344 PASS, PlayMode 39/39 PASS, Console 0 ошибок; женский персонаж в позах, ×10, шов циклов NOT RUN |
+| Task 018 (недостающие модели быта) | ЧАСТИЧНО: импорт Kenney Furniture Kit, 6 префабов с якорями, привязки computer, tv, desk, chair_office, wardrobe, book — VERIFIED; EditMode 371 PASS; нет телефона, часов, кассы; визуальная расстановка NOT RUN | `Task018_Report.md`; импорт, префабы, привязки NOT RUN до выбора |
+| TASK-000 (архитектурный фундамент) | ЧАСТИЧНО: слои и asmdef, единый ход мира, `ExecutionId`/резервы/эффекты внутри `ActionService`, `CharacterRegistry`, атомарные покупка/готовка/`OpenAccount`, проверка навигации, документация. `GameSession`, `SceneNavigator`, меню на `TextService`, общий язык сцен (A11, A13, T23). `WorldObjectRegistry`: экземпляры объектов, слоты, диагностика дублей (A07, T19; без освобождения слота после визуального выхода). Политика статусов контента (A14, T18, T27): допускается только `implemented` + edition + обработчик, остальное черновик. НЕ СДЕЛАНО (P0): освобождение слота после визуального выхода (A07), T20–T22; задача не закрыта | `Task000_Report.md`; `unity recompile` PASS; EditMode 384/384 PASS (в т.ч. 13 `WorldObjectTests`, 8 `ContentAvailabilityTests`; 5 `HouseholdAnimationAssetsTests` добавлены параллельной работой); PlayMode 44/44 PASS (`SessionLifecyclePlayTests` 4, `LiveHudPlayTests` 9, `ContextMenuPlayTests` 9, `InteractionPrototypePlayTests` 12, `CharacterClipPlayerPlayTests` 5, `WorldObjectsPlayTests` 5); Console 0 ошибок; ручной smoke-check NOT RUN |
 | Task 006 (валидатор GameData) | Исправления подтверждены; ошибок и предупреждений данных нет | `GameDataValidatorTests` 53/53 PASS; валидатор 0 ошибок, 0 предупреждений, 1 info; `Items.actions` не проверяется на edition-утечку (фильтр на уровне `GetAvailableActionsForItem`) |
 | Локальный Unity preflight | PASS: EditMode 112/112, GameData validation PASS | `Tools/Invoke-UnityPreflight.ps1`; `Logs/Preflight/20261207-214253-297/` |
 | EditorTools Scene Switcher (вне плана) | PASS: подключён junction, настройки переведены на UI Toolkit; NOT RUN: компиляция, тесты и ручная проверка UI | LifeSim Pipeline pending; UnityTemplates Editor открыт; `OutOfPlan_SceneSwitcher_Report.md` |
@@ -31,17 +37,21 @@
 | Импорт GameData в Unity String Table (вне плана) | NOT RUN: импортёр и проверки готовы, но генерация заблокирована шестью неодобренными именами Actions/Items и 11 отсутствующими runtime-ключами | `OutOfPlan_LocalizationImport_Report.md`; EditMode 123/123 PASS; PlayMode 10/10 PASS; таблица и legacy `UiStrings.asset` не изменялись |
 | Документация и инструкции агентов | PASS: входной маршрут и карта консолидированы; дублирующий scope удалён из обзорных документов, GDD не изменялся | `DOCUMENT_INDEX.md`; устаревшие закрытые отчёты удалены 08.12.2026 по запросу владельца; Unity NOT RUN |
 | Очистка `Assets/ThirdPartyAssets` от демо-сцен, readme и превью (07.12.2026) | ВЫПОЛНЕНО: удалено 272 ассета (~112,6 МБ, 603 файла с `.meta`), лицензии сохранены; ссылок на удалённое 0, новых ошибок компиляции и импорта 0, EditMode 112/112 PASS | `AssetAudit_001.md`, раздел 8, четвёртый проход; контрольный скан GUID по 506 текстовым ассетам; `unity command console status` (`compilationFailed: false`), `unity command test run --mode editor` |
+| Лицензии сторонних паков (08.12.2026) | PASS: у каждой импортированной группы ассетов есть локальная лицензия или её текст в документации пака. Quaternius (8 паков) — CC0, Sushi Restaurant Kit — CC0 по странице пака; Kenney (10 паков) — CC0; Phosphor Icons — MIT; Human Basic Motions — Asset Store EULA / Fab Standard License; URP Dynamic Weather System, Particle Pack, Cartoon FX Remaster — Standard Unity Asset Store EULA; Kino Bloom — MIT; Sonniss — royalty-free; Abstraction — CC0. Шрифты проекта — OFL, TextMesh Pro — Unity Companion License. `ASSET_REGISTER.csv`: 35 строк, 27 `LICENSE_FILE_PRESENT`; 8 строк без локального файла — не импортированные в проект паки. Для Asset Store-ассетов к релизу остаётся сохранить подтверждение получения из аккаунта | `OutOfPlan_AssetLicenses_Report.md`; `AssetAudit_001.md`, раздел «Полная проверка лицензий»; `ASSET_REGISTER.csv`; источники проверены 08.12.2026 |
+| Прототип размещения мебели (вне плана, 08.12.2026) | PARTIAL: доменная сетка, поворот и проверка границ/пересечений; не является подключённым игровым Build Mode | `OutOfPlan_BuildPlacement_Report.md`; generated EditMode assembly `dotnet build` PASS (0 warnings/errors); Unity tests `NOT RUN`: Editor проекта уже открыт |
 | Остальное (часы, потребности, деньги, ИИ, сейвы, генератор, сборки, Steam) | не реализовано | — |
 
 ## Блокеры
 
-- Визуальная приёмка Task 002; Task 005 не принята до объединения квартиры с уличным фрагментом и решения по Sushi Kit без локально подтверждённой лицензии. Подробности: `OutOfPlan_VisualAcceptance_Task005_Report.md`.
-- Лицензия Sushi Restaurant Kit, Phosphor Icons, Human Basic Motions, Dynamic Weather System не подтверждена локально.
+- Визуальная приёмка Task 002; Task 005 не принята до объединения квартиры с уличным фрагментом и решения по Sushi Kit (лицензия подтверждена, см. `AssetAudit_001.md`). Подробности: `OutOfPlan_VisualAcceptance_Task005_Report.md`.
 - Unity String Table не генерируется до одобрения шести используемых имён из `Actions.csv`/`Items.csv` (`localization_status=owner_reviewed_final`) и добавления либо явного сопоставления 11 runtime-ключей со всеми 13 локалями; подробности в `OutOfPlan_LocalizationImport_Report.md`.
 - Перепись Git-истории не запускалась: скрипт ожидаемо отказывает при текущих staged/unstaged/untracked изменениях. Перед `--apply` нужны чистый полный клон и получение всех нужных веток/тегов; серверные ветки, не полученные локально, сканер не видит.
+- Build & Buy остаётся неполной: прототип не подключён к сцене/UI и не закрывает Task 069; у задачи не выполнены зависимости 068 и 020. EditMode-проверка прототипа ожидает безопасного запуска, когда проект не занят пользовательским Editor.
 
 ## Следующий шаг
 
-Задачи 007–013 выполнены. Следующая по плану — 014; визуальная приёмка Task 002 и Task 005 остаётся за владельцем. Открыто: политика LFS для сырых паков.
+TASK-000 не закрыта: сессия и объекты/слоты сделаны; следующий малый шаг — T21 (проверки навигации); список — `ROADMAP.md`, фактическая готовность — `IMPLEMENTATION_STATUS.md`.
+
+Задачи 007–017 выполнены; визуальная приёмка Task 002 и Task 005 остаётся за владельцем. Открыто: политика LFS для сырых паков.
 
 Для локализации: владелец подтверждает используемые имена действий/предметов и предоставляет недостающие runtime-строки; затем повторно запустить dry-run до подключения runtime service.

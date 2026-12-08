@@ -1,0 +1,1480 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: LifeSimStrings Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: LifeSimStrings
+  m_TableCollectionNameGuidString: 9807579230f341f48b608560c492a448
+  m_Entries:
+  - m_Id: 9985765584896
+    m_Key: action.sit.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082368
+    m_Key: action.sleep.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082369
+    m_Key: action.take_food.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082370
+    m_Key: build.blocked_path
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082371
+    m_Key: build.catalog
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082372
+    m_Key: build.colors
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082373
+    m_Key: build.exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082374
+    m_Key: build.floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082375
+    m_Key: build.invalid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082376
+    m_Key: build.move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082377
+    m_Key: build.place
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082378
+    m_Key: build.rotate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082379
+    m_Key: build.undo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082380
+    m_Key: build.wall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082381
+    m_Key: business.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082382
+    m_Key: business.close_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082383
+    m_Key: business.create
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082384
+    m_Key: business.dismiss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082385
+    m_Key: business.hire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082386
+    m_Key: business.loss
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082387
+    m_Key: business.margin
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082388
+    m_Key: business.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082389
+    m_Key: business.payroll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082390
+    m_Key: business.profit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082391
+    m_Key: business.restock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082392
+    m_Key: business.revenue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082393
+    m_Key: business.staff
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082394
+    m_Key: business.startup_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276672
+    m_Key: business.stock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276673
+    m_Key: calendar.cancel_event
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276674
+    m_Key: calendar.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276675
+    m_Key: calendar.event
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276676
+    m_Key: calendar.today
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276677
+    m_Key: calendar.tomorrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276678
+    m_Key: career.accept_offer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276679
+    m_Key: career.application_sent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276680
+    m_Key: career.applications
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276681
+    m_Key: career.decline_offer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276682
+    m_Key: career.employed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276683
+    m_Key: career.employer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276684
+    m_Key: career.interview
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276685
+    m_Key: career.next_shift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276686
+    m_Key: career.no_vacancies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276687
+    m_Key: career.offer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276688
+    m_Key: career.on_site
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276689
+    m_Key: career.pay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276690
+    m_Key: career.performance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276691
+    m_Key: career.position
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276692
+    m_Key: career.promotion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276693
+    m_Key: career.remote
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276694
+    m_Key: career.requirements
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276695
+    m_Key: career.resign
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276696
+    m_Key: career.resign_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276697
+    m_Key: career.shift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276698
+    m_Key: career.unemployed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276699
+    m_Key: career.work_history
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276700
+    m_Key: character.appearance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276701
+    m_Key: character.first_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276702
+    m_Key: character.interests
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276703
+    m_Key: character.last_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276704
+    m_Key: character.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276705
+    m_Key: character.outfit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276706
+    m_Key: character.preview
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276707
+    m_Key: character.random_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276708
+    m_Key: character.traits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276709
+    m_Key: character.values
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276710
+    m_Key: common.accept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276711
+    m_Key: common.all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276712
+    m_Key: common.apply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276713
+    m_Key: common.back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276714
+    m_Key: common.buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276715
+    m_Key: common.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276716
+    m_Key: common.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276717
+    m_Key: common.completed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276718
+    m_Key: common.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276719
+    m_Key: common.decline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276720
+    m_Key: common.details
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276721
+    m_Key: common.duration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276722
+    m_Key: common.failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276723
+    m_Key: common.filter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276724
+    m_Key: common.loading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276725
+    m_Key: common.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276726
+    m_Key: common.no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276727
+    m_Key: common.no_results
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276728
+    m_Key: common.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276729
+    m_Key: common.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276730
+    m_Key: common.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276731
+    m_Key: common.pending
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276732
+    m_Key: common.previous
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276733
+    m_Key: common.price
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276734
+    m_Key: common.quantity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276735
+    m_Key: common.reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276736
+    m_Key: common.retry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276737
+    m_Key: common.search
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276738
+    m_Key: common.sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276739
+    m_Key: common.sort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276740
+    m_Key: common.total
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276741
+    m_Key: common.unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276742
+    m_Key: common.yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276743
+    m_Key: demo.days_remaining
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276744
+    m_Key: demo.end_body
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276745
+    m_Key: demo.end_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276746
+    m_Key: demo.export_fail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276747
+    m_Key: demo.export_ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276748
+    m_Key: demo.full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276749
+    m_Key: demo.import
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276750
+    m_Key: demo.import_fail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276751
+    m_Key: demo.import_ok
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276752
+    m_Key: demo.new_life
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276753
+    m_Key: demo.save_export
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276754
+    m_Key: demo.wishlist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276755
+    m_Key: emotion.current
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276756
+    m_Key: emotion.intensity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276757
+    m_Key: error.action_unavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276758
+    m_Key: error.already_applied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276759
+    m_Key: error.busy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276760
+    m_Key: error.closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276761
+    m_Key: error.consent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276762
+    m_Key: error.edition
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276763
+    m_Key: error.expired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276764
+    m_Key: error.invalid_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276765
+    m_Key: error.inventory_full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276766
+    m_Key: error.item_missing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276767
+    m_Key: error.load
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276768
+    m_Key: error.money
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276769
+    m_Key: error.no_computer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276770
+    m_Key: error.permission
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276771
+    m_Key: error.placement
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276772
+    m_Key: error.queue_full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276773
+    m_Key: error.relationship
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276774
+    m_Key: error.requirements
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276775
+    m_Key: error.save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276776
+    m_Key: error.save_incompatible
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276777
+    m_Key: error.schedule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276778
+    m_Key: error.skill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276779
+    m_Key: error.stock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276780
+    m_Key: error.target_gone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276781
+    m_Key: error.unreachable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276782
+    m_Key: error.vacancy_closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276783
+    m_Key: finance.balance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276784
+    m_Key: finance.daily
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276785
+    m_Key: finance.expenses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276786
+    m_Key: finance.income
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276787
+    m_Key: finance.net
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276788
+    m_Key: finance.overdue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276789
+    m_Key: finance.pay_rent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276790
+    m_Key: finance.payment_success
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276791
+    m_Key: finance.purchase_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276792
+    m_Key: finance.rent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276793
+    m_Key: finance.rent_due
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276794
+    m_Key: finance.resale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276795
+    m_Key: finance.sell_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276796
+    m_Key: finance.transactions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276797
+    m_Key: finance.utilities
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276798
+    m_Key: finance.weekly
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276799
+    m_Key: goal.active
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276800
+    m_Key: goal.completed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276801
+    m_Key: goal.progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276802
+    m_Key: goal.track
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276803
+    m_Key: hint.busy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276804
+    m_Key: hint.money
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276805
+    m_Key: hint.unreachable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276806
+    m_Key: home.current
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276807
+    m_Key: home.listings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276808
+    m_Key: home.move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276809
+    m_Key: home.move_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276810
+    m_Key: household.budget
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276811
+    m_Key: household.invite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276812
+    m_Key: household.members
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276813
+    m_Key: household.shared_expenses
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276814
+    m_Key: hud.action_progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276815
+    m_Key: hud.actions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276816
+    m_Key: hud.cancel_action
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276817
+    m_Key: hud.clear_queue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276818
+    m_Key: hud.current_action
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276819
+    m_Key: hud.day
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276820
+    m_Key: hud.money
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276821
+    m_Key: hud.pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276822
+    m_Key: hud.queue_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276823
+    m_Key: hud.resume_time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276824
+    m_Key: hud.speed1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276825
+    m_Key: hud.speed10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276826
+    m_Key: hud.speed3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276827
+    m_Key: hud.time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276828
+    m_Key: inventory.clothing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276829
+    m_Key: inventory.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276830
+    m_Key: inventory.equip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276831
+    m_Key: inventory.equipment
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276832
+    m_Key: inventory.food
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276833
+    m_Key: inventory.furniture
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276834
+    m_Key: inventory.ingredients
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276835
+    m_Key: inventory.unequip
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276836
+    m_Key: inventory.use
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276837
+    m_Key: item.bed_basic.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276838
+    m_Key: item.fridge_basic.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276839
+    m_Key: item.sofa_basic.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276840
+    m_Key: journal.causes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276841
+    m_Key: journal.effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276842
+    m_Key: journal.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276843
+    m_Key: journal.no_known_cause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276844
+    m_Key: journal.timeline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276845
+    m_Key: menu.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276846
+    m_Key: menu.cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276847
+    m_Key: menu.credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276848
+    m_Key: menu.demo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276849
+    m_Key: menu.duration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276850
+    m_Key: menu.exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276851
+    m_Key: menu.load
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276852
+    m_Key: menu.main_menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276853
+    m_Key: menu.new_game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276854
+    m_Key: menu.quit_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276855
+    m_Key: menu.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276856
+    m_Key: menu.save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276857
+    m_Key: menu.settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276858
+    m_Key: menu.unsaved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276859
+    m_Key: msg.approach_timeout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276860
+    m_Key: msg.slot_occupied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276861
+    m_Key: msg.unreachable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276862
+    m_Key: msg.with_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276863
+    m_Key: need.comfort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276864
+    m_Key: need.critical
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276865
+    m_Key: need.energy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276866
+    m_Key: need.fun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276867
+    m_Key: need.hunger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276868
+    m_Key: need.hygiene
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276869
+    m_Key: need.social
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276870
+    m_Key: news.expired
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276871
+    m_Key: news.jobs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276872
+    m_Key: news.listings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276873
+    m_Key: news.local
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276874
+    m_Key: news.no_events
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276875
+    m_Key: news.personal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276876
+    m_Key: news.world
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276877
+    m_Key: panel.build
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276878
+    m_Key: panel.business
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276879
+    m_Key: panel.calendar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276880
+    m_Key: panel.career
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276881
+    m_Key: panel.character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276882
+    m_Key: panel.finances
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276883
+    m_Key: panel.goals
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276884
+    m_Key: panel.home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276885
+    m_Key: panel.household
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276886
+    m_Key: panel.inventory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276887
+    m_Key: panel.journal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276888
+    m_Key: panel.news
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276889
+    m_Key: panel.phone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276890
+    m_Key: panel.projects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276891
+    m_Key: panel.relationships
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276892
+    m_Key: panel.skills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276893
+    m_Key: phone.contacts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276894
+    m_Key: phone.mark_read
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276895
+    m_Key: phone.messages
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276896
+    m_Key: phone.no_messages
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276897
+    m_Key: phone.unread
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276898
+    m_Key: project.cancel_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276899
+    m_Key: project.continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276900
+    m_Key: project.cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276901
+    m_Key: project.deadline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276902
+    m_Key: project.orders
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276903
+    m_Key: project.progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276904
+    m_Key: project.publications
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276905
+    m_Key: project.publish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276906
+    m_Key: project.quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276907
+    m_Key: project.reward
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276908
+    m_Key: project.sales
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276909
+    m_Key: project.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276910
+    m_Key: project.submit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276911
+    m_Key: recipe.cook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276912
+    m_Key: recipe.ingredients
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276913
+    m_Key: recipe.missing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276914
+    m_Key: relation.acquaintances
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276915
+    m_Key: relation.colleagues
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276916
+    m_Key: relation.family
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276917
+    m_Key: relation.friends
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276918
+    m_Key: relation.gift
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276919
+    m_Key: relation.invitation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276920
+    m_Key: relation.invitation_sent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276921
+    m_Key: relation.invite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276922
+    m_Key: relation.known_interests
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276923
+    m_Key: relation.last_contact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276924
+    m_Key: relation.liking
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276925
+    m_Key: relation.partner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276926
+    m_Key: relation.respect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276927
+    m_Key: relation.romance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276928
+    m_Key: relation.tension
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276929
+    m_Key: relation.trust
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276930
+    m_Key: relation.unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276931
+    m_Key: save.autosave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276932
+    m_Key: save.delete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276933
+    m_Key: save.deleting_warning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276934
+    m_Key: save.empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276935
+    m_Key: save.last_played
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276936
+    m_Key: save.no_saves
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276937
+    m_Key: save.overwrite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276938
+    m_Key: save.saved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276939
+    m_Key: save.slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276940
+    m_Key: save.version
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276941
+    m_Key: service.book
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276942
+    m_Key: service.cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276943
+    m_Key: service.completed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276944
+    m_Key: service.provider
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276945
+    m_Key: settings.accessibility
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276946
+    m_Key: settings.ambience
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276947
+    m_Key: settings.autonomy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276948
+    m_Key: settings.borderless
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276949
+    m_Key: settings.camera_sensitivity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276950
+    m_Key: settings.controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276951
+    m_Key: settings.fps_limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276952
+    m_Key: settings.fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276953
+    m_Key: settings.graphics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276954
+    m_Key: settings.high
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276955
+    m_Key: settings.keep_changes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276956
+    m_Key: settings.language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276957
+    m_Key: settings.low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276958
+    m_Key: settings.master
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276959
+    m_Key: settings.medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276960
+    m_Key: settings.music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276961
+    m_Key: settings.quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276962
+    m_Key: settings.resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276963
+    m_Key: settings.restore_defaults
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276964
+    m_Key: settings.revert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276965
+    m_Key: settings.sfx
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276966
+    m_Key: settings.subtitles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276967
+    m_Key: settings.text_size
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276968
+    m_Key: settings.ui_scale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276969
+    m_Key: settings.vsync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276970
+    m_Key: settings.windowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276971
+    m_Key: skill.experience
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276972
+    m_Key: skill.level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276973
+    m_Key: skill.specializations
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276974
+    m_Key: status.approach
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276975
+    m_Key: time.duration.hours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276976
+    m_Key: time.duration.hours_minutes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276977
+    m_Key: time.duration.minutes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276978
+    m_Key: time.phase.afternoon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276979
+    m_Key: time.phase.evening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276980
+    m_Key: time.phase.morning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276981
+    m_Key: time.phase.night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276982
+    m_Key: time.weekday.friday
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276983
+    m_Key: time.weekday.monday
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276984
+    m_Key: time.weekday.saturday
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276985
+    m_Key: time.weekday.sunday
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276986
+    m_Key: time.weekday.thursday
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276987
+    m_Key: time.weekday.tuesday
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276988
+    m_Key: time.weekday.wednesday
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276989
+    m_Key: tutorial.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276990
+    m_Key: tutorial.jobs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276991
+    m_Key: tutorial.journal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470976
+    m_Key: tutorial.needs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470977
+    m_Key: tutorial.news
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470978
+    m_Key: tutorial.people
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470979
+    m_Key: tutorial.select
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470980
+    m_Key: tutorial.welcome
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470981
+    m_Key: world.balanced
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470982
+    m_Key: world.cozy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470983
+    m_Key: world.difficulty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470984
+    m_Key: world.dynamic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470985
+    m_Key: world.generating
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470986
+    m_Key: world.intensity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470987
+    m_Key: world.randomize
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470988
+    m_Key: world.seed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470989
+    m_Key: world.seed_copy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470990
+    m_Key: world.start
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 4099837158312640591
+  references:
+    version: 2
+    RefIds:
+    - rid: 4099837158312640591
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1796725535683

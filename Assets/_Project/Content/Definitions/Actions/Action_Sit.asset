@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: LifeSim.Presentation::LifeSim.Presentation.Interaction.ActionDefinitionAsset
   _id: sit
   _poseKey: sit
-  _durationTicks: 100
-  _approachTimeoutTicks: 300
+  _durationTicks: 10
+  _approachTimeoutTicks: 60

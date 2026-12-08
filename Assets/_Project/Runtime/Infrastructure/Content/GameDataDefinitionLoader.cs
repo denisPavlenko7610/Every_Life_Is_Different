@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using LifeSim.Domain.Content;
+using LifeSim.Gameplay.Content;
 
 namespace LifeSim.Infrastructure.Content
 {
 	public static class GameDataDefinitionLoader
 	{
+		public const string StatusField = "implementation_status";
+		public const string ImplementedStatus = "implemented";
+
 		private const decimal MinorUnitsPerDataUnit = 100m;
 
 		public static GameDataCatalog Load(GameDataDefinitionsAsset asset)
@@ -94,7 +97,8 @@ namespace LifeSim.Infrastructure.Content
 				ParseInt(row, "skill_min"),
 				ParseDecimal(row, "minutes"),
 				ParseIds(Optional(row, "equipment")),
-				ParseEdition(Required(row, "edition")));
+				ParseEdition(Required(row, "edition")),
+				ParseStatus(row));
 		}
 
 		private static ActionDefinition LoadAction(GameDataDefinitionRow row)
@@ -108,7 +112,8 @@ namespace LifeSim.Infrastructure.Content
 				Optional(row, "skill"),
 				Optional(row, "target"),
 				Optional(row, "animation_hint"),
-				ParseEdition(Required(row, "edition")));
+				ParseEdition(Required(row, "edition")),
+				ParseStatus(row));
 		}
 
 		private static ParameterDefinition LoadParameter(GameDataDefinitionRow row)
@@ -238,6 +243,11 @@ namespace LifeSim.Infrastructure.Content
 				default:
 					throw new FormatException("Edition must be 'demo' or 'full'.");
 			}
+		}
+
+		private static ContentStatus ParseStatus(GameDataDefinitionRow row)
+		{
+			return Optional(row, StatusField).Trim() == ImplementedStatus ? ContentStatus.Implemented : ContentStatus.Draft;
 		}
 
 		private static string Required(GameDataDefinitionRow row, string field)

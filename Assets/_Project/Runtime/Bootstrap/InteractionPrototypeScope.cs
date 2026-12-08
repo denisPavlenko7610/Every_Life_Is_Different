@@ -1,12 +1,8 @@
-using LifeSim.Application.Pointer;
-using LifeSim.Application.Text;
-using LifeSim.Application.Ticks;
-using LifeSim.Domain.Content;
-using LifeSim.Domain.Needs;
+using LifeSim.Application.Session;
+using LifeSim.Gameplay.Content;
 using LifeSim.Infrastructure.Content;
-using LifeSim.Infrastructure.Localization;
-using LifeSim.Interaction.Application;
-using LifeSim.Presentation.Ui;
+using LifeSim.Presentation.Input;
+using LifeSim.Presentation.UI.Common;
 using UnityEngine;
 using UnityEngine.UIElements;
 using VContainer;
@@ -16,34 +12,45 @@ namespace LifeSim.Bootstrap
 {
 	public sealed class InteractionPrototypeScope : LifetimeScope
 	{
-		[SerializeField] private StringTable _strings;
+		private const int StartHour = 8;
+		private const int AutonomyCooldownTicks = 60;
+		private const GameEdition PrototypeEdition = GameEdition.Full;
+
 		[SerializeField] private UIDocument _hudDocument;
 		[SerializeField] private GameDataDefinitionsAsset _definitions;
+		[SerializeField] private string _playerActorId = "actor.a";
+		[SerializeField] private string _playerAccountId = "account.actor.a";
+
+		private GameSession _session;
 
 		protected override void Configure(IContainerBuilder builder)
 		{
-			string language = UnityEngine.Application.systemLanguage == SystemLanguage.Russian ? LocalizedTextProvider.RussianCode : LocalizedTextProvider.EnglishCode;
-
-			builder.RegisterInstance<ITextProvider>(new LocalizedTextProvider(_strings, language));
-			builder.RegisterInstance(new FixedTickAccumulator());
-			builder.Register<ActionService>(Lifetime.Singleton);
-			builder.RegisterInstance<IPointerBlocker>(new UiToolkitPointerBlocker(_hudDocument));
-			RegisterNeeds(builder);
-		}
-
-		private void RegisterNeeds(IContainerBuilder builder)
-		{
 			if (_definitions == null)
 			{
-				Debug.LogWarning("InteractionPrototypeScope has no GameDataDefinitionsAsset; actions will not change needs.", this);
-
-				return;
+				throw new System.InvalidOperationException("InteractionPrototypeScope requires a GameDataDefinitionsAsset.");
 			}
 
-			GameDataCatalog catalog = GameDataDefinitionLoader.Load(_definitions);
-			NeedsRules rules = NeedsRules.FromCatalog(catalog);
-			builder.Register(container => new ActionEffectsBinder(container.Resolve<ActionService>(), catalog, rules), Lifetime.Singleton);
-			builder.RegisterBuildCallback(container => container.Resolve<ActionEffectsBinder>());
+			GameSessionSettings settings = new GameSessionSettings(_playerActorId, _playerAccountId, StartHour, PrototypeEdition, AutonomyCooldownTicks);
+			_session = GameSession.StartNew(settings, GameDataDefinitionLoader.Load(_definitions));
+
+			builder.RegisterInstance(TextServiceFactory.Create());
+			builder.RegisterInstance<IPointerBlocker>(new UiToolkitPointerBlocker(_hudDocument));
+			builder.RegisterInstance(_session);
+			builder.RegisterInstance(_session.Catalog);
+			builder.RegisterInstance(_session.Clock);
+			builder.RegisterInstance(_session.Ledger);
+			builder.RegisterInstance(_session.Characters);
+			builder.RegisterInstance(_session.Actions);
+			builder.RegisterInstance(_session.Queue);
+			builder.RegisterInstance(_session.Runner);
+			builder.RegisterEntryPoint<SimulationTicker>();
+		}
+
+		protected override void OnDestroy()
+		{
+			_session?.Dispose();
+			_session = null;
+			base.OnDestroy();
 		}
 	}
 }

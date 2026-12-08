@@ -1,16 +1,16 @@
 using System;
 using System.Collections.Generic;
-using LifeSim.Domain.Content;
-using LifeSim.Domain.Effects;
-using LifeSim.Domain.Needs;
 using LifeSim.Editor.Content;
+using LifeSim.Gameplay.Actions;
+using LifeSim.Gameplay.Actions.Effects;
+using LifeSim.Gameplay.Characters;
+using LifeSim.Gameplay.Content;
+using LifeSim.Gameplay.Needs;
 using LifeSim.Infrastructure.Content;
-using LifeSim.Interaction.Application;
-using LifeSim.Interaction.Domain;
 using NUnit.Framework;
 using UnityEngine;
-using ContentAction = LifeSim.Domain.Content.ActionDefinition;
-using InteractionAction = LifeSim.Interaction.Domain.ActionDefinition;
+
+using ContentAction = LifeSim.Gameplay.Content.ActionDefinition;
 
 namespace LifeSim.Tests
 {
@@ -21,6 +21,7 @@ namespace LifeSim.Tests
 		private const decimal SleepEnergy = 85m;
 		private const decimal ShowerHygiene = 65m;
 		private const decimal LowPoints = 10m;
+		private const int ApproachTimeoutTicks = 50;
 		private const string Actor = "actor.a";
 		private const string Bed = "bed_basic";
 		private const string BedSlot = "bed_basic.slot0";
@@ -197,67 +198,58 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
-		public void Binder_AppliesEffectsFromActionServiceAndHandlesEveryCancelStage()
+		public void Service_AppliesEffectsAndHandlesEveryCancelStage()
 		{
-			ActionService service = new ActionService();
-			ActionEffectsBinder binder = new ActionEffectsBinder(service, CreateCatalog(), CreateRules());
-			NeedsState needs = binder.NeedsOf(Actor);
+			CharacterRegistry characters = ActionTestWorld.Characters(Actor, "actor.b");
+			ActionService service = new ActionService(CreateCatalog(), characters, ActionTestWorld.Objects((Bed, BedSlot)), GameEdition.Full, ApproachTimeoutTicks);
+			NeedsState needs = characters.Get(Actor).Needs;
 			needs.SetPoints(NeedKind.Energy, LowPoints);
-			InteractionAction sleep = new InteractionAction("sleep", "label", "pose", SleepTicks, 50);
 			ActionCommand command = new ActionCommand(Actor, Bed, BedSlot, "sleep");
 
-			service.Submit(command, sleep);
+			ActionExecution cancelledInApproach = service.Submit(command).Execution;
 			service.Advance(10);
 			Assert.That(needs.PointsOf(NeedKind.Energy), Is.EqualTo(LowPoints));
 			service.Cancel(Actor);
-			Assert.That(service.Reservations.IsAvailableFor(BedSlot, "actor.b"), Is.True);
+			Assert.That(cancelledInApproach.Outcome, Is.EqualTo(ActionOutcome.Cancelled));
+			Assert.That(service.IsSlotFreeFor(BedSlot, "actor.b"), Is.True);
 
-			service.Submit(command, sleep);
-			service.NotifyUnreachable(Actor);
+			service.NotifyUnreachable(service.Submit(command).Execution.ExecutionId);
 			Assert.That(needs.PointsOf(NeedKind.Energy), Is.EqualTo(LowPoints));
 
-			service.Submit(command, sleep);
-			service.Advance(51);
+			service.Submit(command);
+			service.Advance(ApproachTimeoutTicks + 1);
 			Assert.That(service.CurrentOf(Actor), Is.Null);
 			Assert.That(needs.PointsOf(NeedKind.Energy), Is.EqualTo(LowPoints));
 
-			service.Submit(command, sleep);
-			service.NotifyArrived(Actor);
+			service.NotifyArrived(service.Submit(command).Execution.ExecutionId);
 			service.Advance(SleepTicks / 4);
 			Assert.That(needs.PointsOf(NeedKind.Energy), Is.EqualTo(LowPoints + SleepEnergy / 4));
 			service.Cancel(Actor);
 			service.Advance(SleepTicks);
 			Assert.That(needs.PointsOf(NeedKind.Energy), Is.EqualTo(LowPoints + SleepEnergy / 4));
-			Assert.That(binder.Ledger.CommittedCount, Is.EqualTo(0));
-			Assert.That(service.Reservations.IsAvailableFor(BedSlot, "actor.b"), Is.True);
+			Assert.That(service.CommittedEffectCount, Is.EqualTo(0));
+			Assert.That(service.IsSlotFreeFor(BedSlot, "actor.b"), Is.True);
 
 			needs.SetPoints(NeedKind.Energy, LowPoints);
-			service.Submit(command, sleep);
-			service.NotifyArrived(Actor);
+			service.NotifyArrived(service.Submit(command).Execution.ExecutionId);
 			service.Advance(SleepTicks - 1);
 			service.Advance(1000);
 			service.Advance(1000);
 			Assert.That(needs.PointsOf(NeedKind.Energy), Is.EqualTo(LowPoints + SleepEnergy));
-			Assert.That(binder.Ledger.CommittedCount, Is.EqualTo(1));
+			Assert.That(service.CommittedEffectCount, Is.EqualTo(1));
 			Assert.That(service.ActiveCount, Is.EqualTo(0));
-			binder.Dispose();
 		}
 
 		[Test]
-		public void Binder_FailsLoudlyForUnknownOrUnsupportedActions()
+		public void Service_RefusesUnknownOrUnsupportedActionsWithoutSideEffects()
 		{
-			ActionService service = new ActionService();
-			ActionEffectsBinder binder = new ActionEffectsBinder(service, CreateCatalog(), CreateRules());
-			InteractionAction clean = new InteractionAction("clean", "label", "pose", 10, 50);
-			InteractionAction missing = new InteractionAction("ghost", "label", "pose", 10, 50);
+			CharacterRegistry characters = ActionTestWorld.Characters(Actor);
+			ActionService service = new ActionService(CreateCatalog(), characters, ActionTestWorld.Objects((Bed, BedSlot)), GameEdition.Full, ApproachTimeoutTicks);
 
-			service.Submit(new ActionCommand(Actor, Bed, BedSlot, "clean"), clean);
-			Assert.Throws<FormatException>(() => service.NotifyArrived(Actor));
-			service.Cancel(Actor);
-
-			service.Submit(new ActionCommand(Actor, Bed, BedSlot, "ghost"), missing);
-			Assert.Throws<KeyNotFoundException>(() => service.NotifyArrived(Actor));
-			binder.Dispose();
+			Assert.That(service.Submit(new ActionCommand(Actor, Bed, BedSlot, "clean")).Failure, Is.EqualTo(ActionFailure.Unavailable));
+			Assert.That(service.Submit(new ActionCommand(Actor, Bed, BedSlot, "ghost")).Failure, Is.EqualTo(ActionFailure.UnknownAction));
+			Assert.That(service.ActiveCount, Is.EqualTo(0));
+			Assert.That(service.SlotOwnerOf(BedSlot), Is.Null);
 		}
 
 		[Test]
@@ -319,10 +311,10 @@ namespace LifeSim.Tests
 
 		private static GameDataCatalog CreateCatalog()
 		{
-			ContentAction sleep = new ContentAction("sleep", "Sleep", "Спать", 480, "energy:+85", "", "", "none", "bed", "", EditionAvailability.AllEditions);
-			ContentAction clean = new ContentAction("clean", "Clean", "Убрать", 10, "cleanliness:+10", "", "", "none", "floor", "", EditionAvailability.AllEditions);
+			ContentAction sleep = new ContentAction("sleep", SleepTicks, "energy:+85", "", "", "none", "bed", "", EditionAvailability.AllEditions, ContentStatus.Implemented);
+			ContentAction clean = new ContentAction("clean", 10, "cleanliness:+10", "", "", "none", "floor", "", EditionAvailability.AllEditions, ContentStatus.Implemented);
 
-			return new GameDataCatalog(new ItemDefinition[0], new FoodDefinition[0], new RecipeDefinition[0], new[] { sleep, clean }, new ParameterDefinition[0]);
+			return ActionTestWorld.Catalog(sleep, clean);
 		}
 	}
 }

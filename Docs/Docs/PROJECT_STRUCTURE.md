@@ -1,5 +1,38 @@
 # Структура Unity-проекта
-v0.4 · предлагаемый стандарт для LifeSim; уточняет ARCHITECTURE.md. Применять постепенно, только в scope текущей задачи. Существующие совместимые соглашения сохранять.
+v0.4 · предлагаемый стандарт для LifeSim; уточняет ARCHITECTURE.md. Применять постепенно, только в scope текущей задачи. Существующие совместимые соглашения сохранять. Раздел 0 описывает фактическое дерево после TASK-000 (08.12.2026); разделы 1–6 — целевой ориентир, где он отличается, действует раздел 0.
+
+## 0. Фактическая структура (TASK-000)
+Корень игры — `Assets/_Project`; сторонние ресурсы — `Assets/ThirdPartyAssets`. Слой — это сборка; фича — папка внутри слоя. Гибридных сборок по фичам нет (D30).
+```
+Assets/_Project/
+  Runtime/
+    Gameplay/          LifeSim.Gameplay       чистые правила, noEngineReferences, зависимостей нет
+      Actions/           ActionService, ActionExecution, ActionQueueService, SlotReservations
+        Effects/         ActionEffectParser, ActionEffectRun, ActionEffectLedger
+      Characters/        Character, CharacterRegistry
+      Content/           неизменяемые определения и GameDataCatalog
+      Economy/           Ledger, Money, EconomyRules
+      Housing/           сетка размещения мебели
+      Kitchen/           KitchenService, Pantry, FoodStock, CookingRun
+      Needs/             NeedsState, NeedsRules
+      Simulation/        SimulationStepper; Clock/ — GameClock, FixedTickAccumulator
+      World/             WorldObject, WorldObjectRegistry (экземпляры объектов и их слоты)
+    Application/       LifeSim.Application    noEngineReferences; → Gameplay
+      Simulation/        SimulationRunner, GameClockDriver
+      Text/              TextService и контракты текста
+    Infrastructure/    LifeSim.Infrastructure → Application, Gameplay, Unity Localization
+      Content/           GameDataDefinitionLoader
+      Localization/      чтение Unity String Table
+    Presentation/      LifeSim.Presentation   → Application, Gameplay, VContainer, Input System
+      Animation/ Cameras/ Input/ Interaction/ Navigation/ UI/{Common,HUD,Interaction,MainMenu}
+    Bootstrap/         LifeSim.Bootstrap      → все runtime-слои, VContainer; composition root и SimulationTicker
+  Editor/              LifeSim.Editor         только Editor; Content/, Build/, Interaction/, Prototype/
+  Tests/EditMode/      LifeSim.EditModeTests
+  Tests/PlayMode/      LifeSim.PlayModeTests
+```
+Отличия от целевого дерева ниже: `Assets/_Project` вместо `Assets/LifeSim`, `Assets/ThirdPartyAssets` вместо `ThirdParty`, `Gameplay` вместо `Domain`, имена тестовых сборок `LifeSim.EditModeTests`/`PlayModeTests`, нет `Application/Actions`, `Sessions`, `Edition` (сессия и редакции не реализованы).
+
+Куда класть будущий код: правило или состояние — в `Gameplay/<Фича>`; сценарий, который читает несколько фич или время, — в `Application`; чтение файлов и каталогов, Unity Localization — в `Infrastructure`; MonoBehaviour, UI Toolkit, навигация, анимация — в `Presentation/<Фича>`; связывание реализаций и сцен — только в `Bootstrap`. Примеры: сон — [ACTION_SYSTEM §6.1](ACTION_SYSTEM.md); покупка и потребление еды — §6.2; социальное действие — §6.3 (проектное расширение).
 
 ## 1. Корень репозитория
 ```
@@ -13,7 +46,7 @@ LifeSim/
   Assets/
     LifeSim/
       Runtime/
-        Domain/
+        Gameplay/
           Time/
           Characters/
           Actions/
@@ -91,21 +124,21 @@ LifeSim/
 ## 2. Границы сборок
 Начать с небольшого числа asmdef после появления соответствующего кода. Имена и направления зависимостей (A → B означает A использует B):
 ```
-LifeSim.Domain                     (noEngineReferences при реальной возможности)
-LifeSim.Application  → Domain
-LifeSim.Infrastructure → Application, Domain
-LifeSim.Presentation → Application, Domain
-LifeSim.Bootstrap → Application, Infrastructure, Presentation, Domain
+LifeSim.Gameplay                   (noEngineReferences, зависимостей нет)
+LifeSim.Application  → Gameplay (noEngineReferences)
+LifeSim.Infrastructure → Application, Gameplay
+LifeSim.Presentation → Application, Gameplay
+LifeSim.Bootstrap → Application, Infrastructure, Presentation, Gameplay
 LifeSim.Editor → необходимые runtime assemblies (Editor only)
-LifeSim.Tests.EditMode → проверяемые assemblies (test only)
-LifeSim.Tests.PlayMode → проверяемые assemblies (test only)
+LifeSim.EditModeTests → проверяемые assemblies (test only)
+LifeSim.PlayModeTests → проверяемые assemblies (test only)
 ```
-Domain не ссылается на UnityEngine, UI, Steam, IO, конкретный DI. Application не импортирует конкретные Unity adapters. Unity-специфические каталоги и persistence находятся в Infrastructure; Composition Root — единственная точка связывания реализации с контрактами. Presentation не пишет напрямую в состояние мира. Не допускать cycles. asmdef для каждой профессии или каждого класса не нужен. Группировка по feature внутри слоя, например Domain/Social/Relationships, а не общие каталоги Managers/Helpers/Models с сотнями несвязанных файлов. Отделять assembly только ради реальной границы зависимости/тестирования.
+Gameplay и Application не ссылаются на UnityEngine, UI, Steam, IO, конкретный DI. Application не импортирует конкретные Unity adapters. Unity-специфические каталоги и persistence находятся в Infrastructure; Composition Root — единственная точка связывания реализации с контрактами. Presentation не пишет напрямую в состояние мира. Не допускать cycles. asmdef для каждой профессии или каждого класса не нужен. Группировка по feature внутри слоя, например Gameplay/Social/Relationships, а не общие каталоги Managers/Helpers/Models с сотнями несвязанных файлов. Отделять assembly только ради реальной границы зависимости/тестирования.
 
 ## 3. Где хранить конкретные файлы
 | Файл/тип | Путь (пример, не утверждение о существовании) |
 |---|---|
-| RelationshipState.cs, RelationshipRules.cs | Runtime/Domain/Social/Relationships/ |
+| RelationshipState.cs, RelationshipRules.cs | Runtime/Gameplay/Social/Relationships/ |
 | RecommendCandidateUseCase.cs | Runtime/Application/Simulation/Employment/ |
 | CharacterView.cs | Runtime/Presentation/Characters/ |
 | ActionDefinitionAsset.cs | Runtime/Infrastructure/Content/ |
@@ -126,7 +159,7 @@ Definitions — авторские неизменяемые значения; ru
 Имя C# файла соответствует основному типу, namespace LifeSim.<Layer>.<Feature>. Для vendor code оставить оригинальные namespace. Prefab assets именовать по смыслу, например Bed_Single_01, не по произвольному номеру каталога. Суффиксы View, Presenter, Definition, State, System, Store — по обязанности, не декоративно. Runtime не импортирует UnityEditor. Editor и Tests никогда не участвуют в production build. Не складывать пользовательские saves, build logs, ZIP исходников, временные скриншоты в Assets. Git хранит .meta вместе с ресурсом. Переименование папки делать через AssetDatabase или перемещение файла вместе с meta при закрытом редакторе; проверять ссылки.
 
 ## 6. Проверка
-- Нет циклов asmdef, Domain tests выполняются без сцены при соответствующем этапе.
+- Нет циклов asmdef, Gameplay tests выполняются без сцены при соответствующем этапе.
 - Удаление Presentation из headless runner не ломает экономику/отношения.
 - Два мира можно создать и закрыть последовательно без глобального state leak.
 - Demo и Full используют одну структуру, без копий Runtime, UI и World.

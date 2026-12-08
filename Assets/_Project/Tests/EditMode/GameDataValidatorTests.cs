@@ -345,6 +345,32 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void ImplementedActionWithoutAHandler_IsError()
+		{
+			ValidationReport report = ValidateWith("Actions", Csv("id,minutes,effects,edition,implementation_status", "sleep,480,energy:+85,demo,implemented", "flirt,20,social_command,demo,implemented", "greet,5,social_command,demo,candidate_unverified"));
+
+			ValidationFinding finding = Single(report, "GD051");
+
+			Assert.AreEqual(ValidationSeverity.Error, finding.Severity);
+			Assert.AreEqual(3, finding.Line);
+			Assert.AreEqual("effects", finding.Field);
+			StringAssert.Contains("flirt", finding.Message);
+		}
+
+		[Test]
+		public void UnknownImplementationStatus_IsWarningAndKeepsTheRowDraft()
+		{
+			ValidationReport report = ValidateWith("Recipes", Csv("id,ingredients,output,skill_min,minutes,edition,implementation_status", "make_salad,tomato:1,salad:1,0,15,demo,implmented", "make_soup,tomato:1,salad:1,0,15,demo,draft_requires_implementation"));
+
+			ValidationFinding finding = Single(report, "GD050");
+
+			Assert.AreEqual(ValidationSeverity.Warning, finding.Severity);
+			Assert.AreEqual(2, finding.Line);
+			Assert.AreEqual("implementation_status", finding.Field);
+			StringAssert.Contains("implmented", finding.Message);
+		}
+
+		[Test]
 		public void ItemActionThatDoesNotExist_IsReferenceError()
 		{
 			ValidationReport report = ValidateWith("Items", Csv("id,category,price,quality,comfort,footprint_w_m,footprint_d_m,placement,actions,edition", "bed_basic,bed,180,1,0,1,2,floor,sleep;nap,demo"));

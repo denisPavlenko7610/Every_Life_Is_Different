@@ -42,10 +42,22 @@
 
 | ID | Решение | Причина / последствия | Статус |
 |---|---|---|---|
-| D28 | Interaction размещается в одной сборке `LifeSim.Interaction` с внутренними namespace `Domain`, `Application`, `Presentation`, `Content`; `InteractionPrototypeScope` остаётся composition root в Bootstrap | Выбрано владельцем вместо layer asmdef baseline из `PROJECT_STRUCTURE.md`. Сборка использует Unity API (`noEngineReferences: false`), поэтому чистый Domain больше не изолирован на уровне сборки; пустая `LifeSim.Domain` удалена. Общие camera, localization, pointer и tick assemblies сохранены | РЕШЕНО |
+| D28 | Interaction размещается в одной сборке `LifeSim.Interaction` с внутренними namespace `Domain`, `Application`, `Presentation`, `Content`; `InteractionPrototypeScope` остаётся composition root в Bootstrap | Выбрано владельцем вместо layer asmdef baseline из `PROJECT_STRUCTURE.md`. Сборка использует Unity API (`noEngineReferences: false`), поэтому чистый Domain больше не изолирован на уровне сборки; пустая `LifeSim.Domain` удалена. Общие camera, localization, pointer и tick assemblies сохранены | РЕШЕНО; заменено D30 (08.12.2026) |
 
 ## Решение владельца, 07.12.2026
 
 | ID | Решение | Причина / последствия | Статус |
 |---|---|---|---|
 | D29 | Полноценная поддержка геймпада входит в целевой опыт наряду с клавиатурой и мышью | Основной игровой цикл, навигация UI Toolkit, переназначение действий и подсказки устройств должны работать с геймпадом; реализация включена в задачу 074 | РЕШЕНО |
+
+## Архитектурные решения TASK-000 (08.12.2026)
+
+Решения вытекают из `Docs/TASK-000_ARCHITECTURE_FOUNDATION.md`, поставленной владельцем; D28 заменено D30.
+
+| ID | Решение | Причина / последствия | Статус |
+|---|---|---|---|
+| D30 | Слои `LifeSim.Gameplay` (чистые правила, `noEngineReferences`) ← `LifeSim.Application` (шаг мира, текст, `noEngineReferences`) ← `LifeSim.Infrastructure` / `LifeSim.Presentation` ← `LifeSim.Bootstrap`. `LifeSim.Domain` переименована в `LifeSim.Gameplay`; сборка `LifeSim.Interaction` и папка `Features/` удалены, гибридной структуры нет | Interaction снова делится по слоям: правила действий в `Gameplay/Actions`, представление в `Presentation/Interaction` и `Presentation/UI`. GUID и `.meta` сохранены, перенос файлов без изменения GUID. | ПРИНЯТО по TASK-000 |
+| D31 | Один `SimulationRunner` на сессию, продвигается `SimulationTicker` (`ITickable`, не более 0,25 с реального кадра); контроллеры и HUD не продвигают мир | Ход мира не зависит от числа видов персонажей и `Time.timeScale` | ПРИНЯТО по TASK-000 |
+| D32 | Идентичность исполнения — `ExecutionId`; резервы слотов принадлежат исполнению; навигационные callback идут по `ExecutionId`; эффекты действий исполняются внутри `ActionService` | Устаревшие callback не влияют на новое действие; нет двойного применения эффектов; длительность и эффекты берутся только из каталога GameData | ПРИНЯТО по TASK-000 |
+| D33 | Персонажи существуют только в `CharacterRegistry`; чтение неизвестного id не создаёт состояние, счёт или очередь | Исключает скрытое создание состояния и несогласованные счета | ПРИНЯТО по TASK-000 |
+| D34 | Ожидаемые отказы экономики и кухни — typed-результаты (`PostResult`, `OpenAccountStatus`, `BuyStatus`, `CookFailure`) с планом до фиксации | Нет частичной выдачи или списания; исключения остаются для нарушений инвариантов | ПРИНЯТО по TASK-000 |

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5be51871efa6c3e4eae1703925c8f5ac, type: 3}
+  m_Name: LifeSimStrings
+  m_EditorClassIdentifier: Unity.Localization.Editor::UnityEditor.Localization.StringTableCollection
+  m_SharedTableData: {fileID: 11400000, guid: 9807579230f341f48b608560c492a448, type: 2}
+  m_Tables:
+  - {fileID: 11400000, guid: aee9ae0aa421d374ba435e88894373a9, type: 2}
+  - {fileID: 11400000, guid: 26a46aadf7dba074b883a1b25028b8c9, type: 2}
+  - {fileID: 11400000, guid: 89ec1d66c10d4d24e8a948af113e04da, type: 2}
+  - {fileID: 11400000, guid: 25e8a3f0cec99304d86294ccba6564d5, type: 2}
+  - {fileID: 11400000, guid: ff8d35b36df561742b4227bf19bdd54e, type: 2}
+  - {fileID: 11400000, guid: 1b9bdb67181bc8b4988e10c8ff1d780d, type: 2}
+  - {fileID: 11400000, guid: 7ad34bcb0e2e7044abeb7b501039d3ab, type: 2}
+  - {fileID: 11400000, guid: 4c46203909c48c3429e9f385385d57e6, type: 2}
+  - {fileID: 11400000, guid: 6bd9c24d0dfec7041a521b98b6f9c67c, type: 2}
+  - {fileID: 11400000, guid: da43408faea37d34bb6d7c843f57a390, type: 2}
+  - {fileID: 11400000, guid: ce87ae92c38f4de4fbc9408628439af7, type: 2}
+  - {fileID: 11400000, guid: da3b3249f16ed1f43a89e391f99eb721, type: 2}
+  - {fileID: 11400000, guid: dca8612125ea5e845b2b0828192ec7a9, type: 2}
+  m_Extensions: []
+  m_Group: String Table
+  references:
+    version: 2
+    RefIds: []

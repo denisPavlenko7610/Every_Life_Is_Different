@@ -2,6 +2,8 @@
 
 Дата: 07.12.2026.
 
+> Обновление 08.12.2026 (Task 014): блокеры сняты. Гейт `owner_reviewed_final` убран, тексты читаются из `GameData/Texts/`, недостающие ключи добавлены; реальный dry-run: `343 keys across 13 locales; ready`. Применение импорта — этап B Task 014.
+
 ## Результат
 
 - PASS — Unity Localization `2.0.0` и Addressables `5.0.0` разрешены установленной Unity `7000.0.0a23`; Unity не обновлялась.

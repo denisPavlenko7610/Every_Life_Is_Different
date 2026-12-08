@@ -3,6 +3,8 @@
     "rootNamespace": "LifeSim.Presentation",
     "references": [
         "LifeSim.Application",
+        "LifeSim.Gameplay",
+        "RD.Menus",
         "Unity.InputSystem",
         "VContainer"
     ],

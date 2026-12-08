@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: LifeSim.Presentation::LifeSim.Presentation.Interaction.ActionDefinitionAsset
   _id: take_food
   _poseKey: interact
-  _durationTicks: 26
-  _approachTimeoutTicks: 300
+  _durationTicks: 3
+  _approachTimeoutTicks: 60

@@ -1,7 +1,7 @@
 ﻿id,minutes,effects,skill,target,animation_hint,edition,implementation_status,design_notes_ru
-sleep,480,energy:+85,none,bed,lie down; sleep; get up,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
+sleep,480,energy:+85,none,bed,lie down; sleep; get up,demo,implemented,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 nap,60,energy:+12,none,bed,sleep,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
-sit,10,comfort:+2,none,seat,sit down; sit,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
+sit,10,comfort:+2,none,seat,sit down; sit,demo,implemented,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 relax,45,fun:+15;energy:+5,none,seat,sit idle,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 eat,25,hunger:food_value,none,meal,eat seated,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 place_food,2,none,none,surface,place object,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
@@ -9,7 +9,7 @@ place_object,2,none,none,surface,place object,demo,existing_definition_unverifie
 store,3,none,none,storage,reach,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 take_item,3,none,none,storage,reach,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 store_food,3,none,none,fridge,reach,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
-take_food,3,none,none,fridge,reach,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
+take_food,3,none,none,fridge,reach,demo,implemented,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 prepare_food,10,recipe_progress,cooking,counter,prepare food,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 cook,0,recipe_defined,cooking,stove_or_counter,cook,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 wash_dishes,10,cleanliness:+10,none,sink,wash,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.

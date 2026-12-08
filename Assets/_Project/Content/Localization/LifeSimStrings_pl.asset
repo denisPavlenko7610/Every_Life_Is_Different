@@ -1,0 +1,1585 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: LifeSimStrings_pl
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: pl
+  m_SharedData: {fileID: 11400000, guid: 9807579230f341f48b608560c492a448, type: 2}
+  m_Metadata:
+    m_Items:
+    - rid: 4099837158312640603
+  m_TableData:
+  - m_Id: 9985765584896
+    m_Localized: "Usi\u0105\u015B\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082368
+    m_Localized: "Spa\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082369
+    m_Localized: "Wyj\u0105\u0107 jedzenie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082370
+    m_Localized: "To zablokowa\u0142oby wymagane przej\u015Bcie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082371
+    m_Localized: Katalog mebli
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082372
+    m_Localized: Kolory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082373
+    m_Localized: "Opu\u015B\u0107 tryb budowania"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082374
+    m_Localized: "Pod\u0142oga"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082375
+    m_Localized: "Nie mo\u017Cna umie\u015Bci\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082376
+    m_Localized: "Przenie\u015B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082377
+    m_Localized: "Umie\u015B\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082378
+    m_Localized: "Obr\xF3\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082379
+    m_Localized: Cofnij
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082380
+    m_Localized: "\u015Aciana"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082381
+    m_Localized: "Zamknij firm\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082382
+    m_Localized: "Zamkn\u0105\u0107 t\u0119 firm\u0119 na sta\u0142e?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082383
+    m_Localized: "Za\u0142\xF3\u017C firm\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082384
+    m_Localized: Zwolnij pracownika
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082385
+    m_Localized: Zatrudnij
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082386
+    m_Localized: Strata
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082387
+    m_Localized: "Mar\u017Ca zysku"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082388
+    m_Localized: Nazwa firmy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082389
+    m_Localized: "Koszty wynagrodze\u0144"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082390
+    m_Localized: Zysk
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082391
+    m_Localized: "Uzupe\u0142nij zapasy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082392
+    m_Localized: Przychody
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082393
+    m_Localized: Personel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985841082394
+    m_Localized: "Koszt rozpocz\u0119cia: {amount}"
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276672
+    m_Localized: Zapasy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276673
+    m_Localized: "Odwo\u0142aj spotkanie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276674
+    m_Localized: "Brak zaplanowanych wydarze\u0144."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276675
+    m_Localized: Zaplanowane wydarzenie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276676
+    m_Localized: Dzisiaj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276677
+    m_Localized: Jutro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276678
+    m_Localized: "Przyjmij ofert\u0119 pracy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276679
+    m_Localized: "Wys\u0142ano zg\u0142oszenie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276680
+    m_Localized: "Zg\u0142oszenia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276681
+    m_Localized: "Odrzu\u0107 ofert\u0119 pracy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276682
+    m_Localized: Zatrudnienie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276683
+    m_Localized: Pracodawca
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276684
+    m_Localized: Rozmowa kwalifikacyjna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276685
+    m_Localized: "Nast\u0119pna zmiana: {time}"
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276686
+    m_Localized: "Obecnie brak pasuj\u0105cych ofert."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276687
+    m_Localized: Oferta pracy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276688
+    m_Localized: Praca na miejscu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276689
+    m_Localized: 'Stawka godzinowa: {amount}'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276690
+    m_Localized: Wyniki pracy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276691
+    m_Localized: Stanowisko
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276692
+    m_Localized: Awans
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276693
+    m_Localized: Praca zdalna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276694
+    m_Localized: Wymagania
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276695
+    m_Localized: Zrezygnuj z pracy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276696
+    m_Localized: "Zrezygnowa\u0107 z obecnej pracy?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276697
+    m_Localized: "Zmiana: {start}\u2013{end}"
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276698
+    m_Localized: Bez pracy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276699
+    m_Localized: Historia zatrudnienia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276700
+    m_Localized: "Wygl\u0105d"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276701
+    m_Localized: "Imi\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276702
+    m_Localized: Zainteresowania
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276703
+    m_Localized: Nazwisko
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276704
+    m_Localized: "Imi\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276705
+    m_Localized: "Str\xF3j"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276706
+    m_Localized: "Podgl\u0105d"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276707
+    m_Localized: "Losowe imi\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276708
+    m_Localized: Cechy charakteru
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276709
+    m_Localized: "Warto\u015Bci"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276710
+    m_Localized: Zaakceptuj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276711
+    m_Localized: Wszystko
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276712
+    m_Localized: Aplikuj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276713
+    m_Localized: Wstecz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276714
+    m_Localized: Kup
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276715
+    m_Localized: Anuluj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276716
+    m_Localized: Zamknij
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276717
+    m_Localized: "Uko\u0144czono"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276718
+    m_Localized: "Potwierd\u017A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276719
+    m_Localized: "Odrzu\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276720
+    m_Localized: "Szczeg\xF3\u0142y"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276721
+    m_Localized: Czas trwania
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276722
+    m_Localized: Niepowodzenie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276723
+    m_Localized: Filtruj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276724
+    m_Localized: "Wczytywanie\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276725
+    m_Localized: Dalej
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276726
+    m_Localized: Nie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276727
+    m_Localized: "Nie znaleziono wynik\xF3w."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276728
+    m_Localized: Na razie nic tu nie ma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276729
+    m_Localized: "Wy\u0142."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276730
+    m_Localized: "W\u0142."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276731
+    m_Localized: Oczekuje
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276732
+    m_Localized: Wstecz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276733
+    m_Localized: Cena
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276734
+    m_Localized: "Ilo\u015B\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276735
+    m_Localized: Resetuj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276736
+    m_Localized: "Pon\xF3w pr\xF3b\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276737
+    m_Localized: Szukaj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276738
+    m_Localized: Sprzedaj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276739
+    m_Localized: Sortuj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276740
+    m_Localized: 'Razem: {amount}'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276741
+    m_Localized: "Niedost\u0119pne"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276742
+    m_Localized: Tak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276743
+    m_Localized: "Demo ko\u0144czy si\u0119 w dniu {day}."
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276744
+    m_Localized: "Pierwsze siedem dni dobieg\u0142o ko\u0144ca. Zobacz, jak twoje decyzje ukszta\u0142towa\u0142y ten \u015Bwiat."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276745
+    m_Localized: "Twoje \u017Cycie dopiero si\u0119 zaczyna."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276746
+    m_Localized: "Nie uda\u0142o si\u0119 wyeksportowa\u0107 zapisu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276747
+    m_Localized: Wyeksportowano zapis.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276748
+    m_Localized: "Zobacz pe\u0142n\u0105 wersj\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276749
+    m_Localized: Importuj zapis demo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276750
+    m_Localized: "Nie uda\u0142o si\u0119 zaimportowa\u0107 zapisu. Oryginalny plik pozosta\u0142 bez zmian."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276751
+    m_Localized: "Twoje \u017Cycie trwa dalej."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276752
+    m_Localized: "Rozpocznij inne \u017Cycie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276753
+    m_Localized: Eksportuj zapis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276754
+    m_Localized: "Dodaj do listy \u017Cycze\u0144"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276755
+    m_Localized: Obecne emocje
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276756
+    m_Localized: "Intensywno\u015B\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276757
+    m_Localized: "Ta czynno\u015B\u0107 jest obecnie niedost\u0119pna."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276758
+    m_Localized: "Zg\u0142oszenie zosta\u0142o ju\u017C wys\u0142ane."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276759
+    m_Localized: "Kto\u015B tego u\u017Cywa."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276760
+    m_Localized: "To miejsce jest zamkni\u0119te."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276761
+    m_Localized: "Druga osoba odm\xF3wi\u0142a."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276762
+    m_Localized: "Dost\u0119pne w pe\u0142nej wersji gry."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276763
+    m_Localized: "Oferta wygas\u0142a."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276764
+    m_Localized: "Wpisz prawid\u0142owe imi\u0119."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276765
+    m_Localized: Brak miejsca w ekwipunku.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276766
+    m_Localized: Brakuje wymaganego przedmiotu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276767
+    m_Localized: "Nie uda\u0142o si\u0119 wczyta\u0107 zapisu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276768
+    m_Localized: "Za ma\u0142o pieni\u0119dzy."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276769
+    m_Localized: "Wymagany jest dost\u0119pny komputer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276770
+    m_Localized: "Nie masz uprawnie\u0144."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276771
+    m_Localized: "Nie mo\u017Cna umie\u015Bci\u0107 tu tego przedmiotu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276772
+    m_Localized: "Kolejka czynno\u015Bci jest pe\u0142na."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276773
+    m_Localized: "Nie spe\u0142niono wymaga\u0144 dotycz\u0105cych relacji."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276774
+    m_Localized: "Wymagania niespe\u0142nione."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276775
+    m_Localized: "Nie uda\u0142o si\u0119 zapisa\u0107 gry."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276776
+    m_Localized: Ten zapis wymaga zgodnej wersji gry.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276777
+    m_Localized: To koliduje z twoim harmonogramem.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276778
+    m_Localized: "Wymaga umiej\u0119tno\u015Bci {skill}, poziom {level}."
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276779
+    m_Localized: "Za ma\u0142o towaru w magazynie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276780
+    m_Localized: "Cel nie jest ju\u017C dost\u0119pny."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276781
+    m_Localized: "Brak dost\u0119pnej drogi."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276782
+    m_Localized: "Stanowisko nie jest ju\u017C dost\u0119pne."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276783
+    m_Localized: Saldo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276784
+    m_Localized: Dzisiaj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276785
+    m_Localized: Wydatki
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276786
+    m_Localized: Dochody
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276787
+    m_Localized: "Doch\xF3d netto"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276788
+    m_Localized: "Zaleg\u0142e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276789
+    m_Localized: "Zap\u0142a\u0107 czynsz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276790
+    m_Localized: "P\u0142atno\u015B\u0107 zrealizowana."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276791
+    m_Localized: "Kupi\u0107 {item} za {amount}?"
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276792
+    m_Localized: Czynsz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276793
+    m_Localized: "Czynsz: {amount}, termin \u2014 dzie\u0144 {day}."
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276794
+    m_Localized: "Warto\u015B\u0107 odsprzeda\u017Cy: {amount}"
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276795
+    m_Localized: "Sprzeda\u0107 {item} za {amount}?"
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276796
+    m_Localized: Transakcje
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276797
+    m_Localized: "Op\u0142aty za media"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276798
+    m_Localized: W tym tygodniu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276799
+    m_Localized: Aktywne cele
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276800
+    m_Localized: "Osi\u0105gni\u0119te cele"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276801
+    m_Localized: "Post\u0119p celu: {percent}"
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276802
+    m_Localized: "\u015Aled\u017A cel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276803
+    m_Localized: "Poczekaj, a\u017C si\u0119 zwolni, lub u\u017Cyj czego\u015B innego."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276804
+    m_Localized: "Zar\xF3b wi\u0119cej pieni\u0119dzy lub wybierz ta\u0144sz\u0105 opcj\u0119."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276805
+    m_Localized: "Odblokuj przej\u015Bcie lub wybierz inne miejsce."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276806
+    m_Localized: Obecne mieszkanie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276807
+    m_Localized: "Dost\u0119pne mieszkania"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276808
+    m_Localized: "Przeprowad\u017A si\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276809
+    m_Localized: "Przeprowadzi\u0107 si\u0119 do tego mieszkania?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276810
+    m_Localized: "Bud\u017Cet domowy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276811
+    m_Localized: "Zapro\u015B do wsp\xF3lnego zamieszkania"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276812
+    m_Localized: "Cz\u0142onkowie gospodarstwa domowego"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276813
+    m_Localized: "Wsp\xF3lne wydatki"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276814
+    m_Localized: "Post\u0119p czynno\u015Bci"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276815
+    m_Localized: "Kolejka czynno\u015Bci"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276816
+    m_Localized: "Anuluj czynno\u015B\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276817
+    m_Localized: "Wyczy\u015B\u0107 kolejk\u0119 czynno\u015Bci"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276818
+    m_Localized: "Bie\u017C\u0105ca czynno\u015B\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276819
+    m_Localized: "Dzie\u0144 {day}"
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276820
+    m_Localized: 'Saldo: {amount}'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276821
+    m_Localized: Pauza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276822
+    m_Localized: "Brak czynno\u015Bci w kolejce."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276823
+    m_Localized: "Wzn\xF3w up\u0142yw czasu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276824
+    m_Localized: "Normalna pr\u0119dko\u015B\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276825
+    m_Localized: Bardzo szybko
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276826
+    m_Localized: Szybko
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276827
+    m_Localized: 'Godzina: {time}'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276828
+    m_Localized: "Odzie\u017C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276829
+    m_Localized: Ekwipunek jest pusty.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276830
+    m_Localized: "Za\u0142\xF3\u017C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276831
+    m_Localized: "Wyposa\u017Cenie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276832
+    m_Localized: Jedzenie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276833
+    m_Localized: Meble
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276834
+    m_Localized: "Sk\u0142adniki"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276835
+    m_Localized: Zdejmij
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276836
+    m_Localized: "U\u017Cyj"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276837
+    m_Localized: "\u0141\xF3\u017Cko \u2014 Prosty model"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276838
+    m_Localized: "Lod\xF3wka \u2014 Model podstawowy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276839
+    m_Localized: "Sofa \u2014 Ma\u0142y rozmiar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276840
+    m_Localized: Znane przyczyny
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276841
+    m_Localized: Znane skutki
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276842
+    m_Localized: "Twoja historia dopiero si\u0119 zaczyna."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276843
+    m_Localized: Brak znanej przyczyny.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276844
+    m_Localized: "O\u015B czasu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276845
+    m_Localized: Kontynuuj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276846
+    m_Localized: 'Koszt: {amount}'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276847
+    m_Localized: "Tw\xF3rcy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276848
+    m_Localized: Demo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276849
+    m_Localized: 'Czas: {duration}'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276850
+    m_Localized: "Zako\u0144cz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276851
+    m_Localized: "Wczytaj gr\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276852
+    m_Localized: "Menu g\u0142\xF3wne"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276853
+    m_Localized: "Nowe \u017Cycie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276854
+    m_Localized: "Zako\u0144czy\u0107 gr\u0119?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276855
+    m_Localized: "Wzn\xF3w gr\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276856
+    m_Localized: "Zapisz gr\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276857
+    m_Localized: Ustawienia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276858
+    m_Localized: "Niezapisany post\u0119p zostanie utracony."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276859
+    m_Localized: "Nie uda\u0142o si\u0119 dotrze\u0107 na czas"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276860
+    m_Localized: "To miejsce jest zaj\u0119te"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276861
+    m_Localized: "Nie mo\u017Cna tam doj\u015B\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276862
+    m_Localized: '{reason} {hint}'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276863
+    m_Localized: Komfort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276864
+    m_Localized: '{need}: poziom krytyczny'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276865
+    m_Localized: Energia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276866
+    m_Localized: Rozrywka
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276867
+    m_Localized: "G\u0142\xF3d"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276868
+    m_Localized: Higiena
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276869
+    m_Localized: "Kontakty spo\u0142eczne"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276870
+    m_Localized: "Ju\u017C nieaktualne"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276871
+    m_Localized: Oferty pracy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276872
+    m_Localized: "Og\u0142oszenia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276873
+    m_Localized: Okolica
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276874
+    m_Localized: "Na razie brak wiadomo\u015Bci."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276875
+    m_Localized: Osobiste
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276876
+    m_Localized: "\u015Awiat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276877
+    m_Localized: Budowanie i zakupy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276878
+    m_Localized: Firma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276879
+    m_Localized: Kalendarz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276880
+    m_Localized: Kariera
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276881
+    m_Localized: "Posta\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276882
+    m_Localized: Finanse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276883
+    m_Localized: Cele
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276884
+    m_Localized: Dom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276885
+    m_Localized: Gospodarstwo domowe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276886
+    m_Localized: Ekwipunek
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276887
+    m_Localized: "Dziennik \u017Cycia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276888
+    m_Localized: "Aktualno\u015Bci \u017Cycia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276889
+    m_Localized: Telefon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276890
+    m_Localized: Projekty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276891
+    m_Localized: Relacje
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276892
+    m_Localized: "Umiej\u0119tno\u015Bci"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276893
+    m_Localized: Kontakty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276894
+    m_Localized: Oznacz jako przeczytane
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276895
+    m_Localized: "Wiadomo\u015Bci"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276896
+    m_Localized: "Brak wiadomo\u015Bci."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276897
+    m_Localized: Nieprzeczytane
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276898
+    m_Localized: "Anulowa\u0107 ten projekt?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276899
+    m_Localized: Kontynuuj projekt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276900
+    m_Localized: 'Koszt produkcji: {amount}'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276901
+    m_Localized: "Termin: dzie\u0144 {day}, {time}"
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276902
+    m_Localized: Zlecenia freelancerskie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276903
+    m_Localized: "Post\u0119p: {percent}"
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276904
+    m_Localized: Publikacje
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276905
+    m_Localized: Opublikuj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276906
+    m_Localized: "Jako\u015B\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276907
+    m_Localized: "Zap\u0142ata za zlecenie: {amount}"
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276908
+    m_Localized: "Sprzeda\u017C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276909
+    m_Localized: Rozpocznij projekt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276910
+    m_Localized: "Oddaj prac\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276911
+    m_Localized: Ugotuj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276912
+    m_Localized: "Wymagane sk\u0142adniki"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276913
+    m_Localized: "Brakuje cz\u0119\u015Bci sk\u0142adnik\xF3w."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276914
+    m_Localized: Znajomi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276915
+    m_Localized: "Wsp\xF3\u0142pracownicy"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276916
+    m_Localized: Rodzina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276917
+    m_Localized: Przyjaciele
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276918
+    m_Localized: Podaruj prezent
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276919
+    m_Localized: Zaproszenie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276920
+    m_Localized: "Wys\u0142ano zaproszenie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276921
+    m_Localized: "Zapro\u015B"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276922
+    m_Localized: Znane zainteresowania
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276923
+    m_Localized: Ostatni kontakt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276924
+    m_Localized: Sympatia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276925
+    m_Localized: Partner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276926
+    m_Localized: Szacunek
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276927
+    m_Localized: Zainteresowanie romantyczne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276928
+    m_Localized: "Napi\u0119cie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276929
+    m_Localized: Zaufanie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276930
+    m_Localized: Nieznane
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276931
+    m_Localized: Autozapis
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276932
+    m_Localized: "Usun\u0105\u0107 ten zapis?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276933
+    m_Localized: "Tej operacji nie mo\u017Cna cofn\u0105\u0107."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276934
+    m_Localized: Puste miejsce
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276935
+    m_Localized: Ostatnia rozgrywka
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276936
+    m_Localized: Brak zapisanych gier.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276937
+    m_Localized: "Nadpisa\u0107 ten zapis?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276938
+    m_Localized: "Zapisano gr\u0119."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276939
+    m_Localized: Miejsce zapisu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276940
+    m_Localized: 'Wersja zapisu: {version}'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276941
+    m_Localized: "Zam\xF3w us\u0142ug\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276942
+    m_Localized: "Anuluj rezerwacj\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276943
+    m_Localized: "Us\u0142uga wykonana."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276944
+    m_Localized: "Us\u0142ugodawca"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276945
+    m_Localized: "Dost\u0119pno\u015B\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276946
+    m_Localized: "D\u017Awi\u0119ki otoczenia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276947
+    m_Localized: Autonomia postaci
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276948
+    m_Localized: Okno bez ramek
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276949
+    m_Localized: "Czu\u0142o\u015B\u0107 kamery"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276950
+    m_Localized: Sterowanie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276951
+    m_Localized: Limit FPS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276952
+    m_Localized: "Pe\u0142ny ekran"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276953
+    m_Localized: Grafika
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276954
+    m_Localized: Wysoka
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276955
+    m_Localized: "Zachowa\u0107 zmiany?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276956
+    m_Localized: "J\u0119zyk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276957
+    m_Localized: Niska
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276958
+    m_Localized: "G\u0142o\u015Bno\u015B\u0107 og\xF3lna"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276959
+    m_Localized: "\u015Arednia"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276960
+    m_Localized: "G\u0142o\u015Bno\u015B\u0107 muzyki"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276961
+    m_Localized: "Jako\u015B\u0107 grafiki"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276962
+    m_Localized: "Rozdzielczo\u015B\u0107"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276963
+    m_Localized: "Przywr\xF3\u0107 ustawienia domy\u015Blne"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276964
+    m_Localized: Cofnij zmiany
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276965
+    m_Localized: "Efekty d\u017Awi\u0119kowe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276966
+    m_Localized: Napisy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276967
+    m_Localized: Rozmiar tekstu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276968
+    m_Localized: Skala interfejsu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276969
+    m_Localized: Synchronizacja pionowa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276970
+    m_Localized: Tryb okienkowy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276971
+    m_Localized: "Do\u015Bwiadczenie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276972
+    m_Localized: Poziom {level}
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276973
+    m_Localized: Specjalizacje
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276974
+    m_Localized: 'Idzie: {action}'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276975
+    m_Localized: '{hours} godz.'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276976
+    m_Localized: '{hours} godz. {minutes} min'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276977
+    m_Localized: '{minutes} min'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 9985845276978
+    m_Localized: "Popo\u0142udnie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276979
+    m_Localized: "Wiecz\xF3r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276980
+    m_Localized: Rano
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276981
+    m_Localized: Noc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276982
+    m_Localized: Pt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276983
+    m_Localized: Pn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276984
+    m_Localized: So
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276985
+    m_Localized: Nd
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276986
+    m_Localized: Cz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276987
+    m_Localized: Wt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276988
+    m_Localized: "\u015Ar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276989
+    m_Localized: "Teraz mo\u017Cesz prze\u017Cy\u0107 w\u0142asn\u0105 histori\u0119."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276990
+    m_Localized: "Sprawd\u017A aktualne oferty pracy w telefonie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985845276991
+    m_Localized: "Dziennik zapisuje wa\u017Cne wydarzenia i znane powi\u0105zania."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470976
+    m_Localized: "Pilnuj swoich potrzeb. Mo\u017Cesz w ka\u017Cdej chwili wstrzyma\u0107 gr\u0119."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470977
+    m_Localized: "Aktualno\u015Bci \u017Cycia pokazuj\u0105 zmiany, kt\xF3re naprawd\u0119 zasz\u0142y w twoim \u015Bwiecie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470978
+    m_Localized: "Ludzie wok\xF3\u0142 ciebie maj\u0105 w\u0142asne \u017Cycie i plany."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470979
+    m_Localized: "Wybierz przedmiot, aby zobaczy\u0107 dost\u0119pne czynno\u015Bci."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470980
+    m_Localized: "To tw\xF3j nowy dom. Co stanie si\u0119 dalej, zale\u017Cy od ciebie."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470981
+    m_Localized: "Naturalne \u017Cycie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470982
+    m_Localized: "Spokojne \u017Cycie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470983
+    m_Localized: "Warunki pocz\u0105tkowe"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470984
+    m_Localized: "Nieprzewidywalne \u017Cycie"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470985
+    m_Localized: "Generowanie \u015Bwiata\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470986
+    m_Localized: "Intensywno\u015B\u0107 zdarze\u0144"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470987
+    m_Localized: Losuj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470988
+    m_Localized: "Ziarno \u015Bwiata"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470989
+    m_Localized: "Kopiuj ziarno \u015Bwiata"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9985849470990
+    m_Localized: "Rozpocznij \u017Cycie"
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 4099837158312640603
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 2881663002
+        - id: 2885857292
+        - id: 2885857296
+        - id: 2885857304
+        - id: 2885857347
+        - id: 2885857350
+        - id: 2885857385
+        - id: 2885857398
+        - id: 2885857400
+        - id: 2885857401
+        - id: 2885857402
+        - id: 2885857408
+        - id: 2885857423
+        - id: 2885857424
+        - id: 2885857431
+        - id: 2885857465
+        - id: 2885857501
+        - id: 2885857502
+        - id: 2885857504
+        - id: 2885857508
+        - id: 2885857541
+        - id: 2885857573
+        - id: 2885857575
+        - id: 3165865029658
+        - id: 3165865029672
+        - id: 3165865029676
+        - id: 3165865029684
+        - id: 3165865029727
+        - id: 3165865029730
+        - id: 3165865029765
+        - id: 3165869223941
+        - id: 3165869223943
+        - id: 3165869223944
+        - id: 3165869223945
+        - id: 3165869223951
+        - id: 3165869223966
+        - id: 3165869223967
+        - id: 3165869223974
+        - id: 3165869224008
+        - id: 3165869224044
+        - id: 3165869224045
+        - id: 3165869224047
+        - id: 3165869224051
+        - id: 3165869224084
+        - id: 3165869224116
+        - id: 3165869224118
+        - id: 9985841082394
+        - id: 9985845276685
+        - id: 9985845276689
+        - id: 9985845276697
+        - id: 9985845276740
+        - id: 9985845276743
+        - id: 9985845276778
+        - id: 9985845276791
+        - id: 9985845276793
+        - id: 9985845276794
+        - id: 9985845276795
+        - id: 9985845276801
+        - id: 9985845276819
+        - id: 9985845276820
+        - id: 9985845276827
+        - id: 9985845276846
+        - id: 9985845276849
+        - id: 9985845276862
+        - id: 9985845276864
+        - id: 9985845276900
+        - id: 9985845276901
+        - id: 9985845276903
+        - id: 9985845276907
+        - id: 9985845276940
+        - id: 9985845276972
+        - id: 9985845276974
+        - id: 9985845276975
+        - id: 9985845276976
+        - id: 9985845276977
