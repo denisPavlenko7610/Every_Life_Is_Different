@@ -24,6 +24,8 @@ namespace LifeSim.Presentation.UI.Interaction
 					return ApproachTimeoutKey;
 				case ActionFailure.Unreachable:
 					return UnreachableKey;
+				case ActionFailure.Unavailable:
+					return ActionAvailability.UnavailableReasonKey;
 				default:
 					return null;
 			}

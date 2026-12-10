@@ -421,51 +421,41 @@ namespace LifeSim.Gameplay.Kitchen
 				: new FoodAssessment(FoodSituation.CanBuyCheap, cheapest.Id);
 		}
 
-		public CookStartResult BeginCook(string runId, string recipeId, string storageId, int skillLevel, IReadOnlyCollection<string> equipment, GameEdition edition)
+		public CookFailure CanBeginCook(string recipeId, string storageId, int skillLevel, IReadOnlyCollection<string> equipment, GameEdition edition)
 		{
-			if (string.IsNullOrWhiteSpace(runId))
-			{
-				throw new ArgumentException("Run id must not be empty.", nameof(runId));
-			}
-
 			DefinitionValidation.RequireGameEdition(edition, nameof(edition));
-
-			if (_usedRunIds.Contains(runId))
-			{
-				return Fail(CookFailure.DuplicateRun);
-			}
 
 			if (!_catalog.TryGetRecipe(recipeId, out RecipeDefinition recipe))
 			{
-				return Fail(CookFailure.UnknownRecipe);
+				return CookFailure.UnknownRecipe;
 			}
 
 			if (recipe.Status != ContentStatus.Implemented)
 			{
-				return Fail(CookFailure.Unavailable);
+				return CookFailure.Unavailable;
 			}
 
 			if (recipe.Edition == EditionAvailability.FullOnly && edition == GameEdition.Demo)
 			{
-				return Fail(CookFailure.NotInEdition);
+				return CookFailure.NotInEdition;
 			}
 
 			if (skillLevel < recipe.MinimumSkillLevel)
 			{
-				return Fail(CookFailure.SkillTooLow);
+				return CookFailure.SkillTooLow;
 			}
 
 			foreach (string required in recipe.EquipmentIds)
 			{
 				if (equipment == null || !Contains(equipment, required))
 				{
-					return Fail(CookFailure.MissingEquipment);
+					return CookFailure.MissingEquipment;
 				}
 			}
 
 			if (!_pantry.TryGet(storageId, out FoodStock stock))
 			{
-				return Fail(CookFailure.UnknownStorage);
+				return CookFailure.UnknownStorage;
 			}
 
 			if (recipe.Minutes != decimal.Truncate(recipe.Minutes) || recipe.Minutes <= 0m)
@@ -480,16 +470,41 @@ namespace LifeSim.Gameplay.Kitchen
 			{
 				if (AvailableIn(storageId, stock, ingredient.Key) < ingredient.Value)
 				{
-					return Fail(CookFailure.MissingIngredients);
+					return CookFailure.MissingIngredients;
 				}
 			}
 
 			if (!stock.CanApply(ingredients, outputs))
 			{
-				return Fail(CookFailure.NoRoomForOutput);
+				return CookFailure.NoRoomForOutput;
 			}
 
+			return CookFailure.None;
+		}
+
+		public CookStartResult BeginCook(string runId, string recipeId, string storageId, int skillLevel, IReadOnlyCollection<string> equipment, GameEdition edition)
+		{
+			if (string.IsNullOrWhiteSpace(runId))
+			{
+				throw new ArgumentException("Run id must not be empty.", nameof(runId));
+			}
+
+			if (_usedRunIds.Contains(runId))
+			{
+				return Fail(CookFailure.DuplicateRun);
+			}
+
+			CookFailure failure = CanBeginCook(recipeId, storageId, skillLevel, equipment, edition);
+
+			if (failure != CookFailure.None)
+			{
+				return Fail(failure);
+			}
+
+			RecipeDefinition recipe = _catalog.TryGetRecipe(recipeId, out RecipeDefinition foundRecipe) ? foundRecipe : null;
 			_usedRunIds.Add(runId);
+			List<KeyValuePair<string, int>> ingredients = Aggregate(recipe.Ingredients);
+			List<KeyValuePair<string, int>> outputs = Aggregate(recipe.Outputs);
 			Reserve(storageId, ingredients);
 			CookingRun run = new CookingRun(this, runId, recipe, storageId, (int)recipe.Minutes, ingredients, outputs);
 			_activeRuns.Add(runId, run);

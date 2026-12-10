@@ -26,6 +26,17 @@ namespace LifeSim.Gameplay.Kitchen
 			return new PantrySnapshot { Storages = storages.ToArray() };
 		}
 
+		public IReadOnlyList<string> StorageIds
+		{
+			get
+			{
+				List<string> storageIds = new List<string>(_storages.Keys);
+				storageIds.Sort(StringComparer.Ordinal);
+
+				return storageIds.AsReadOnly();
+			}
+		}
+
 		public bool TryRestoreSnapshot(PantrySnapshot snapshot)
 		{
 			if (snapshot == null || snapshot.Storages == null || _storages.Count > 0)

@@ -118,6 +118,55 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void Reservations_GroupReservationIsAtomicAndReleaseIsIdempotent()
+		{
+			SlotReservations reservations = new SlotReservations();
+			ActionReservation[] group =
+			{
+				new ActionReservation(BedTarget, BedSlot),
+				new ActionReservation(SofaTarget, SofaSlot)
+			};
+
+			Assert.IsTrue(reservations.TryReserve(SofaSlot, "exec.other"));
+			Assert.IsFalse(reservations.TryReserve(group, "exec.group"));
+			Assert.IsNull(reservations.OwnerOf(BedSlot));
+			Assert.AreEqual("exec.other", reservations.OwnerOf(SofaSlot));
+
+			Assert.IsTrue(reservations.Release(SofaSlot, "exec.other"));
+			Assert.IsTrue(reservations.TryReserve(group, "exec.group"));
+			Assert.AreEqual("exec.group", reservations.OwnerOf(BedSlot));
+			Assert.AreEqual("exec.group", reservations.OwnerOf(SofaSlot));
+			Assert.IsTrue(reservations.Release(group, "exec.group"));
+			Assert.IsFalse(reservations.Release(group, "exec.group"));
+			Assert.AreEqual(0, reservations.Count);
+		}
+
+		[Test]
+		public void ExecutionSnapshot_RestoresGroupedAndLegacyReservations()
+		{
+			ActionCommand grouped = new ActionCommand(ActorA, new[]
+			{
+				new ActionReservation(BedTarget, BedSlot),
+				new ActionReservation(SofaTarget, SofaSlot)
+			}, SleepId);
+			SlotReservations originalReservations = new SlotReservations();
+			ActionExecution.TryStart("exec.group", grouped, Sleep(), ApproachTimeout, originalReservations, out ActionExecution execution, out ActionFailure _);
+			ActionExecutionSnapshot snapshot = execution.CaptureSnapshot();
+			SlotReservations restoredReservations = new SlotReservations();
+
+			Assert.IsTrue(ActionExecution.TryRestoreSnapshot(snapshot, Sleep(), restoredReservations, out ActionExecution restored));
+			Assert.AreEqual("exec.group", restoredReservations.OwnerOf(BedSlot));
+			Assert.AreEqual("exec.group", restoredReservations.OwnerOf(SofaSlot));
+
+			snapshot.Reservations = null;
+			SlotReservations legacyReservations = new SlotReservations();
+
+			Assert.IsTrue(ActionExecution.TryRestoreSnapshot(snapshot, Sleep(), legacyReservations, out ActionExecution legacy));
+			Assert.AreEqual("exec.group", legacyReservations.OwnerOf(BedSlot));
+			Assert.IsNull(legacyReservations.OwnerOf(SofaSlot));
+		}
+
+		[Test]
 		public void Execution_StartReservesSlotAndRejectsSecondActor()
 		{
 			SlotReservations reservations = new SlotReservations();
@@ -157,6 +206,9 @@ namespace LifeSim.Tests
 				fed += chunk;
 			}
 
+			Assert.AreEqual(ActionStage.Commit, execution.Stage);
+			Assert.AreEqual(execution.ExecutionId, reservations.OwnerOf(BedSlot));
+			Assert.IsTrue(execution.Complete());
 			Assert.AreEqual(ActionOutcome.Completed, execution.Outcome);
 			Assert.GreaterOrEqual(fed, SleepTicks);
 			Assert.Less(fed, SleepTicks + chunk);
@@ -184,7 +236,7 @@ namespace LifeSim.Tests
 			SlotReservations reservations = new SlotReservations();
 			ActionExecution.TryStart(NextExecutionId(), SleepBy(ActorA), Sleep(), ApproachTimeout, reservations, out ActionExecution execution, out ActionFailure _);
 
-			execution.Advance(ApproachTimeout);
+			execution.Advance(ApproachTimeout - 1);
 			execution.NotifyArrived();
 			execution.Advance(SleepTicks - 1);
 
@@ -192,6 +244,8 @@ namespace LifeSim.Tests
 
 			execution.Advance(1);
 
+			Assert.AreEqual(ActionStage.Commit, execution.Stage);
+			Assert.IsTrue(execution.Complete());
 			Assert.AreEqual(ActionOutcome.Completed, execution.Outcome);
 		}
 
@@ -202,9 +256,6 @@ namespace LifeSim.Tests
 			ActionExecution.TryStart(NextExecutionId(), SleepBy(ActorA), Sleep(), ApproachTimeout, reservations, out ActionExecution execution, out ActionFailure _);
 
 			execution.Advance(ApproachTimeout);
-			Assert.AreEqual(ActionStage.Approach, execution.Stage);
-
-			execution.Advance(1);
 
 			Assert.AreEqual(ActionStage.Finished, execution.Stage);
 			Assert.AreEqual(ActionOutcome.Failed, execution.Outcome);
@@ -258,6 +309,7 @@ namespace LifeSim.Tests
 			ActionExecution.TryStart(NextExecutionId(), SleepBy(ActorA), Sleep(), ApproachTimeout, reservations, out ActionExecution execution, out ActionFailure _);
 			execution.NotifyArrived();
 			execution.Advance(SleepTicks);
+			Assert.IsTrue(execution.Complete());
 			Assert.AreEqual(ActionOutcome.Completed, execution.Outcome);
 
 			reservations.TryReserve(BedSlot, ActorB);
@@ -378,6 +430,42 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void Service_GroupReservationsFailAtomicallyAndTargetRemovalReleasesEverySlot()
+		{
+			CharacterRegistry characters = ActionTestWorld.Characters(ActorA, ActorB);
+			WorldObjectRegistry objects = ActionTestWorld.Objects((BedTarget, BedSlot), ("bed.extra", "slot.bed.extra"));
+			ActionService service = new ActionService(ActionTestWorld.Catalog(Sleep()), characters, objects, GameEdition.Full);
+			ActionExecution blocking = service.Submit(new ActionCommand(ActorB, "bed.extra", "slot.bed.extra", SleepId)).Execution;
+			ActionCommand grouped = new ActionCommand(ActorA, new[]
+			{
+				new ActionReservation(BedTarget, BedSlot),
+				new ActionReservation("bed.extra", "slot.bed.extra")
+			}, SleepId);
+
+			SubmitResult rejected = service.Submit(grouped);
+
+			Assert.AreEqual(ActionFailure.SlotOccupied, rejected.Failure);
+			Assert.IsNull(service.SlotOwnerOf(BedSlot));
+			Assert.AreEqual(blocking.ExecutionId, service.SlotOwnerOf("slot.bed.extra"));
+
+			service.Cancel(ActorB);
+			ActionExecution cancelled = service.Submit(grouped).Execution;
+			Assert.IsTrue(service.Cancel(ActorA));
+			Assert.AreEqual(ActionOutcome.Cancelled, cancelled.Outcome);
+			Assert.IsNull(service.SlotOwnerOf(BedSlot));
+			Assert.IsNull(service.SlotOwnerOf("slot.bed.extra"));
+
+			ActionExecution execution = service.Submit(grouped).Execution;
+
+			Assert.AreEqual(execution.ExecutionId, service.SlotOwnerOf(BedSlot));
+			Assert.AreEqual(execution.ExecutionId, service.SlotOwnerOf("slot.bed.extra"));
+			Assert.IsTrue(objects.Remove("bed.extra"));
+			Assert.AreEqual(ActionOutcome.Cancelled, execution.Outcome);
+			Assert.IsNull(service.SlotOwnerOf(BedSlot));
+			Assert.IsNull(service.SlotOwnerOf("slot.bed.extra"));
+		}
+
+		[Test]
 		public void Service_RejectedCommandNeverCancelsTheRunningAction()
 		{
 			ActionService service = CreateService(out CharacterRegistry _);
@@ -488,12 +576,40 @@ namespace LifeSim.Tests
 			service.ExecutionChanged += execution => last = execution;
 			service.Submit(SleepBy(ActorA));
 
-			service.Advance(ApproachTimeout + 1);
+			service.Advance(ApproachTimeout);
 
 			Assert.AreEqual(ActionFailure.ApproachTimeout, last.Failure);
 			Assert.IsNull(service.CurrentOf(ActorA));
 			Assert.IsNull(service.SlotOwnerOf(BedSlot));
 			Assert.AreEqual(0, service.CommittedEffectCount);
+		}
+
+		[Test]
+		public void Service_RevalidatesBeforeCommitAndDoesNotApplyTheLastTickOnFailure()
+		{
+			CharacterRegistry characters = ActionTestWorld.Characters(ActorA);
+			ActionDefinition eat = new ActionDefinition("eat", 4, "hunger:food_value", "", "", "none", "bed", "", EditionAvailability.AllEditions, ContentStatus.Implemented);
+			bool foodAvailable = true;
+			ActionService service = new ActionService(
+				ActionTestWorld.Catalog(eat),
+				characters,
+				Objects(),
+				GameEdition.Full,
+				ApproachTimeout,
+				_ => foodAvailable ? 10m : (decimal?)null);
+			ActionExecution execution = service.Submit(new ActionCommand(ActorA, BedTarget, BedSlot, "eat")).Execution;
+			service.NotifyArrived(execution.ExecutionId);
+			service.Advance(1);
+			foodAvailable = false;
+
+			service.Advance(10);
+
+			Assert.AreEqual(ActionOutcome.Failed, execution.Outcome);
+			Assert.AreEqual(ActionFailure.Unavailable, execution.Failure);
+			Assert.AreEqual(3, execution.PerformedTicks);
+			Assert.AreEqual(82.5m, characters.Get(ActorA).Needs.PointsOf(LifeSim.Gameplay.Needs.NeedKind.Hunger));
+			Assert.AreEqual(0, service.CommittedEffectCount);
+			Assert.IsNull(service.SlotOwnerOf(BedSlot));
 		}
 
 		[Test]

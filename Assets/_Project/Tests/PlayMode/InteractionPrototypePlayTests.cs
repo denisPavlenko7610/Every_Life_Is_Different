@@ -1,21 +1,27 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using LifeSim.Application.Session;
 using LifeSim.Application.Simulation;
 using LifeSim.Application.Text;
 using LifeSim.Bootstrap;
 using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Characters;
+using LifeSim.Gameplay.Content;
+using LifeSim.Gameplay.Kitchen;
 using LifeSim.Gameplay.Needs;
 using LifeSim.Gameplay.Simulation.Clock;
 using LifeSim.Presentation.Animation;
+using LifeSim.Presentation.Characters;
 using LifeSim.Presentation.Input;
 using LifeSim.Presentation.Interaction;
 using LifeSim.Presentation.Navigation;
 using LifeSim.Presentation.UI.Interaction;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
+using UnityEditor;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -27,6 +33,9 @@ namespace LifeSim.PlayModeTests
 	public sealed class InteractionPrototypePlayTests
 	{
 		private const string ScenePath = "Assets/_Project/Scenes/Prototypes/InteractionPrototype.unity";
+		private const string MenHoodiePrefabPath = "Assets/_Project/Prefabs/Characters/character_men_casual_hoodie.prefab";
+		private const string MenCasualPrefabPath = "Assets/_Project/Prefabs/Characters/character_men_casual.prefab";
+		private const string WomenCasualPrefabPath = "Assets/_Project/Prefabs/Characters/character_women_casual.prefab";
 		private const string ActorB = "actor.b";
 		private const string BedTargetId = "bed_basic";
 		private const string FridgeTargetId = "fridge_basic";
@@ -41,6 +50,7 @@ namespace LifeSim.PlayModeTests
 		private CharacterMover _mover;
 		private CharacterClipPlayer _clips;
 		private InteractionHudView _hud;
+		private GameSession _session;
 		private ActionService _service;
 		private CharacterRegistry _characters;
 		private GameClock _clock;
@@ -69,6 +79,7 @@ namespace LifeSim.PlayModeTests
 
 			_mover = _controller.GetComponent<CharacterMover>();
 			_clips = _controller.GetComponentInChildren<CharacterClipPlayer>();
+			_session = scope.Container.Resolve(typeof(GameSession), null) as GameSession;
 			_service = scope.Container.Resolve(typeof(ActionService), null) as ActionService;
 			_characters = scope.Container.Resolve(typeof(CharacterRegistry), null) as CharacterRegistry;
 			_characters.Register(ActorB, CharacterControl.Npc, "account." + ActorB);
@@ -98,6 +109,10 @@ namespace LifeSim.PlayModeTests
 			Assert.IsNotNull(_bed);
 			Assert.IsNotNull(_fridge);
 			Assert.IsNotNull(_sofa);
+			Assert.IsNotNull(_session);
+			yield return new WaitUntil(() => _session.Objects.Contains(FridgeTargetId));
+			ActionCommand takeFood = new ActionCommand(_controller.ActorId, _fridge.TargetId, _fridge.SlotId, _fridge.Actions[0].Id);
+			Assert.AreEqual(ActionFailure.None, _service.Validate(takeFood));
 			Time.timeScale = TestTimeScale;
 		}
 
@@ -108,12 +123,224 @@ namespace LifeSim.PlayModeTests
 			Time.timeScale = _previousTimeScale;
 		}
 
+		[UnityTest]
+		public IEnumerator EmptyFridge_DisablesTakeFoodAndExplainsRejectedCommand()
+		{
+			Assert.IsTrue(_controller.AvailabilityOf(_fridge, _fridge.Actions[0]).IsAvailable);
+
+			int appleCount = _session.Kitchen.AvailableOf(FridgeTargetId, "apple");
+			Assert.Greater(appleCount, 0);
+
+			for (int index = 0; index < appleCount; index++)
+			{
+				Assert.AreEqual(TakeFoodStatus.Taken, _session.Kitchen.TakeFood(_controller.ActorId, FridgeTargetId, "apple"));
+				_session.Kitchen.ConsumeCarried(_controller.ActorId);
+			}
+
+			ActionAvailability availability = _controller.AvailabilityOf(_fridge, _fridge.Actions[0]);
+			Assert.AreEqual(ActionAvailability.UnavailableReasonKey, availability.ReasonKey);
+
+			_controller.RequestAction(_fridge, _fridge.Actions[0]);
+
+			Assert.AreEqual(_text.Get(ActionAvailability.UnavailableReasonKey), _hud.ToastTextValue);
+			Assert.IsNull(_service.CurrentOf(_controller.ActorId));
+			yield return null;
+		}
+
+		[UnityTest]
+		public IEnumerator Paused_ApproachStartsAfterResuming()
+		{
+			const string pauseOwner = "test.pause";
+			_clock.RequestPause(pauseOwner);
+			_controller.RequestAction(_sofa, _sofa.Actions[0]);
+			ActionExecution execution = _service.CurrentOf(_controller.ActorId);
+			Assert.IsNotNull(execution);
+
+			yield return null;
+			yield return null;
+
+			Assert.AreEqual(ActionStage.Approach, execution.Stage);
+			Assert.AreEqual(MoveStatus.Idle, _mover.Status);
+			Assert.AreEqual(CharacterClipPlayer.IdleKey, _clips.CurrentKey);
+
+			_clock.ReleasePause(pauseOwner);
+			yield return WaitUntil(() => execution.Stage != ActionStage.Approach);
+
+			Assert.AreEqual(ActionStage.Perform, execution.Stage);
+		}
+
+		[UnityTest]
+		public IEnumerator Paused_ExitPoseKeepsRootAndModelInPlace()
+		{
+			const string pauseOwner = "test.pause";
+			_controller.RequestAction(_sofa, _sofa.Actions[0]);
+			yield return WaitUntil(() => _controller.IsPosed);
+
+			_clock.RequestPause(pauseOwner);
+			yield return null;
+			yield return null;
+
+			_controller.CancelCurrent();
+			Vector3 pausedRoot = _controller.transform.position;
+			Vector3 pausedModel = _clips.transform.localPosition;
+			Quaternion pausedModelRotation = _clips.transform.localRotation;
+			yield return new WaitForSeconds(0.3f);
+
+			Assert.AreEqual("Exiting", _controller.VisualStateName);
+			Assert.AreEqual(pausedRoot, _controller.transform.position);
+			Assert.AreEqual(pausedModel, _clips.transform.localPosition);
+			Assert.AreEqual(pausedModelRotation, _clips.transform.localRotation);
+
+			_clock.ReleasePause(pauseOwner);
+			yield return WaitUntil(() => _controller.VisualStateName == "Standing");
+
+			Assert.Less(FlatDistance(_controller.transform.position, _sofa.ApproachPosition), ArriveDistance);
+		}
+
+		[UnityTest]
+		public IEnumerator ClosingSession_CancelsActionWithoutStartingVisualExit()
+		{
+			_controller.RequestAction(_sofa, _sofa.Actions[0]);
+			yield return WaitUntil(() => _controller.IsPosed);
+
+			_session.Dispose();
+
+			Assert.IsNull(_service.CurrentOf(_controller.ActorId));
+			Assert.IsNull(_service.SlotOwnerOf(_sofa.SlotId));
+			Assert.IsTrue(_controller.IsPosed);
+		}
+
 		private void SpeedUpWhenPerformingSleep(ActionExecution execution)
 		{
 			if (execution.Stage == ActionStage.Perform && execution.Command.ActionId == ActionService.SleepActionId)
 			{
 				_clock.SetSpeed(GameSpeed.Fastest);
 			}
+		}
+
+		[UnityTest]
+		public IEnumerator CharacterViews_CreateThreeActorsAndDestroyingAViewPreservesItsState()
+		{
+			InteractionPrototypeScope scope = UnityEngine.Object.FindAnyObjectByType<InteractionPrototypeScope>();
+			CharacterViewFactory factory = scope.Container.Resolve(typeof(CharacterViewFactory), null) as CharacterViewFactory;
+			GameSession session = scope.Container.Resolve(typeof(GameSession), null) as GameSession;
+			session.Characters.Register("actor.c", CharacterControl.Npc, "account.actor.c");
+			session.Characters.Register("actor.d", CharacterControl.Npc, "account.actor.d");
+			Character[] characters =
+			{
+				session.Characters.Get(ActorB),
+				session.Characters.Get("actor.c"),
+				session.Characters.Get("actor.d")
+			};
+			GameObject[] prefabs =
+			{
+				AssetDatabase.LoadAssetAtPath<GameObject>(MenHoodiePrefabPath),
+				AssetDatabase.LoadAssetAtPath<GameObject>(WomenCasualPrefabPath),
+				AssetDatabase.LoadAssetAtPath<GameObject>(MenCasualPrefabPath)
+			};
+			Vector3[] positions = { _controller.transform.position, _controller.transform.position, _controller.transform.position };
+			IReadOnlyList<CharacterView> views = null;
+
+			try
+			{
+				Assert.IsNotNull(factory);
+				Assert.IsNotNull(prefabs[0]);
+				Assert.IsNotNull(prefabs[1]);
+				Assert.IsNotNull(prefabs[2]);
+				views = factory.CreateMany(characters, prefabs, positions);
+				Assert.AreEqual(3, views.Count);
+				Assert.AreEqual(ActorB, views[0].ActorId);
+				Assert.AreEqual("actor.c", views[1].ActorId);
+				Assert.AreEqual("actor.d", views[2].ActorId);
+
+				foreach (CharacterView view in views)
+				{
+					Assert.IsNotNull(view.GetComponent<NavMeshAgent>());
+					Assert.IsNotNull(view.Mover);
+					Assert.IsNotNull(view.GetComponent<CapsuleCollider>());
+				}
+
+				session.Characters.Get("actor.c").State.SetSkillLevel("cooking", 24);
+				Assert.IsTrue(session.TryControl("actor.c"));
+				UnityEngine.Object.Destroy(views[1].gameObject);
+				yield return null;
+				Assert.AreEqual(24, session.Characters.Get("actor.c").State.SkillLevels["cooking"]);
+				Assert.AreEqual("actor.c", session.ControlledActorId);
+			}
+			finally
+			{
+				if (views != null)
+				{
+					foreach (CharacterView view in views)
+					{
+						if (view != null)
+						{
+							UnityEngine.Object.Destroy(view.gameObject);
+						}
+					}
+				}
+
+			}
+		}
+
+		[UnityTest, Timeout(60000)]
+		public IEnumerator CharacterViewCreatedDuringAction_RestoresAnchorAndProgress()
+		{
+			InteractionPrototypeScope scope = UnityEngine.Object.FindAnyObjectByType<InteractionPrototypeScope>();
+			CharacterViewFactory factory = scope.Container.Resolve(typeof(CharacterViewFactory), null) as CharacterViewFactory;
+			GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(WomenCasualPrefabPath);
+			Character actor = _characters.Get(ActorB);
+			string pauseOwner = "test.character-view-rebind";
+			CharacterView view = null;
+			ActionExecution execution = null;
+			float expectedProgress = 0f;
+
+			try
+			{
+				Assert.IsTrue(_clock.RequestPause(pauseOwner));
+				Assert.IsNotNull(factory);
+				Assert.IsNotNull(prefab);
+				view = factory.Create(actor, prefab, _controller.transform.position, Quaternion.identity);
+				ActionDefinitionAsset sleep = Array.Find(_bed.Actions, action => action != null && action.Id == ActionService.SleepActionId);
+				Assert.IsNotNull(sleep);
+
+				SubmitResult submitted = _service.Submit(new ActionCommand(ActorB, _bed.TargetId, _bed.SlotId, sleep.Id));
+				Assert.IsTrue(submitted.Started, "Action failed with " + submitted.Failure + ".");
+				execution = submitted.Execution;
+				Assert.IsNotNull(execution.Route);
+				Assert.Greater(execution.Route.DurationTicks, 0);
+				_service.Advance(execution.Route.DurationTicks);
+				Assert.AreEqual(ActionStage.Perform, execution.Stage);
+				_service.Advance(1);
+				expectedProgress = execution.PerformProgress;
+				Assert.Greater(expectedProgress, 0f);
+				Assert.Less(expectedProgress, 1f);
+
+				UnityEngine.Object.Destroy(view.gameObject);
+				view = null;
+				yield return null;
+
+				view = factory.Create(actor, prefab, _controller.transform.position, Quaternion.identity);
+				Assert.AreSame(execution, view.CurrentExecution);
+				Assert.AreEqual(expectedProgress, view.CurrentActionProgress);
+				Assert.Less(Vector3.Distance(_bed.AnchorPosition, view.transform.position), 0.05f);
+			}
+			finally
+			{
+				_clock.ReleasePause(pauseOwner);
+
+				if (execution != null && _service.CurrentOf(ActorB) != null)
+				{
+					_service.Cancel(ActorB);
+				}
+
+				if (view != null)
+				{
+					UnityEngine.Object.Destroy(view.gameObject);
+				}
+			}
+
+			yield return null;
 		}
 
 		[UnityTest, Timeout(120000)]

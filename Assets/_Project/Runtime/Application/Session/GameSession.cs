@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using LifeSim.Application.Simulation;
 using LifeSim.Gameplay.Actions;
+using LifeSim.Gameplay.AI;
 using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Economy;
@@ -14,7 +16,7 @@ namespace LifeSim.Application.Session
 {
 	public sealed class GameSession : IDisposable
 	{
-		public const int SaveSchemaVersion = 1;
+		public const int SaveSchemaVersion = 2;
 		public const string LoadPauseOwnerId = "save.load";
 
 		private string _controlledActorId;
@@ -30,7 +32,10 @@ namespace LifeSim.Application.Session
 			WorldObjectRegistry objects,
 			ActionService actions,
 			ActionQueueService queue,
-			SimulationRunner runner)
+			NpcRandomStreams randomStreams,
+			NpcUtilityPlanner utilityPlanner,
+			SimulationRunner runner,
+			ITravelRouteProvider travelRouteProvider)
 		{
 			Settings = settings;
 			Catalog = catalog;
@@ -42,7 +47,10 @@ namespace LifeSim.Application.Session
 			Objects = objects;
 			Actions = actions;
 			Queue = queue;
+			RandomStreams = randomStreams;
+			UtilityPlanner = utilityPlanner;
 			Runner = runner;
+			TravelRouteProvider = travelRouteProvider;
 			_controlledActorId = settings.PlayerActorId;
 		}
 
@@ -72,11 +80,22 @@ namespace LifeSim.Application.Session
 
 		public ActionQueueService Queue { get; }
 
+		public NpcRandomStreams RandomStreams { get; }
+
+		public NpcUtilityPlanner UtilityPlanner { get; }
+
 		public SimulationRunner Runner { get; }
+
+		public ITravelRouteProvider TravelRouteProvider { get; }
 
 		public bool IsDisposed { get; private set; }
 
 		public static GameSession StartNew(GameSessionSettings settings, GameDataCatalog catalog)
+		{
+			return StartNewWithRouteProvider(settings, catalog, null);
+		}
+
+		public static GameSession StartNewWithRouteProvider(GameSessionSettings settings, GameDataCatalog catalog, ITravelRouteProvider travelRouteProvider)
 		{
 			if (settings == null)
 			{
@@ -88,26 +107,142 @@ namespace LifeSim.Application.Session
 				throw new ArgumentNullException(nameof(catalog));
 			}
 
+			CharacterDefinition definition = new CharacterDefinition(
+				settings.PlayerActorId,
+				settings.PlayerActorId,
+				CharacterDefinition.UnassignedAppearanceId,
+				new string[0],
+				new string[0],
+				new string[0]);
+
+			return StartNew(settings, catalog, new[] { definition }, travelRouteProvider);
+		}
+
+		public static GameSession StartNew(
+			GameSessionSettings settings,
+			GameDataCatalog catalog,
+			IReadOnlyList<CharacterDefinition> definitions,
+			ITravelRouteProvider travelRouteProvider = null)
+		{
+			if (settings == null)
+			{
+				throw new ArgumentNullException(nameof(settings));
+			}
+
+			if (catalog == null)
+			{
+				throw new ArgumentNullException(nameof(catalog));
+			}
+
+			if (definitions == null || definitions.Count == 0)
+			{
+				throw new ArgumentException("At least one character definition is required.", nameof(definitions));
+			}
+
+			HashSet<string> characterIds = new HashSet<string>(StringComparer.Ordinal);
+			HashSet<string> accountIds = new HashSet<string>(StringComparer.Ordinal);
+			bool containsPlayerActor = false;
+
+			for (int index = 0; index < definitions.Count; index++)
+			{
+				CharacterDefinition definition = definitions[index];
+
+				if (definition == null || !characterIds.Add(definition.Id))
+				{
+					throw new ArgumentException("Character definitions must be non-null and have unique ids.", nameof(definitions));
+				}
+
+				bool isPlayer = definition.Id == settings.PlayerActorId;
+				string accountId = isPlayer ? settings.PlayerAccountId : "account." + definition.Id;
+
+				if (!accountIds.Add(accountId))
+				{
+					throw new ArgumentException("Character definitions must resolve to unique account ids.", nameof(definitions));
+				}
+
+				containsPlayerActor |= isPlayer;
+			}
+
+			if (!containsPlayerActor)
+			{
+				throw new ArgumentException("Definitions must include the configured player actor.", nameof(definitions));
+			}
+
+			foreach (string npcActorId in settings.NpcActorIds)
+			{
+				if (!characterIds.Contains(npcActorId))
+				{
+					throw new ArgumentException("Configured NPC '" + npcActorId + "' has no character definition.", nameof(definitions));
+				}
+			}
+
 			NeedsRules needsRules = NeedsRules.FromCatalog(catalog);
 			EconomyRules economyRules = EconomyRules.FromCatalog(catalog);
 			GameClock clock = new GameClock(new GameClockSettings(settings.StartHour * GameCalendar.MinutesPerHour));
 			Ledger ledger = new Ledger();
+			CharacterRegistry characters = new CharacterRegistry(needsRules);
 
-			if (ledger.OpenAccount(settings.PlayerAccountId, settings.PlayerActorId, economyRules.StartingBalance, clock.Tick) != OpenAccountStatus.Opened)
+			foreach (CharacterDefinition definition in definitions)
 			{
-				throw new InvalidOperationException("The starting account could not be opened.");
+				bool isPlayer = definition.Id == settings.PlayerActorId;
+				string accountId = isPlayer ? settings.PlayerAccountId : "account." + definition.Id;
+				Money startingBalance = isPlayer ? economyRules.StartingBalance : Money.Zero;
+
+				if (ledger.OpenAccount(accountId, definition.Id, startingBalance, clock.Tick) != OpenAccountStatus.Opened)
+				{
+					throw new InvalidOperationException("A character account could not be opened.");
+				}
+
+				CharacterControl control = settings.IsNpcActor(definition.Id) ? CharacterControl.Npc : CharacterControl.Player;
+				characters.Register(definition, control, accountId);
 			}
 
-			CharacterRegistry characters = new CharacterRegistry(needsRules);
-			characters.Register(settings.PlayerActorId, CharacterControl.Player, settings.PlayerAccountId);
 			Pantry pantry = new Pantry();
 			KitchenService kitchen = new KitchenService(catalog, ledger, pantry);
 			WorldObjectRegistry objects = new WorldObjectRegistry(catalog);
-			ActionService actions = new ActionService(catalog, characters, objects, settings.Edition);
-			ActionQueueService queue = new ActionQueueService(actions, characters, command => objects.Contains(command.TargetId), settings.AutonomyCooldownTicks);
+			NpcRandomStreams randomStreams = new NpcRandomStreams(settings.Seed, settings.NpcActorIds);
+			FoodActionHandler foodActionHandler = new FoodActionHandler(catalog, kitchen, characters, objects, settings.Edition);
+			Func<ActionCommand, decimal?> foodValueOf = foodActionHandler.EffectValueOf;
+			ActionService actions = new ActionService(
+				catalog,
+				characters,
+				objects,
+				settings.Edition,
+				ActionService.DefaultApproachTimeoutTicks,
+				foodValueOf,
+				foodActionHandler,
+				ledger,
+				travelRouteProvider);
+			NpcUtilityPlanner utilityPlanner = null;
+			AutonomousActionChooser chooser = null;
+
+			if (settings.NpcActorIds.Count > 0)
+			{
+				utilityPlanner = CreateUtilityPlanner(catalog, characters, objects, actions, ledger, randomStreams, settings, foodActionHandler, travelRouteProvider);
+				chooser = (string actorId, long queueTick, out ActionCommand command, out long gameTick) =>
+				{
+					gameTick = clock.Tick;
+					UtilityDecision decision = utilityPlanner.Choose(actorId, gameTick);
+					command = decision.Command;
+
+					return decision.HasAction;
+				};
+			}
+			ActionQueueService queue = new ActionQueueService(
+				actions,
+				characters,
+				command => objects.Contains(command.TargetId),
+				settings.AutonomyCooldownTicks,
+				autonomousChooser: chooser);
+
+			foreach (string npcActorId in settings.NpcActorIds)
+			{
+				queue.SetMode(npcActorId, AutonomyMode.BasicNeeds);
+			}
+
 			SimulationRunner runner = new SimulationRunner(new GameClockDriver(clock), new SimulationStepper(characters, actions, queue));
 
-			return new GameSession(settings, catalog, clock, ledger, pantry, kitchen, characters, objects, actions, queue, runner);
+			return new GameSession(settings, catalog, clock, ledger, pantry, kitchen, characters, objects, actions, queue, randomStreams, utilityPlanner, runner, travelRouteProvider);
 		}
 
 		public GameSessionSnapshot CaptureSnapshot(SaveMetadata metadata)
@@ -120,6 +255,11 @@ namespace LifeSim.Application.Session
 			if (metadata == null)
 			{
 				throw new ArgumentNullException(nameof(metadata));
+			}
+
+			if (metadata.Seed != Settings.Seed)
+			{
+				throw new ArgumentException("Save metadata seed must match the session seed.", nameof(metadata));
 			}
 
 			SaveHeader header = new SaveHeader
@@ -150,16 +290,23 @@ namespace LifeSim.Application.Session
 				Pantry = Pantry.CaptureSnapshot(),
 				Kitchen = Kitchen.CaptureSnapshot(),
 				Actions = Actions.CaptureSnapshot(),
-				Queue = Queue.CaptureSnapshot()
+				Queue = Queue.CaptureSnapshot(),
+				NpcRandomStreams = RandomStreams.CaptureSnapshot(),
+				UtilityDecisions = UtilityPlanner == null ? null : UtilityPlanner.CaptureSnapshot(),
+				UtilityWeights = CaptureUtilityWeights(Settings.UtilityWeights)
 			};
 		}
 
-		public static bool TryCreateFromSnapshot(GameDataCatalog catalog, GameSessionSnapshot snapshot, out GameSession session)
+		public static bool TryCreateFromSnapshot(
+			GameDataCatalog catalog,
+			GameSessionSnapshot snapshot,
+			out GameSession session,
+			ITravelRouteProvider travelRouteProvider = null)
 		{
 			session = null;
 
 			if (catalog == null || snapshot == null || !IsValidHeader(snapshot.Header)
-				|| snapshot.Clock == null || snapshot.Characters == null || snapshot.Ledger == null || snapshot.Objects == null
+				|| snapshot.Clock == null || snapshot.Characters == null || snapshot.Characters.Characters == null || snapshot.Ledger == null || snapshot.Objects == null
 				|| snapshot.Pantry == null || snapshot.Pantry.Storages == null
 				|| snapshot.Kitchen == null || snapshot.Kitchen.Carried == null || snapshot.Actions == null || snapshot.Queue == null
 				|| snapshot.Header.gameTick != snapshot.Clock.Tick || snapshot.Header.controlledActorId != snapshot.ControlledActorId)
@@ -171,7 +318,17 @@ namespace LifeSim.Application.Session
 			{
 				SaveHeader header = snapshot.Header;
 				int startHour = (int)(snapshot.Clock.Tick / GameCalendar.MinutesPerHour % GameCalendar.HoursPerDay);
-				GameSessionSettings settings = new GameSessionSettings(header.playerActorId, header.playerAccountId, startHour, header.edition, header.autonomyCooldownTicks);
+				List<string> npcActorIds = GetNpcActorIds(snapshot.Characters);
+				NpcUtilityWeights utilityWeights = RestoreUtilityWeights(snapshot.UtilityWeights);
+				GameSessionSettings settings = new GameSessionSettings(
+					header.playerActorId,
+					header.playerAccountId,
+					startHour,
+					header.edition,
+					header.autonomyCooldownTicks,
+					header.seed,
+					npcActorIds,
+					utilityWeights);
 				NeedsRules needsRules = NeedsRules.FromCatalog(catalog);
 				GameClockSettings clockSettings = new GameClockSettings(
 					snapshot.Clock.StartTick,
@@ -256,22 +413,78 @@ namespace LifeSim.Application.Session
 					return false;
 				}
 
-				ActionService actions = new ActionService(catalog, characters, objects, header.edition);
+				NpcRandomStreams randomStreams = new NpcRandomStreams(header.seed, settings.NpcActorIds);
+
+				if (snapshot.NpcRandomStreams != null && snapshot.NpcRandomStreams.Configured
+					&& !randomStreams.TryRestoreSnapshot(snapshot.NpcRandomStreams))
+				{
+					return false;
+				}
+
+				if ((snapshot.NpcRandomStreams == null || !snapshot.NpcRandomStreams.Configured) && settings.NpcActorIds.Count > 0)
+				{
+					return false;
+				}
+
+				FoodActionHandler foodActionHandler = new FoodActionHandler(catalog, kitchen, characters, objects, header.edition);
+				Func<ActionCommand, decimal?> foodValueOf = foodActionHandler.EffectValueOf;
+				ActionService actions = new ActionService(
+					catalog,
+					characters,
+					objects,
+					header.edition,
+					ActionService.DefaultApproachTimeoutTicks,
+					foodValueOf,
+					foodActionHandler,
+					ledger,
+					travelRouteProvider);
 
 				if (!actions.TryRestoreSnapshot(snapshot.Actions))
 				{
 					return false;
 				}
 
-				ActionQueueService queue = new ActionQueueService(actions, characters, command => objects.Contains(command.TargetId), header.autonomyCooldownTicks);
+				NpcUtilityPlanner utilityPlanner = null;
+				AutonomousActionChooser chooser = null;
+
+				if (settings.NpcActorIds.Count > 0)
+				{
+					utilityPlanner = CreateUtilityPlanner(catalog, characters, objects, actions, ledger, randomStreams, settings, foodActionHandler, travelRouteProvider);
+					chooser = (string actorId, long queueTick, out ActionCommand command, out long gameTick) =>
+					{
+						gameTick = clock.Tick;
+						UtilityDecision decision = utilityPlanner.Choose(actorId, gameTick);
+						command = decision.Command;
+
+						return decision.HasAction;
+					};
+				}
+				ActionQueueService queue = new ActionQueueService(
+					actions,
+					characters,
+					command => objects.Contains(command.TargetId),
+					header.autonomyCooldownTicks,
+					autonomousChooser: chooser);
 
 				if (!queue.TryRestoreSnapshot(snapshot.Queue))
 				{
 					return false;
 				}
 
+				if (snapshot.UtilityDecisions != null && snapshot.UtilityDecisions.Configured
+					&& (utilityPlanner == null || !utilityPlanner.TryRestoreSnapshot(snapshot.UtilityDecisions)))
+				{
+					return false;
+				}
+
+				if (snapshot.UtilityDecisions != null && !snapshot.UtilityDecisions.Configured
+					&& snapshot.UtilityDecisions.Decisions != null && snapshot.UtilityDecisions.Decisions.Length > 0)
+				{
+					return false;
+				}
+
 				SimulationRunner runner = new SimulationRunner(new GameClockDriver(clock), new SimulationStepper(characters, actions, queue));
-				session = new GameSession(settings, catalog, clock, ledger, pantry, kitchen, characters, objects, actions, queue, runner)
+				session = new GameSession(settings, catalog, clock, ledger, pantry, kitchen, characters, objects, actions, queue, randomStreams, utilityPlanner, runner, travelRouteProvider)
 				{
 					_controlledActorId = snapshot.ControlledActorId
 				};
@@ -290,6 +503,87 @@ namespace LifeSim.Application.Session
 			{
 				return false;
 			}
+		}
+
+
+		private static List<string> GetNpcActorIds(CharacterRegistrySnapshot snapshot)
+		{
+			List<string> actorIds = new List<string>();
+
+			foreach (CharacterSnapshot character in snapshot.Characters)
+			{
+				if (character.Control == CharacterControl.Npc)
+				{
+					actorIds.Add(character.Id);
+				}
+			}
+
+			return actorIds;
+		}
+
+		private static NpcUtilityWeightsSnapshot CaptureUtilityWeights(NpcUtilityWeights weights)
+		{
+			if (weights == null)
+			{
+				return null;
+			}
+
+			return new NpcUtilityWeightsSnapshot
+			{
+				Configured = true,
+				Need = NpcUtilitySnapshotValue.Encode(weights.Need),
+				Goal = NpcUtilitySnapshotValue.Encode(weights.Goal),
+				Schedule = NpcUtilitySnapshotValue.Encode(weights.Schedule),
+				Trait = NpcUtilitySnapshotValue.Encode(weights.Trait),
+				Social = NpcUtilitySnapshotValue.Encode(weights.Social),
+				Emotion = NpcUtilitySnapshotValue.Encode(weights.Emotion),
+				Time = NpcUtilitySnapshotValue.Encode(weights.Time),
+				Repetition = NpcUtilitySnapshotValue.Encode(weights.Repetition),
+				Risk = NpcUtilitySnapshotValue.Encode(weights.Risk)
+			};
+		}
+
+		private static NpcUtilityWeights RestoreUtilityWeights(NpcUtilityWeightsSnapshot snapshot)
+		{
+			return snapshot == null || !snapshot.Configured
+				? null
+				: new NpcUtilityWeights(
+					NpcUtilitySnapshotValue.Decode(snapshot.Need),
+					NpcUtilitySnapshotValue.Decode(snapshot.Goal),
+					NpcUtilitySnapshotValue.Decode(snapshot.Schedule),
+					NpcUtilitySnapshotValue.Decode(snapshot.Trait),
+					NpcUtilitySnapshotValue.Decode(snapshot.Social),
+					NpcUtilitySnapshotValue.Decode(snapshot.Emotion),
+					NpcUtilitySnapshotValue.Decode(snapshot.Time),
+					NpcUtilitySnapshotValue.Decode(snapshot.Repetition),
+					NpcUtilitySnapshotValue.Decode(snapshot.Risk));
+		}
+
+		private static NpcUtilityPlanner CreateUtilityPlanner(
+			GameDataCatalog catalog,
+			CharacterRegistry characters,
+			WorldObjectRegistry objects,
+			ActionService actions,
+			Ledger ledger,
+			NpcRandomStreams randomStreams,
+			GameSessionSettings settings,
+			FoodActionHandler foodActionHandler,
+			ITravelRouteProvider travelRouteProvider)
+		{
+			return new NpcUtilityPlanner(
+				catalog,
+				characters,
+				objects,
+				actions,
+				ledger,
+				randomStreams,
+				settings.Edition,
+				settings.UtilityWeights,
+				settings.AutonomyCooldownTicks,
+				foodActionHandler.EffectValueOf,
+				foodActionHandler.UtilityEffectsOf,
+				foodActionHandler.DurationOf,
+				travelRouteProvider);
 		}
 
 		private static bool IsValidHeader(SaveHeader header)

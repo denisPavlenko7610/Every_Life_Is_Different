@@ -6,6 +6,7 @@ using LifeSim.Gameplay.Needs;
 namespace LifeSim.Gameplay.Actions
 {
 	public delegate bool NeedActionChooser(string actorId, NeedSuggestion suggestion, out ActionCommand command);
+	public delegate bool AutonomousActionChooser(string actorId, long queueTick, out ActionCommand command, out long gameTick);
 
 	public readonly struct EnqueueResult
 	{
@@ -28,6 +29,7 @@ namespace LifeSim.Gameplay.Actions
 		private readonly Func<ActionCommand, bool> _isTargetAvailable;
 		private readonly CharacterRegistry _characters;
 		private readonly NeedActionChooser _chooser;
+		private readonly AutonomousActionChooser _autonomousChooser;
 		private readonly int _autonomyCooldownTicks;
 		private readonly SortedDictionary<string, ActorQueue> _actors = new SortedDictionary<string, ActorQueue>(StringComparer.Ordinal);
 
@@ -39,18 +41,22 @@ namespace LifeSim.Gameplay.Actions
 			CharacterRegistry characters,
 			Func<ActionCommand, bool> isTargetAvailable,
 			int autonomyCooldownTicks,
-			NeedActionChooser chooser = null)
+			NeedActionChooser chooser = null,
+			AutonomousActionChooser autonomousChooser = null)
 		{
 			if (autonomyCooldownTicks < 0)
 			{
 				throw new ArgumentOutOfRangeException(nameof(autonomyCooldownTicks), "Autonomy cooldown must not be negative.");
 			}
 
+
 			_service = service ?? throw new ArgumentNullException(nameof(service));
 			_characters = characters ?? throw new ArgumentNullException(nameof(characters));
 			_isTargetAvailable = isTargetAvailable ?? throw new ArgumentNullException(nameof(isTargetAvailable));
 			_autonomyCooldownTicks = autonomyCooldownTicks;
 			_chooser = chooser;
+			_autonomousChooser = autonomousChooser;
+			_service.ExecutionChanged += OnExecutionChanged;
 		}
 
 		public event Action<QueueChange> Changed;
@@ -88,14 +94,18 @@ namespace LifeSim.Gameplay.Actions
 
 				foreach (QueuedAction item in actor.Items)
 				{
+					ActionReservationSnapshot[] reservations = CaptureReservations(item.Command);
+
 					items.Add(new QueuedActionSnapshot
 					{
 						Id = item.Id,
 						ActorId = item.Command.ActorId,
 						TargetId = item.Command.TargetId,
 						SlotId = item.Command.SlotId,
+						Reservations = reservations,
 						ActionId = item.Command.ActionId,
-						Source = item.Source
+						Source = item.Source,
+						SlotWaitStartedAtTick = item.SlotWaitStartedAtTick
 					});
 				}
 
@@ -170,20 +180,18 @@ namespace LifeSim.Gameplay.Actions
 				foreach (QueuedActionSnapshot savedItem in savedActor.Items)
 				{
 					if (savedItem == null || savedItem.Id <= 0 || savedItem.Id > snapshot.NextId || !itemIds.Add(savedItem.Id)
-						|| savedItem.ActorId != savedActor.ActorId || !Enum.IsDefined(typeof(QueueSource), savedItem.Source))
+						|| savedItem.ActorId != savedActor.ActorId || !Enum.IsDefined(typeof(QueueSource), savedItem.Source)
+						|| savedItem.SlotWaitStartedAtTick < 0 || savedItem.SlotWaitStartedAtTick > snapshot.Time)
 					{
 						return false;
 					}
 
-					try
-					{
-						ActionCommand command = new ActionCommand(savedItem.ActorId, savedItem.TargetId, savedItem.SlotId, savedItem.ActionId);
-						actor.Items.Add(new QueuedAction(savedItem.Id, command, savedItem.Source));
-					}
-					catch (ArgumentException)
+					if (!TryCreateCommand(savedItem, out ActionCommand command))
 					{
 						return false;
 					}
+
+					actor.Items.Add(new QueuedAction(savedItem.Id, command, savedItem.Source, savedItem.SlotWaitStartedAtTick));
 
 					highestItemId = Math.Max(highestItemId, savedItem.Id);
 				}
@@ -342,21 +350,29 @@ namespace LifeSim.Gameplay.Actions
 
 		public bool InterruptForCriticalNeed(string actorId)
 		{
-			if (_chooser == null)
+			if (_chooser == null && _autonomousChooser == null)
 			{
 				return false;
 			}
 
 			foreach (NeedSuggestion suggestion in _characters.Get(actorId).Needs.Suggestions())
 			{
-				if (_chooser(actorId, suggestion, out ActionCommand command))
+				long gameTick = _time;
+				bool hasCommand = _autonomousChooser != null
+					? _autonomousChooser(actorId, _time, out ActionCommand command, out gameTick)
+					: _chooser(actorId, suggestion, out command);
+
+				if (hasCommand)
 				{
 					bool wasRunning = _service.CurrentOf(actorId) != null;
 					SubmitResult result = _service.Submit(command);
 
 					if (result.Started)
 					{
-						Actor(actorId).CurrentSource = QueueSource.Autonomy;
+						ActorQueue actor = Actor(actorId);
+						actor.CurrentSource = QueueSource.Autonomy;
+						_characters.Get(actorId).State.RecordAutonomyAction(command.ActionId, command.TargetId, command.SlotId, gameTick);
+						_characters.Get(actorId).State.RecordAutonomyEvaluation(_time);
 
 						if (wasRunning)
 						{
@@ -405,7 +421,34 @@ namespace LifeSim.Gameplay.Actions
 				}
 			}
 
-			if (actor.Mode != AutonomyMode.BasicNeeds || _chooser == null || actor.PlayerCount > 0 || actor.Items.Count > 0 || _service.CurrentOf(actorId) != null)
+			if (actor.Mode != AutonomyMode.BasicNeeds || actor.PlayerCount > 0 || actor.Items.Count > 0 || _service.CurrentOf(actorId) != null)
+			{
+				return;
+			}
+
+			if (_autonomousChooser != null)
+			{
+				if (character.State.HasAutonomyEvaluation && _time - character.State.LastAutonomyEvaluationTick < _autonomyCooldownTicks)
+				{
+					return;
+				}
+
+				character.State.RecordAutonomyEvaluation(_time);
+
+				if (_autonomousChooser(actorId, _time, out ActionCommand autonomousCommand, out long gameTick))
+				{
+					EnqueueResult result = Enqueue(autonomousCommand, QueueSource.Autonomy);
+
+					if (result.Accepted)
+					{
+						character.State.RecordAutonomyAction(autonomousCommand.ActionId, autonomousCommand.TargetId, autonomousCommand.SlotId, gameTick);
+					}
+				}
+
+				return;
+			}
+
+			if (_chooser == null)
 			{
 				return;
 			}
@@ -427,15 +470,23 @@ namespace LifeSim.Gameplay.Actions
 			}
 		}
 
+		private void OnExecutionChanged(ActionExecution execution)
+		{
+			if (execution.Stage == ActionStage.Finished && _characters.TryGet(execution.Command.ActorId, out Character character))
+			{
+				character.State.ResetAutonomyEvaluation();
+			}
+		}
+
 		private void StartNext(string actorId, ActorQueue actor)
 		{
 			while (actor.Items.Count > 0 && _service.CurrentOf(actorId) == null)
 			{
 				QueuedAction item = actor.Items[0];
-				actor.Items.RemoveAt(0);
 
 				if (!_isTargetAvailable(item.Command))
 				{
+					actor.Items.RemoveAt(0);
 					Publish(QueueChangeKind.Skipped, actorId, item.Id, item.Source, QueueInterruptReason.None, default, QueueSkipReason.TargetUnavailable);
 
 					continue;
@@ -445,15 +496,111 @@ namespace LifeSim.Gameplay.Actions
 
 				if (result.Started)
 				{
+					actor.Items.RemoveAt(0);
 					actor.CurrentSource = item.Source;
 					Publish(QueueChangeKind.Started, actorId, item.Id, item.Source);
 
 					return;
 				}
 
-				QueueSkipReason reason = result.Failure == ActionFailure.SlotOccupied ? QueueSkipReason.SlotOccupied : QueueSkipReason.Rejected;
+				if (result.Failure == ActionFailure.SlotOccupied)
+				{
+					bool firstWaitTick = item.SlotWaitStartedAtTick == 0;
+					long waitStartedAtTick = firstWaitTick ? _time : item.SlotWaitStartedAtTick;
+
+					if (firstWaitTick)
+					{
+						item = new QueuedAction(item.Id, item.Command, item.Source, waitStartedAtTick);
+						actor.Items[0] = item;
+					}
+
+					if (firstWaitTick && item.Source == QueueSource.Autonomy
+						&& TryChooseAlternative(actorId, out ActionCommand alternative, out long gameTick)
+						&& !SameCommand(item.Command, alternative))
+					{
+						item = new QueuedAction(item.Id, alternative, item.Source, waitStartedAtTick);
+						actor.Items[0] = item;
+						_characters.Get(actorId).State.RecordAutonomyAction(alternative.ActionId, alternative.TargetId, alternative.SlotId, gameTick);
+						_characters.Get(actorId).State.RecordAutonomyEvaluation(_time);
+						Publish(QueueChangeKind.Replaced, actorId, item.Id, item.Source);
+
+						result = _service.Submit(alternative);
+
+						if (result.Started)
+						{
+							actor.Items.RemoveAt(0);
+							actor.CurrentSource = item.Source;
+							Publish(QueueChangeKind.Started, actorId, item.Id, item.Source);
+
+							return;
+						}
+
+						if (result.Failure == ActionFailure.SlotOccupied)
+						{
+							break;
+						}
+					}
+
+					if (result.Failure == ActionFailure.SlotOccupied)
+					{
+						if (_time - item.SlotWaitStartedAtTick >= _service.ApproachTimeoutTicks)
+						{
+							actor.Items.RemoveAt(0);
+							Publish(QueueChangeKind.Skipped, actorId, item.Id, item.Source, QueueInterruptReason.None, default, QueueSkipReason.SlotOccupied);
+
+							continue;
+						}
+
+						break;
+					}
+				}
+
+				actor.Items.RemoveAt(0);
+
+				QueueSkipReason reason = result.Failure == ActionFailure.SlotOccupied
+					? QueueSkipReason.SlotOccupied
+					: result.Failure == ActionFailure.UnknownTarget || result.Failure == ActionFailure.UnknownSlot
+						? QueueSkipReason.TargetUnavailable
+						: QueueSkipReason.Rejected;
 				Publish(QueueChangeKind.Skipped, actorId, item.Id, item.Source, QueueInterruptReason.None, default, reason);
 			}
+		}
+
+		private bool TryChooseAlternative(string actorId, out ActionCommand command, out long gameTick)
+		{
+			command = default;
+			gameTick = _time;
+
+			if (_autonomousChooser == null || !_autonomousChooser(actorId, _time, out command, out gameTick)
+				|| command.ActorId != actorId || command.Reservations == null || !_isTargetAvailable(command))
+			{
+				return false;
+			}
+
+			ActionFailure failure = _service.Validate(command);
+
+			return failure == ActionFailure.None || failure == ActionFailure.SlotOccupied;
+		}
+
+		private static bool SameCommand(ActionCommand left, ActionCommand right)
+		{
+			if (left.ActorId != right.ActorId || left.ActionId != right.ActionId
+				|| left.Reservations == null || right.Reservations == null
+				|| left.Reservations.Count != right.Reservations.Count)
+			{
+				return false;
+			}
+
+			for (int index = 0; index < left.Reservations.Count; index++)
+			{
+				if (left.Reservations[index].TargetId != right.Reservations[index].TargetId
+					|| left.Reservations[index].SlotId != right.Reservations[index].SlotId)
+				{
+					return false;
+				}
+			}
+
+			return true;
 		}
 
 		private void InterruptCurrent(string actorId, QueueInterruptReason reason)
@@ -489,6 +636,63 @@ namespace LifeSim.Gameplay.Actions
 			}
 
 			return false;
+		}
+
+		private static ActionReservationSnapshot[] CaptureReservations(ActionCommand command)
+		{
+			ActionReservationSnapshot[] reservations = new ActionReservationSnapshot[command.Reservations.Count];
+
+			for (int index = 0; index < command.Reservations.Count; index++)
+			{
+				ActionReservation reservation = command.Reservations[index];
+				reservations[index] = new ActionReservationSnapshot { TargetId = reservation.TargetId, SlotId = reservation.SlotId };
+			}
+
+			return reservations;
+		}
+
+		private static bool TryCreateCommand(QueuedActionSnapshot snapshot, out ActionCommand command)
+		{
+			command = default;
+
+			try
+			{
+				if (snapshot.Reservations == null)
+				{
+					command = new ActionCommand(snapshot.ActorId, snapshot.TargetId, snapshot.SlotId, snapshot.ActionId);
+
+					return true;
+				}
+
+				if (snapshot.Reservations.Length == 0)
+				{
+					return false;
+				}
+
+				ActionReservation[] reservations = new ActionReservation[snapshot.Reservations.Length];
+
+				for (int index = 0; index < snapshot.Reservations.Length; index++)
+				{
+					ActionReservationSnapshot saved = snapshot.Reservations[index];
+
+					if (saved == null)
+					{
+						return false;
+					}
+
+					reservations[index] = new ActionReservation(saved.TargetId, saved.SlotId);
+				}
+
+				command = new ActionCommand(snapshot.ActorId, reservations, snapshot.ActionId);
+
+				return command.TargetId == snapshot.TargetId && command.SlotId == snapshot.SlotId;
+			}
+			catch (ArgumentException)
+			{
+				command = default;
+
+				return false;
+			}
 		}
 
 		private void Publish(
@@ -574,8 +778,10 @@ namespace LifeSim.Gameplay.Actions
 		public string ActorId;
 		public string TargetId;
 		public string SlotId;
+		public ActionReservationSnapshot[] Reservations;
 		public string ActionId;
 		public QueueSource Source;
+		public long SlotWaitStartedAtTick;
 	}
 
 	[Serializable]

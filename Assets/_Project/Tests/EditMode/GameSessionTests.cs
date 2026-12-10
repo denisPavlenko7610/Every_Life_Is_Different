@@ -66,6 +66,67 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void CharacterDefinition_CopiesIdentityListsAndRejectsDuplicateIds()
+		{
+			List<string> traits = new List<string> { "creative" };
+			CharacterDefinition definition = new CharacterDefinition("actor.a", "Alex", "appearance.men.casual", traits, new[] { "freedom" }, new[] { "books" });
+
+			traits[0] = "frugal";
+
+			Assert.That(definition.Traits, Is.EqualTo(new[] { "creative" }));
+			Assert.That(definition.Values, Is.EqualTo(new[] { "freedom" }));
+			Assert.That(definition.Interests, Is.EqualTo(new[] { "books" }));
+			Assert.Throws<NotSupportedException>(() => ((IList<string>)definition.Traits).Add("sociable"));
+			Assert.Throws<ArgumentException>(() => new CharacterDefinition("actor.b", "Sam", "appearance.women.casual", new[] { "creative", "creative" }, new string[0], new string[0]));
+		}
+
+		[Test]
+		public void StartNew_RegistersThreeDefinitionsWithStableIdsAndOneInitialPlayerActorId()
+		{
+			CharacterDefinition[] definitions =
+			{
+				new CharacterDefinition("actor.a", "Alex", "appearance.men.casual", new[] { "creative" }, new[] { "freedom" }, new[] { "books" }),
+				new CharacterDefinition("actor.b", "Sam", "appearance.women.casual", new[] { "sociable" }, new[] { "connection" }, new[] { "cooking" }),
+				new CharacterDefinition("actor.c", "Taylor", "appearance.men.casual2", new[] { "reliable" }, new[] { "security" }, new[] { "games" })
+			};
+
+			using (GameSession session = GameSession.StartNew(Settings(), CreateCatalog(), definitions))
+			{
+				Assert.That(session.Characters.All.Count, Is.EqualTo(3));
+				Assert.That(session.Characters.All[0].Id, Is.EqualTo("actor.a"));
+				Assert.That(session.Characters.All[1].Id, Is.EqualTo("actor.b"));
+				Assert.That(session.Characters.All[2].Id, Is.EqualTo("actor.c"));
+				Assert.That(session.PlayerActorId, Is.EqualTo(Player));
+				Assert.That(session.ControlledActorId, Is.EqualTo(Player));
+				Assert.That(session.Characters.Get(Player).AccountId, Is.EqualTo(PlayerAccount));
+				Assert.That(session.Ledger.BalanceOf("account.actor.b"), Is.EqualTo(Money.Zero));
+				Assert.That(session.TryControl("actor.b"), Is.True);
+				Assert.That(session.ControlledActorId, Is.EqualTo("actor.b"));
+				Assert.That(session.PlayerActorId, Is.EqualTo(Player));
+			}
+		}
+
+		[Test]
+		public void CharacterState_StoresNeedsSkillsHomeAndPlansWithoutChangingDefinition()
+		{
+			using (GameSession session = Start())
+			{
+				Character character = session.Characters.Get(Player);
+				character.State.SetSkillLevel("cooking", 42);
+				character.State.SetHome("unit.home.01");
+				character.State.SetPlans(new[] { "goal.learn.cooking", "goal.meet.neighbor" });
+				character.Needs.Change(NeedKind.Hunger, -5m);
+
+				Assert.That(character.State.SkillLevels["cooking"], Is.EqualTo(42));
+				Assert.That(character.State.HomeId, Is.EqualTo("unit.home.01"));
+				Assert.That(character.State.Plans, Is.EqualTo(new[] { "goal.learn.cooking", "goal.meet.neighbor" }));
+				Assert.That(character.Definition.Name, Is.EqualTo(Player));
+				Assert.Throws<ArgumentOutOfRangeException>(() => character.State.SetSkillLevel("cooking", 101));
+				Assert.Throws<ArgumentException>(() => character.State.SetPlans(new[] { "goal.one", "goal.one" }));
+			}
+		}
+
+		[Test]
 		public void StartNew_RejectsMissingArguments()
 		{
 			Assert.Throws<ArgumentNullException>(() => GameSession.StartNew(null, CreateCatalog()));

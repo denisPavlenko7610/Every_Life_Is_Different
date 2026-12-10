@@ -15,14 +15,41 @@ namespace LifeSim.Gameplay.Actions
 
 		public bool TryReserve(string slotId, string actorId)
 		{
-			if (!IsAvailableFor(slotId, actorId))
+			return TryReserveSlots(new[] { slotId }, actorId);
+		}
+
+		public bool TryReserve(IReadOnlyList<ActionReservation> reservations, string ownerId)
+		{
+			if (reservations == null)
 			{
-				return false;
+				throw new System.ArgumentNullException(nameof(reservations));
 			}
 
-			_owners[slotId] = actorId;
+			List<string> slotIds = new List<string>(reservations.Count);
 
-			return true;
+			foreach (ActionReservation reservation in reservations)
+			{
+				slotIds.Add(reservation.SlotId);
+			}
+
+			return TryReserveSlots(slotIds, ownerId);
+		}
+
+		public bool Release(IReadOnlyList<ActionReservation> reservations, string ownerId)
+		{
+			if (reservations == null)
+			{
+				throw new System.ArgumentNullException(nameof(reservations));
+			}
+
+			bool released = false;
+
+			foreach (ActionReservation reservation in reservations)
+			{
+				released |= Release(reservation.SlotId, ownerId);
+			}
+
+			return released;
 		}
 
 		public bool Release(string slotId, string actorId)
@@ -40,6 +67,43 @@ namespace LifeSim.Gameplay.Actions
 		public string OwnerOf(string slotId)
 		{
 			return _owners.TryGetValue(slotId, out string owner) ? owner : null;
+		}
+
+		private bool TryReserveSlots(IReadOnlyList<string> slotIds, string ownerId)
+		{
+			if (string.IsNullOrWhiteSpace(ownerId))
+			{
+				throw new System.ArgumentException("Reservation owner id must not be empty.", nameof(ownerId));
+			}
+
+			if (slotIds == null || slotIds.Count == 0)
+			{
+				throw new System.ArgumentException("At least one slot is required.", nameof(slotIds));
+			}
+
+			HashSet<string> uniqueSlots = new HashSet<string>();
+
+			for (int index = 0; index < slotIds.Count; index++)
+			{
+				string slotId = slotIds[index];
+
+				if (string.IsNullOrWhiteSpace(slotId) || !uniqueSlots.Add(slotId))
+				{
+					throw new System.ArgumentException("Slot ids must be non-empty and unique.", nameof(slotIds));
+				}
+
+				if (_owners.TryGetValue(slotId, out string currentOwner) && currentOwner != ownerId)
+				{
+					return false;
+				}
+			}
+
+			for (int index = 0; index < slotIds.Count; index++)
+			{
+				_owners[slotIds[index]] = ownerId;
+			}
+
+			return true;
 		}
 	}
 }

@@ -98,7 +98,8 @@ namespace LifeSim.Infrastructure.Content
 				ParseDecimal(row, "minutes"),
 				ParseIds(Optional(row, "equipment")),
 				ParseEdition(Required(row, "edition")),
-				ParseStatus(row));
+				ParseStatus(row),
+				Optional(row, "action_id"));
 		}
 
 		private static ActionDefinition LoadAction(GameDataDefinitionRow row)
@@ -113,7 +114,9 @@ namespace LifeSim.Infrastructure.Content
 				Optional(row, "target"),
 				Optional(row, "animation_hint"),
 				ParseEdition(Required(row, "edition")),
-				ParseStatus(row));
+				ParseStatus(row),
+				ParseOptionalLong(row, "required_funds_minor_units"),
+				Optional(row, "preferred_trait"));
 		}
 
 		private static ParameterDefinition LoadParameter(GameDataDefinitionRow row)
@@ -215,6 +218,23 @@ namespace LifeSim.Infrastructure.Content
 			if (!int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed))
 			{
 				throw new FormatException("Field '" + field + "' is not a whole number.");
+			}
+
+			return parsed;
+		}
+
+		private static long ParseOptionalLong(GameDataDefinitionRow row, string field)
+		{
+			string value = Optional(row, field);
+
+			if (value.Length == 0)
+			{
+				return 0;
+			}
+
+			if (!long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out long parsed) || parsed < 0)
+			{
+				throw new FormatException("Field '" + field + "' must be a non-negative whole number.");
 			}
 
 			return parsed;

@@ -1,5 +1,6 @@
 using System;
 using LifeSim.Gameplay.Actions;
+using LifeSim.Gameplay.AI;
 using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Economy;
@@ -22,6 +23,24 @@ namespace LifeSim.Application.Session
 		public KitchenServiceSnapshot Kitchen;
 		public ActionServiceSnapshot Actions;
 		public ActionQueueSnapshot Queue;
+		public NpcRandomStreamsSnapshot NpcRandomStreams;
+		public NpcUtilityPlannerSnapshot UtilityDecisions;
+		public NpcUtilityWeightsSnapshot UtilityWeights;
+	}
+
+	[Serializable]
+	public sealed class NpcUtilityWeightsSnapshot
+	{
+		public bool Configured;
+		public long Need;
+		public long Goal;
+		public long Schedule;
+		public long Trait;
+		public long Social;
+		public long Emotion;
+		public long Time;
+		public long Repetition;
+		public long Risk;
 	}
 
 	[Serializable]

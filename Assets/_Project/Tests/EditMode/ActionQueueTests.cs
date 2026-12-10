@@ -4,6 +4,7 @@ using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Needs;
+using LifeSim.Gameplay.World;
 using NUnit.Framework;
 
 namespace LifeSim.Tests
@@ -12,9 +13,12 @@ namespace LifeSim.Tests
 	{
 		private const string ActorA = "actor.a";
 		private const string ActorB = "actor.b";
+		private const string ActorC = "actor.c";
 		private const string BedSlot = "bed.slot";
 		private const string SofaSlot = "sofa.slot";
 		private const string FridgeSlot = "fridge.slot";
+		private const string FirstSofaSeat = "sofa.seat.0";
+		private const string SecondSofaSeat = "sofa.seat.1";
 		private const int ShortTicks = 10;
 		private const int SleepTicks = 100;
 		private const int ApproachTimeout = 50;
@@ -48,6 +52,60 @@ namespace LifeSim.Tests
 
 			Assert.That(_queue.QueueOf(ActorA).Select(item => item.Id), Is.EqualTo(new[] { sit, eat, autonomous }));
 			Assert.That(_queue.QueueOf(ActorB), Is.Empty);
+		}
+
+		[Test]
+		public void PlayerAndAutonomyUseTheSameCommandLifecycleAndEffects()
+		{
+			NeedsOf(ActorA).SetPoints(NeedKind.Energy, 5m);
+			Assert.That(_queue.Enqueue(SleepCommand(ActorA), QueueSource.Player).Accepted, Is.True);
+			_queue.Advance(1);
+			ActionExecution playerExecution = _service.CurrentOf(ActorA);
+			Assert.That(playerExecution, Is.Not.Null);
+			_service.NotifyArrived(playerExecution.ExecutionId);
+			_service.Advance(SleepTicks);
+			decimal playerEnergy = NeedsOf(ActorA).PointsOf(NeedKind.Energy);
+
+			CharacterRegistry autonomyCharacters = ActionTestWorld.Characters(ActorA);
+			NeedsState autonomyNeeds = autonomyCharacters.Get(ActorA).Needs;
+			autonomyNeeds.SetPoints(NeedKind.Energy, 5m);
+			ActionService autonomyService = CreateService(autonomyCharacters);
+			ActionQueueService autonomyQueue = new ActionQueueService(autonomyService, autonomyCharacters, _ => true, CooldownTicks, Choose);
+			autonomyQueue.SetMode(ActorA, AutonomyMode.BasicNeeds);
+			autonomyQueue.Advance(1);
+			ActionExecution autonomyExecution = autonomyService.CurrentOf(ActorA);
+			Assert.That(autonomyExecution, Is.Not.Null);
+			autonomyService.NotifyArrived(autonomyExecution.ExecutionId);
+			autonomyService.Advance(SleepTicks);
+
+			Assert.That(autonomyExecution.Outcome, Is.EqualTo(ActionOutcome.Completed));
+			Assert.That(autonomyExecution.Command.ActorId, Is.EqualTo(playerExecution.Command.ActorId));
+			Assert.That(autonomyExecution.Command.TargetId, Is.EqualTo(playerExecution.Command.TargetId));
+			Assert.That(autonomyExecution.Command.SlotId, Is.EqualTo(playerExecution.Command.SlotId));
+			Assert.That(autonomyExecution.Command.ActionId, Is.EqualTo(playerExecution.Command.ActionId));
+			Assert.That(autonomyNeeds.PointsOf(NeedKind.Energy), Is.EqualTo(playerEnergy));
+		}
+
+		[Test]
+		public void QueueSnapshot_PreservesGroupedReservationsAndReadsLegacySingleSlot()
+		{
+			ActionCommand grouped = new ActionCommand(ActorA, new[]
+			{
+				new ActionReservation("bed_basic", BedSlot),
+				new ActionReservation("sofa_basic", SofaSlot)
+			}, "sleep");
+			_queue.Enqueue(grouped);
+			ActionQueueSnapshot snapshot = _queue.CaptureSnapshot();
+			ActionQueueService restored = new ActionQueueService(_service, _characters, _ => true, CooldownTicks);
+
+			Assert.That(restored.TryRestoreSnapshot(snapshot), Is.True);
+			Assert.That(restored.QueueOf(ActorA)[0].Command.Reservations.Count, Is.EqualTo(2));
+
+			snapshot.Actors[0].Items[0].Reservations = null;
+			ActionQueueService legacy = new ActionQueueService(_service, _characters, _ => true, CooldownTicks);
+
+			Assert.That(legacy.TryRestoreSnapshot(snapshot), Is.True);
+			Assert.That(legacy.QueueOf(ActorA)[0].Command.Reservations.Count, Is.EqualTo(1));
 		}
 
 		[Test]
@@ -166,17 +224,136 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
-		public void OccupiedSlot_SkipsTheItemWithReason()
+		public void OccupiedSlot_WaitsWithoutDroppingTheItemAndStartsAfterRelease()
 		{
 			_service.Submit(SitCommand(ActorB));
-			_queue.Enqueue(SitCommand(ActorA));
+			int sitItemId = _queue.Enqueue(SitCommand(ActorA)).ItemId;
 			_queue.Enqueue(TakeFoodCommand(ActorA));
 			_changes.Clear();
 
 			_queue.Advance(1);
 
-			Assert.That(_changes.Single(change => change.Kind == QueueChangeKind.Skipped).SkipReason, Is.EqualTo(QueueSkipReason.SlotOccupied));
+			Assert.That(_queue.QueueOf(ActorA).Select(item => item.Id).ToArray(), Is.EqualTo(new[] { sitItemId, sitItemId + 1 }));
+			Assert.That(_service.CurrentOf(ActorA), Is.Null);
+			Assert.That(_changes.Any(change => change.Kind == QueueChangeKind.Skipped), Is.False);
+
+			_service.Cancel(ActorB);
+			_queue.Advance(1);
+
+			Assert.That(_service.CurrentOf(ActorA).Command.ActionId, Is.EqualTo("sit"));
+			Assert.That(_queue.QueueOf(ActorA).Single().Command.ActionId, Is.EqualTo("take_food"));
+		}
+
+		[Test]
+		public void OccupiedSlotWait_ExpiresAtApproachTimeoutAndContinuesQueue()
+		{
+			_service.Submit(SitCommand(ActorB));
+			int sitItemId = _queue.Enqueue(SitCommand(ActorA)).ItemId;
+			_queue.Enqueue(TakeFoodCommand(ActorA));
+			_changes.Clear();
+
+			_queue.Advance(1);
+			_queue.Advance(ApproachTimeout - 1);
+
+			Assert.That(_queue.QueueOf(ActorA), Has.Count.EqualTo(2));
+			Assert.That(_queue.QueueOf(ActorA)[0].SlotWaitStartedAtTick, Is.EqualTo(1));
+
+			_queue.Advance(1);
+
 			Assert.That(_service.CurrentOf(ActorA).Command.ActionId, Is.EqualTo("take_food"));
+			Assert.That(_queue.QueueOf(ActorA), Is.Empty);
+			Assert.That(_changes.Single(change => change.Kind == QueueChangeKind.Skipped).ItemId, Is.EqualTo(sitItemId));
+			Assert.That(_changes.Single(change => change.Kind == QueueChangeKind.Skipped).SkipReason, Is.EqualTo(QueueSkipReason.SlotOccupied));
+		}
+
+		[Test]
+		public void QueueSnapshot_PreservesOccupiedSlotWaitDeadline()
+		{
+			_service.Submit(SitCommand(ActorB));
+			_queue.Enqueue(SitCommand(ActorA));
+			_queue.Advance(1);
+			ActionQueueSnapshot snapshot = _queue.CaptureSnapshot();
+			ActionQueueService restored = new ActionQueueService(_service, _characters, command => !_missingTargets.Contains(command.TargetId), CooldownTicks);
+
+			Assert.That(restored.TryRestoreSnapshot(snapshot), Is.True);
+			Assert.That(restored.QueueOf(ActorA).Single().SlotWaitStartedAtTick, Is.EqualTo(1));
+
+			restored.Advance(ApproachTimeout - 1);
+
+			Assert.That(restored.QueueOf(ActorA), Has.Count.EqualTo(1));
+
+			restored.Advance(1);
+
+			Assert.That(restored.QueueOf(ActorA), Is.Empty);
+		}
+
+		[Test]
+		public void AutonomousQueue_ReplansToAnAvailableAlternativeAfterSlotConflict()
+		{
+			_service.Submit(SitCommand(ActorB));
+			int replanCount = 0;
+			AutonomousActionChooser chooser = (string actorId, long queueTick, out ActionCommand command, out long gameTick) =>
+			{
+				replanCount++;
+				command = TakeFoodCommand(actorId);
+				gameTick = queueTick;
+
+				return true;
+			};
+			ActionQueueService queue = new ActionQueueService(
+				_service,
+				_characters,
+				command => !_missingTargets.Contains(command.TargetId),
+				CooldownTicks,
+				autonomousChooser: chooser);
+			queue.Enqueue(SitCommand(ActorA), QueueSource.Autonomy);
+
+			queue.Advance(1);
+
+			Assert.That(replanCount, Is.EqualTo(1));
+			Assert.That(_service.CurrentOf(ActorA).Command.ActionId, Is.EqualTo("take_food"));
+			Assert.That(queue.QueueOf(ActorA), Is.Empty);
+		}
+
+		[Test]
+		public void ThreeActors_UseTwoSlotsWithoutBlockingEachOther()
+		{
+			CharacterRegistry characters = ActionTestWorld.Characters(ActorA, ActorB, ActorC);
+			WorldObjectRegistry objects = new WorldObjectRegistry(ActionTestWorld.ItemCatalog("sofa_basic"));
+			objects.Register("sofa.multi", "sofa_basic", new[] { FirstSofaSeat, SecondSofaSeat });
+			ActionService service = CreateMultiSeatService(characters, objects);
+			ActionQueueService queue = new ActionQueueService(service, characters, command => objects.Contains(command.TargetId), CooldownTicks);
+			queue.Enqueue(SitOnSeat(ActorA, FirstSofaSeat));
+			queue.Enqueue(SitOnSeat(ActorB, SecondSofaSeat));
+			queue.Enqueue(SitOnSeat(ActorC, FirstSofaSeat));
+
+			queue.Advance(1);
+
+			Assert.That(service.CurrentOf(ActorA), Is.Not.Null);
+			Assert.That(service.CurrentOf(ActorB), Is.Not.Null);
+			Assert.That(service.CurrentOf(ActorC), Is.Null);
+			Assert.That(queue.QueueOf(ActorC), Has.Count.EqualTo(1));
+			Assert.That(service.SlotOwnerOf(FirstSofaSeat), Is.EqualTo(service.CurrentOf(ActorA).ExecutionId));
+			Assert.That(service.SlotOwnerOf(SecondSofaSeat), Is.EqualTo(service.CurrentOf(ActorB).ExecutionId));
+
+			service.Cancel(ActorA);
+			queue.Advance(1);
+
+			Assert.That(service.CurrentOf(ActorC), Is.Not.Null);
+			Assert.That(service.SlotOwnerOf(FirstSofaSeat), Is.EqualTo(service.CurrentOf(ActorC).ExecutionId));
+		}
+
+		[Test]
+		public void SlotConflictPriority_IsStableByActorIdAndNotQueueSource()
+		{
+			int playerItem = _queue.Enqueue(SitCommand(ActorB), QueueSource.Player).ItemId;
+			_queue.Enqueue(SitCommand(ActorA), QueueSource.Autonomy);
+
+			_queue.Advance(1);
+
+			Assert.That(_service.CurrentOf(ActorA), Is.Not.Null);
+			Assert.That(_service.CurrentOf(ActorB), Is.Null);
+			Assert.That(_queue.QueueOf(ActorB).Single().Id, Is.EqualTo(playerItem));
 		}
 
 		[Test]
@@ -371,10 +548,16 @@ namespace LifeSim.Tests
 		private static ActionService CreateService(CharacterRegistry characters)
 		{
 			ActionDefinition sit = new ActionDefinition("sit", ShortTicks, "none", "", "", "none", "seat", "", EditionAvailability.AllEditions, ContentStatus.Implemented);
-			ActionDefinition sleep = new ActionDefinition("sleep", SleepTicks, "none", "", "", "none", "bed", "", EditionAvailability.AllEditions, ContentStatus.Implemented);
+			ActionDefinition sleep = new ActionDefinition("sleep", SleepTicks, "energy:+85", "", "", "none", "bed", "", EditionAvailability.AllEditions, ContentStatus.Implemented);
 			ActionDefinition takeFood = new ActionDefinition("take_food", ShortTicks, "none", "", "", "none", "fridge", "", EditionAvailability.AllEditions, ContentStatus.Implemented);
 
 			return new ActionService(ActionTestWorld.Catalog(sit, sleep, takeFood), characters, ActionTestWorld.Objects(("bed_basic", BedSlot), ("sofa_basic", SofaSlot), ("fridge_basic", FridgeSlot)), GameEdition.Full, ApproachTimeout);
+		}
+
+		private static ActionService CreateMultiSeatService(CharacterRegistry characters, WorldObjectRegistry objects)
+		{
+			ActionDefinition sit = new ActionDefinition("sit", ShortTicks, "none", "", "", "none", "seat", "", EditionAvailability.AllEditions, ContentStatus.Implemented);
+			return new ActionService(ActionTestWorld.Catalog(sit), characters, objects, GameEdition.Full, ApproachTimeout);
 		}
 
 		private static void Arrive(ActionService service, string actor)
@@ -410,6 +593,11 @@ namespace LifeSim.Tests
 		private static ActionCommand SitCommand(string actor)
 		{
 			return new ActionCommand(actor, "sofa_basic", SofaSlot, "sit");
+		}
+
+		private static ActionCommand SitOnSeat(string actor, string slotId)
+		{
+			return new ActionCommand(actor, "sofa.multi", slotId, "sit");
 		}
 
 		private static ActionCommand SleepCommand(string actor)

@@ -14,10 +14,18 @@ namespace LifeSim.Gameplay.Content
 			string target,
 			string animationHint,
 			EditionAvailability edition,
-			ContentStatus status)
+			ContentStatus status,
+			long requiredFundsMinorUnits = 0,
+			string preferredTraitId = "")
 		{
 			DefinitionValidation.RequireId(id, nameof(id));
 			DefinitionValidation.RequireNonNegative(minutes, nameof(minutes));
+
+			if (requiredFundsMinorUnits < 0)
+			{
+				throw new ArgumentOutOfRangeException(nameof(requiredFundsMinorUnits), "Required funds must not be negative.");
+			}
+
 			DefinitionValidation.RequireEdition(edition, nameof(edition));
 			DefinitionValidation.RequireStatus(status, nameof(status));
 
@@ -31,6 +39,8 @@ namespace LifeSim.Gameplay.Content
 			AnimationHint = animationHint ?? string.Empty;
 			Edition = edition;
 			Status = status;
+			RequiredFundsMinorUnits = requiredFundsMinorUnits;
+			PreferredTraitId = preferredTraitId ?? string.Empty;
 		}
 
 		public string Id { get; }
@@ -54,6 +64,10 @@ namespace LifeSim.Gameplay.Content
 		public EditionAvailability Edition { get; }
 
 		public ContentStatus Status { get; }
+
+		public long RequiredFundsMinorUnits { get; }
+
+		public string PreferredTraitId { get; }
 
 		public bool IsPlayableIn(GameEdition edition)
 		{

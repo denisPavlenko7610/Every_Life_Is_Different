@@ -22,6 +22,7 @@ namespace LifeSim.Presentation.Animation
 		private float[] _weights;
 		private int _target = -1;
 		private int _next = -1;
+		private float _timeScale = 1f;
 		private Vector3 _defaultPosition;
 		private Quaternion _defaultRotation;
 		private Vector3 _targetPosition;
@@ -66,7 +67,7 @@ namespace LifeSim.Presentation.Animation
 
 		private void Update()
 		{
-			if (!_graph.IsValid())
+			if (!_graph.IsValid() || _timeScale <= 0f)
 			{
 				return;
 			}
@@ -98,6 +99,8 @@ namespace LifeSim.Presentation.Animation
 
 		public void SetTimeScale(float scale)
 		{
+			_timeScale = scale;
+
 			if (_graph.IsValid())
 			{
 				_mixer.SetSpeed(scale);
