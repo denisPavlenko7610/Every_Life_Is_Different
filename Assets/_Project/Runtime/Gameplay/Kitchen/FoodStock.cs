@@ -27,6 +27,66 @@ namespace LifeSim.Gameplay.Kitchen
 
 		public long TotalUnits => _totalUnits;
 
+		public FoodStockSnapshot CaptureSnapshot()
+		{
+			List<FoodQuantitySnapshot> items = new List<FoodQuantitySnapshot>();
+
+			foreach (KeyValuePair<string, int> item in Items)
+			{
+				items.Add(new FoodQuantitySnapshot { FoodId = item.Key, Quantity = item.Value });
+			}
+
+			return new FoodStockSnapshot { Capacity = Capacity, TotalUnits = _totalUnits, Items = items.ToArray() };
+		}
+
+		public bool TryRestoreSnapshot(FoodStockSnapshot snapshot)
+		{
+			if (snapshot == null || snapshot.Items == null || snapshot.Capacity != Capacity || _quantities.Count > 0 || _totalUnits != 0)
+			{
+				return false;
+			}
+
+			FoodStock restored = new FoodStock(Capacity);
+
+			try
+			{
+				HashSet<string> foodIds = new HashSet<string>(StringComparer.Ordinal);
+				List<KeyValuePair<string, int>> additions = new List<KeyValuePair<string, int>>();
+
+				foreach (FoodQuantitySnapshot item in snapshot.Items)
+				{
+					if (item == null || !foodIds.Add(item.FoodId))
+					{
+						return false;
+					}
+
+					additions.Add(new KeyValuePair<string, int>(item.FoodId, item.Quantity));
+				}
+
+				if (!restored.TryApply(NoChanges, additions) || restored.TotalUnits != snapshot.TotalUnits)
+				{
+					return false;
+				}
+			}
+			catch (ArgumentException)
+			{
+				return false;
+			}
+			catch (OverflowException)
+			{
+				return false;
+			}
+
+			foreach (KeyValuePair<string, int> item in restored._quantities)
+			{
+				_quantities.Add(item.Key, item.Value);
+			}
+
+			_totalUnits = restored._totalUnits;
+
+			return true;
+		}
+
 		public IReadOnlyList<KeyValuePair<string, int>> Items
 		{
 			get
@@ -168,5 +228,20 @@ namespace LifeSim.Gameplay.Kitchen
 				throw new ArgumentOutOfRangeException(nameof(quantity), "Quantity must be positive.");
 			}
 		}
+	}
+
+	[Serializable]
+	public sealed class FoodStockSnapshot
+	{
+		public int Capacity;
+		public long TotalUnits;
+		public FoodQuantitySnapshot[] Items;
+	}
+
+	[Serializable]
+	public sealed class FoodQuantitySnapshot
+	{
+		public string FoodId;
+		public int Quantity;
 	}
 }

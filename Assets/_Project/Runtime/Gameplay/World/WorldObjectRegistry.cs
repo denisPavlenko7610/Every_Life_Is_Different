@@ -129,5 +129,96 @@ namespace LifeSim.Gameplay.World
 
 			return slotId != null && _bySlot.TryGetValue(slotId, out worldObject);
 		}
+
+		public WorldObjectRegistrySnapshot CaptureSnapshot()
+		{
+			List<WorldObjectSnapshot> objects = new List<WorldObjectSnapshot>();
+
+			foreach (WorldObject worldObject in _ordered)
+			{
+				objects.Add(new WorldObjectSnapshot
+				{
+					InstanceId = worldObject.InstanceId,
+					DefinitionId = worldObject.DefinitionId,
+					SlotIds = CopySlotIds(worldObject.SlotIds)
+				});
+			}
+
+			return new WorldObjectRegistrySnapshot { Objects = objects.ToArray() };
+		}
+
+		public bool TryRestoreSnapshot(WorldObjectRegistrySnapshot snapshot)
+		{
+			if (snapshot == null || snapshot.Objects == null || _byInstance.Count > 0 || _bySlot.Count > 0 || _ordered.Count > 0)
+			{
+				return false;
+			}
+
+			WorldObjectRegistry restored = new WorldObjectRegistry(_catalog);
+
+			try
+			{
+				foreach (WorldObjectSnapshot worldObject in snapshot.Objects)
+				{
+					if (worldObject == null || worldObject.SlotIds == null)
+					{
+						return false;
+					}
+
+					restored.Register(worldObject.InstanceId, worldObject.DefinitionId, worldObject.SlotIds);
+				}
+			}
+			catch (ArgumentException)
+			{
+				return false;
+			}
+			catch (InvalidOperationException)
+			{
+				return false;
+			}
+
+			_byInstance.Clear();
+			_bySlot.Clear();
+			_ordered.Clear();
+
+			foreach (WorldObject worldObject in restored._ordered)
+			{
+				_byInstance.Add(worldObject.InstanceId, worldObject);
+				_ordered.Add(worldObject);
+
+				foreach (string slotId in worldObject.SlotIds)
+				{
+					_bySlot.Add(slotId, worldObject);
+				}
+			}
+
+			return true;
+		}
+
+		private static string[] CopySlotIds(IReadOnlyList<string> slotIds)
+		{
+			string[] copied = new string[slotIds.Count];
+
+			for (int index = 0; index < slotIds.Count; index++)
+			{
+				copied[index] = slotIds[index];
+			}
+
+			return copied;
+		}
+	}
+
+	[Serializable]
+	public sealed class WorldObjectRegistrySnapshot
+	{
+		public WorldObjectSnapshot[] Objects;
+	}
+
+	[Serializable]
+	public sealed class WorldObjectSnapshot
+	{
+		public string InstanceId;
+		public string DefinitionId;
+		public string[] SlotIds;
 	}
 }

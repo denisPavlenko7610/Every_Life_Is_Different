@@ -67,6 +67,8 @@ namespace LifeSim.Gameplay.Actions
 
 		public int PerformedTicks => _performedTicks;
 
+		public int StageTicks => _stageTicks;
+
 		public float PerformProgress => Stage == ActionStage.Perform ? Math.Min(1f, (float)_stageTicks / DurationTicks) : Outcome == ActionOutcome.Completed ? 1f : 0f;
 
 		public static bool TryStart(string executionId, ActionCommand command, ActionDefinition definition, int approachTimeoutTicks, SlotReservations reservations, out ActionExecution execution, out ActionFailure failure)
@@ -111,6 +113,69 @@ namespace LifeSim.Gameplay.Actions
 
 			execution = new ActionExecution(executionId, command, definition, approachTimeoutTicks, reservations);
 			failure = ActionFailure.None;
+
+			return true;
+		}
+
+		public ActionExecutionSnapshot CaptureSnapshot()
+		{
+			return new ActionExecutionSnapshot
+			{
+				ExecutionId = ExecutionId,
+				ActorId = Command.ActorId,
+				TargetId = Command.TargetId,
+				SlotId = Command.SlotId,
+				ActionId = Command.ActionId,
+				ApproachTimeoutTicks = ApproachTimeoutTicks,
+				Stage = Stage,
+				StageTicks = _stageTicks,
+				PerformedTicks = _performedTicks
+			};
+		}
+
+		public static bool TryRestoreSnapshot(ActionExecutionSnapshot snapshot, ActionDefinition definition, SlotReservations reservations, out ActionExecution execution)
+		{
+			execution = null;
+
+			if (snapshot == null || definition == null || reservations == null
+				|| string.IsNullOrWhiteSpace(snapshot.ExecutionId)
+				|| snapshot.ActionId != definition.Id
+				|| snapshot.ApproachTimeoutTicks <= 0
+				|| snapshot.StageTicks < 0
+				|| !Enum.IsDefined(typeof(ActionStage), snapshot.Stage)
+				|| snapshot.Stage == ActionStage.Finished)
+			{
+				return false;
+			}
+
+			ActionCommand command;
+
+			try
+			{
+				command = new ActionCommand(snapshot.ActorId, snapshot.TargetId, snapshot.SlotId, snapshot.ActionId);
+			}
+			catch (ArgumentException)
+			{
+				return false;
+			}
+
+			if (snapshot.Stage == ActionStage.Approach && (snapshot.StageTicks > snapshot.ApproachTimeoutTicks || snapshot.PerformedTicks != 0)
+				|| snapshot.Stage == ActionStage.Perform && (snapshot.StageTicks >= definition.Minutes || snapshot.PerformedTicks != snapshot.StageTicks))
+			{
+				return false;
+			}
+
+			if (!reservations.TryReserve(command.SlotId, snapshot.ExecutionId))
+			{
+				return false;
+			}
+
+			execution = new ActionExecution(snapshot.ExecutionId, command, definition, snapshot.ApproachTimeoutTicks, reservations)
+			{
+				Stage = snapshot.Stage,
+				_stageTicks = snapshot.StageTicks,
+				_performedTicks = snapshot.PerformedTicks
+			};
 
 			return true;
 		}
@@ -189,5 +254,19 @@ namespace LifeSim.Gameplay.Actions
 			Failure = failure;
 			_reservations.Release(Command.SlotId, ExecutionId);
 		}
+	}
+
+	[Serializable]
+	public sealed class ActionExecutionSnapshot
+	{
+		public string ExecutionId;
+		public string ActorId;
+		public string TargetId;
+		public string SlotId;
+		public string ActionId;
+		public int ApproachTimeoutTicks;
+		public ActionStage Stage;
+		public int StageTicks;
+		public int PerformedTicks;
 	}
 }

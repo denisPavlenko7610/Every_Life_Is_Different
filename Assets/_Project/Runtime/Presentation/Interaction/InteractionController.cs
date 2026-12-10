@@ -25,6 +25,7 @@ namespace LifeSim.Presentation.Interaction
 		private const string LoopSuffix = "_loop";
 		private const string ExitSuffix = "_exit";
 
+		private GameSession _session;
 		private string _actorId;
 		private ActionService _service;
 		private ActionQueueService _queue;
@@ -50,6 +51,8 @@ namespace LifeSim.Presentation.Interaction
 
 		public string ActorId => _actorId;
 
+		public bool IsControlled => _session != null && _session.ControlledActorId == _actorId;
+
 		public bool IsPosed => _visualState == VisualState.Posed;
 
 		public string VisualStateName => _visualState.ToString();
@@ -70,6 +73,7 @@ namespace LifeSim.Presentation.Interaction
 				_service.ExecutionChanged -= OnExecutionChanged;
 			}
 
+			_session = session;
 			_actorId = session.PlayerActorId;
 			_service = session.Actions;
 			_queue = session.Queue;
@@ -127,6 +131,11 @@ namespace LifeSim.Presentation.Interaction
 
 		public void RequestMove(Vector3 destination)
 		{
+			if (!IsControlled)
+			{
+				return;
+			}
+
 			_queue.CancelCurrent(_actorId);
 			_hasGoal = true;
 			_goalIsApproach = false;
@@ -143,11 +152,21 @@ namespace LifeSim.Presentation.Interaction
 
 		public void OpenMenu(InteractionPoint point, Vector2 screenPosition)
 		{
+			if (!IsControlled)
+			{
+				return;
+			}
+
 			_hud.ShowMenu(point, screenPosition, AvailabilityOf);
 		}
 
 		public void RequestAction(InteractionPoint point, ActionDefinitionAsset action)
 		{
+			if (!IsControlled)
+			{
+				return;
+			}
+
 			ActionCommand command = new ActionCommand(_actorId, point.TargetId, point.SlotId, action.Id);
 			SubmitResult result = _queue.ReplaceCurrent(command);
 
@@ -169,7 +188,10 @@ namespace LifeSim.Presentation.Interaction
 
 		private void OnCancelRequested()
 		{
-			CancelCurrent();
+			if (IsControlled)
+			{
+				CancelCurrent();
+			}
 		}
 
 		private void OnExecutionChanged(ActionExecution execution)
@@ -230,7 +252,7 @@ namespace LifeSim.Presentation.Interaction
 			{
 				_service.NotifyUnreachable(_goalExecutionId);
 			}
-			else
+			else if (IsControlled)
 			{
 				_hud.ShowFailure(ActionFailure.Unreachable);
 			}

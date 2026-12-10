@@ -1,0 +1,92 @@
+using System;
+using System.Collections.Generic;
+using LifeSim.Application.Session;
+
+namespace LifeSim.Infrastructure.Persistence
+{
+	public interface ISaveMigration
+	{
+		int FromVersion { get; }
+
+		int ToVersion { get; }
+
+		bool TryMigrate(GameSessionSnapshot snapshot);
+	}
+
+	public sealed class SaveMigrationRunner
+	{
+		private readonly Dictionary<int, ISaveMigration> _migrations = new Dictionary<int, ISaveMigration>();
+
+		public SaveMigrationRunner(IEnumerable<ISaveMigration> migrations)
+		{
+			if (migrations == null)
+			{
+				throw new ArgumentNullException(nameof(migrations));
+			}
+
+			foreach (ISaveMigration migration in migrations)
+			{
+				if (migration == null || migration.ToVersion != migration.FromVersion + 1 || _migrations.ContainsKey(migration.FromVersion))
+				{
+					throw new ArgumentException("Migrations must form unique, consecutive schema steps.", nameof(migrations));
+				}
+
+				_migrations.Add(migration.FromVersion, migration);
+			}
+		}
+
+		public static SaveMigrationRunner CreateDefault()
+		{
+			return new SaveMigrationRunner(new ISaveMigration[] { new SaveSchemaZeroToOneMigration() });
+		}
+
+		public bool TryMigrate(GameSessionSnapshot snapshot, int targetVersion, out string errorCode)
+		{
+			errorCode = null;
+
+			if (snapshot == null || snapshot.Header == null || targetVersion < 1 || snapshot.Header.schemaVersion < 0)
+			{
+				errorCode = "save.migration.invalid";
+
+				return false;
+			}
+
+			while (snapshot.Header.schemaVersion < targetVersion)
+			{
+				int currentVersion = snapshot.Header.schemaVersion;
+
+				if (!_migrations.TryGetValue(currentVersion, out ISaveMigration migration)
+					|| migration.ToVersion != currentVersion + 1
+					|| !migration.TryMigrate(snapshot))
+				{
+					errorCode = "save.migration.unsupported";
+
+					return false;
+				}
+
+				snapshot.Header.schemaVersion = migration.ToVersion;
+			}
+
+			if (snapshot.Header.schemaVersion != targetVersion)
+			{
+				errorCode = "save.migration.future";
+
+				return false;
+			}
+
+			return true;
+		}
+	}
+
+	public sealed class SaveSchemaZeroToOneMigration : ISaveMigration
+	{
+		public int FromVersion => 0;
+
+		public int ToVersion => 1;
+
+		public bool TryMigrate(GameSessionSnapshot snapshot)
+		{
+			return snapshot != null && snapshot.Header != null && snapshot.Header.schemaVersion == FromVersion;
+		}
+	}
+}

@@ -1,214 +1,104 @@
+using System;
 using System.Collections.Generic;
-using System.Text;
+using RD.Csv;
 
 namespace LifeSim.Editor.Content
 {
-	public sealed class CsvRow
+	public sealed class CsvIssue
 	{
-		private readonly string[] _cells;
-		private readonly IReadOnlyDictionary<string, int> _columns;
-
-		public CsvRow(int line, string[] cells, IReadOnlyDictionary<string, int> columns)
-		{
-			Line = line;
-			_cells = cells;
-			_columns = columns;
-		}
-
 		public int Line { get; }
+		public string Message { get; }
 
-		public string Get(string column)
-		{
-			if (_columns.TryGetValue(column, out int index) && index < _cells.Length)
-			{
-				return _cells[index];
-			}
-
-			return string.Empty;
-		}
-	}
-
-	public readonly struct CsvIssue
-	{
 		public CsvIssue(int line, string message)
 		{
 			Line = line;
 			Message = message;
 		}
+	}
 
-		public int Line { get; }
+	public sealed class CsvRow
+	{
+		private readonly RD.Csv.CsvRow _row;
 
-		public string Message { get; }
+		public int Line => _row.Line;
+
+		internal CsvRow(RD.Csv.CsvRow row)
+		{
+			_row = row;
+		}
+
+		public string Get(string column)
+		{
+			return _row.TryGetValue(column, out string value) ? value : string.Empty;
+		}
 	}
 
 	public sealed class CsvTable
 	{
-		private const char BomCharacter = '﻿';
-		private const char Separator = ',';
-		private const char Quote = '"';
-
-		private readonly Dictionary<string, int> _columns = new Dictionary<string, int>();
-		private readonly List<string> _header = new List<string>();
-		private readonly List<CsvRow> _rows = new List<CsvRow>();
-		private readonly List<CsvIssue> _issues = new List<CsvIssue>();
-
-		private CsvTable(string name)
-		{
-			Name = name;
-		}
+		private readonly CsvDocument _document;
 
 		public string Name { get; }
+		public IReadOnlyList<string> Header { get; }
+		public IReadOnlyList<CsvRow> Rows { get; }
+		public IReadOnlyList<CsvIssue> Issues { get; }
 
-		public IReadOnlyList<string> Header => _header;
-
-		public IReadOnlyList<CsvRow> Rows => _rows;
-
-		public IReadOnlyList<CsvIssue> Issues => _issues;
-
-		public bool HasColumn(string column)
+		private CsvTable(string name, CsvDocument document, IReadOnlyList<string> header, IReadOnlyList<CsvRow> rows, IReadOnlyList<CsvIssue> issues)
 		{
-			return _columns.ContainsKey(column);
+			Name = name;
+			_document = document;
+			Header = header;
+			Rows = rows;
+			Issues = issues;
 		}
 
 		public static CsvTable Parse(string name, string text)
 		{
-			CsvTable table = new CsvTable(name);
-			List<KeyValuePair<int, List<string>>> records = ReadRecords(text, table._issues);
-
-			if (records.Count == 0)
+			if (string.IsNullOrWhiteSpace(name))
 			{
-				table._issues.Add(new CsvIssue(1, "File has no header row"));
-
-				return table;
+				throw new ArgumentException("A CSV table name is required.", nameof(name));
 			}
 
-			table.ReadHeader(records[0]);
-
-			for (int index = 1; index < records.Count; index++)
+			if (text == null)
 			{
-				table.ReadRow(records[index]);
+				throw new ArgumentNullException(nameof(text));
 			}
 
-			return table;
-		}
-
-		private void ReadHeader(KeyValuePair<int, List<string>> record)
-		{
-			for (int index = 0; index < record.Value.Count; index++)
+			try
 			{
-				string column = record.Value[index].Trim();
+				CsvDocument document = CsvReader.Parse(text);
+				List<CsvRow> rows = new List<CsvRow>();
 
-				if (column.Length == 0)
+				foreach (RD.Csv.CsvRow row in document.Rows)
 				{
-					_issues.Add(new CsvIssue(record.Key, "Header column " + (index + 1) + " has no name"));
-				}
-				else if (_columns.ContainsKey(column))
-				{
-					_issues.Add(new CsvIssue(record.Key, "Header column '" + column + "' is repeated"));
-				}
-				else
-				{
-					_columns.Add(column, index);
+					rows.Add(new CsvRow(row));
 				}
 
-				_header.Add(column);
+				return new CsvTable(name, document, document.Headers, rows.AsReadOnly(), Array.Empty<CsvIssue>());
+			}
+			catch (CsvException exception)
+			{
+				CsvIssue[] issues = { new CsvIssue(exception.Line, exception.Message) };
+
+				return new CsvTable(name, null, Array.Empty<string>(), Array.Empty<CsvRow>(), Array.AsReadOnly(issues));
 			}
 		}
 
-		private void ReadRow(KeyValuePair<int, List<string>> record)
+		public bool HasColumn(string column)
 		{
-			if (record.Value.Count != _header.Count)
+			if (_document == null || string.IsNullOrEmpty(column))
 			{
-				_issues.Add(new CsvIssue(record.Key, "Row has " + record.Value.Count + " fields, header has " + _header.Count));
+				return false;
 			}
 
-			_rows.Add(new CsvRow(record.Key, record.Value.ToArray(), _columns));
-		}
-
-		private static List<KeyValuePair<int, List<string>>> ReadRecords(string text, List<CsvIssue> issues)
-		{
-			List<KeyValuePair<int, List<string>>> records = new List<KeyValuePair<int, List<string>>>();
-			StringBuilder field = new StringBuilder();
-			List<string> cells = new List<string>();
-			bool inQuotes = false;
-			int line = 1;
-			int recordLine = 1;
-			int start = text.Length > 0 && text[0] == BomCharacter ? 1 : 0;
-
-			for (int index = start; index < text.Length; index++)
+			foreach (string header in Header)
 			{
-				char character = text[index];
-
-				if (inQuotes)
+				if (header == column)
 				{
-					if (character == Quote && index + 1 < text.Length && text[index + 1] == Quote)
-					{
-						field.Append(Quote);
-						index++;
-					}
-					else if (character == Quote)
-					{
-						inQuotes = false;
-					}
-					else
-					{
-						if (character == '\n')
-						{
-							line++;
-						}
-
-						field.Append(character);
-					}
-
-					continue;
-				}
-
-				if (character == Quote && field.Length == 0)
-				{
-					inQuotes = true;
-				}
-				else if (character == Separator)
-				{
-					cells.Add(field.ToString());
-					field.Clear();
-				}
-				else if (character == '\n')
-				{
-					cells.Add(field.ToString());
-					field.Clear();
-					AddRecord(records, recordLine, cells);
-					cells = new List<string>();
-					line++;
-					recordLine = line;
-				}
-				else if (character != '\r')
-				{
-					field.Append(character);
+					return true;
 				}
 			}
 
-			if (inQuotes)
-			{
-				issues.Add(new CsvIssue(recordLine, "Quoted field is not closed"));
-			}
-
-			if (field.Length > 0 || cells.Count > 0)
-			{
-				cells.Add(field.ToString());
-				AddRecord(records, recordLine, cells);
-			}
-
-			return records;
-		}
-
-		private static void AddRecord(List<KeyValuePair<int, List<string>>> records, int line, List<string> cells)
-		{
-			if (cells.Count == 1 && cells[0].Length == 0)
-			{
-				return;
-			}
-
-			records.Add(new KeyValuePair<int, List<string>>(line, cells));
+			return false;
 		}
 	}
 }

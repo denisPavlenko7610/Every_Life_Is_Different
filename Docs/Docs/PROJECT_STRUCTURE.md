@@ -1,7 +1,7 @@
 # Структура Unity-проекта
-v0.4 · предлагаемый стандарт для LifeSim; уточняет ARCHITECTURE.md. Применять постепенно, только в scope текущей задачи. Существующие совместимые соглашения сохранять. Раздел 0 описывает фактическое дерево после TASK-000 (08.12.2026); разделы 1–6 — целевой ориентир, где он отличается, действует раздел 0.
+v0.4 · предлагаемый стандарт для LifeSim; уточняет ARCHITECTURE.md. Применять постепенно, только в scope текущей задачи. Существующие совместимые соглашения сохранять. Раздел 0 описывает фактическое дерево после Task 020 (09.12.2026); разделы 1–6 — целевой ориентир, где он отличается, действует раздел 0.
 
-## 0. Фактическая структура (TASK-000)
+## 0. Фактическая структура (обновлена Task 020)
 Корень игры — `Assets/_Project`; сторонние ресурсы — `Assets/ThirdPartyAssets`. Слой — это сборка; фича — папка внутри слоя. Гибридных сборок по фичам нет (D30).
 ```
 Assets/_Project/
@@ -19,10 +19,12 @@ Assets/_Project/
       World/             WorldObject, WorldObjectRegistry (экземпляры объектов и их слоты)
     Application/       LifeSim.Application    noEngineReferences; → Gameplay
       Simulation/        SimulationRunner, GameClockDriver
+      Session/           GameSession, GameSessionSnapshot, SaveMetadata
       Text/              TextService и контракты текста
     Infrastructure/    LifeSim.Infrastructure → Application, Gameplay, Unity Localization
       Content/           GameDataDefinitionLoader
       Localization/      чтение Unity String Table
+      Persistence/       SaveSlotStore, SaveFileSystem, SaveMigrationRunner
     Presentation/      LifeSim.Presentation   → Application, Gameplay, VContainer, Input System
       Animation/ Cameras/ Input/ Interaction/ Navigation/ UI/{Common,HUD,Interaction,MainMenu}
     Bootstrap/         LifeSim.Bootstrap      → все runtime-слои, VContainer; composition root и SimulationTicker
@@ -30,7 +32,7 @@ Assets/_Project/
   Tests/EditMode/      LifeSim.EditModeTests
   Tests/PlayMode/      LifeSim.PlayModeTests
 ```
-Отличия от целевого дерева ниже: `Assets/_Project` вместо `Assets/LifeSim`, `Assets/ThirdPartyAssets` вместо `ThirdParty`, `Gameplay` вместо `Domain`, имена тестовых сборок `LifeSim.EditModeTests`/`PlayModeTests`, нет `Application/Actions`, `Sessions`, `Edition` (сессия и редакции не реализованы).
+Отличия от целевого дерева ниже: `Assets/_Project` вместо `Assets/LifeSim`, `Assets/ThirdPartyAssets` вместо `ThirdParty`, `Gameplay` вместо `Domain`, имена тестовых сборок `LifeSim.EditModeTests`/`PlayModeTests`, нет `Application/Actions` и `Edition`; сессия находится в `Application/Session`.
 
 Куда класть будущий код: правило или состояние — в `Gameplay/<Фича>`; сценарий, который читает несколько фич или время, — в `Application`; чтение файлов и каталогов, Unity Localization — в `Infrastructure`; MonoBehaviour, UI Toolkit, навигация, анимация — в `Presentation/<Фича>`; связывание реализаций и сцен — только в `Bootstrap`. Примеры: сон — [ACTION_SYSTEM §6.1](ACTION_SYSTEM.md); покупка и потребление еды — §6.2; социальное действие — §6.3 (проектное расширение).
 

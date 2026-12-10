@@ -17,6 +17,71 @@ namespace LifeSim.Gameplay.Characters
 
 		public IReadOnlyList<Character> All => _ordered;
 
+		public CharacterRegistrySnapshot CaptureSnapshot()
+		{
+			List<CharacterSnapshot> characters = new List<CharacterSnapshot>();
+
+			foreach (Character character in _ordered)
+			{
+				characters.Add(new CharacterSnapshot
+				{
+					Id = character.Id,
+					Control = character.Control,
+					AccountId = character.AccountId,
+					Needs = character.Needs.CaptureSnapshot()
+				});
+			}
+
+			return new CharacterRegistrySnapshot { Characters = characters.ToArray() };
+		}
+
+		public bool TryRestoreSnapshot(CharacterRegistrySnapshot snapshot)
+		{
+			if (snapshot == null || snapshot.Characters == null || _byId.Count > 0)
+			{
+				return false;
+			}
+
+			CharacterRegistry restored = new CharacterRegistry(_needsRules);
+
+			try
+			{
+				foreach (CharacterSnapshot saved in snapshot.Characters)
+				{
+					if (saved == null || saved.Needs == null || !Enum.IsDefined(typeof(CharacterControl), saved.Control))
+					{
+						return false;
+					}
+
+					Character character = restored.Register(saved.Id, saved.Control, saved.AccountId);
+
+					if (!character.Needs.RestoreSnapshot(saved.Needs))
+					{
+						return false;
+					}
+				}
+			}
+			catch (ArgumentException)
+			{
+				return false;
+			}
+			catch (InvalidOperationException)
+			{
+				return false;
+			}
+
+			_byId.Clear();
+			_ordered.Clear();
+
+			foreach (Character character in restored._ordered)
+			{
+				_byId.Add(character.Id, character);
+				_ordered.Add(character);
+			}
+
+			return true;
+		}
+
 		public Character Register(string id, CharacterControl control, string accountId)
 		{
 			if (string.IsNullOrWhiteSpace(id))
@@ -76,5 +141,20 @@ namespace LifeSim.Gameplay.Characters
 
 			return character;
 		}
+	}
+
+	[Serializable]
+	public sealed class CharacterRegistrySnapshot
+	{
+		public CharacterSnapshot[] Characters;
+	}
+
+	[Serializable]
+	public sealed class CharacterSnapshot
+	{
+		public string Id;
+		public CharacterControl Control;
+		public string AccountId;
+		public NeedsStateSnapshot Needs;
 	}
 }

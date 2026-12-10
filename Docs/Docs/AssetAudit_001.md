@@ -190,24 +190,64 @@ Phosphor Icons добавлять не потребовалось: `UI/phosphor-
 
 Для Asset Store-ассетов файл фиксирует лицензию и страницу, но не заменяет подтверждение получения из аккаунта: при подготовке релиза (Task 095) сохранить историю загрузок или бесплатного получения.
 
-Все четыре файла импортированы Unity как `TextAsset`, `.meta` созданы редактором; дубликатов GUID в проекте нет (16 268 мета-файлов). Подробности: `OutOfPlan_AssetLicenses_Report.md`.
+Все пять добавленных файлов (четыре пака и общий `License.txt` для музыки) импортированы Unity как `TextAsset`, `.meta` созданы редактором; дубликатов GUID в проекте нет (16 619 мета-файлов на 09.12.2026). Подробности: `OutOfPlan_AssetLicenses_Report.md`.
 
 ### Полная проверка лицензий (08.12.2026)
 
 Проверены все импортированные сторонние материалы, а не только паки без локального файла. Итог: у каждой группы ассетов в `Assets/ThirdPartyAssets` есть локальная лицензия или её текст в документации пака.
 
-- Quaternius (8 импортированных паков): House Interior, Modular Men, Modular Women, Downtown City MegaKit, Stylized Nature MegaKit, Universal Animation Library, Universal Animation Library 2, Ultimate Food Pack — CC0 1.0, `License.txt`/`License_Standard.txt`; Sushi Restaurant Kit — CC0 по странице пака, `License.txt`.
-- Kenney (10 импортированных паков): ui-pack, cursor-pack, game-icons, input-prompts 1.5, particle-pack, impact-sounds, interface-sounds, music-jingles, rpg-audio, ui-audio — CC0, `License.txt`/`license.txt`.
+- Quaternius (9 импортированных паков): House Interior, Modular Men, Modular Women, Downtown City MegaKit, Stylized Nature MegaKit, Universal Animation Library, Universal Animation Library 2, Ultimate Food Pack — CC0 1.0, `License.txt`/`License_Standard.txt`; Sushi Restaurant Kit — CC0 по странице пака, `License.txt`.
+- Grab3D: выбрано 8 моделей Food и 3 модели Props, CC0 1.0 (`License.txt` в паке/папке каждой модели). В исходном объёме Task 018 использовались три Props; последующее расширение по запросу владельца использует также все восемь Food-моделей, см. дополнение 09.12.2026 ниже. Отдельная регистрация и SHA-256 — ниже.
+- Kenney (12 импортированных паков): ui-pack, cursor-pack, game-icons, input-prompts 1.5, particle-pack, impact-sounds, interface-sounds, music-jingles, rpg-audio, ui-audio, furniture-kit, food-kit — CC0, `License.txt`/`license.txt`.
 - Анимации и эффекты: Human Basic Motions 2.4 FREE — Asset Store EULA / Fab Standard License (`License.txt` и PDF), Cartoon FX Remaster Free — Asset Store EULA (текст в `Readme Cartoon FX Remaster FREE.html`), Kino Bloom — MIT (`Kino Bloom License.txt`), Particle Pack — Asset Store EULA (`License.txt`).
 - Звук: Sonniss GDC Game Audio Bundle — royalty-free (`License - GDC Game Audio.pdf`, `Readme.txt`), Abstraction Music Loop Bundles — CC0 (`_LICENSE.txt` в каждом из 11 бандлов).
+- Музыка в `Audio/Music/Music`: OpenGameArt (The Cynic Project, MintoDog, Yoiyami, Kistol) — CC0 1.0; Kevin MacLeod (Wholesome, Relaxing Piano Music, Tranquility Base) — CC BY 4.0; общий `License.txt` содержит источники и обязательный текст атрибуции.
 - UI: Phosphor Icons — MIT (`LICENSE`), шрифты внутри паков Kenney покрыты их CC0.
 
 Шрифты проекта: `_Project/Art/Fonts/…` — Noto Sans, Nunito, Nunito Sans распространяются по OFL, рядом лежат `OFL.txt` и `README.txt`; LiberationSans в `ParticlePack/TextMesh Pro/Fonts` — OFL; иконочные шрифты Phosphor — MIT. Сам TextMesh Pro в этой папке — Unity Companion License v1.4, ссылка добавлена в `ParticlePack/License.txt`.
 
-`ASSET_REGISTER.csv`: 35 строк, 27 со статусом `LICENSE_FILE_PRESENT`; оставшиеся 8 (`Ultimate Furniture Pack`, `Furniture Pack`, `Modular Streets`, `Buildings Pack`, `Ultimate Buildings Pack`, `Ultimate Stylized Nature`, `Cars Pack`, `Universal Base Characters`) в проект не импортированы, поэтому локального файла у них нет и не требуется — они остаются на уровне проверенной страницы.
+`ASSET_REGISTER.csv`: после расширения Task 018 — 42 строки, у 34 есть локальный файл лицензии (32 `LICENSE_FILE_PRESENT` + 2 строки UAL/UAL2 с дополнением Task 017); оставшиеся 8 (`Ultimate Furniture Pack`, `Furniture Pack`, `Modular Streets`, `Buildings Pack`, `Ultimate Buildings Pack`, `Ultimate Stylized Nature`, `Cars Pack`, `Universal Base Characters`) в проект не импортированы, поэтому локального файла у них нет и не требуется — они остаются на уровне проверенной страницы.
 
-Проверка: после `AssetDatabase.Refresh()` `unity command console status` — `compilationFailed: false`, 0 ошибок консоли; дубликатов GUID нет (16 407 мета-файлов). Правки только текстовые, тесты не запускались.
+Проверка: после `AssetDatabase.Refresh()` `unity command console status` — `compilationFailed: false`, 0 ошибок консоли; дубликатов GUID нет (16 619 мета-файлов на 09.12.2026). Правки только текстовые, тесты не запускались.
 
 ### Kenney Furniture Kit 2.0 (Task 018, 08.12.2026)
 
 Импортирован по решению владельца в `Assets/ThirdPartyAssets/Packs/Kenney Furniture Kit/`: 140 FBX и `License.txt` (CC0 1.0, https://kenney.nl/assets/furniture-kit). Архив вне репозитория (5 130 729 байт, SHA-256 `e67652d0932cee41683f74711c03d3e192a2af9979ef8e6b237711f5482d46b0`). Оригиналы моделей не менялись, кроме настройки `globalScale = 0,2` в импортёре использованных FBX. Материалы URP/Lit, розовых нет. Префабы: `Assets/_Project/Prefabs/Furniture/`. Подробности: `Task018_Report.md`.
+
+### Grab3D CC0 Props (Task 018, 09.12.2026)
+
+По отдельному разрешению владельца три уже присутствовавшие модели использованы как ограниченное исключение из общего семейства Quaternius. Источник: https://grab3d.com/; модели бесплатны по CC0 1.0, без требования атрибуции. Локальные лицензии сохранены рядом с каждой моделью; лицензии указывают на процедурное создание без генеративного ИИ для геометрии и текстур, с AI-assisted Blender scripts. `phone_basic`, `clock_wall` и `cash_register` имеют проверенные префабы, GUID и записи лицензий в `GameData/AssetBindings.csv`; проверка `FurnitureAssetsTests` подтверждает размер/опору, рендереры, материалы и якоря. Проверка внешнего вида в сцене и взаимодействий не выполнялась.
+
+| Файл | SHA-256 |
+|---|---|
+| `Grab3D CC0 Props/Smartphone/smartphone.fbx` | `d9127b22af4437ef5c65188a741dc58615f4a5d4a2b8e46e33856c123c52b00f` |
+| `Grab3D CC0 Props/Wall Clock/wall-clock.fbx` | `63c7bb2d35ab93e6f4fe6c8918cf4f8b6acb8b6601d15e994ad5145167703929` |
+| `Grab3D CC0 Props/Cash Register/cash-register.fbx` | `a3cf76ccac71bddb80f9a1c804d113bcc5f5030f5e5d61c8d1d42120d7ad1cd3` |
+
+Отдельная страница Wall Clock: https://grab3d.com/models/furniture/wall-clock. Для остальных Props в реестре указан сайт автора; отдельные страницы моделей не подтверждались. SHA-256 восьми Grab3D Food FBX записаны ниже; в исходном объёме Task 018 они служили только provenance-аудиту. Дополнение 09.12.2026 фиксирует одобренное владельцем расширение, которое связывает эти модели с Food-префабами.
+
+| Файл | SHA-256 |
+|---|---|
+| `Grab3D CC0 Food/coffee-cup-saucer.fbx` | `8cddd54c06386d4f6bf4ed8f31b9e22d36420d9e7872cb760fe640a4242fe22b` |
+| `Grab3D CC0 Food/juice-carton.fbx` | `505e9bcff3ae86389005e41b28fb186ee974fe034298ed2b997710a0c6b424eb` |
+| `Grab3D CC0 Food/milk-bottle.fbx` | `9d04b0ecbeed250b14f875811988bb36e175fb79dd253da18fab657ccff6661c` |
+| `Grab3D CC0 Food/pasta-plate.fbx` | `785021712864f3fb67a381fe61b1dbc0d985f0811abaac60c2e26527c7fabea0` |
+| `Grab3D CC0 Food/potato.fbx` | `37a2ac351b30b971923b8c7b5be4e16846b1d9f829d80b41fc4e42292a6b141b` |
+| `Grab3D CC0 Food/salad-bowl.fbx` | `b0b7d9be32ca437fccfded5b438514216a67244b7e1b3cb1c9d8cabbf882ab26` |
+| `Grab3D CC0 Food/tea-cup.fbx` | `beebf4839c0966366bd1ccac4ceb07699dea5baa2e4a4ea47625df8a75192c43` |
+| `Grab3D CC0 Food/water-bottle-pack.fbx` | `42d1a8cd18d00ae1440b6a394c940094b82f77d0474e402c667638292f6f6e22` |
+
+### Дополнение Task 018 по запросу владельца (09.12.2026)
+
+Владелец расширил завершённую задачу до всех 85 demo-строк `AssetBindings.csv`. Результат: 77 `VERIFIED`, 8 документированных `UNVERIFIED` исключений. Из них 41 `Items.csv` и 21 `Food.csv` имеют подтверждённые binding-строки; для одежды подтверждены 15 prefabs, семь записей оставлены без GUID. `runtime_gate=disabled_until_asset_validation` — metadata, не runtime-блокировка.
+
+| Набор / модель | Использование | Лицензия / файл |
+|---|---|---|
+| Kenney Food Kit 2.0, выбранный `sandwich.fbx` (47 888 байт) | `Food.csv/sandwich`; FBX 2.0 archive ZIP — 4 606 270 байт, полный архив оставлен вне репозитория | CC0 1.0, `Assets/ThirdPartyAssets/Packs/Kenney Food Kit/License.txt`; официальный источник: https://kenney.nl/assets/food-kit |
+| Kenney `Models/FBX format/Textures/colormap.png` (10 715 байт) | Материал сэндвича | Включён в тот же CC0 food pack |
+| Grab3D Food, восемь FBX из таблицы SHA-256 выше | `milk`, `potato`, `water`, `juice`, `salad`, `pasta_meal`, `coffee`, `tea`; не подменяют сухую пасту | CC0 1.0, отдельный `License.txt` |
+| Quaternius Modular Men, 62-bone modular meshes | 15 clothing prefabs для `tee_basic`, `hoodie`, `jeans`, `trousers`, `sneakers` и цветовых вариантов; 10 изолированных проектных материалов | CC0 1.0, существующая лицензия пака; исходные FBX/материалы не изменялись |
+
+SHA-256 Kenney: архив `CDAD90853682499B94C9FDA2F87678B24BFD8F3264E0ED323F6B6A27FD7C6F6F`; `sandwich.fbx` `74c3aa11cc233de240da7713af381456756ad85bc77c342f2060ff015a772591`; `colormap.png` `75baf74d9483a0fc56ac21ceba346fbe16fc24a2a1bf0524c53e6bbe802e1153`; `License.txt` `32a081c2035dd4db47d850c83244da048165f0e53d71c076b76c1afc0590bc7f`.
+
+Исключения: сухая `pasta`; `shirt_basic` и его два цветовых варианта, `polo`, `tee_long`, `sweatshirt`, `joggers`. Структурные EditMode-проверки PASS; временный clothing-preview подтвердил отображение сегментов без розовых материалов, но пригодность/посадка и визуальное утверждение владельца NOT RUN. Runtime-экипировка и игровые действия NOT RUN. Число 704 моделей в разделе 2 — исторический срез от 07.12.2026; общий текущий model total после последующих импортов не пересчитывался.

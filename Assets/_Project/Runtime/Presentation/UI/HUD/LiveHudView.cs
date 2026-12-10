@@ -50,6 +50,7 @@ namespace LifeSim.Presentation.UI.HUD
 		[SerializeField] private UIDocument _document;
 
 		private TextService _text;
+		private GameSession _session;
 		private string _actorId;
 		private SimulationRunner _runner;
 		private CharacterRegistry _characters;
@@ -83,7 +84,8 @@ namespace LifeSim.Presentation.UI.HUD
 			}
 
 			_text = text;
-			_actorId = session.PlayerActorId;
+			_session = session;
+			_actorId = session.ControlledActorId;
 			_runner = session.Runner;
 			_characters = session.Characters;
 			_ledger = session.Ledger;
@@ -148,6 +150,7 @@ namespace LifeSim.Presentation.UI.HUD
 				return;
 			}
 
+			RefreshActor();
 			RefreshClock();
 			RefreshControls();
 			RefreshMoney();
@@ -180,6 +183,23 @@ namespace LifeSim.Presentation.UI.HUD
 				row.Add(marker);
 				_needsList.Add(row);
 				_rows[index] = new NeedRow(row, name, fill, value, marker);
+			}
+		}
+
+		private void RefreshActor()
+		{
+			if (_actorId == _session.ControlledActorId)
+			{
+				return;
+			}
+
+			_actorId = _session.ControlledActorId;
+			ResetShownState();
+
+			foreach (NeedRow row in _rows)
+			{
+				row.ShownPoints = -1;
+				row.LevelApplied = false;
 			}
 		}
 

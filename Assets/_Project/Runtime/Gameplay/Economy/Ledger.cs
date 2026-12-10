@@ -136,6 +136,132 @@ namespace LifeSim.Gameplay.Economy
 			return true;
 		}
 
+		public LedgerSnapshot CaptureSnapshot()
+		{
+			List<LedgerAccountSnapshot> accounts = new List<LedgerAccountSnapshot>();
+
+			foreach (string accountId in AccountIds)
+			{
+				accounts.Add(new LedgerAccountSnapshot
+				{
+					Id = accountId,
+					OwnerId = OwnerOf(accountId),
+					BalanceMinorUnits = BalanceOf(accountId).MinorUnits
+				});
+			}
+
+			List<LedgerTransactionSnapshot> transactions = new List<LedgerTransactionSnapshot>();
+
+			foreach (Transaction entry in _entries)
+			{
+				transactions.Add(new LedgerTransactionSnapshot
+				{
+					Id = entry.Id,
+					DebitKind = entry.Debit.Kind,
+					DebitId = entry.Debit.Id,
+					CreditKind = entry.Credit.Kind,
+					CreditId = entry.Credit.Id,
+					AmountMinorUnits = entry.Amount.MinorUnits,
+					Category = entry.Category,
+					Time = entry.Time,
+					Cause = entry.Cause
+				});
+			}
+
+			return new LedgerSnapshot
+			{
+				Accounts = accounts.ToArray(),
+				Transactions = transactions.ToArray()
+			};
+		}
+
+		public bool TryRestoreSnapshot(LedgerSnapshot snapshot)
+		{
+			if (snapshot == null || snapshot.Accounts == null || snapshot.Transactions == null)
+			{
+				return false;
+			}
+
+			Ledger restored = new Ledger();
+
+			try
+			{
+				foreach (LedgerAccountSnapshot account in snapshot.Accounts)
+				{
+					if (account == null || restored.OpenAccount(account.Id, account.OwnerId, Money.Zero, 0) != OpenAccountStatus.Opened)
+					{
+						return false;
+					}
+				}
+
+				foreach (LedgerTransactionSnapshot transaction in snapshot.Transactions)
+				{
+					if (transaction == null)
+					{
+						return false;
+					}
+
+					Party debit = PartyOf(transaction.DebitKind, transaction.DebitId);
+					Party credit = PartyOf(transaction.CreditKind, transaction.CreditId);
+					Transaction entry = new Transaction(
+						transaction.Id,
+						debit,
+						credit,
+						Money.FromMinorUnits(transaction.AmountMinorUnits),
+						transaction.Category,
+						transaction.Time,
+						transaction.Cause);
+
+					if (restored.Post(entry).Status != PostStatus.Posted)
+					{
+						return false;
+					}
+				}
+
+				if (!restored.IsConsistent())
+				{
+					return false;
+				}
+
+				foreach (LedgerAccountSnapshot account in snapshot.Accounts)
+				{
+					if (restored.BalanceOf(account.Id).MinorUnits != account.BalanceMinorUnits)
+					{
+						return false;
+					}
+				}
+			}
+			catch (ArgumentException)
+			{
+				return false;
+			}
+			catch (InvalidOperationException)
+			{
+				return false;
+			}
+			catch (OverflowException)
+			{
+				return false;
+			}
+
+			_accounts.Clear();
+			_byId.Clear();
+			_entries.Clear();
+
+			foreach (KeyValuePair<string, AccountState> account in restored._accounts)
+			{
+				_accounts.Add(account.Key, new AccountState(account.Value.OwnerId) { Balance = account.Value.Balance });
+			}
+
+			foreach (Transaction transaction in restored._entries)
+			{
+				_entries.Add(transaction);
+				_byId.Add(transaction.Id, transaction);
+			}
+
+			return true;
+		}
+
 		public PostResult Post(Transaction transaction)
 		{
 			if (transaction == null)
@@ -210,6 +336,21 @@ namespace LifeSim.Gameplay.Economy
 			return state;
 		}
 
+		private static Party PartyOf(PartyKind kind, string id)
+		{
+			if (kind == PartyKind.Account)
+			{
+				return Party.ForAccount(id);
+			}
+
+			if (kind == PartyKind.External)
+			{
+				return Party.ForExternal(id);
+			}
+
+			throw new ArgumentOutOfRangeException(nameof(kind), "Unknown party kind.");
+		}
+
 		private sealed class AccountState
 		{
 			public AccountState(string ownerId)
@@ -221,5 +362,34 @@ namespace LifeSim.Gameplay.Economy
 
 			public Money Balance { get; set; }
 		}
+	}
+
+	[Serializable]
+	public sealed class LedgerSnapshot
+	{
+		public LedgerAccountSnapshot[] Accounts;
+		public LedgerTransactionSnapshot[] Transactions;
+	}
+
+	[Serializable]
+	public sealed class LedgerAccountSnapshot
+	{
+		public string Id;
+		public string OwnerId;
+		public long BalanceMinorUnits;
+	}
+
+	[Serializable]
+	public sealed class LedgerTransactionSnapshot
+	{
+		public string Id;
+		public PartyKind DebitKind;
+		public string DebitId;
+		public PartyKind CreditKind;
+		public string CreditId;
+		public long AmountMinorUnits;
+		public string Category;
+		public long Time;
+		public string Cause;
 	}
 }

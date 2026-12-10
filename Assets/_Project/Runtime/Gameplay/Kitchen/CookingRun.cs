@@ -13,6 +13,7 @@ namespace LifeSim.Gameplay.Kitchen
 	public sealed class CookingRun
 	{
 		private readonly KitchenService _owner;
+		private int _performedTicks;
 
 		internal CookingRun(KitchenService owner, string runId, RecipeDefinition recipe, string storageId, int durationTicks, IReadOnlyCollection<KeyValuePair<string, int>> ingredients, IReadOnlyCollection<KeyValuePair<string, int>> outputs)
 		{
@@ -39,6 +40,21 @@ namespace LifeSim.Gameplay.Kitchen
 		public IReadOnlyCollection<KeyValuePair<string, int>> Outputs { get; }
 
 		public CookingRunState State { get; internal set; }
+
+		public int PerformedTicks => _performedTicks;
+
+		public void AdvanceTo(int performedTicks)
+		{
+			if (performedTicks < 0)
+			{
+				throw new System.ArgumentOutOfRangeException(nameof(performedTicks), "Performed ticks must not be negative.");
+			}
+
+			if (State == CookingRunState.Running)
+			{
+				_performedTicks = System.Math.Max(_performedTicks, System.Math.Min(DurationTicks, performedTicks));
+			}
+		}
 
 		internal bool IsOwnedBy(KitchenService owner)
 		{

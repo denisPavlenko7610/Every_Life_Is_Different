@@ -75,6 +75,138 @@ namespace LifeSim.Gameplay.Actions
 			return Actor(actorId).Items.AsReadOnly();
 		}
 
+		public ActionQueueSnapshot CaptureSnapshot()
+		{
+			List<string> actorIds = new List<string>(_actors.Keys);
+			actorIds.Sort(StringComparer.Ordinal);
+			List<QueueActorSnapshot> actors = new List<QueueActorSnapshot>();
+
+			foreach (string actorId in actorIds)
+			{
+				ActorQueue actor = _actors[actorId];
+				List<QueuedActionSnapshot> items = new List<QueuedActionSnapshot>();
+
+				foreach (QueuedAction item in actor.Items)
+				{
+					items.Add(new QueuedActionSnapshot
+					{
+						Id = item.Id,
+						ActorId = item.Command.ActorId,
+						TargetId = item.Command.TargetId,
+						SlotId = item.Command.SlotId,
+						ActionId = item.Command.ActionId,
+						Source = item.Source
+					});
+				}
+
+				List<NeedSuggestion> warned = new List<NeedSuggestion>(actor.Warned);
+				warned.Sort();
+				List<AutonomyCooldownSnapshot> cooldowns = new List<AutonomyCooldownSnapshot>();
+
+				foreach (KeyValuePair<NeedSuggestion, long> cooldown in actor.LastAutonomyTick)
+				{
+					cooldowns.Add(new AutonomyCooldownSnapshot { Suggestion = cooldown.Key, Tick = cooldown.Value });
+				}
+
+				cooldowns.Sort((left, right) => left.Suggestion.CompareTo(right.Suggestion));
+				actors.Add(new QueueActorSnapshot
+				{
+					ActorId = actorId,
+					Mode = actor.Mode,
+					CurrentSource = actor.CurrentSource,
+					Items = items.ToArray(),
+					Warned = warned.ToArray(),
+					Cooldowns = cooldowns.ToArray()
+				});
+			}
+
+			return new ActionQueueSnapshot { Time = _time, NextId = _nextId, Actors = actors.ToArray() };
+		}
+
+		public bool TryRestoreSnapshot(ActionQueueSnapshot snapshot)
+		{
+			if (snapshot == null || snapshot.Actors == null || snapshot.Time < 0 || snapshot.NextId < 0
+				|| _actors.Count > 0 || _time != 0 || _nextId != 0)
+			{
+				return false;
+			}
+
+			Dictionary<string, ActorQueue> restored = new Dictionary<string, ActorQueue>(StringComparer.Ordinal);
+			HashSet<int> itemIds = new HashSet<int>();
+			int highestItemId = 0;
+
+			foreach (QueueActorSnapshot savedActor in snapshot.Actors)
+			{
+				if (savedActor == null || !_characters.Contains(savedActor.ActorId)
+					|| !Enum.IsDefined(typeof(AutonomyMode), savedActor.Mode)
+					|| !Enum.IsDefined(typeof(QueueSource), savedActor.CurrentSource)
+					|| savedActor.Items == null || savedActor.Warned == null || savedActor.Cooldowns == null
+					|| restored.ContainsKey(savedActor.ActorId))
+				{
+					return false;
+				}
+
+				ActorQueue actor = new ActorQueue { Mode = savedActor.Mode, CurrentSource = savedActor.CurrentSource };
+
+				foreach (NeedSuggestion suggestion in savedActor.Warned)
+				{
+					if (!Enum.IsDefined(typeof(NeedSuggestion), suggestion) || !actor.Warned.Add(suggestion))
+					{
+						return false;
+					}
+				}
+
+				foreach (AutonomyCooldownSnapshot cooldown in savedActor.Cooldowns)
+				{
+					if (cooldown == null || !Enum.IsDefined(typeof(NeedSuggestion), cooldown.Suggestion)
+						|| cooldown.Tick < 0 || cooldown.Tick > snapshot.Time || actor.LastAutonomyTick.ContainsKey(cooldown.Suggestion))
+					{
+						return false;
+					}
+
+					actor.LastAutonomyTick.Add(cooldown.Suggestion, cooldown.Tick);
+				}
+
+				foreach (QueuedActionSnapshot savedItem in savedActor.Items)
+				{
+					if (savedItem == null || savedItem.Id <= 0 || savedItem.Id > snapshot.NextId || !itemIds.Add(savedItem.Id)
+						|| savedItem.ActorId != savedActor.ActorId || !Enum.IsDefined(typeof(QueueSource), savedItem.Source))
+					{
+						return false;
+					}
+
+					try
+					{
+						ActionCommand command = new ActionCommand(savedItem.ActorId, savedItem.TargetId, savedItem.SlotId, savedItem.ActionId);
+						actor.Items.Add(new QueuedAction(savedItem.Id, command, savedItem.Source));
+					}
+					catch (ArgumentException)
+					{
+						return false;
+					}
+
+					highestItemId = Math.Max(highestItemId, savedItem.Id);
+				}
+
+				restored.Add(savedActor.ActorId, actor);
+			}
+
+			if (snapshot.NextId < highestItemId)
+			{
+				return false;
+			}
+
+			foreach (KeyValuePair<string, ActorQueue> actor in restored)
+			{
+				_actors.Add(actor.Key, actor.Value);
+			}
+
+			_time = snapshot.Time;
+			_nextId = snapshot.NextId;
+
+			return true;
+		}
+
 		public EnqueueResult Enqueue(ActionCommand command, QueueSource source = QueueSource.Player)
 		{
 			ActionFailure failure = _service.Validate(command);
@@ -414,5 +546,42 @@ namespace LifeSim.Gameplay.Actions
 				return -1;
 			}
 		}
+	}
+
+	[Serializable]
+	public sealed class ActionQueueSnapshot
+	{
+		public long Time;
+		public int NextId;
+		public QueueActorSnapshot[] Actors;
+	}
+
+	[Serializable]
+	public sealed class QueueActorSnapshot
+	{
+		public string ActorId;
+		public AutonomyMode Mode;
+		public QueueSource CurrentSource;
+		public QueuedActionSnapshot[] Items;
+		public NeedSuggestion[] Warned;
+		public AutonomyCooldownSnapshot[] Cooldowns;
+	}
+
+	[Serializable]
+	public sealed class QueuedActionSnapshot
+	{
+		public int Id;
+		public string ActorId;
+		public string TargetId;
+		public string SlotId;
+		public string ActionId;
+		public QueueSource Source;
+	}
+
+	[Serializable]
+	public sealed class AutonomyCooldownSnapshot
+	{
+		public NeedSuggestion Suggestion;
+		public long Tick;
 	}
 }

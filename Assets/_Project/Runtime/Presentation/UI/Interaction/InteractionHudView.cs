@@ -1,4 +1,5 @@
 using System;
+using LifeSim.Application.Session;
 using LifeSim.Application.Text;
 using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Content;
@@ -37,6 +38,7 @@ namespace LifeSim.Presentation.UI.Interaction
 
 		private TextService _text;
 		private ActionService _service;
+		private GameSession _session;
 		private GameDataCatalog _catalog;
 		private VisualElement _menu;
 		private Label _menuTitle;
@@ -66,7 +68,7 @@ namespace LifeSim.Presentation.UI.Interaction
 		public string ToastTextValue => _toast != null && !_toast.ClassListContains(HiddenClass) ? _toast.text : null;
 
 		[Inject]
-		public void Construct(TextService text, ActionService service, GameDataCatalog catalog)
+		public void Construct(TextService text, ActionService service, GameDataCatalog catalog, GameSession session)
 		{
 			_catalog = catalog;
 			if (_text != null)
@@ -84,6 +86,14 @@ namespace LifeSim.Presentation.UI.Interaction
 
 			_service = service;
 			_service.ExecutionChanged += OnExecutionChanged;
+
+			if (_session != null)
+			{
+				_session.ControlledActorChanged -= OnControlledActorChanged;
+			}
+
+			_session = session;
+			_session.ControlledActorChanged += OnControlledActorChanged;
 			ApplyStaticTexts();
 		}
 
@@ -127,6 +137,11 @@ namespace LifeSim.Presentation.UI.Interaction
 			if (_service != null)
 			{
 				_service.ExecutionChanged -= OnExecutionChanged;
+			}
+
+			if (_session != null)
+			{
+				_session.ControlledActorChanged -= OnControlledActorChanged;
 			}
 		}
 
@@ -368,9 +383,27 @@ namespace LifeSim.Presentation.UI.Interaction
 			}
 		}
 
-		private void OnExecutionChanged(ActionExecution execution)
+		private void OnControlledActorChanged(string actorId)
 		{
 			if (_status == null)
+			{
+				return;
+			}
+
+			HideMenu();
+			_tracked = null;
+			_status.AddToClassList(HiddenClass);
+			ActionExecution current = _service.CurrentOf(actorId);
+
+			if (current != null)
+			{
+				ShowExecution(current);
+			}
+		}
+
+		private void OnExecutionChanged(ActionExecution execution)
+		{
+			if (_status == null || execution.Command.ActorId != _session.ControlledActorId)
 			{
 				return;
 			}
@@ -384,6 +417,11 @@ namespace LifeSim.Presentation.UI.Interaction
 				return;
 			}
 
+			ShowExecution(execution);
+		}
+
+		private void ShowExecution(ActionExecution execution)
+		{
 			_tracked = execution;
 			string label = _text.Get(execution.Definition.NameKey);
 			_statusText.text = execution.Stage == ActionStage.Approach ? _text.Format(StatusApproachKey, new TextArguments().Text(ActionArgumentName, label)) : label;

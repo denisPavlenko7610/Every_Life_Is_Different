@@ -15,6 +15,7 @@ namespace LifeSim.Gameplay.Kitchen
 		private readonly Dictionary<string, string> _carried = new Dictionary<string, string>(StringComparer.Ordinal);
 		private readonly HashSet<string> _usedRunIds = new HashSet<string>(StringComparer.Ordinal);
 		private readonly Dictionary<string, Dictionary<string, int>> _reserved = new Dictionary<string, Dictionary<string, int>>(StringComparer.Ordinal);
+		private readonly Dictionary<string, CookingRun> _activeRuns = new Dictionary<string, CookingRun>(StringComparer.Ordinal);
 
 		public KitchenService(GameDataCatalog catalog, Ledger ledger, Pantry pantry)
 		{
@@ -24,6 +25,166 @@ namespace LifeSim.Gameplay.Kitchen
 		}
 
 		public Pantry Pantry => _pantry;
+
+		public bool TryGetActiveRun(string runId, out CookingRun run)
+		{
+			run = null;
+
+			return runId != null && _activeRuns.TryGetValue(runId, out run);
+		}
+
+		public void CancelAllActiveRuns()
+		{
+			List<CookingRun> activeRuns = new List<CookingRun>(_activeRuns.Values);
+
+			foreach (CookingRun run in activeRuns)
+			{
+				CancelCook(run);
+			}
+		}
+
+		public KitchenServiceSnapshot CaptureSnapshot()
+		{
+			List<string> actorIds = new List<string>(_carried.Keys);
+			actorIds.Sort(StringComparer.Ordinal);
+			List<CarriedFoodSnapshot> carried = new List<CarriedFoodSnapshot>();
+
+			foreach (string actorId in actorIds)
+			{
+				carried.Add(new CarriedFoodSnapshot { ActorId = actorId, FoodId = _carried[actorId] });
+			}
+
+			List<string> runIds = new List<string>(_usedRunIds);
+			runIds.Sort(StringComparer.Ordinal);
+			List<string> activeRunIds = new List<string>(_activeRuns.Keys);
+			activeRunIds.Sort(StringComparer.Ordinal);
+			List<CookingRunSnapshot> activeRuns = new List<CookingRunSnapshot>();
+
+			foreach (string runId in activeRunIds)
+			{
+				CookingRun run = _activeRuns[runId];
+				activeRuns.Add(new CookingRunSnapshot
+				{
+					RunId = run.RunId,
+					RecipeId = run.Recipe.Id,
+					StorageId = run.StorageId,
+					DurationTicks = run.DurationTicks,
+					PerformedTicks = run.PerformedTicks
+				});
+			}
+
+			return new KitchenServiceSnapshot
+			{
+				Carried = carried.ToArray(),
+				UsedRunIds = runIds.ToArray(),
+				ActiveRuns = activeRuns.ToArray()
+			};
+		}
+
+		public bool TryRestoreSnapshot(KitchenServiceSnapshot snapshot, GameEdition edition)
+		{
+			if (snapshot == null || snapshot.Carried == null || snapshot.UsedRunIds == null || snapshot.ActiveRuns == null
+				|| !Enum.IsDefined(typeof(GameEdition), edition)
+				|| _carried.Count > 0 || _usedRunIds.Count > 0 || _reserved.Count > 0 || _activeRuns.Count > 0)
+			{
+				return false;
+			}
+
+			KitchenService restored = new KitchenService(_catalog, _ledger, _pantry);
+
+			try
+			{
+				foreach (string runId in snapshot.UsedRunIds)
+				{
+					if (string.IsNullOrWhiteSpace(runId) || !restored._usedRunIds.Add(runId))
+					{
+						return false;
+					}
+				}
+
+				foreach (CarriedFoodSnapshot item in snapshot.Carried)
+				{
+					if (item == null || string.IsNullOrWhiteSpace(item.ActorId) || !_catalog.TryGetFood(item.FoodId, out FoodDefinition _)
+						|| restored._carried.ContainsKey(item.ActorId))
+					{
+						return false;
+					}
+
+					restored._carried.Add(item.ActorId, item.FoodId);
+				}
+
+				HashSet<string> activeRunIds = new HashSet<string>(StringComparer.Ordinal);
+
+				foreach (CookingRunSnapshot saved in snapshot.ActiveRuns)
+				{
+					if (saved == null || !activeRunIds.Add(saved.RunId) || !restored._usedRunIds.Contains(saved.RunId)
+						|| !_catalog.TryGetRecipe(saved.RecipeId, out RecipeDefinition recipe)
+						|| recipe.Status != ContentStatus.Implemented
+						|| (recipe.Edition == EditionAvailability.FullOnly && edition == GameEdition.Demo)
+						|| recipe.Minutes != decimal.Truncate(recipe.Minutes) || recipe.Minutes <= 0m
+						|| saved.DurationTicks != (int)recipe.Minutes || saved.PerformedTicks < 0 || saved.PerformedTicks > saved.DurationTicks
+						|| !_pantry.TryGet(saved.StorageId, out FoodStock stock))
+					{
+						return false;
+					}
+
+					List<KeyValuePair<string, int>> ingredients = Aggregate(recipe.Ingredients);
+					List<KeyValuePair<string, int>> outputs = Aggregate(recipe.Outputs);
+
+					foreach (KeyValuePair<string, int> ingredient in ingredients)
+					{
+						if (restored.AvailableIn(saved.StorageId, stock, ingredient.Key) < ingredient.Value)
+						{
+							return false;
+						}
+					}
+
+					if (!stock.CanApply(ingredients, outputs))
+					{
+						return false;
+					}
+
+					restored.Reserve(saved.StorageId, ingredients);
+					CookingRun run = new CookingRun(this, saved.RunId, recipe, saved.StorageId, saved.DurationTicks, ingredients, outputs);
+					run.AdvanceTo(saved.PerformedTicks);
+					restored._activeRuns.Add(run.RunId, run);
+				}
+			}
+			catch (ArgumentException)
+			{
+				return false;
+			}
+			catch (InvalidOperationException)
+			{
+				return false;
+			}
+			catch (OverflowException)
+			{
+				return false;
+			}
+
+			foreach (KeyValuePair<string, string> item in restored._carried)
+			{
+				_carried.Add(item.Key, item.Value);
+			}
+
+			foreach (string runId in restored._usedRunIds)
+			{
+				_usedRunIds.Add(runId);
+			}
+
+			foreach (KeyValuePair<string, Dictionary<string, int>> storage in restored._reserved)
+			{
+				_reserved.Add(storage.Key, storage.Value);
+			}
+
+			foreach (KeyValuePair<string, CookingRun> run in restored._activeRuns)
+			{
+				_activeRuns.Add(run.Key, run.Value);
+			}
+
+			return true;
+		}
 
 		public void AddStartingStock(string storageId, IEnumerable<KeyValuePair<string, int>> stock)
 		{
@@ -330,8 +491,10 @@ namespace LifeSim.Gameplay.Kitchen
 
 			_usedRunIds.Add(runId);
 			Reserve(storageId, ingredients);
+			CookingRun run = new CookingRun(this, runId, recipe, storageId, (int)recipe.Minutes, ingredients, outputs);
+			_activeRuns.Add(runId, run);
 
-			return new CookStartResult(CookFailure.None, new CookingRun(this, runId, recipe, storageId, (int)recipe.Minutes, ingredients, outputs));
+			return new CookStartResult(CookFailure.None, run);
 		}
 
 		public CookCommitStatus CommitCook(CookingRun run, int performedTicks)
@@ -356,7 +519,14 @@ namespace LifeSim.Gameplay.Kitchen
 				return CookCommitStatus.NotRunning;
 			}
 
-			if (performedTicks < run.DurationTicks)
+			if (performedTicks < 0)
+			{
+				return CookCommitStatus.TooEarly;
+			}
+
+			run.AdvanceTo(performedTicks);
+
+			if (run.PerformedTicks < run.DurationTicks)
 			{
 				return CookCommitStatus.TooEarly;
 			}
@@ -375,6 +545,7 @@ namespace LifeSim.Gameplay.Kitchen
 
 			Release(run.StorageId, run.Ingredients);
 			run.State = CookingRunState.Committed;
+			_activeRuns.Remove(run.RunId);
 
 			return CookCommitStatus.Committed;
 		}
@@ -390,6 +561,7 @@ namespace LifeSim.Gameplay.Kitchen
 			{
 				Release(run.StorageId, run.Ingredients);
 				run.State = CookingRunState.Cancelled;
+				_activeRuns.Remove(run.RunId);
 			}
 		}
 
@@ -500,5 +672,30 @@ namespace LifeSim.Gameplay.Kitchen
 		{
 			return new CookStartResult(failure, null);
 		}
+	}
+
+	[Serializable]
+	public sealed class KitchenServiceSnapshot
+	{
+		public CarriedFoodSnapshot[] Carried;
+		public string[] UsedRunIds;
+		public CookingRunSnapshot[] ActiveRuns;
+	}
+
+	[Serializable]
+	public sealed class CarriedFoodSnapshot
+	{
+		public string ActorId;
+		public string FoodId;
+	}
+
+	[Serializable]
+	public sealed class CookingRunSnapshot
+	{
+		public string RunId;
+		public string RecipeId;
+		public string StorageId;
+		public int DurationTicks;
+		public int PerformedTicks;
 	}
 }

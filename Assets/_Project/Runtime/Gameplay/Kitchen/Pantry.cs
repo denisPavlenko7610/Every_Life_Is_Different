@@ -7,6 +7,68 @@ namespace LifeSim.Gameplay.Kitchen
 	{
 		private readonly Dictionary<string, FoodStock> _storages = new Dictionary<string, FoodStock>(StringComparer.Ordinal);
 
+		public PantrySnapshot CaptureSnapshot()
+		{
+			List<string> storageIds = new List<string>(_storages.Keys);
+			storageIds.Sort(StringComparer.Ordinal);
+			List<PantryStorageSnapshot> storages = new List<PantryStorageSnapshot>();
+
+			foreach (string storageId in storageIds)
+			{
+				FoodStock stock = _storages[storageId];
+				storages.Add(new PantryStorageSnapshot
+				{
+					StorageId = storageId,
+					Stock = stock.CaptureSnapshot()
+				});
+			}
+
+			return new PantrySnapshot { Storages = storages.ToArray() };
+		}
+
+		public bool TryRestoreSnapshot(PantrySnapshot snapshot)
+		{
+			if (snapshot == null || snapshot.Storages == null || _storages.Count > 0)
+			{
+				return false;
+			}
+
+			Pantry restored = new Pantry();
+
+			try
+			{
+				foreach (PantryStorageSnapshot storage in snapshot.Storages)
+				{
+					if (storage == null || storage.Stock == null)
+					{
+						return false;
+					}
+
+					FoodStock stock = restored.Register(storage.StorageId, storage.Stock.Capacity);
+
+					if (!stock.TryRestoreSnapshot(storage.Stock))
+					{
+						return false;
+					}
+				}
+			}
+			catch (ArgumentException)
+			{
+				return false;
+			}
+			catch (InvalidOperationException)
+			{
+				return false;
+			}
+
+			foreach (KeyValuePair<string, FoodStock> storage in restored._storages)
+			{
+				_storages.Add(storage.Key, storage.Value);
+			}
+
+			return true;
+		}
+
 		public FoodStock Register(string storageId, int capacity = FoodStock.Unlimited)
 		{
 			RequireId(storageId);
@@ -53,5 +115,18 @@ namespace LifeSim.Gameplay.Kitchen
 				throw new ArgumentException("Storage id must not be empty.", nameof(storageId));
 			}
 		}
+	}
+
+	[Serializable]
+	public sealed class PantrySnapshot
+	{
+		public PantryStorageSnapshot[] Storages;
+	}
+
+	[Serializable]
+	public sealed class PantryStorageSnapshot
+	{
+		public string StorageId;
+		public FoodStockSnapshot Stock;
 	}
 }

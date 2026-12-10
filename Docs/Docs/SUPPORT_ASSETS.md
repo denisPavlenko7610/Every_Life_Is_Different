@@ -15,16 +15,18 @@
 | P1 audio | [Sonniss GDC 2026](https://gdc.sonniss.com/) | Бытовые шумы, шаги, ambient; отбирать по содержимому | Бесплатная библиотека с собственной лицензией; проверить актуальный текст при скачивании, не распространять исходную библиотеку |
 | P1 audio | [Freesound](https://freesound.org/) | Заполнение пробелов: бытовая техника, птицы, дождь, дверь | Проверять каждый файл, предпочтительно CC0; CC BY требует атрибуции; NC исключить |
 | P1 music | [Incompetech](https://www.incompetech.com/music/royalty-free/music.html) | Основной кандидат для спокойного инструментального OST | У конкретных треков CC BY 4.0; сверить карточку; [FAQ](https://web.incompetech.com/music/royalty-free/faq.html) |
-| P1 music | [Wholesome — Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900022) | Кандидат на дневную музыку | CC BY 4.0 по карточке 07.12.2026; прослушать |
-| P1 music | [Relaxing Piano Music — Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500075) | Кандидат на спокойный фон | CC BY 4.0 по карточке; прослушать |
-| P2 music | [Tranquility Base — Kevin MacLeod](https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1100614) | Кандидат для ночи/паузы | CC BY 4.0 по карточке; прослушать |
-| P2 music | [OpenGameArt](https://opengameart.org/) | Резерв музыкальных лупов и звуков | Лицензия по конкретному файлу; CC0/CC BY после проверки |
+| P1 music | [Wholesome — Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900022) | Кандидат на дневную музыку | CC BY 4.0 по карточке; импортирован в `Audio/Music/Music`, лицензия и атрибуция в `License.txt` |
+| P1 music | [Relaxing Piano Music — Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1500075) | Кандидат на спокойный фон | CC BY 4.0 по карточке; импортирован в `Audio/Music/Music`, лицензия и атрибуция в `License.txt` |
+| P2 music | [Tranquility Base — Kevin MacLeod](https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1100614) | Кандидат для ночи/паузы | CC BY 4.0 по карточке; импортирован в `Audio/Music/Music`, лицензия и атрибуция в `License.txt` |
+| P2 music | [OpenGameArt](https://opengameart.org/) | Резерв музыкальных лупов и звуков | Лицензия по конкретному файлу; 4 импортированных трека — CC0 |
 | P0 VFX | Unity Particle System + URP | Пар, вода, пыль, подсветка | Встроенные средства; собственные простые материалы |
 | P1 animation | [Mixamo](https://www.mixamo.com/) | Резерв локомоции и жестов, если Quaternius не закрывает потребность | Проверить текущие условия Adobe и rig; не распространять raw library; не делать обязательной зависимостью |
 | P1 tools | [Audacity](https://www.audacityteam.org/) | Обрезка, петли, уровни | Внешний бесплатный редактор; лицензии аудиофайлов не меняются |
 | P1 tools | [Inkscape](https://inkscape.org/) | Экспорт SVG/PNG при необходимости | Внешний редактор; не требуется runtime dependency |
 
 Подтверждение внешних источников в этом дополнении ограничено страницами Kenney Impact, Sonniss 2026, Incompetech и карточками треков; другие позиции — кандидаты, включая ранее предложенные UI-наборы. Не выдавать их за прошедший импорт или юридический аудит.
+
+Проверка 09.12.2026: в `Assets/ThirdPartyAssets/Audio/Music/Music` импортированы 7 треков — Wholesome, Relaxing Piano Music, Tranquility Base (Kevin MacLeod, CC BY 4.0) и Vaporware, Cozy Puzzle In-Game 2, First Light Particles, Forget Me Not (OpenGameArt, CC0). Источники, лицензии и обязательный текст атрибуции записаны в `License.txt` рядом с треками.
 
 ## Технические пакеты Unity (не импортировать автоматически)
 

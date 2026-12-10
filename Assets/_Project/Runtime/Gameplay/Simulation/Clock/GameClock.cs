@@ -38,6 +38,61 @@ namespace LifeSim.Gameplay.Simulation.Clock
 
 		public long DiscardedTicks { get; private set; }
 
+		public GameClockSnapshot CaptureSnapshot()
+		{
+			return new GameClockSnapshot
+			{
+				StartTick = Settings.StartTick,
+				EpochDayOfWeek = Settings.EpochDayOfWeek,
+				LimitTick = _limitTick,
+				FixedStepsPerSecond = Settings.FixedStepsPerSecond,
+				MaxPendingTicks = Settings.MaxPendingTicks,
+				Tick = _tick,
+				Speed = _speed,
+				ProgressUnits = _progressUnits,
+				PendingTicks = _pendingTicks,
+				DiscardedTicks = DiscardedTicks
+			};
+		}
+
+		public void RestoreSnapshot(GameClockSnapshot snapshot, string pauseOwnerId)
+		{
+			if (snapshot == null)
+			{
+				throw new ArgumentNullException(nameof(snapshot));
+			}
+
+			if (string.IsNullOrWhiteSpace(pauseOwnerId))
+			{
+				throw new ArgumentException("Pause owner must not be empty.", nameof(pauseOwnerId));
+			}
+
+			if (snapshot.StartTick != Settings.StartTick
+				|| snapshot.EpochDayOfWeek != Settings.EpochDayOfWeek
+				|| snapshot.FixedStepsPerSecond != Settings.FixedStepsPerSecond
+				|| snapshot.MaxPendingTicks != Settings.MaxPendingTicks
+				|| snapshot.LimitTick < snapshot.Tick
+				|| snapshot.Tick < snapshot.StartTick
+				|| snapshot.PendingTicks < 0
+				|| snapshot.PendingTicks > Settings.MaxPendingTicks
+				|| snapshot.ProgressUnits < 0
+				|| snapshot.ProgressUnits >= Settings.FixedStepsPerGameMinute
+				|| snapshot.DiscardedTicks < 0
+				|| !Enum.IsDefined(typeof(GameSpeed), snapshot.Speed))
+			{
+				throw new ArgumentException("Clock snapshot is invalid or incompatible with the current settings.", nameof(snapshot));
+			}
+
+			_tick = snapshot.Tick;
+			_limitTick = snapshot.LimitTick;
+			_speed = snapshot.Speed;
+			_progressUnits = snapshot.ProgressUnits;
+			_pendingTicks = snapshot.PendingTicks;
+			DiscardedTicks = snapshot.DiscardedTicks;
+			_pauseOwners.Clear();
+			_pauseOwners.Add(pauseOwnerId);
+		}
+
 		public IReadOnlyList<string> PauseOwners
 		{
 			get
@@ -142,5 +197,20 @@ namespace LifeSim.Gameplay.Simulation.Clock
 				throw new ArgumentException("Pause owner must not be empty.", nameof(ownerId));
 			}
 		}
+	}
+
+	[Serializable]
+	public sealed class GameClockSnapshot
+	{
+		public long StartTick;
+		public GameDayOfWeek EpochDayOfWeek;
+		public long LimitTick;
+		public int FixedStepsPerSecond;
+		public int MaxPendingTicks;
+		public long Tick;
+		public GameSpeed Speed;
+		public int ProgressUnits;
+		public int PendingTicks;
+		public long DiscardedTicks;
 	}
 }
