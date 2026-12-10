@@ -30,13 +30,16 @@ namespace LifeSim.Gameplay.Content
 			decimal minutes,
 			IEnumerable<string> equipmentIds,
 			EditionAvailability edition,
-			ContentStatus status)
+			ContentStatus status,
+			string actionId = "")
 		{
 			DefinitionValidation.RequireId(id, nameof(id));
 			DefinitionValidation.RequireNonNegative(minimumSkillLevel, nameof(minimumSkillLevel));
 			DefinitionValidation.RequireNonNegative(minutes, nameof(minutes));
 			DefinitionValidation.RequireEdition(edition, nameof(edition));
 			DefinitionValidation.RequireStatus(status, nameof(status));
+			string resolvedActionId = string.IsNullOrEmpty(actionId) ? "cook" : actionId;
+			DefinitionValidation.RequireId(resolvedActionId, nameof(actionId));
 
 			Id = id;
 			Ingredients = new ReadOnlyCollection<RecipeIngredient>(DefinitionValidation.CopyValues(ingredients, nameof(ingredients)));
@@ -52,6 +55,7 @@ namespace LifeSim.Gameplay.Content
 			EquipmentIds = new ReadOnlyCollection<string>(DefinitionValidation.CopyIds(equipmentIds, nameof(equipmentIds)));
 			Edition = edition;
 			Status = status;
+			ActionId = resolvedActionId;
 		}
 
 		public string Id { get; }
@@ -71,6 +75,8 @@ namespace LifeSim.Gameplay.Content
 		public EditionAvailability Edition { get; }
 
 		public ContentStatus Status { get; }
+
+		public string ActionId { get; }
 
 		public bool IsPlayableIn(GameEdition edition)
 		{

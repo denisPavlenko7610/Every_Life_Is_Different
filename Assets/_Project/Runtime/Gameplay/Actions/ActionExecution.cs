@@ -1,13 +1,15 @@
 using System;
 using LifeSim.Gameplay.Content;
+using LifeSim.Gameplay.Simulation;
 
 namespace LifeSim.Gameplay.Actions
 {
 	public enum ActionStage
 	{
-		Approach,
-		Perform,
-		Finished
+		Approach = 0,
+		Perform = 1,
+		Finished = 2,
+		Commit = 3
 	}
 
 	public enum ActionOutcome
@@ -34,15 +36,26 @@ namespace LifeSim.Gameplay.Actions
 	public sealed class ActionExecution
 	{
 		private readonly SlotReservations _reservations;
+		private readonly int _durationTicks;
+		private readonly TravelRoute _travelRoute;
 		private int _stageTicks;
 		private int _performedTicks;
 
-		private ActionExecution(string executionId, ActionCommand command, ActionDefinition definition, int approachTimeoutTicks, SlotReservations reservations)
+		private ActionExecution(
+			string executionId,
+			ActionCommand command,
+			ActionDefinition definition,
+			int durationTicks,
+			int approachTimeoutTicks,
+			TravelRoute travelRoute,
+			SlotReservations reservations)
 		{
 			ExecutionId = executionId;
 			Command = command;
 			Definition = definition;
+			_durationTicks = durationTicks;
 			ApproachTimeoutTicks = approachTimeoutTicks;
+			_travelRoute = travelRoute;
 			_reservations = reservations;
 			Stage = ActionStage.Approach;
 			Outcome = ActionOutcome.None;
@@ -55,9 +68,11 @@ namespace LifeSim.Gameplay.Actions
 
 		public ActionDefinition Definition { get; }
 
-		public int DurationTicks => Definition.Minutes;
+		public int DurationTicks => _durationTicks;
 
 		public int ApproachTimeoutTicks { get; }
+
+		public TravelRoute Route => _travelRoute;
 
 		public ActionStage Stage { get; private set; }
 
@@ -69,9 +84,38 @@ namespace LifeSim.Gameplay.Actions
 
 		public int StageTicks => _stageTicks;
 
-		public float PerformProgress => Stage == ActionStage.Perform ? Math.Min(1f, (float)_stageTicks / DurationTicks) : Outcome == ActionOutcome.Completed ? 1f : 0f;
+		public float PerformProgress => Stage == ActionStage.Perform || Stage == ActionStage.Commit ? Math.Min(1f, (float)_stageTicks / DurationTicks) : Outcome == ActionOutcome.Completed ? 1f : 0f;
 
 		public static bool TryStart(string executionId, ActionCommand command, ActionDefinition definition, int approachTimeoutTicks, SlotReservations reservations, out ActionExecution execution, out ActionFailure failure)
+		{
+			int durationTicks = definition == null ? 0 : definition.Minutes;
+
+			return TryStart(executionId, command, definition, durationTicks, approachTimeoutTicks, reservations, out execution, out failure);
+		}
+
+		public static bool TryStart(
+			string executionId,
+			ActionCommand command,
+			ActionDefinition definition,
+			int durationTicks,
+			int approachTimeoutTicks,
+			SlotReservations reservations,
+			out ActionExecution execution,
+			out ActionFailure failure)
+		{
+			return TryStart(executionId, command, definition, durationTicks, approachTimeoutTicks, reservations, null, out execution, out failure);
+		}
+
+		public static bool TryStart(
+			string executionId,
+			ActionCommand command,
+			ActionDefinition definition,
+			int durationTicks,
+			int approachTimeoutTicks,
+			SlotReservations reservations,
+			TravelRoute travelRoute,
+			out ActionExecution execution,
+			out ActionFailure failure)
 		{
 			if (string.IsNullOrWhiteSpace(executionId))
 			{
@@ -93,9 +137,9 @@ namespace LifeSim.Gameplay.Actions
 				throw new ArgumentException("Command action id does not match the definition.", nameof(definition));
 			}
 
-			if (definition.Minutes <= 0)
+			if (durationTicks <= 0)
 			{
-				throw new ArgumentException("Action '" + definition.Id + "' must last at least one minute.", nameof(definition));
+				throw new ArgumentException("Action duration must be positive.", nameof(durationTicks));
 			}
 
 			if (approachTimeoutTicks <= 0)
@@ -103,7 +147,7 @@ namespace LifeSim.Gameplay.Actions
 				throw new ArgumentOutOfRangeException(nameof(approachTimeoutTicks), "Approach timeout must be positive.");
 			}
 
-			if (!reservations.TryReserve(command.SlotId, executionId))
+			if (!reservations.TryReserve(command.Reservations, executionId))
 			{
 				execution = null;
 				failure = ActionFailure.SlotOccupied;
@@ -111,7 +155,7 @@ namespace LifeSim.Gameplay.Actions
 				return false;
 			}
 
-			execution = new ActionExecution(executionId, command, definition, approachTimeoutTicks, reservations);
+			execution = new ActionExecution(executionId, command, definition, durationTicks, approachTimeoutTicks, travelRoute, reservations);
 			failure = ActionFailure.None;
 
 			return true;
@@ -125,8 +169,12 @@ namespace LifeSim.Gameplay.Actions
 				ActorId = Command.ActorId,
 				TargetId = Command.TargetId,
 				SlotId = Command.SlotId,
+				Reservations = CaptureReservations(Command),
 				ActionId = Command.ActionId,
+				DurationTicks = DurationTicks,
 				ApproachTimeoutTicks = ApproachTimeoutTicks,
+				HasTravelRoute = _travelRoute != null,
+				TravelRoute = _travelRoute == null ? null : _travelRoute.CaptureSnapshot(),
 				Stage = Stage,
 				StageTicks = _stageTicks,
 				PerformedTicks = _performedTicks
@@ -140,6 +188,7 @@ namespace LifeSim.Gameplay.Actions
 			if (snapshot == null || definition == null || reservations == null
 				|| string.IsNullOrWhiteSpace(snapshot.ExecutionId)
 				|| snapshot.ActionId != definition.Id
+				|| snapshot.DurationTicks < 0
 				|| snapshot.ApproachTimeoutTicks <= 0
 				|| snapshot.StageTicks < 0
 				|| !Enum.IsDefined(typeof(ActionStage), snapshot.Stage)
@@ -148,29 +197,48 @@ namespace LifeSim.Gameplay.Actions
 				return false;
 			}
 
-			ActionCommand command;
-
-			try
-			{
-				command = new ActionCommand(snapshot.ActorId, snapshot.TargetId, snapshot.SlotId, snapshot.ActionId);
-			}
-			catch (ArgumentException)
+			if (!TryCreateCommand(snapshot, out ActionCommand command))
 			{
 				return false;
 			}
 
-			if (snapshot.Stage == ActionStage.Approach && (snapshot.StageTicks > snapshot.ApproachTimeoutTicks || snapshot.PerformedTicks != 0)
-				|| snapshot.Stage == ActionStage.Perform && (snapshot.StageTicks >= definition.Minutes || snapshot.PerformedTicks != snapshot.StageTicks))
+			int durationTicks = snapshot.DurationTicks == 0 ? definition.Minutes : snapshot.DurationTicks;
+
+			if (durationTicks <= 0)
 			{
 				return false;
 			}
 
-			if (!reservations.TryReserve(command.SlotId, snapshot.ExecutionId))
+			TravelRoute travelRoute = null;
+
+			if (snapshot.HasTravelRoute)
+			{
+				if (snapshot.TravelRoute == null
+					|| !LifeSim.Gameplay.Simulation.TravelRoute.TryRestoreSnapshot(snapshot.TravelRoute, out travelRoute))
+				{
+					return false;
+				}
+			}
+			else if (!IsEmptyTravelRouteSnapshot(snapshot.TravelRoute))
 			{
 				return false;
 			}
 
-			execution = new ActionExecution(snapshot.ExecutionId, command, definition, snapshot.ApproachTimeoutTicks, reservations)
+			if (snapshot.Stage == ActionStage.Approach && (snapshot.StageTicks > snapshot.ApproachTimeoutTicks || snapshot.PerformedTicks != 0
+					|| travelRoute != null && (travelRoute.DurationTicks == 0 || snapshot.StageTicks >= travelRoute.DurationTicks))
+				|| snapshot.Stage == ActionStage.Perform && (snapshot.StageTicks >= durationTicks || snapshot.PerformedTicks != snapshot.StageTicks)
+				|| snapshot.Stage == ActionStage.Commit && (snapshot.StageTicks != durationTicks || snapshot.PerformedTicks != durationTicks)
+				|| travelRoute != null && snapshot.ApproachTimeoutTicks <= travelRoute.DurationTicks)
+			{
+				return false;
+			}
+
+			if (!reservations.TryReserve(command.Reservations, snapshot.ExecutionId))
+			{
+				return false;
+			}
+
+			execution = new ActionExecution(snapshot.ExecutionId, command, definition, durationTicks, snapshot.ApproachTimeoutTicks, travelRoute, reservations)
 			{
 				Stage = snapshot.Stage,
 				_stageTicks = snapshot.StageTicks,
@@ -180,9 +248,72 @@ namespace LifeSim.Gameplay.Actions
 			return true;
 		}
 
+		private static ActionReservationSnapshot[] CaptureReservations(ActionCommand command)
+		{
+			ActionReservationSnapshot[] reservations = new ActionReservationSnapshot[command.Reservations.Count];
+
+			for (int index = 0; index < command.Reservations.Count; index++)
+			{
+				ActionReservation reservation = command.Reservations[index];
+				reservations[index] = new ActionReservationSnapshot { TargetId = reservation.TargetId, SlotId = reservation.SlotId };
+			}
+
+			return reservations;
+		}
+
+		private static bool TryCreateCommand(ActionExecutionSnapshot snapshot, out ActionCommand command)
+		{
+			command = default;
+
+			try
+			{
+				if (snapshot.Reservations == null)
+				{
+					command = new ActionCommand(snapshot.ActorId, snapshot.TargetId, snapshot.SlotId, snapshot.ActionId);
+
+					return true;
+				}
+
+				if (snapshot.Reservations.Length == 0)
+				{
+					return false;
+				}
+
+				ActionReservation[] reservations = new ActionReservation[snapshot.Reservations.Length];
+
+				for (int index = 0; index < snapshot.Reservations.Length; index++)
+				{
+					ActionReservationSnapshot saved = snapshot.Reservations[index];
+
+					if (saved == null)
+					{
+						return false;
+					}
+
+					reservations[index] = new ActionReservation(saved.TargetId, saved.SlotId);
+				}
+
+				command = new ActionCommand(snapshot.ActorId, reservations, snapshot.ActionId);
+
+				return command.TargetId == snapshot.TargetId && command.SlotId == snapshot.SlotId;
+			}
+			catch (ArgumentException)
+			{
+				command = default;
+
+				return false;
+			}
+		}
+
+		private static bool IsEmptyTravelRouteSnapshot(TravelRouteSnapshot snapshot)
+		{
+			return snapshot == null
+				|| (snapshot.Points == null || snapshot.Points.Length == 0) && snapshot.SpeedUnitsPerTick == 0f;
+		}
+
 		public bool NotifyArrived()
 		{
-			if (Stage != ActionStage.Approach)
+			if (Stage != ActionStage.Approach || _travelRoute != null && _stageTicks < _travelRoute.DurationTicks)
 			{
 				return false;
 			}
@@ -201,9 +332,7 @@ namespace LifeSim.Gameplay.Actions
 				return false;
 			}
 
-			Finish(ActionOutcome.Failed, ActionFailure.Unreachable);
-
-			return true;
+			return Fail(ActionFailure.Unreachable);
 		}
 
 		public void Advance(int ticks)
@@ -218,21 +347,60 @@ namespace LifeSim.Gameplay.Actions
 				return;
 			}
 
-			_stageTicks += ticks;
+			if (Stage == ActionStage.Approach)
+			{
+				int maximumTicks = _travelRoute == null ? ApproachTimeoutTicks : _travelRoute.DurationTicks;
+				_stageTicks = (int)Math.Min((long)_stageTicks + ticks, maximumTicks);
 
-			if (Stage == ActionStage.Perform)
-			{
-				_performedTicks = Math.Min(_stageTicks, DurationTicks);
+				if (_travelRoute == null && _stageTicks >= ApproachTimeoutTicks)
+				{
+					Finish(ActionOutcome.Failed, ActionFailure.ApproachTimeout);
+				}
+
+				return;
 			}
 
-			if (Stage == ActionStage.Approach && _stageTicks > ApproachTimeoutTicks)
+			if (Stage != ActionStage.Perform)
 			{
-				Finish(ActionOutcome.Failed, ActionFailure.ApproachTimeout);
+				return;
 			}
-			else if (Stage == ActionStage.Perform && _stageTicks >= DurationTicks)
+
+			_stageTicks = (int)Math.Min((long)_stageTicks + ticks, DurationTicks);
+			_performedTicks = _stageTicks;
+
+			if (_stageTicks >= DurationTicks)
 			{
-				Finish(ActionOutcome.Completed, ActionFailure.None);
+				Stage = ActionStage.Commit;
 			}
+		}
+
+		public bool Complete()
+		{
+			if (Stage != ActionStage.Commit)
+			{
+				return false;
+			}
+
+			Finish(ActionOutcome.Completed, ActionFailure.None);
+
+			return true;
+		}
+
+		public bool Fail(ActionFailure failure)
+		{
+			if (Stage == ActionStage.Finished)
+			{
+				return false;
+			}
+
+			if (failure == ActionFailure.None || !Enum.IsDefined(typeof(ActionFailure), failure))
+			{
+				throw new ArgumentOutOfRangeException(nameof(failure), "A terminal failure reason is required.");
+			}
+
+			Finish(ActionOutcome.Failed, failure);
+
+			return true;
 		}
 
 		public bool Cancel()
@@ -252,7 +420,7 @@ namespace LifeSim.Gameplay.Actions
 			Stage = ActionStage.Finished;
 			Outcome = outcome;
 			Failure = failure;
-			_reservations.Release(Command.SlotId, ExecutionId);
+			_reservations.Release(Command.Reservations, ExecutionId);
 		}
 	}
 
@@ -263,8 +431,12 @@ namespace LifeSim.Gameplay.Actions
 		public string ActorId;
 		public string TargetId;
 		public string SlotId;
+		public ActionReservationSnapshot[] Reservations;
 		public string ActionId;
+		public int DurationTicks;
 		public int ApproachTimeoutTicks;
+		public bool HasTravelRoute;
+		public TravelRouteSnapshot TravelRoute;
 		public ActionStage Stage;
 		public int StageTicks;
 		public int PerformedTicks;

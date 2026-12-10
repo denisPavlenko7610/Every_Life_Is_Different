@@ -1,0 +1,336 @@
+# CODE_MAP — EveryLifeIsDifferent (LifeSim)
+
+Purpose: a small, stable index for AI agents. Read this before exploring the repo.
+Follow the repo rule: locate by heading/stable ID and read only the needed range of large docs.
+
+## Start here
+- Agent/project rules (authoritative): `AGENTS.md`
+- Docs-tree rules: `Docs/AGENTS.md`
+- Task plan (what to do next): `Docs/Tasks.md`
+- Current truth (what is done/blocked): `Docs/Docs/PROJECT_STATUS.md`
+- Doc index: `Docs/Docs/DOCUMENT_INDEX.md`
+- Project status/report history: `Docs/Docs/Task*_Report.md`, `Docs/Docs/OutOfPlan_*_Report.md`
+
+## Product/design docs (read by section)
+- `Docs/Docs/GDD.md` — product design / mechanics (large; section-only).
+- `Docs/Docs/FUNCTIONAL_SPEC.md` — functional requirements (large; section-only).
+- `Docs/Docs/UI_DESIGN.md` — UI structure/reference (large; section-only).
+- `Docs/Docs/ARCHITECTURE.md` — layers, ownership, boundaries.
+- `Docs/Docs/SIMULATION.md` — simulation rules / source of truth.
+- `Docs/Docs/CONTENT.md`, `Docs/Docs/CONTENT_PIPELINE.md` — content model/pipeline.
+- `Docs/Docs/SAVE_PERSISTENCE.md` — save/load contract.
+- `Docs/Docs/DECISIONS.md` — agreed decisions; `Docs/Docs/OPEN_QUESTIONS.md` — unresolved.
+- `Docs/Docs/TESTING.md` — test strategy/expectations.
+- `Docs/Docs/IMPLEMENTATION_STATUS.md` — implementation coverage notes.
+
+## Code (by layer)
+- `Assets/_Project/Runtime/Gameplay/` — pure C# rules/state (no UnityEngine where practical). Main systems:
+  - `Actions/` action definitions/execution rules
+  - `Needs/` needs model
+  - `Time/` game time/calendar
+  - `Economy/` money/ledger
+  - `Inventory/`, `Food/` items/food
+  - `Characters/` character state
+  - `Saves/` save DTO/state contracts
+- `Assets/_Project/Runtime/Application/` — session/use-cases/services (simulation runner, text service, save orchestration).
+- `Assets/_Project/Runtime/Presentation/` — MonoBehaviours, HUD/UI Toolkit, camera/input, animation adapters.
+- `Assets/_Project/Runtime/Infrastructure/` — storage, asset providers, Unity integrations.
+- `Assets/_Project/Runtime/Bootstrap/` — composition root / wiring.
+- `Assets/_Project/Runtime/Editor/` and `Assets/_Project/Editor/` — editor-only tools.
+
+## Data / assets / tests
+- `GameData/` — CSV catalogs/rules (source data; treat as data, not code). Start at `Docs/Docs/GameData/README.md` when relevant.
+- `Assets/_Project/Tests/EditMode/` and `Assets/_Project/Tests/PlayMode/` — automated tests.
+- `Assets/_Project/Scenes/` — scenes; preserve markers/guidance from AGENTS.
+- `Tools/` — helper scripts.
+
+## Common task -> where to look
+- Next task / scope / criteria: `Docs/Tasks.md`; current truth: `Docs/Docs/PROJECT_STATUS.md`.
+- Simulation/action/needs/time bug: `Runtime/Gameplay/*`, then `Runtime/Application/*`, tests in `Tests/EditMode`.
+- UI/HUD/input issue: `Runtime/Presentation/*`, UI Toolkit assets under `Assets/_Project/`.
+- Save/load: `Runtime/Gameplay/Saves/*`, `Runtime/Application/*Save*`, `Docs/Docs/SAVE_PERSISTENCE.md`.
+- Content/data change: `GameData/*`, `Docs/Docs/CONTENT*.md`, relevant validators/importers.
+
+## Verification
+- Use `unity` CLI / Editor checks per `AGENTS.md`.
+- Report compile/console/tests as PASS/FAIL/NOT RUN; never claim unrun checks.
+
+## Docs inventory (all docs files)
+All documentation files currently present under `Docs/`/`docs/`:
+
+- `Docs/AGENTS.md`
+- `Docs/Docs/ACTION_SYSTEM.md`
+- `Docs/Docs/ANIMATION_CATALOG.md`
+- `Docs/Docs/ARCHITECTURE.md`
+- `Docs/Docs/ART_ASSETS.md`
+- `Docs/Docs/ART_BIBLE.md`
+- `Docs/Docs/ASSET_PIPELINE.md`
+- `Docs/Docs/ASSET_REGISTER.csv`
+- `Docs/Docs/AUDIO_VFX.md`
+- `Docs/Docs/AssetAudit_001.md`
+- `Docs/Docs/BALANCE_GUIDE.md`
+- `Docs/Docs/BUILD_PIPELINE.md`
+- `Docs/Docs/BUILD_RELEASE.md`
+- `Docs/Docs/BUSINESS_DESIGN.md`
+- `Docs/Docs/CHARACTER_APPEARANCE.md`
+- `Docs/Docs/CHARACTER_SOCIAL.md`
+- `Docs/Docs/CODE_CONVENTIONS.md`
+- `Docs/Docs/CONTENT.md`
+- `Docs/Docs/CONTENT_PIPELINE.md`
+- `Docs/Docs/DATA_MODEL.md`
+- `Docs/Docs/DECISIONS.md`
+- `Docs/Docs/DEMO_DESIGN.md`
+- `Docs/Docs/DEMO_SAVE_TRANSFER.md`
+- `Docs/Docs/DIALOGUE_LOCALIZATION.md`
+- `Docs/Docs/DOCUMENT_INDEX.md`
+- `Docs/Docs/ECONOMY_CAREERS.md`
+- `Docs/Docs/EDITION_TEST_MATRIX.md`
+- `Docs/Docs/FAMILY_DESIGN.md`
+- `Docs/Docs/FUNCTIONAL_SPEC.md`
+- `Docs/Docs/GAMEPLAY_RULES.md`
+- `Docs/Docs/GAME_EDITIONS.md`
+- `Docs/Docs/GDD.md`
+- `Docs/Docs/GIT_WORKFLOW.md`
+- `Docs/Docs/GLOSSARY.md`
+- `Docs/Docs/GameData/Actions.csv`
+- `Docs/Docs/GameData/Activities.csv`
+- `Docs/Docs/GameData/AssetBindings.csv`
+- `Docs/Docs/GameData/BusinessTypes.csv`
+- `Docs/Docs/GameData/CATALOG_INDEX.md`
+- `Docs/Docs/GameData/CONTENT_RULES.md`
+- `Docs/Docs/GameData/CONTENT_VALIDATION.md`
+- `Docs/Docs/GameData/Careers.csv`
+- `Docs/Docs/GameData/Clothing.csv`
+- `Docs/Docs/GameData/DialogueTemplates.csv`
+- `Docs/Docs/GameData/ECONOMY_BALANCE.md`
+- `Docs/Docs/GameData/Emotions.csv`
+- `Docs/Docs/GameData/Employers.csv`
+- `Docs/Docs/GameData/EventRules.csv`
+- `Docs/Docs/GameData/Food.csv`
+- `Docs/Docs/GameData/Goals.csv`
+- `Docs/Docs/GameData/Housing.csv`
+- `Docs/Docs/GameData/Interests.csv`
+- `Docs/Docs/GameData/Items.csv`
+- `Docs/Docs/GameData/Names.csv`
+- `Docs/Docs/GameData/NewsTemplates.csv`
+- `Docs/Docs/GameData/Parameters.csv`
+- `Docs/Docs/GameData/Projects.csv`
+- `Docs/Docs/GameData/README.md`
+- `Docs/Docs/GameData/Recipes.csv`
+- `Docs/Docs/GameData/Services.csv`
+- `Docs/Docs/GameData/Skills.csv`
+- `Docs/Docs/GameData/SocialActions.csv`
+- `Docs/Docs/GameData/StartingConditions.csv`
+- `Docs/Docs/GameData/TEXT_RULES.md`
+- `Docs/Docs/GameData/Texts/Actions.csv`
+- `Docs/Docs/GameData/Texts/Activities.csv`
+- `Docs/Docs/GameData/Texts/AssetBindings.csv`
+- `Docs/Docs/GameData/Texts/BusinessTypes.csv`
+- `Docs/Docs/GameData/Texts/Careers.csv`
+- `Docs/Docs/GameData/Texts/Clothing.csv`
+- `Docs/Docs/GameData/Texts/DialogueTemplates.csv`
+- `Docs/Docs/GameData/Texts/Emotions.csv`
+- `Docs/Docs/GameData/Texts/Employers.csv`
+- `Docs/Docs/GameData/Texts/EventRules.csv`
+- `Docs/Docs/GameData/Texts/Food.csv`
+- `Docs/Docs/GameData/Texts/Goals.csv`
+- `Docs/Docs/GameData/Texts/Housing.csv`
+- `Docs/Docs/GameData/Texts/Interests.csv`
+- `Docs/Docs/GameData/Texts/Items.csv`
+- `Docs/Docs/GameData/Texts/Names.csv`
+- `Docs/Docs/GameData/Texts/NewsTemplates.csv`
+- `Docs/Docs/GameData/Texts/Parameters.csv`
+- `Docs/Docs/GameData/Texts/Projects.csv`
+- `Docs/Docs/GameData/Texts/Recipes.csv`
+- `Docs/Docs/GameData/Texts/Services.csv`
+- `Docs/Docs/GameData/Texts/Skills.csv`
+- `Docs/Docs/GameData/Texts/SocialActions.csv`
+- `Docs/Docs/GameData/Texts/StartingConditions.csv`
+- `Docs/Docs/GameData/Texts/Traits.csv`
+- `Docs/Docs/GameData/Texts/Trends.csv`
+- `Docs/Docs/GameData/Texts/UIStrings.csv`
+- `Docs/Docs/GameData/Texts/Values.csv`
+- `Docs/Docs/GameData/Traits.csv`
+- `Docs/Docs/GameData/Trends.csv`
+- `Docs/Docs/GameData/UnusualEvents/UNUSUAL_EVENTS_DESIGN.md`
+- `Docs/Docs/GameData/UnusualEvents/UnusualEventChoices.csv`
+- `Docs/Docs/GameData/UnusualEvents/UnusualEventTexts.csv`
+- `Docs/Docs/GameData/UnusualEvents/UnusualEvents.csv`
+- `Docs/Docs/GameData/Values.csv`
+- `Docs/Docs/HOUSING_BUILD.md`
+- `Docs/Docs/IMPLEMENTATION_STATUS.md`
+- `Docs/Docs/INTERACTIONS.md`
+- `Docs/Docs/LEVEL_DESIGN.md`
+- `Docs/Docs/LEVEL_DESIGN_TASKS.md`
+- `Docs/Docs/MVP_SCOPE.md`
+- `Docs/Docs/OPEN_QUESTIONS.md`
+- `Docs/Docs/OutOfPlan_AssetLicenses_Report.md`
+- `Docs/Docs/OutOfPlan_BuildPlacement_Report.md`
+- `Docs/Docs/OutOfPlan_GitHistoryCleanup_Report.md`
+- `Docs/Docs/OutOfPlan_LocalizationImport_Report.md`
+- `Docs/Docs/OutOfPlan_SceneSwitcher_Report.md`
+- `Docs/Docs/OutOfPlan_TasksConsolidation_Report.md`
+- `Docs/Docs/OutOfPlan_UnityTemplatesAutoUpdate_Report.md`
+- `Docs/Docs/OutOfPlan_UnityTemplatesPin_Report.md`
+- `Docs/Docs/OutOfPlan_VisualAcceptance_Task005_Report.md`
+- `Docs/Docs/PERFORMANCE_BUDGET.md`
+- `Docs/Docs/PROJECT_STATUS.md`
+- `Docs/Docs/PROJECT_STRUCTURE.md`
+- `Docs/Docs/QA_PLAYTEST.md`
+- `Docs/Docs/RELEASE_CHECKLIST.md`
+- `Docs/Docs/ROADMAP.md`
+- `Docs/Docs/SAVE_PERSISTENCE.md`
+- `Docs/Docs/SCENES_PREFABS.md`
+- `Docs/Docs/SIMULATION.md`
+- `Docs/Docs/STEAM_INTEGRATION.md`
+- `Docs/Docs/STEAM_PAGE.md`
+- `Docs/Docs/STORY_EVENTS.md`
+- `Docs/Docs/SUPPORT_ASSETS.md`
+- `Docs/Docs/TESTING.md`
+- `Docs/Docs/THIRD_PARTY_NOTICES.md`
+- `Docs/Docs/Task021_Report.md`
+- `Docs/Docs/UI_DESIGN.md`
+- `Docs/Docs/UI_DESIGN_TASKS.md`
+- `Docs/Docs/UI_UX.md`
+- `Docs/Docs/WORLD_GENERATION.md`
+- `Docs/README.md`
+- `Docs/Tasks.md`
+- `Docs/Tasks/000_ArchitectureFoundation.md`
+- `docs/AGENTS.md`
+- `docs/Docs/ACTION_SYSTEM.md`
+- `docs/Docs/ANIMATION_CATALOG.md`
+- `docs/Docs/ARCHITECTURE.md`
+- `docs/Docs/ART_ASSETS.md`
+- `docs/Docs/ART_BIBLE.md`
+- `docs/Docs/ASSET_PIPELINE.md`
+- `docs/Docs/ASSET_REGISTER.csv`
+- `docs/Docs/AUDIO_VFX.md`
+- `docs/Docs/AssetAudit_001.md`
+- `docs/Docs/BALANCE_GUIDE.md`
+- `docs/Docs/BUILD_PIPELINE.md`
+- `docs/Docs/BUILD_RELEASE.md`
+- `docs/Docs/BUSINESS_DESIGN.md`
+- `docs/Docs/CHARACTER_APPEARANCE.md`
+- `docs/Docs/CHARACTER_SOCIAL.md`
+- `docs/Docs/CODE_CONVENTIONS.md`
+- `docs/Docs/CONTENT.md`
+- `docs/Docs/CONTENT_PIPELINE.md`
+- `docs/Docs/DATA_MODEL.md`
+- `docs/Docs/DECISIONS.md`
+- `docs/Docs/DEMO_DESIGN.md`
+- `docs/Docs/DEMO_SAVE_TRANSFER.md`
+- `docs/Docs/DIALOGUE_LOCALIZATION.md`
+- `docs/Docs/DOCUMENT_INDEX.md`
+- `docs/Docs/ECONOMY_CAREERS.md`
+- `docs/Docs/EDITION_TEST_MATRIX.md`
+- `docs/Docs/FAMILY_DESIGN.md`
+- `docs/Docs/FUNCTIONAL_SPEC.md`
+- `docs/Docs/GAMEPLAY_RULES.md`
+- `docs/Docs/GAME_EDITIONS.md`
+- `docs/Docs/GDD.md`
+- `docs/Docs/GIT_WORKFLOW.md`
+- `docs/Docs/GLOSSARY.md`
+- `docs/Docs/GameData/Actions.csv`
+- `docs/Docs/GameData/Activities.csv`
+- `docs/Docs/GameData/AssetBindings.csv`
+- `docs/Docs/GameData/BusinessTypes.csv`
+- `docs/Docs/GameData/CATALOG_INDEX.md`
+- `docs/Docs/GameData/CONTENT_RULES.md`
+- `docs/Docs/GameData/CONTENT_VALIDATION.md`
+- `docs/Docs/GameData/Careers.csv`
+- `docs/Docs/GameData/Clothing.csv`
+- `docs/Docs/GameData/DialogueTemplates.csv`
+- `docs/Docs/GameData/ECONOMY_BALANCE.md`
+- `docs/Docs/GameData/Emotions.csv`
+- `docs/Docs/GameData/Employers.csv`
+- `docs/Docs/GameData/EventRules.csv`
+- `docs/Docs/GameData/Food.csv`
+- `docs/Docs/GameData/Goals.csv`
+- `docs/Docs/GameData/Housing.csv`
+- `docs/Docs/GameData/Interests.csv`
+- `docs/Docs/GameData/Items.csv`
+- `docs/Docs/GameData/Names.csv`
+- `docs/Docs/GameData/NewsTemplates.csv`
+- `docs/Docs/GameData/Parameters.csv`
+- `docs/Docs/GameData/Projects.csv`
+- `docs/Docs/GameData/README.md`
+- `docs/Docs/GameData/Recipes.csv`
+- `docs/Docs/GameData/Services.csv`
+- `docs/Docs/GameData/Skills.csv`
+- `docs/Docs/GameData/SocialActions.csv`
+- `docs/Docs/GameData/StartingConditions.csv`
+- `docs/Docs/GameData/TEXT_RULES.md`
+- `docs/Docs/GameData/Texts/Actions.csv`
+- `docs/Docs/GameData/Texts/Activities.csv`
+- `docs/Docs/GameData/Texts/AssetBindings.csv`
+- `docs/Docs/GameData/Texts/BusinessTypes.csv`
+- `docs/Docs/GameData/Texts/Careers.csv`
+- `docs/Docs/GameData/Texts/Clothing.csv`
+- `docs/Docs/GameData/Texts/DialogueTemplates.csv`
+- `docs/Docs/GameData/Texts/Emotions.csv`
+- `docs/Docs/GameData/Texts/Employers.csv`
+- `docs/Docs/GameData/Texts/EventRules.csv`
+- `docs/Docs/GameData/Texts/Food.csv`
+- `docs/Docs/GameData/Texts/Goals.csv`
+- `docs/Docs/GameData/Texts/Housing.csv`
+- `docs/Docs/GameData/Texts/Interests.csv`
+- `docs/Docs/GameData/Texts/Items.csv`
+- `docs/Docs/GameData/Texts/Names.csv`
+- `docs/Docs/GameData/Texts/NewsTemplates.csv`
+- `docs/Docs/GameData/Texts/Parameters.csv`
+- `docs/Docs/GameData/Texts/Projects.csv`
+- `docs/Docs/GameData/Texts/Recipes.csv`
+- `docs/Docs/GameData/Texts/Services.csv`
+- `docs/Docs/GameData/Texts/Skills.csv`
+- `docs/Docs/GameData/Texts/SocialActions.csv`
+- `docs/Docs/GameData/Texts/StartingConditions.csv`
+- `docs/Docs/GameData/Texts/Traits.csv`
+- `docs/Docs/GameData/Texts/Trends.csv`
+- `docs/Docs/GameData/Texts/UIStrings.csv`
+- `docs/Docs/GameData/Texts/Values.csv`
+- `docs/Docs/GameData/Traits.csv`
+- `docs/Docs/GameData/Trends.csv`
+- `docs/Docs/GameData/UnusualEvents/UNUSUAL_EVENTS_DESIGN.md`
+- `docs/Docs/GameData/UnusualEvents/UnusualEventChoices.csv`
+- `docs/Docs/GameData/UnusualEvents/UnusualEventTexts.csv`
+- `docs/Docs/GameData/UnusualEvents/UnusualEvents.csv`
+- `docs/Docs/GameData/Values.csv`
+- `docs/Docs/HOUSING_BUILD.md`
+- `docs/Docs/IMPLEMENTATION_STATUS.md`
+- `docs/Docs/INTERACTIONS.md`
+- `docs/Docs/LEVEL_DESIGN.md`
+- `docs/Docs/LEVEL_DESIGN_TASKS.md`
+- `docs/Docs/MVP_SCOPE.md`
+- `docs/Docs/OPEN_QUESTIONS.md`
+- `docs/Docs/OutOfPlan_AssetLicenses_Report.md`
+- `docs/Docs/OutOfPlan_BuildPlacement_Report.md`
+- `docs/Docs/OutOfPlan_GitHistoryCleanup_Report.md`
+- `docs/Docs/OutOfPlan_LocalizationImport_Report.md`
+- `docs/Docs/OutOfPlan_SceneSwitcher_Report.md`
+- `docs/Docs/OutOfPlan_TasksConsolidation_Report.md`
+- `docs/Docs/OutOfPlan_UnityTemplatesAutoUpdate_Report.md`
+- `docs/Docs/OutOfPlan_UnityTemplatesPin_Report.md`
+- `docs/Docs/OutOfPlan_VisualAcceptance_Task005_Report.md`
+- `docs/Docs/PERFORMANCE_BUDGET.md`
+- `docs/Docs/PROJECT_STATUS.md`
+- `docs/Docs/PROJECT_STRUCTURE.md`
+- `docs/Docs/QA_PLAYTEST.md`
+- `docs/Docs/RELEASE_CHECKLIST.md`
+- `docs/Docs/ROADMAP.md`
+- `docs/Docs/SAVE_PERSISTENCE.md`
+- `docs/Docs/SCENES_PREFABS.md`
+- `docs/Docs/SIMULATION.md`
+- `docs/Docs/STEAM_INTEGRATION.md`
+- `docs/Docs/STEAM_PAGE.md`
+- `docs/Docs/STORY_EVENTS.md`
+- `docs/Docs/SUPPORT_ASSETS.md`
+- `docs/Docs/TESTING.md`
+- `docs/Docs/THIRD_PARTY_NOTICES.md`
+- `docs/Docs/Task021_Report.md`
+- `docs/Docs/UI_DESIGN.md`
+- `docs/Docs/UI_DESIGN_TASKS.md`
+- `docs/Docs/UI_UX.md`
+- `docs/Docs/WORLD_GENERATION.md`
+- `docs/README.md`
+- `docs/Tasks.md`
+- `docs/Tasks/000_ArchitectureFoundation.md`

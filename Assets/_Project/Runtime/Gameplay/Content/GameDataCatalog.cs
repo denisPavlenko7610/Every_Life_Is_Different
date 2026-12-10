@@ -44,6 +44,17 @@ namespace LifeSim.Gameplay.Content
 			}
 		}
 
+		public IReadOnlyList<RecipeDefinition> AllRecipes
+		{
+			get
+			{
+				List<RecipeDefinition> recipes = new List<RecipeDefinition>(_recipes.Values);
+				recipes.Sort((left, right) => string.CompareOrdinal(left.Id, right.Id));
+
+				return recipes.AsReadOnly();
+			}
+		}
+
 		public bool TryGetItem(string id, out ItemDefinition definition)
 		{
 			return _items.TryGetValue(id, out definition);

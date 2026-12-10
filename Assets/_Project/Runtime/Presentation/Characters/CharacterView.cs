@@ -1,0 +1,297 @@
+using System;
+using LifeSim.Application.Simulation;
+using LifeSim.Gameplay.Actions;
+using LifeSim.Gameplay.Characters;
+using LifeSim.Gameplay.Content;
+using LifeSim.Gameplay.Simulation;
+using LifeSim.Gameplay.World;
+using LifeSim.Presentation.Animation;
+using LifeSim.Presentation.Interaction;
+using LifeSim.Presentation.Navigation;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace LifeSim.Presentation.Characters
+{
+	[RequireComponent(typeof(NavMeshAgent), typeof(CharacterMover), typeof(CapsuleCollider))]
+	[DisallowMultipleComponent]
+	public sealed class CharacterView : MonoBehaviour
+	{
+		private Character _character;
+		private CharacterMover _mover;
+		private CharacterClipPlayer _clips;
+		private ActionService _actions;
+		private WorldObjectRegistry _objects;
+		private SimulationRunner _runner;
+		private NavMeshTravelRouteProvider _routeProvider;
+		private InteractionPointRegistry _interactionPointRegistry;
+		private InteractionPoint _interactionPoint;
+		private string _poseLoopKey;
+		private string _poseExitKey;
+		private bool _isAtPose;
+
+		public Character Character => _character;
+
+		public CharacterMover Mover => _mover;
+
+		public string ActorId => _character?.Id;
+
+		public bool IsBound => _character != null;
+
+		public ActionExecution CurrentExecution { get; private set; }
+
+		public float CurrentActionProgress => CurrentExecution?.PerformProgress ?? 0f;
+
+		public void Bind(Character character)
+		{
+			if (character == null)
+			{
+				throw new ArgumentNullException(nameof(character));
+			}
+
+			if (_character != null && !ReferenceEquals(_character, character))
+			{
+				throw new InvalidOperationException("A character view cannot be rebound to another actor.");
+			}
+
+			NavMeshAgent agent = GetComponent<NavMeshAgent>();
+			CharacterMover mover = GetComponent<CharacterMover>();
+			CapsuleCollider selectionCollider = GetComponent<CapsuleCollider>();
+			CharacterClipPlayer clips = GetComponentInChildren<CharacterClipPlayer>();
+
+			if (agent == null || mover == null || selectionCollider == null)
+			{
+				throw new InvalidOperationException("A character view requires a NavMeshAgent, CharacterMover and CapsuleCollider.");
+			}
+
+			_character = character;
+			_mover = mover;
+			_clips = clips;
+			gameObject.name = character.Id;
+		}
+
+		public void BindSimulation(
+			ActionService actions,
+			WorldObjectRegistry objects,
+			SimulationRunner runner,
+			NavMeshTravelRouteProvider routeProvider,
+			InteractionPointRegistry interactionPointRegistry)
+		{
+			if (_character == null)
+			{
+				throw new InvalidOperationException("Bind a character before connecting its simulation state.");
+			}
+
+			if (_actions != null)
+			{
+				_actions.ExecutionChanged -= OnExecutionChanged;
+			}
+
+			_routeProvider?.UnregisterActor(_character.Id, _mover);
+
+			_actions = actions ?? throw new ArgumentNullException(nameof(actions));
+			_objects = objects ?? throw new ArgumentNullException(nameof(objects));
+			_runner = runner ?? throw new ArgumentNullException(nameof(runner));
+			_routeProvider = routeProvider ?? throw new ArgumentNullException(nameof(routeProvider));
+			_interactionPointRegistry = interactionPointRegistry ?? throw new ArgumentNullException(nameof(interactionPointRegistry));
+			_routeProvider.RegisterActor(_character.Id, _mover);
+			_actions.ExecutionChanged += OnExecutionChanged;
+			SyncExecution(_actions.CurrentOf(_character.Id), true);
+		}
+
+		private void Update()
+		{
+			if (_actions == null)
+			{
+				return;
+			}
+
+			float timeScale = _runner.TimeScale;
+			_mover.SetTimeScale(timeScale);
+			_clips?.SetTimeScale(timeScale);
+
+			if (timeScale > 0f && CurrentExecution != null && CurrentExecution.Stage == ActionStage.Approach
+				&& _mover.Status == MoveStatus.Arrived)
+			{
+				_mover.Stop();
+				_actions.NotifyArrived(CurrentExecution.ExecutionId);
+			}
+		}
+
+		private void OnDestroy()
+		{
+			if (_actions != null)
+			{
+				_actions.ExecutionChanged -= OnExecutionChanged;
+			}
+
+			_routeProvider?.UnregisterActor(_character?.Id, _mover);
+		}
+
+		private void OnExecutionChanged(ActionExecution execution)
+		{
+			if (_character != null && execution.Command.ActorId == _character.Id)
+			{
+				SyncExecution(execution, false);
+			}
+		}
+
+		private void SyncExecution(ActionExecution execution, bool initialSync)
+		{
+			CurrentExecution = execution;
+
+			if (execution == null)
+			{
+				return;
+			}
+
+			if (execution.Stage == ActionStage.Approach)
+			{
+				Vector3 approachPosition;
+				InteractionPoint point = null;
+
+				if (_interactionPointRegistry.TryGet(execution.Command.TargetId, execution.Command.SlotId, out point))
+				{
+					approachPosition = point.ApproachPosition;
+				}
+				else if (_objects.TryGet(execution.Command.TargetId, out WorldObject target) && target.HasApproachPosition)
+				{
+					approachPosition = ToVector3(target.ApproachPosition);
+				}
+				else
+				{
+					_actions.NotifyUnreachable(execution.ExecutionId);
+
+					return;
+				}
+
+				if (!_mover.TryMoveTo(approachPosition))
+				{
+					_actions.NotifyUnreachable(execution.ExecutionId);
+				}
+				else if (_clips != null && _clips.Has(CharacterClipPlayer.WalkKey))
+				{
+					_clips.Play(CharacterClipPlayer.WalkKey);
+				}
+
+				return;
+			}
+
+			if (execution.Stage == ActionStage.Perform)
+			{
+				BeginPose(execution, initialSync || execution.StageTicks > 0);
+			}
+			else if (execution.Stage == ActionStage.Finished)
+			{
+				FinishPose();
+			}
+		}
+
+		private void BeginPose(ActionExecution execution, bool resume)
+		{
+			if (!_interactionPointRegistry.TryGet(execution.Command.TargetId, execution.Command.SlotId, out _interactionPoint))
+			{
+				if (_character.State.HasPosition)
+				{
+					_mover.Resume(ToVector3(_character.State.Position), transform.rotation);
+				}
+				else
+				{
+					_mover.Stop();
+				}
+				return;
+			}
+
+			_mover.Suspend();
+			transform.SetPositionAndRotation(_interactionPoint.AnchorPosition, _interactionPoint.AnchorRotation);
+			string poseKey = PoseKeyOf(_interactionPoint, execution.Command.ActionId);
+			_poseLoopKey = ResolveLoopKey(poseKey);
+			_poseExitKey = poseKey + "_exit";
+			_isAtPose = true;
+
+			if (_clips == null)
+			{
+				return;
+			}
+
+			string enterKey = poseKey + "_enter";
+
+			if (!resume && _clips.Has(enterKey))
+			{
+				_clips.PlayThen(enterKey, _poseLoopKey);
+
+				return;
+			}
+
+			_clips.Play(_poseLoopKey);
+		}
+
+		private void FinishPose()
+		{
+			if (!_isAtPose || _interactionPoint == null)
+			{
+				_mover.Stop();
+
+				return;
+			}
+
+			Vector3 approachPosition = _interactionPoint.ApproachPosition;
+			Quaternion approachRotation = _interactionPoint.ApproachRotation;
+
+			if (!_mover.Resume(approachPosition, approachRotation))
+			{
+				Debug.LogError("Character '" + _character.Id + "' could not return to the navigation mesh after its action.", this);
+			}
+
+			if (_clips != null)
+			{
+				if (_clips.Has(_poseExitKey))
+				{
+					_clips.PlayThen(_poseExitKey, CharacterClipPlayer.IdleKey);
+				}
+				else if (_clips.Has(CharacterClipPlayer.IdleKey))
+				{
+					_clips.Play(CharacterClipPlayer.IdleKey);
+				}
+			}
+
+			_interactionPoint = null;
+			_isAtPose = false;
+		}
+
+		private string ResolveLoopKey(string poseKey)
+		{
+			string loopKey = poseKey + "_loop";
+
+			if (_clips != null && _clips.Has(loopKey))
+			{
+				return loopKey;
+			}
+
+			return _clips != null && _clips.Has(poseKey) ? poseKey : CharacterClipPlayer.IdleKey;
+		}
+
+		private static string PoseKeyOf(InteractionPoint point, string actionId)
+		{
+			foreach (ActionDefinitionAsset action in point.Actions)
+			{
+				if (action.Id == actionId)
+				{
+					return action.PoseKey;
+				}
+			}
+
+			return CharacterClipPlayer.IdleKey;
+		}
+
+		private static WorldPosition ToWorldPosition(Vector3 position)
+		{
+			return new WorldPosition(position.x, position.y, position.z);
+		}
+
+		private static Vector3 ToVector3(WorldPosition position)
+		{
+			return new Vector3(position.X, position.Y, position.Z);
+		}
+	}
+}

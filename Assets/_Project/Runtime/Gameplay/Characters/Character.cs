@@ -11,20 +11,27 @@ namespace LifeSim.Gameplay.Characters
 
 	public sealed class Character
 	{
-		internal Character(string id, CharacterControl control, string accountId, NeedsState needs)
+		internal Character(CharacterDefinition definition, CharacterControl control, CharacterState state)
 		{
-			Id = id;
+			Definition = definition ?? throw new ArgumentNullException(nameof(definition));
 			Control = control;
-			AccountId = accountId;
-			Needs = needs ?? throw new ArgumentNullException(nameof(needs));
+			State = state ?? throw new ArgumentNullException(nameof(state));
 		}
 
-		public string Id { get; }
+		public CharacterDefinition Definition { get; }
+
+		public CharacterState State { get; }
+
+		public string Id => Definition.Id;
+
+		public string Name => Definition.Name;
+
+		public string AppearanceId => Definition.AppearanceId;
 
 		public CharacterControl Control { get; }
 
-		public string AccountId { get; }
+		public string AccountId => State.AccountId;
 
-		public NeedsState Needs { get; }
+		public NeedsState Needs => State.Needs;
 	}
 }

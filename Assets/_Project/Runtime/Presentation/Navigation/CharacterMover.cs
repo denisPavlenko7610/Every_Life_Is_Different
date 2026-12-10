@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.AI;
+using LifeSim.Gameplay.Simulation;
 
 namespace LifeSim.Presentation.Navigation
 {
@@ -28,6 +29,8 @@ namespace LifeSim.Presentation.Navigation
 		public bool IsMoving => Status == MoveStatus.Moving;
 
 		public bool IsSuspended => _agent != null && !_agent.enabled;
+
+		public float BaseSpeed => _baseSpeed;
 
 		private void Awake()
 		{
@@ -68,6 +71,11 @@ namespace LifeSim.Presentation.Navigation
 			_agent.speed = _baseSpeed * scale;
 			_agent.acceleration = _baseAcceleration * Mathf.Max(1f, scale);
 			_agent.angularSpeed = _baseAngularSpeed * Mathf.Max(1f, scale);
+
+			if (IsMoving && _agent.enabled && _agent.isOnNavMesh && _agent.isStopped != (scale <= 0f))
+			{
+				_agent.isStopped = scale <= 0f;
+			}
 		}
 
 		public bool CanReach(Vector3 destination)
@@ -78,6 +86,33 @@ namespace LifeSim.Presentation.Navigation
 			}
 
 			return _agent.isOnNavMesh && TryCalculatePath(destination);
+		}
+
+		public bool TryCreateTravelRoute(WorldPosition origin, WorldPosition destination, out TravelRoute route)
+		{
+			route = null;
+
+			if (_path == null || _agent == null || !_agent.enabled || !_agent.isOnNavMesh
+				|| _baseSpeed <= 0f || float.IsNaN(_baseSpeed) || float.IsInfinity(_baseSpeed)
+				|| !NavMesh.SamplePosition(ToVector3(origin), out NavMeshHit originHit, _sampleDistance, _agent.areaMask)
+				|| !NavMesh.SamplePosition(ToVector3(destination), out NavMeshHit destinationHit, _sampleDistance, _agent.areaMask)
+				|| !NavMesh.CalculatePath(originHit.position, destinationHit.position, _agent.areaMask, _path)
+				|| _path.status != NavMeshPathStatus.PathComplete || _path.corners == null || _path.corners.Length == 0)
+			{
+				return false;
+			}
+
+			WorldPosition[] corners = new WorldPosition[_path.corners.Length];
+
+			for (int index = 0; index < _path.corners.Length; index++)
+			{
+				Vector3 point = _path.corners[index];
+				corners[index] = new WorldPosition(point.x, point.y, point.z);
+			}
+
+			route = new TravelRoute(corners, _baseSpeed);
+
+			return true;
 		}
 
 		public bool TryMoveTo(Vector3 destination)
@@ -104,6 +139,11 @@ namespace LifeSim.Presentation.Navigation
 			return NavMesh.SamplePosition(destination, out NavMeshHit hit, _sampleDistance, _agent.areaMask)
 				&& _agent.CalculatePath(hit.position, _path)
 				&& _path.status == NavMeshPathStatus.PathComplete;
+		}
+
+		private static Vector3 ToVector3(WorldPosition position)
+		{
+			return new Vector3(position.X, position.Y, position.Z);
 		}
 
 		public void Stop()

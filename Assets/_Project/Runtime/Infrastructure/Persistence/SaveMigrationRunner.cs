@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using LifeSim.Application.Session;
+using LifeSim.Gameplay.Characters;
 
 namespace LifeSim.Infrastructure.Persistence
 {
@@ -37,7 +38,11 @@ namespace LifeSim.Infrastructure.Persistence
 
 		public static SaveMigrationRunner CreateDefault()
 		{
-			return new SaveMigrationRunner(new ISaveMigration[] { new SaveSchemaZeroToOneMigration() });
+			return new SaveMigrationRunner(new ISaveMigration[]
+			{
+				new SaveSchemaZeroToOneMigration(),
+				new SaveSchemaOneToTwoMigration()
+			});
 		}
 
 		public bool TryMigrate(GameSessionSnapshot snapshot, int targetVersion, out string errorCode)
@@ -87,6 +92,67 @@ namespace LifeSim.Infrastructure.Persistence
 		public bool TryMigrate(GameSessionSnapshot snapshot)
 		{
 			return snapshot != null && snapshot.Header != null && snapshot.Header.schemaVersion == FromVersion;
+		}
+	}
+
+	public sealed class SaveSchemaOneToTwoMigration : ISaveMigration
+	{
+		public int FromVersion => 1;
+
+		public int ToVersion => 2;
+
+		public bool TryMigrate(GameSessionSnapshot snapshot)
+		{
+			if (snapshot == null || snapshot.Header == null || snapshot.Header.schemaVersion != FromVersion
+				|| snapshot.Characters == null || snapshot.Characters.Characters == null)
+			{
+				return false;
+			}
+
+			foreach (CharacterSnapshot character in snapshot.Characters.Characters)
+			{
+				if (character == null)
+				{
+					return false;
+				}
+
+				if (character.Definition == null)
+				{
+					if (string.IsNullOrWhiteSpace(character.Id))
+					{
+						return false;
+					}
+
+					character.Definition = new CharacterDefinitionSnapshot
+					{
+						Id = character.Id,
+						Name = character.Id,
+						AppearanceId = CharacterDefinition.UnassignedAppearanceId,
+						Traits = new string[0],
+						Values = new string[0],
+						Interests = new string[0]
+					};
+				}
+
+				if (character.State == null)
+				{
+					if (string.IsNullOrWhiteSpace(character.AccountId) || character.Needs == null)
+					{
+						return false;
+					}
+
+					character.State = new CharacterStateSnapshot
+					{
+						AccountId = character.AccountId,
+						Needs = character.Needs,
+						Skills = new SkillLevelSnapshot[0],
+						HomeId = null,
+						Plans = new string[0]
+					};
+				}
+			}
+
+			return true;
 		}
 	}
 }

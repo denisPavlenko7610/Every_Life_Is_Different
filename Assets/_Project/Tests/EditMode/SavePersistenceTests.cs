@@ -9,6 +9,8 @@ using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Economy;
 using LifeSim.Gameplay.Kitchen;
 using LifeSim.Gameplay.Needs;
+using LifeSim.Gameplay.Simulation;
+using LifeSim.Gameplay.World;
 using LifeSim.Infrastructure.Persistence;
 using NUnit.Framework;
 using UnityEngine;
@@ -18,6 +20,7 @@ namespace LifeSim.Tests
 	public sealed class SavePersistenceTests
 	{
 		private const string PlayerId = "actor.player";
+		private const string ActorBId = "actor.second";
 		private const string PlayerAccountId = "account.player";
 		private const string BedId = "bed.instance";
 		private const string BedSlotId = "bed.slot";
@@ -39,7 +42,7 @@ namespace LifeSim.Tests
 		public void SetUp()
 		{
 			_catalog = CreateCatalog();
-			GameSessionSettings settings = new GameSessionSettings(PlayerId, PlayerAccountId, StartHour, GameEdition.Full, 60);
+			GameSessionSettings settings = new GameSessionSettings(PlayerId, PlayerAccountId, StartHour, GameEdition.Full, 60, seed: 12345);
 			_session = GameSession.StartNew(settings, _catalog);
 			_session.Objects.Register(BedId, "bed_basic", new[] { BedSlotId });
 			_session.Pantry.Register(StorageId, 10);
@@ -114,6 +117,180 @@ namespace LifeSim.Tests
 				Assert.That(restored.Ledger.BalanceOf(PlayerAccountId), Is.EqualTo(balance));
 				Assert.That(restored.Ledger.IsConsistent(), Is.True);
 			}
+		}
+
+		[Test]
+		public void SaveLoad_PreservesActiveTravelRouteAndLogicalPosition()
+		{
+			WorldPosition origin = new WorldPosition(0f, 0f, 0f);
+			WorldPosition corner = new WorldPosition(0f, 0f, 2f);
+			WorldPosition destination = new WorldPosition(3f, 0f, 2f);
+			FixedTravelRouteProvider routeProvider = new FixedTravelRouteProvider(corner, 2f);
+			GameSessionSettings settings = new GameSessionSettings(PlayerId, PlayerAccountId, StartHour, GameEdition.Full, 60, seed: 12345);
+
+			using (GameSession moving = GameSession.StartNewWithRouteProvider(settings, _catalog, routeProvider))
+			{
+				moving.Characters.Get(PlayerId).State.SetPosition(origin);
+				moving.Objects.Register(BedId, "bed_basic", new[] { BedSlotId }, approachPosition: destination);
+				SubmitResult submitted = moving.Actions.Submit(new ActionCommand(PlayerId, BedId, BedSlotId, "sleep"));
+				Assert.That(submitted.Started, Is.True);
+				Assert.That(moving.Runner.Advance(1f), Is.EqualTo(1));
+
+				GameSessionSnapshot snapshot = moving.CaptureSnapshot(_metadata);
+				Assert.That(_store.Save(SlotId, snapshot).Succeeded, Is.True);
+				SaveSlotLoadResult loaded = _store.Load(SlotId);
+				Assert.That(loaded.Status, Is.EqualTo(SaveLoadStatus.Loaded));
+				Assert.That(GameSession.TryCreateFromSnapshot(_catalog, loaded.Snapshot, out GameSession restored, routeProvider), Is.True);
+
+				using (restored)
+				{
+					ActionExecution execution = restored.Actions.CurrentOf(PlayerId);
+					Assert.That(execution.Stage, Is.EqualTo(ActionStage.Approach));
+					Assert.That(execution.StageTicks, Is.EqualTo(1));
+					Assert.That(execution.Route.DurationTicks, Is.EqualTo(3));
+					Assert.That(restored.Characters.Get(PlayerId).State.Position, Is.EqualTo(corner));
+					Assert.That(restored.Clock.ReleasePause(GameSession.LoadPauseOwnerId), Is.True);
+					Assert.That(restored.Runner.Advance(2f), Is.EqualTo(2));
+					Assert.That(restored.Actions.CurrentOf(PlayerId).Stage, Is.EqualTo(ActionStage.Perform));
+					Assert.That(restored.Characters.Get(PlayerId).State.Position, Is.EqualTo(destination));
+				}
+			}
+		}
+
+		[Test]
+		public void SaveLoad_JsonRestoresGroupedActiveAndQueuedReservations()
+		{
+			const string secondBedId = "bed.secondary";
+			const string secondBedSlotId = "bed.secondary.slot";
+			_session.Objects.Register(secondBedId, "bed_basic", new[] { secondBedSlotId });
+			ActionCommand grouped = new ActionCommand(PlayerId, new[]
+			{
+				new ActionReservation(BedId, BedSlotId),
+				new ActionReservation(secondBedId, secondBedSlotId)
+			}, "sleep");
+			Assert.That(_session.Queue.Enqueue(grouped).Accepted, Is.True);
+			SubmitResult submitted = _session.Actions.Submit(grouped);
+			Assert.That(submitted.Started, Is.True);
+			Assert.That(_session.Actions.NotifyArrived(submitted.Execution.ExecutionId), Is.True);
+			GameSessionSnapshot snapshot = _session.CaptureSnapshot(_metadata);
+			GameSessionSnapshot serializedSnapshot = JsonUtility.FromJson<GameSessionSnapshot>(JsonUtility.ToJson(snapshot));
+
+			Assert.That(GameSession.TryCreateFromSnapshot(_catalog, serializedSnapshot, out GameSession restored), Is.True);
+
+			using (restored)
+			{
+				Assert.That(restored.Actions.CurrentOf(PlayerId).Command.Reservations.Count, Is.EqualTo(2));
+				Assert.That(restored.Actions.SlotOwnerOf(BedSlotId), Is.EqualTo(submitted.Execution.ExecutionId));
+				Assert.That(restored.Actions.SlotOwnerOf(secondBedSlotId), Is.EqualTo(submitted.Execution.ExecutionId));
+				Assert.That(restored.Queue.QueueOf(PlayerId).Count, Is.EqualTo(1));
+				Assert.That(restored.Queue.QueueOf(PlayerId)[0].Command.Reservations.Count, Is.EqualTo(2));
+			}
+		}
+
+		[Test]
+		public void SaveLoad_PreservesQueuedSlotWaitDeadline()
+		{
+			_session.Characters.Register(ActorBId, CharacterControl.Player, PlayerAccountId);
+			SubmitResult occupied = _session.Actions.Submit(new ActionCommand(PlayerId, BedId, BedSlotId, "sleep_long"));
+			Assert.That(occupied.Started, Is.True);
+			Assert.That(_session.Actions.NotifyArrived(occupied.Execution.ExecutionId), Is.True);
+			Assert.That(_session.Queue.Enqueue(new ActionCommand(ActorBId, BedId, BedSlotId, "sleep")).Accepted, Is.True);
+			Assert.That(_session.Runner.Advance(1f), Is.EqualTo(1));
+
+			GameSessionSnapshot snapshot = _session.CaptureSnapshot(_metadata);
+			Assert.That(_store.Save(SlotId, snapshot).Succeeded, Is.True);
+			SaveSlotLoadResult loaded = _store.Load(SlotId);
+			Assert.That(loaded.Status, Is.EqualTo(SaveLoadStatus.Loaded));
+			Assert.That(GameSession.TryCreateFromSnapshot(_catalog, loaded.Snapshot, out GameSession restored), Is.True);
+
+			using (restored)
+			{
+				Assert.That(restored.Queue.QueueOf(ActorBId), Has.Count.EqualTo(1));
+				Assert.That(restored.Queue.QueueOf(ActorBId)[0].SlotWaitStartedAtTick, Is.EqualTo(1));
+				Assert.That(restored.Actions.SlotOwnerOf(BedSlotId), Is.EqualTo(occupied.Execution.ExecutionId));
+				Assert.That(restored.Clock.ReleasePause(GameSession.LoadPauseOwnerId), Is.True);
+
+				for (int tick = 0; tick < ActionService.DefaultApproachTimeoutTicks - 1; tick++)
+				{
+					Assert.That(restored.Runner.Advance(1f), Is.EqualTo(1), "Tick " + tick);
+				}
+
+				Assert.That(restored.Queue.QueueOf(ActorBId), Has.Count.EqualTo(1));
+				Assert.That(restored.Runner.Advance(1f), Is.EqualTo(1));
+				Assert.That(restored.Queue.QueueOf(ActorBId), Is.Empty);
+				Assert.That(restored.Actions.SlotOwnerOf(BedSlotId), Is.EqualTo(occupied.Execution.ExecutionId));
+			}
+		}
+
+		[Test]
+		public void QueueSnapshot_LegacyWithoutSlotWaitStartedAtTickLoadsAsNotWaiting()
+		{
+			Assert.That(_session.Queue.Enqueue(new ActionCommand(PlayerId, BedId, BedSlotId, "sleep")).Accepted, Is.True);
+			GameSessionSnapshot snapshot = _session.CaptureSnapshot(_metadata);
+			string serialized = JsonUtility.ToJson(snapshot);
+			const string waitTickField = ",\"SlotWaitStartedAtTick\":0";
+			Assert.That(serialized.Contains(waitTickField), Is.True);
+			string legacySerialized = serialized.Replace(waitTickField, string.Empty);
+			Assert.That(legacySerialized.Contains("SlotWaitStartedAtTick"), Is.False);
+			GameSessionSnapshot legacySnapshot = JsonUtility.FromJson<GameSessionSnapshot>(legacySerialized);
+
+			Assert.That(GameSession.TryCreateFromSnapshot(_catalog, legacySnapshot, out GameSession restored), Is.True);
+
+			using (restored)
+			{
+				Assert.That(restored.Queue.QueueOf(PlayerId), Has.Count.EqualTo(1));
+				Assert.That(restored.Queue.QueueOf(PlayerId)[0].SlotWaitStartedAtTick, Is.EqualTo(0));
+			}
+		}
+
+		[Test]
+		public void SaveLoad_RestoresCharacterDefinitionAndMutableState()
+		{
+			Character character = _session.Characters.Get(PlayerId);
+			character.State.SetSkillLevel("cooking", 37);
+			character.State.SetHome("unit.home.01");
+			character.State.SetPlans(new[] { "goal.learn.cooking" });
+			GameSessionSnapshot snapshot = _session.CaptureSnapshot(_metadata);
+
+			Assert.That(GameSession.TryCreateFromSnapshot(_catalog, snapshot, out GameSession restored), Is.True);
+
+			using (restored)
+			{
+				Character restoredCharacter = restored.Characters.Get(PlayerId);
+				Assert.That(restoredCharacter.Definition.Name, Is.EqualTo(character.Definition.Name));
+				Assert.That(restoredCharacter.AppearanceId, Is.EqualTo(character.AppearanceId));
+				Assert.That(restoredCharacter.State.SkillLevels["cooking"], Is.EqualTo(37));
+				Assert.That(restoredCharacter.State.HomeId, Is.EqualTo("unit.home.01"));
+				Assert.That(restoredCharacter.State.Plans, Is.EqualTo(new[] { "goal.learn.cooking" }));
+			}
+		}
+
+		[Test]
+		public void CharacterSnapshot_JsonRoundTripRestoresDefinitionAndState()
+		{
+			Character character = _session.Characters.Get(PlayerId);
+			character.State.SetSkillLevel("cooking", 37);
+			GameSessionSnapshot snapshot = _session.CaptureSnapshot(_metadata);
+			string json = JsonUtility.ToJson(snapshot);
+			GameSessionSnapshot serializedSnapshot = JsonUtility.FromJson<GameSessionSnapshot>(json);
+
+			Assert.That(GameSession.TryCreateFromSnapshot(_catalog, serializedSnapshot, out GameSession restored), Is.True, json);
+
+			using (restored)
+			{
+				Assert.That(restored.Characters.Get(PlayerId).State.SkillLevels["cooking"], Is.EqualTo(37));
+				Assert.That(restored.Characters.Get(PlayerId).State.HomeId, Is.Null);
+			}
+		}
+
+		[Test]
+		public void CharacterSnapshot_RejectsWhitespaceHomeId()
+		{
+			GameSessionSnapshot snapshot = _session.CaptureSnapshot(_metadata);
+			snapshot.Characters.Characters[0].State.HomeId = " ";
+
+			Assert.That(GameSession.TryCreateFromSnapshot(_catalog, snapshot, out GameSession rejected), Is.False);
+			Assert.That(rejected, Is.Null);
 		}
 
 		[Test]
@@ -229,6 +406,35 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void SchemaOneMigration_ConvertsLegacyCharacterDataWithoutLosingNeedsOrAccount()
+		{
+			GameSessionSnapshot snapshot = _session.CaptureSnapshot(_metadata);
+			CharacterSnapshot character = snapshot.Characters.Characters[0];
+			string accountId = character.State.AccountId;
+			NeedsStateSnapshot needs = character.State.Needs;
+			character.Definition = null;
+			character.State = null;
+			character.AccountId = accountId;
+			character.Needs = needs;
+			snapshot.Header.schemaVersion = 1;
+
+			SaveMigrationRunner migrations = SaveMigrationRunner.CreateDefault();
+
+			Assert.That(migrations.TryMigrate(snapshot, GameSession.SaveSchemaVersion, out string errorCode), Is.True);
+			Assert.That(errorCode, Is.Null);
+			Assert.That(snapshot.Characters.Characters[0].Definition.Name, Is.EqualTo(PlayerId));
+			Assert.That(snapshot.Characters.Characters[0].Definition.AppearanceId, Is.EqualTo(CharacterDefinition.UnassignedAppearanceId));
+			Assert.That(snapshot.Characters.Characters[0].State.AccountId, Is.EqualTo(accountId));
+			Assert.That(snapshot.Characters.Characters[0].State.Needs.Units, Is.EqualTo(needs.Units));
+			Assert.That(GameSession.TryCreateFromSnapshot(_catalog, snapshot, out GameSession restored), Is.True);
+
+			using (restored)
+			{
+				Assert.That(restored.Characters.Get(PlayerId).AccountId, Is.EqualTo(accountId));
+			}
+		}
+
+		[Test]
 		public void Load_RejectsIncompatibleVersionsAndOversizedFiles()
 		{
 			GameSessionSnapshot incompatible = _session.CaptureSnapshot(_metadata);
@@ -246,7 +452,7 @@ namespace LifeSim.Tests
 		public void RestoreFailure_DoesNotMutateTheCurrentSession()
 		{
 			GameSessionSnapshot invalid = _session.CaptureSnapshot(_metadata);
-			invalid.Characters.Characters[0].Needs.Units[0] = -1;
+			invalid.Characters.Characters[0].State.Needs.Units[0] = -1;
 			Money balance = _session.Ledger.BalanceOf(PlayerAccountId);
 			decimal hunger = _session.Characters.Get(PlayerId).Needs.PointsOf(NeedKind.Hunger);
 
@@ -278,7 +484,8 @@ namespace LifeSim.Tests
 				new ParameterDefinition("economy", "start_cash", 500m, "units", "test", "decimal", null, null, "both", "test")
 			};
 			ActionDefinition sleep = new ActionDefinition("sleep", 2, "energy:+10", "", "", "none", "bed", "", EditionAvailability.AllEditions, ContentStatus.Implemented);
-			ItemDefinition bed = new ItemDefinition("bed_basic", "furniture", 0, 1, 0, 1m, 2m, "floor", new[] { "sleep" }, EditionAvailability.AllEditions);
+			ActionDefinition longSleep = new ActionDefinition("sleep_long", ActionService.DefaultApproachTimeoutTicks + 2, "energy:+10", "", "", "none", "bed", "", EditionAvailability.AllEditions, ContentStatus.Implemented);
+			ItemDefinition bed = new ItemDefinition("bed_basic", "furniture", 0, 1, 0, 1m, 2m, "floor", new[] { "sleep", "sleep_long" }, EditionAvailability.AllEditions);
 			FoodDefinition bread = new FoodDefinition("bread", "ingredient", 100, 0m, 3m, EditionAvailability.AllEditions);
 			FoodDefinition meal = new FoodDefinition("meal", "meal", 200, 30m, null, EditionAvailability.AllEditions);
 			RecipeDefinition recipe = new RecipeDefinition(
@@ -291,7 +498,7 @@ namespace LifeSim.Tests
 				EditionAvailability.AllEditions,
 				ContentStatus.Implemented);
 
-			return new GameDataCatalog(new[] { bed }, new[] { bread, meal }, new[] { recipe }, new[] { sleep }, parameters);
+			return new GameDataCatalog(new[] { bed }, new[] { bread, meal }, new[] { recipe }, new[] { sleep, longSleep }, parameters);
 		}
 
 		private sealed class MemorySaveFileSystem : ISaveFileSystem
@@ -375,6 +582,25 @@ namespace LifeSim.Tests
 			public string Get(string path)
 			{
 				return _files[path];
+			}
+		}
+
+		private sealed class FixedTravelRouteProvider : ITravelRouteProvider
+		{
+			private readonly WorldPosition _corner;
+			private readonly float _speed;
+
+			public FixedTravelRouteProvider(WorldPosition corner, float speed)
+			{
+				_corner = corner;
+				_speed = speed;
+			}
+
+			public bool TryCreateRoute(string actorId, WorldPosition origin, WorldPosition destination, out TravelRoute route)
+			{
+				route = new TravelRoute(new[] { origin, _corner, destination }, _speed);
+
+				return true;
 			}
 		}
 	}

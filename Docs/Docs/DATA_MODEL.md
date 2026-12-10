@@ -5,7 +5,7 @@ v0.3 · логическая схема, не требование заране�
 | Сущность | Ключ и главные связи | Инвариант |
 |---|---|---|
 | WorldState | worldId, seed, version, clock, RNG | Единственное текущее состояние |
-| Character | characterId, appearance, account, unit | Stable ID, взрослый в 1.0 |
+| Character | stable characterId; immutable definition (name, appearanceId, traits, values, interests) + mutable state (accountId, needs, skills, homeId, plans) | Definition не меняется во время игры; state сохраняется в DTO и не зависит от Unity view |
 | NeedState | characterId + needId, value, lastTick | 0..100 |
 | ActionInstance | actionId, actor, target, slot, phase | Один terminal result; commit idempotent |
 | InteractionSlot | objectId + slotId, holder | Один владелец |
@@ -24,7 +24,7 @@ v0.3 · логическая схема, не требование заране�
 | FeedEntry | entryId, factId, audience, localizationKey | Только допустимые факты |
 
 ## Границы definition/state/read model
-Definition — проверенный каталог, стабильный ID, неизменяемые правила и ссылки на ресурсы. State — данные конкретной жизни, сохраняемые DTO. Read model — вычисленное представление для UI, отфильтрованное по knowledge. Не сохранять derived UI там, где оно однозначно восстанавливается; не использовать его как источник истины. Не привязывать домен к GameObject, Unity InstanceID или локализованному имени. Для content IDs применять соглашения из CONTENT_PIPELINE; конкретный namespace согласовать при реализации.
+Definition — проверенный каталог, стабильный ID, неизменяемые правила и ссылки на ресурсы. State — данные конкретной жизни, сохраняемые DTO. Read model — вычисленное представление для UI, отфильтрованное по knowledge. `CharacterView` связывает стабильный actor ID с Unity-компонентами и может быть уничтожен без удаления Character из `GameSession`. Не сохранять derived UI там, где оно однозначно восстанавливается; не использовать его как источник истины. Не привязывать домен к GameObject, Unity InstanceID или локализованному имени. Для content IDs применять соглашения из CONTENT_PIPELINE; конкретный namespace согласовать при реализации.
 
 ## Транзакции и порядок
 Команда валидирует все затронутые сущности, затем меняет состояние одной логической операцией. Факты появляются после успешного commit. Потребители событий не должны рекурсивно обходить инварианты. Cause IDs относятся к фактам, реально участвовавшим в решении, и ссылаются на более ранние записи в стабильном порядке. Состояния не обязаны быть полностью event-sourced: snapshot является основой восстановления, журнал — значимые факты. Контролировать размер истории и ссылки при compaction.

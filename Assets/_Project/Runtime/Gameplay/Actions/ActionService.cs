@@ -4,6 +4,8 @@ using System.Globalization;
 using LifeSim.Gameplay.Actions.Effects;
 using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
+using LifeSim.Gameplay.Economy;
+using LifeSim.Gameplay.Simulation;
 using LifeSim.Gameplay.World;
 
 namespace LifeSim.Gameplay.Actions
@@ -35,6 +37,9 @@ namespace LifeSim.Gameplay.Actions
 		private readonly GameEdition _edition;
 		private readonly int _approachTimeoutTicks;
 		private readonly Func<ActionCommand, decimal?> _foodValueOf;
+		private readonly FoodActionHandler _foodActionHandler;
+		private readonly Ledger _ledger;
+		private readonly ITravelRouteProvider _travelRouteProvider;
 		private readonly SlotReservations _reservations = new SlotReservations();
 		private readonly ActionEffectLedger _effectLedger = new ActionEffectLedger();
 		private readonly SortedDictionary<string, ActiveAction> _byActor = new SortedDictionary<string, ActiveAction>(StringComparer.Ordinal);
@@ -43,7 +48,16 @@ namespace LifeSim.Gameplay.Actions
 
 		private int _sequence;
 
-		public ActionService(GameDataCatalog catalog, CharacterRegistry characters, WorldObjectRegistry objects, GameEdition edition, int approachTimeoutTicks = DefaultApproachTimeoutTicks, Func<ActionCommand, decimal?> foodValueOf = null)
+		public ActionService(
+			GameDataCatalog catalog,
+			CharacterRegistry characters,
+			WorldObjectRegistry objects,
+			GameEdition edition,
+			int approachTimeoutTicks = DefaultApproachTimeoutTicks,
+			Func<ActionCommand, decimal?> foodValueOf = null,
+			FoodActionHandler foodActionHandler = null,
+			Ledger ledger = null,
+			ITravelRouteProvider travelRouteProvider = null)
 		{
 			DefinitionValidation.RequireGameEdition(edition, nameof(edition));
 
@@ -58,12 +72,17 @@ namespace LifeSim.Gameplay.Actions
 			_edition = edition;
 			_approachTimeoutTicks = approachTimeoutTicks;
 			_foodValueOf = foodValueOf;
+			_foodActionHandler = foodActionHandler;
+			_ledger = ledger;
+			_travelRouteProvider = travelRouteProvider;
 			_objects.Removed += OnObjectRemoved;
 		}
 
 		public event Action<ActionExecution> ExecutionChanged;
 
 		public int ActiveCount => _byActor.Count;
+
+		public int ApproachTimeoutTicks => _approachTimeoutTicks;
 
 		public int CommittedEffectCount => _effectLedger.CommittedCount;
 
@@ -103,7 +122,7 @@ namespace LifeSim.Gameplay.Actions
 
 		public ActionFailure Validate(ActionCommand command)
 		{
-			return Prepare(command, out ActionDefinition _, out IReadOnlyList<ActionEffect> _);
+			return Prepare(command, out ActionDefinition _, out IReadOnlyList<ActionEffect> _, out FoodActionPlan _);
 		}
 
 		public ActionServiceSnapshot CaptureSnapshot()
@@ -118,7 +137,8 @@ namespace LifeSim.Gameplay.Actions
 				activeActions.Add(new ActiveActionSnapshot
 				{
 					Execution = active.Execution.CaptureSnapshot(),
-					Run = active.Run.CaptureSnapshot()
+					Run = active.Run.CaptureSnapshot(),
+					FoodPlan = active.FoodPlan == null ? null : active.FoodPlan.CaptureSnapshot()
 				});
 			}
 
@@ -149,14 +169,14 @@ namespace LifeSim.Gameplay.Actions
 			HashSet<string> actorIds = new HashSet<string>(StringComparer.Ordinal);
 			HashSet<string> executionIds = new HashSet<string>(StringComparer.Ordinal);
 			List<ActionExecution> executions = new List<ActionExecution>();
+			List<FoodActionPlan> foodPlans = new List<FoodActionPlan>();
 			int highestSequence = 0;
 
 			foreach (ActiveActionSnapshot saved in snapshot.ActiveActions)
 			{
 				if (saved == null || saved.Execution == null || saved.Run == null
 					|| !_characters.Contains(saved.Execution.ActorId)
-					|| !_objects.TryGet(saved.Execution.TargetId, out WorldObject target)
-					|| !target.HasSlot(saved.Execution.SlotId)
+					|| !HasRegisteredReservations(saved.Execution)
 					|| !_catalog.TryGetAction(saved.Execution.ActionId, out ActionDefinition definition)
 					|| !IsPlayable(definition)
 					|| !actorIds.Add(saved.Execution.ActorId)
@@ -171,13 +191,30 @@ namespace LifeSim.Gameplay.Actions
 					|| saved.Run.DurationTicks != execution.DurationTicks
 					|| saved.Run.PerformedTicks != execution.PerformedTicks
 					|| (execution.Stage == ActionStage.Approach && saved.Run.State != ActionEffectRunState.Pending)
-					|| (execution.Stage == ActionStage.Perform && saved.Run.State != ActionEffectRunState.Running)
+					|| ((execution.Stage == ActionStage.Perform || execution.Stage == ActionStage.Commit) && saved.Run.State != ActionEffectRunState.Running)
 					|| !ActionEffectRun.TryRestoreSnapshot(saved.Run, _characters.Get(execution.Command.ActorId).Needs, validationLedger, out ActionEffectRun _))
 				{
 					return false;
 				}
 
+				FoodActionPlan foodPlan = null;
+
+				if (_foodActionHandler != null && FoodActionHandler.IsFoodActionId(execution.Command.ActionId))
+				{
+					if (!_foodActionHandler.TryRestorePlan(saved.FoodPlan, execution.Command, execution.ExecutionId, execution.PerformedTicks, out foodPlan)
+						|| execution.DurationTicks != foodPlan.DurationTicks)
+					{
+						return false;
+					}
+				}
+				else if ((saved.FoodPlan != null && saved.FoodPlan.Configured)
+					|| (saved.Execution.DurationTicks > 0 && saved.Execution.DurationTicks != definition.Minutes))
+				{
+					return false;
+				}
+
 				executions.Add(execution);
+				foodPlans.Add(foodPlan);
 				highestSequence = Math.Max(highestSequence, sequence);
 			}
 
@@ -196,7 +233,7 @@ namespace LifeSim.Gameplay.Actions
 					return false;
 				}
 
-				ActiveAction active = new ActiveAction(execution, run);
+				ActiveAction active = new ActiveAction(execution, run, foodPlans[index]);
 				_byActor.Add(execution.Command.ActorId, active);
 				_byExecution.Add(execution.ExecutionId, active);
 			}
@@ -208,25 +245,67 @@ namespace LifeSim.Gameplay.Actions
 
 		public SubmitResult Submit(ActionCommand command)
 		{
-			ActionFailure failure = Prepare(command, out ActionDefinition definition, out IReadOnlyList<ActionEffect> effects);
+			ActionFailure failure = Prepare(command, out ActionDefinition definition, out IReadOnlyList<ActionEffect> effects, out FoodActionPlan foodPlan);
 
 			if (failure != ActionFailure.None)
 			{
 				return new SubmitResult(null, failure);
 			}
 
+			TravelRoute travelRoute = null;
+			int approachTimeoutTicks = _approachTimeoutTicks;
+
+			if (_travelRouteProvider != null)
+			{
+				Character routeActor = _characters.Get(command.ActorId);
+
+				if (!routeActor.State.HasPosition || !_objects.TryGet(command.TargetId, out WorldObject target)
+					|| !target.HasApproachPosition
+					|| !_travelRouteProvider.TryCreateRoute(command.ActorId, routeActor.State.Position, target.ApproachPosition, out travelRoute)
+					|| travelRoute == null || travelRoute.DurationTicks == int.MaxValue)
+				{
+					return new SubmitResult(null, ActionFailure.Unreachable);
+				}
+
+				approachTimeoutTicks = Math.Max(_approachTimeoutTicks, travelRoute.DurationTicks + 1);
+			}
+
 			Cancel(command.ActorId);
 
 			string executionId = ExecutionIdPrefix + (++_sequence);
+			int durationTicks = foodPlan == null ? definition.Minutes : foodPlan.DurationTicks;
 
-			if (!ActionExecution.TryStart(executionId, command, definition, _approachTimeoutTicks, _reservations, out ActionExecution execution, out ActionFailure startFailure))
+			if (!ActionExecution.TryStart(
+				executionId,
+				command,
+				definition,
+				durationTicks,
+				approachTimeoutTicks,
+				_reservations,
+				travelRoute,
+				out ActionExecution execution,
+				out ActionFailure startFailure))
 			{
 				return new SubmitResult(null, startFailure);
 			}
 
+			if (foodPlan != null && !_foodActionHandler.Begin(executionId, command, foodPlan))
+			{
+				execution.Fail(ActionFailure.Unavailable);
+
+				return new SubmitResult(null, ActionFailure.Unavailable);
+			}
+
 			Character actor = _characters.Get(command.ActorId);
-			ActionEffectRun run = new ActionEffectRun(executionId, effects, definition.Minutes, actor.Needs, _effectLedger);
-			ActiveAction active = new ActiveAction(execution, run);
+			ActionEffectRun run = new ActionEffectRun(executionId, effects, durationTicks, actor.Needs, _effectLedger);
+
+			if (travelRoute != null && travelRoute.DurationTicks == 0)
+			{
+				execution.NotifyArrived();
+				run.Start();
+			}
+
+			ActiveAction active = new ActiveAction(execution, run, foodPlan);
 			_byActor[command.ActorId] = active;
 			_byExecution[executionId] = active;
 			ExecutionChanged?.Invoke(execution);
@@ -258,7 +337,7 @@ namespace LifeSim.Gameplay.Actions
 
 			foreach (ActiveAction active in _byActor.Values)
 			{
-				if (active.Execution.Command.TargetId == targetId)
+				if (HasReservationTarget(active.Execution.Command, targetId))
 				{
 					_scratch.Add(active);
 				}
@@ -329,11 +408,110 @@ namespace LifeSim.Gameplay.Actions
 					continue;
 				}
 
-				active.Execution.Advance(ticks);
+				int remainingTicks = ticks;
 
-				if (active.Execution.Stage == ActionStage.Perform)
+				if (active.Execution.Stage == ActionStage.Approach && active.Execution.Route != null)
 				{
-					active.Run.AdvanceTo(active.Execution.PerformedTicks);
+					TravelRoute route = active.Execution.Route;
+					int ticksUntilArrival = route.DurationTicks - active.Execution.StageTicks;
+					int approachTicks = Math.Min(remainingTicks, ticksUntilArrival);
+
+					if (approachTicks > 0)
+					{
+						active.Execution.Advance(approachTicks);
+						_characters.Get(active.Execution.Command.ActorId).State.SetPosition(route.PositionAtTick(active.Execution.StageTicks));
+						remainingTicks -= approachTicks;
+					}
+
+					if (active.Execution.StageTicks >= route.DurationTicks)
+					{
+						NotifyArrived(active.Execution.ExecutionId);
+
+						if (!_byExecution.ContainsKey(active.Execution.ExecutionId))
+						{
+						continue;
+						}
+					}
+				}
+
+				if (active.Execution.Stage == ActionStage.Commit && remainingTicks > 0)
+				{
+					ActionFailure failure = Prepare(
+						active.Execution.Command,
+						out ActionDefinition _,
+						out IReadOnlyList<ActionEffect> _,
+						out FoodActionPlan _,
+						active.Execution.ExecutionId,
+						active.FoodPlan);
+
+					if (failure != ActionFailure.None)
+					{
+						active.Execution.Fail(failure);
+					}
+					else
+					{
+						AdvanceRun(active);
+
+						if (active.FoodPlan != null && !_foodActionHandler.Commit(active.FoodPlan, active.Execution.Command, active.Execution.ExecutionId, active.Execution.PerformedTicks))
+						{
+							active.Execution.Fail(ActionFailure.Unavailable);
+						}
+						else
+						{
+							active.Execution.Complete();
+						}
+					}
+				}
+				else if (active.Execution.Stage == ActionStage.Perform && remainingTicks > 0)
+				{
+					int ticksUntilCommit = active.Execution.DurationTicks - active.Execution.PerformedTicks;
+
+					if (remainingTicks < ticksUntilCommit)
+					{
+						active.Execution.Advance(remainingTicks);
+						AdvanceRun(active);
+					}
+					else
+					{
+						int ticksBeforeCommit = ticksUntilCommit - 1;
+
+						if (ticksBeforeCommit > 0)
+						{
+							active.Execution.Advance(ticksBeforeCommit);
+							AdvanceRun(active);
+						}
+
+						ActionFailure failure = Prepare(
+							active.Execution.Command,
+							out ActionDefinition _,
+							out IReadOnlyList<ActionEffect> _,
+							out FoodActionPlan _,
+							active.Execution.ExecutionId,
+							active.FoodPlan);
+
+						if (failure != ActionFailure.None)
+						{
+							active.Execution.Fail(failure);
+						}
+						else
+						{
+							active.Execution.Advance(1);
+							AdvanceRun(active);
+
+							if (active.FoodPlan != null && !_foodActionHandler.Commit(active.FoodPlan, active.Execution.Command, active.Execution.ExecutionId, active.Execution.PerformedTicks))
+							{
+								active.Execution.Fail(ActionFailure.Unavailable);
+							}
+							else
+							{
+								active.Execution.Complete();
+							}
+						}
+					}
+				}
+				else if (active.Execution.Stage == ActionStage.Approach && active.Execution.Route == null && remainingTicks > 0)
+				{
+					active.Execution.Advance(remainingTicks);
 				}
 
 				if (active.Execution.Stage == ActionStage.Finished)
@@ -346,10 +524,17 @@ namespace LifeSim.Gameplay.Actions
 			_scratch.Clear();
 		}
 
-		private ActionFailure Prepare(ActionCommand command, out ActionDefinition definition, out IReadOnlyList<ActionEffect> effects)
+		private ActionFailure Prepare(
+			ActionCommand command,
+			out ActionDefinition definition,
+			out IReadOnlyList<ActionEffect> effects,
+			out FoodActionPlan foodPlan,
+			string executionId = null,
+			FoodActionPlan activeFoodPlan = null)
 		{
 			definition = null;
 			effects = null;
+			foodPlan = null;
 
 			if (!_characters.Contains(command.ActorId))
 			{
@@ -366,19 +551,65 @@ namespace LifeSim.Gameplay.Actions
 				return ActionFailure.Unavailable;
 			}
 
-			if (!_objects.TryGet(command.TargetId, out WorldObject target))
+			Character actor = _characters.Get(command.ActorId);
+
+			if (definition.RequiredFundsMinorUnits > 0
+				&& (_ledger == null || !_ledger.HasAccount(actor.AccountId)
+					|| _ledger.BalanceOf(actor.AccountId).MinorUnits < definition.RequiredFundsMinorUnits))
 			{
-				return ActionFailure.UnknownTarget;
+				return ActionFailure.Unavailable;
 			}
 
-			if (!target.HasSlot(command.SlotId))
+			for (int index = 0; index < command.Reservations.Count; index++)
 			{
-				return ActionFailure.UnknownSlot;
+				ActionReservation reservation = command.Reservations[index];
+
+				if (!_objects.TryGet(reservation.TargetId, out WorldObject target))
+				{
+					return ActionFailure.UnknownTarget;
+				}
+
+				if (!target.IsAccessible)
+				{
+					return ActionFailure.Unavailable;
+				}
+
+				if (!target.HasSlot(reservation.SlotId))
+				{
+					return ActionFailure.UnknownSlot;
+				}
+
+				if (!IsSlotFreeFor(reservation.SlotId, command.ActorId))
+				{
+					return ActionFailure.SlotOccupied;
+				}
 			}
 
-			if (!IsSlotFreeFor(command.SlotId, command.ActorId))
+			if (_foodActionHandler != null && FoodActionHandler.IsFoodActionId(command.ActionId))
 			{
-				return ActionFailure.SlotOccupied;
+				if (activeFoodPlan == null)
+				{
+					if (!_foodActionHandler.TryCreatePlan(command, out foodPlan))
+					{
+						return ActionFailure.Unavailable;
+					}
+				}
+				else
+				{
+					ActionExecution current = CurrentOf(command.ActorId);
+
+					if (executionId == null || current == null || current.ExecutionId != executionId
+						|| !_foodActionHandler.ValidateActive(activeFoodPlan, command, executionId, current.PerformedTicks))
+					{
+						return ActionFailure.Unavailable;
+					}
+
+					foodPlan = activeFoodPlan;
+				}
+
+				effects = _foodActionHandler.EffectsFor(foodPlan);
+
+				return ActionFailure.None;
 			}
 
 			if (!ActionEffectParser.TryParse(definition.EffectHint, _foodValueOf?.Invoke(command), out effects))
@@ -391,7 +622,55 @@ namespace LifeSim.Gameplay.Actions
 
 		private bool IsPlayable(ActionDefinition definition)
 		{
-			return definition.IsPlayableIn(_edition) && definition.Minutes > 0 && ActionEffectParser.IsSupported(definition.EffectHint);
+			if (!definition.IsPlayableIn(_edition))
+			{
+				return false;
+			}
+
+			return _foodActionHandler != null && FoodActionHandler.IsFoodActionId(definition.Id)
+				|| definition.Minutes > 0 && ActionEffectParser.IsSupported(definition.EffectHint);
+		}
+
+		private void AdvanceRun(ActiveAction active)
+		{
+			active.Run.AdvanceTo(active.Execution.PerformedTicks);
+			_foodActionHandler?.Advance(active.FoodPlan, active.Execution.ExecutionId, active.Execution.PerformedTicks);
+		}
+
+		private bool HasRegisteredReservations(ActionExecutionSnapshot snapshot)
+		{
+			if (snapshot.Reservations == null)
+			{
+				return _objects.TryGet(snapshot.TargetId, out WorldObject target) && target.HasSlot(snapshot.SlotId);
+			}
+
+			if (snapshot.Reservations.Length == 0)
+			{
+				return false;
+			}
+
+			foreach (ActionReservationSnapshot reservation in snapshot.Reservations)
+			{
+				if (reservation == null || !_objects.TryGet(reservation.TargetId, out WorldObject target) || !target.HasSlot(reservation.SlotId))
+				{
+					return false;
+				}
+			}
+
+			return true;
+		}
+
+		private static bool HasReservationTarget(ActionCommand command, string targetId)
+		{
+			for (int index = 0; index < command.Reservations.Count; index++)
+			{
+				if (command.Reservations[index].TargetId == targetId)
+				{
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		private static bool TryGetSequence(string executionId, out int sequence)
@@ -421,6 +700,7 @@ namespace LifeSim.Gameplay.Actions
 			else
 			{
 				active.Run.Cancel();
+				_foodActionHandler?.Cancel(active.FoodPlan, execution.ExecutionId);
 			}
 
 			if (_byActor.TryGetValue(execution.Command.ActorId, out ActiveAction current) && current == active)
@@ -433,15 +713,18 @@ namespace LifeSim.Gameplay.Actions
 
 		private sealed class ActiveAction
 		{
-			public ActiveAction(ActionExecution execution, ActionEffectRun run)
+			public ActiveAction(ActionExecution execution, ActionEffectRun run, FoodActionPlan foodPlan)
 			{
 				Execution = execution;
 				Run = run;
+				FoodPlan = foodPlan;
 			}
 
 			public ActionExecution Execution { get; }
 
 			public ActionEffectRun Run { get; }
+
+			public FoodActionPlan FoodPlan { get; }
 		}
 	}
 
@@ -458,5 +741,6 @@ namespace LifeSim.Gameplay.Actions
 	{
 		public ActionExecutionSnapshot Execution;
 		public ActionEffectRunSnapshot Run;
+		public FoodActionPlanSnapshot FoodPlan;
 	}
 }

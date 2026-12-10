@@ -1,17 +1,18 @@
 # Система действий (реализовано)
 
-Обновлено 09.12.2026 (Task 020). Описывает фактический код в `Assets/_Project/Runtime/Gameplay/Actions`; целевые функции помечены «не реализовано». Игровые правила — [INTERACTIONS](INTERACTIONS.md), [SIMULATION](SIMULATION.md), [SAVE_PERSISTENCE](SAVE_PERSISTENCE.md).
+Обновлено 10.12.2026 (Task 023 A02/T01 и Task 024 — PASS; Task 026 частично проверена: полный EditMode 591/591, перемещение мебели не поддержано). Описывает фактический код в `Assets/_Project/Runtime/Gameplay/Actions` и `Gameplay/AI`; целевые функции помечены «не реализовано». Игровые правила — [INTERACTIONS](INTERACTIONS.md), [SIMULATION](SIMULATION.md), [SAVE_PERSISTENCE](SAVE_PERSISTENCE.md).
 
 ## 1. Единственный путь исполнения
 
 | Элемент | Тип / место | Роль |
 |---|---|---|
-| Definition | `Gameplay/Content/ActionDefinition` из каталога GameData (`GameDataDefinitionLoader`) | id, `Minutes`, `EffectHint`, edition. Единственный источник длительности и эффектов |
+| Definition | `Gameplay/Content/ActionDefinition` из каталога GameData (`GameDataDefinitionLoader`) | id, `Minutes`, `EffectHint`, edition, `RequiredFundsMinorUnits`, preferred trait. Для рецепта длительность берётся из `RecipeDefinition` |
 | Presentation-данные | `ActionDefinitionAsset` (Presentation) | только `id`, ключ позы, цена и флаг подтверждения; длительность и эффекты не хранит |
-| Command | `ActionCommand(actorId, targetId, slotId, actionId)` | запрос исполнения; не содержит определения |
+| Command | `ActionCommand(actorId, targetId, slotId, actionId)` | одна команда для игрока и автономии; immutable список reservation-пар, первые `TargetId`/`SlotId` остаются primary target; универсальный action payload не вводился |
 | Персонажи | `CharacterRegistry` / `Character` | явная регистрация; чтение неизвестного id не создаёт состояние (`TryGet`/`Contains`/`Get` бросает) |
 | Исполнение | `ActionService` + `ActionExecution` | lifecycle, резервы, эффекты, `ExecutionChanged` |
-| Очередь | `ActionQueueService` | порядок player/autonomy, пропуск недоступного, автономия |
+| Очередь | `ActionQueueService` | порядок player/autonomy, bounded wait для занятых слотов, однократный replan автономии и пропуск недоступной команды |
+| Utility AI | `Gameplay/AI/NpcUtilityPlanner` | кандидаты, hard filters, score breakdown и причина Idle; возвращает обычный `ActionCommand` |
 | Шаг мира | `SimulationStepper` (1 тик = 1 игровая минута) | потребности → `ActionService.Advance(1)` → `ActionQueueService.Advance(1)` |
 
 Параллельных обходных путей нет: HUD и контроллер не применяют эффекты и не продвигают время. Прямую команду игрока контроллер отправляет через `ActionQueueService.ReplaceCurrent` / `CancelCurrent` (явная замена текущего действия), а состояние читает через `ExecutionChanged`. Элементы очереди запускает шаг мира.
@@ -23,11 +24,12 @@
 | Определение | `ItemDefinition` (Items.csv, `bed_basic`) | тип предмета; единственный источник данных предмета |
 | Экземпляр | `WorldObject` в `WorldObjectRegistry` (`Gameplay/World`) | `InstanceId` стабилен и уникален в мире, `DefinitionId` обязан быть в каталоге; имя `GameObject`, `GetInstanceID()` и индекс списка идентичностью не служат |
 | Слот | `SlotId` в `WorldObject.SlotIds` | уникален во всём мире и принадлежит ровно одному объекту |
-| Запуск | `ExecutionId` | отдельный запуск; резерв слота принадлежит ему, а не актёру |
+| Доступ | `WorldObject.Access` | `Accessible` по умолчанию; недоступный объект исключается из команды и Utility AI |
+| Запуск | `ExecutionId` | отдельный запуск; все резервации команды принадлежат ему, а не актёру |
 
 - `Register` проверяет всё до изменения состояния: пустой или недопустимый id, неизвестное определение, повтор экземпляра, повтор слота (в том же списке или у другого объекта) бросают исключение (ошибка авторских данных), реестр при этом не меняется. Чтение неизвестного id не создаёт объект (`Contains`, `TryGet`, `Get` бросает).
 - `ActionCommand.TargetId` — это `InstanceId`. `Prepare` возвращает `UnknownTarget` для незарегистрированного экземпляра и `UnknownSlot`, если слот не принадлежит этому экземпляру; оба отказа технические (текста для игрока нет, как у `UnknownActor`). Очередь отклоняет их при постановке (`Enqueue`, `Replace`), а элемент, чей объект удалён позже, пропускает с `QueueSkipReason.TargetUnavailable`.
-- `WorldObjectRegistry.Remove` отменяет все активные исполнения на этом объекте (`ActionService.CancelTargeting`) и освобождает их слоты; остальные исполнения не затрагиваются.
+- `WorldObjectRegistry.Remove` отменяет все активные исполнения, у которых любая reservation-пара ссылается на этот объект (`ActionService.CancelTargeting`), и освобождает всю группу слотов; остальные исполнения не затрагиваются.
 - Сцена: `InteractionPoint` хранит `_targetId` (экземпляр), `_definitionId` (тип) и `_slotId`; `InteractionController.Start` регистрирует точки в `GameSession.Objects`, повтор id в сцене даёт исключение при старте. Подпись меню берётся из определения (`item.<definitionId>.name`).
 
 ## 2. Lifecycle
@@ -35,24 +37,26 @@
 ```
 Submit(command)
   Prepare: актёр зарегистрирован → действие в каталоге → контент доступен (статус implemented, edition,
-           Minutes > 0, обработчик эффектов) → цель и слот зарегистрированы → слот свободен для актёра
+           длительность/handler, minimum funds) → все пары target/slot зарегистрированы, доступны и свободны
            → эффекты разбираются с учётом команды (TryParse)
   отказ → SubmitResult.Failure, текущее исполнение НЕ тронуто (T07)
-  успех → отмена текущего исполнения актёра → ExecutionId "exec.N" → резерв слота на этот id
-Approach  --NotifyArrived(executionId)-->  Perform  --Minutes тиков-->  Finished(Completed)
+  успех → отмена текущего исполнения актёра → ExecutionId "exec.N" → атомарный резерв всех слотов на этот id
+Approach  --NotifyArrived(executionId)-->  Perform  --Minutes тиков-->  Commit (повторная проверка) --> Finished(Completed)
 Approach  --таймаут / NotifyUnreachable-->  Finished(Failed: ApproachTimeout | Unreachable)
 любая стадия --Cancel--> Finished(Cancelled)
 ```
 
 - `ActionFailure`: `SlotOccupied`, `ApproachTimeout`, `Unreachable`, `UnknownActor`, `UnknownAction`, `Unavailable`, `UnknownTarget`, `UnknownSlot`.
 - `Unavailable` — единый отказ для черновика, чужого edition, нулевой длительности и неизвестного обработчика (A14). Меню читает тот же контракт через `ActionService.IsContentAvailable`, очередь и автономия получают отказ из `Validate`; отдельного текста для игрока у `Unavailable` в тосте нет, пункт меню отключён с `error.action_unavailable`.
+- Перед финальным игровым тиком `ActionService` повторяет `Prepare`; при отказе последний тик эффекта не доставляется, исполнение завершается `Failed` с тем же reason code. Commit и presentation не имеют отдельного обходного пути.
 - Callback навигации идёт по `ExecutionId`. Устаревший id (замена, отмена, завершение) возвращает `false` и ничего не меняет (T08).
-- Резерв слота принадлежит `ExecutionId`, а не актёру: повторное завершение или отмена старого исполнения не освобождает слот нового. Освобождение происходит ровно один раз при `Finished`.
+- Все резервации принадлежат `ExecutionId`, а не актёру: grouped reserve проверяет все слоты до мутации и получает либо весь набор, либо ни одного; повторное завершение/отмена старого исполнения не освобождает слоты нового. Cleanup освобождает набор идемпотентно.
+- `ExecutionChanged` остаётся единственным сигналом lifecycle для Presentation; `InteractionController` отображает `ActionId` через semantic pose mapping. Animation event не выполняет domain commit.
 - Повторная отправка той же команды тем же актёром заменяет его исполнение (старое → `Cancelled`).
 
 ## 3. Эффекты внутри lifecycle
 
-`ActionEffectRun` создаётся в `Submit`, запускается в `NotifyArrived`, продвигается в `ActionService.Advance` и закрывается при `Finished`; подписка на события для применения эффектов не нужна (T10).
+`ActionEffectRun` создаётся в `Submit`, запускается в `NotifyArrived`, продвигается в `ActionService.Advance`, проходит повторную проверку перед `Commit` и закрывается при `Finished`; подписка на presentation-события для применения эффектов не нужна (T10).
 
 - Эффекты потребностей поступают пропорционально выполненным тикам (целые единицы, без дрейфа); комфорт применяется при старте `Perform` и снимается при завершении или отмене (T12).
 - `Completed` фиксирует run один раз через `ActionEffectLedger` (`CommittedEffectCount`); повторные `Advance` после завершения не меняют результат (T11).
@@ -62,9 +66,14 @@ Approach  --таймаут / NotifyUnreachable-->  Finished(Failed: ApproachTime
 ## 4. Очередь и автономия
 
 - Очередь на каждого зарегистрированного персонажа; элементы игрока всегда впереди автономных; `Enqueue` возвращает `EnqueueResult` (`Accepted`, `Failure`) и не принимает неизвестного актёра или действие (T13).
-- Занятый слот при постановке допустим и перепроверяется при старте; недоступная цель или слот пропускают элемент с причиной (`QueueSkipReason`).
+- Занятый слот при постановке допустим и перепроверяется при старте. При конфликте элемент остаётся в очереди до освобождения слота или таймаута подхода `ActionService`, измеряемого игровыми тиками; после таймаута он пропускается с `QueueSkipReason.SlotOccupied`, затем очередь продолжает обработку.
+- При первом конфликте автономная команда один раз запрашивает альтернативу через `AutonomousActionChooser`. Если альтернативный слот тоже занят, новая команда сохраняется с исходным deadline; повторного replan каждый тик нет. Порядок запуска актёров стабилен по ID, без межактёрского преимущества игрока.
+- Недоступная цель пропускается с `QueueSkipReason.TargetUnavailable`; устаревшие target/slot пары проверяются до запуска.
 - Команда игрока прерывает автономное действие (`PlayerPriority`); `ReplaceCurrent` и `InterruptForCriticalNeed` — явные операции.
-- `AutonomyMode.BasicNeeds`: предложение по критической потребности, кулдаун `autonomyCooldownTicks`, выбор действия делегатом `NeedActionChooser` (без definition в сигнатуре).
+- Для NPC, перечисленных в `GameSessionSettings.NpcActorIds`, `AutonomyMode.BasicNeeds` использует `NpcUtilityPlanner`; его результат проходит ту же очередь и `ActionService`, что и команда игрока. Сессии с NPC требуют явных seed и `NpcUtilityWeights`.
+- Кандидаты строятся из зарегистрированных объектов и доступных item actions. До scoring проверяются статус/edition/handler, access, reservation slots и `RequiredFundsMinorUnits`; rejection codes и breakdown всех кандидатов сохраняются в последнем решении и save snapshot.
+- Score нормализован суммой весов: need effect, ближайшая obligation, preferred trait, длительность и repetition; goal/social/emotion/knowledge/risk без источника нейтральны. Tie noise выбирает только среди close candidates, hysteresis и cooldown не дают переключать полезный текущий выбор при малом улучшении.
+- Плановый пересчёт выполняется после terminal action event или cooldown, не каждый кадр; конфликт занятого слота вызывает только описанный выше однократный replan. Прототипная сцена NPC roster и utility profile не задаёт; queue/debugger UI не реализованы.
 - Очередь продвигается только `SimulationStepper`; пауза часов не запускает действий (T09).
 
 ## 5. Порядок шага (детерминизм)
@@ -86,7 +95,7 @@ Approach  --таймаут / NotifyUnreachable-->  Finished(Failed: ApproachTime
 | локализация | `action.sleep.name`, `status.approach`, `msg.slot_occupied` |
 | тест | `InteractionCoreTests`, `ActionEffectsTests`, `SimulationStepperTests`, PlayMode `InteractionPrototypePlayTests` |
 
-Сон не имеет отдельных часов: используется общий `SimulationRunner`, общий lifecycle и `NeedsState`.
+Сон не имеет отдельных часов: используется общий `SimulationRunner`, общий lifecycle и `NeedsState`. Пауза останавливает движение и визуальные переходы. При закрытии сессии исполнитель отменяет действие и освобождает слот, а представление пропускает визуальный выход.
 
 ### 6.2. Покупка и потребление еды
 
@@ -94,14 +103,14 @@ Approach  --таймаут / NotifyUnreachable-->  Finished(Failed: ApproachTime
 |---|---|
 | definition | `Food.csv`, `Items.csv`, `Recipes.csv` → `FoodDefinition`, `ItemDefinition`, `RecipeDefinition` |
 | state | `Ledger` (счета, транзакции), `Pantry` / `FoodStock` (запас), `CookingRun` |
-| command | `KitchenService.Buy`, `BeginCook`, `CommitCook`, `CancelCook`, `TakeFood` (операции кухни, пока не `ActionCommand`) |
-| handler | `KitchenService`: проверки до фиксации, план → commit, повтор по id возвращает прежний результат |
+| command | покупка — `KitchenService.Buy`; `prepare_food`, `take_food`, `eat` — обычный `ActionCommand` |
+| handler | `FoodActionHandler` планирует recipe через `KitchenService`, резервирует ингредиенты, commit-ит результат только на terminal action commit и освобождает резерв при отмене |
 | query | `FoodStock.CountOf`, `Ledger.BalanceOf`, `Ledger.FindTransaction` (без побочных эффектов) |
-| visual binding | не подключено к сцене |
-| локализация | ключи еды `item.<id>.name`; сообщений об отказах в UI нет (не реализовано) |
+| visual binding | `InteractionPrototype` регистрирует холодильник с `StartingStock.Standard`; `take_food` использует существующий клип `interact` |
+| локализация | ключи еды `item.<id>.name`; отказ исполнителя `Unavailable` использует `error.action_unavailable` |
 | тест | `KitchenTests`, `LedgerTests` |
 
-Покупка: неизвестный склад, переполнение, нехватка денег, повтор id с другими параметрами — typed-отказ без частичной выдачи и списания (T14, T15). Готовка резервирует ингредиенты на `CookingRun`; отмена возвращает резерв, ранний commit и чужой run отклоняются (T17). Использование еды как действия `eat` через очередь — отдельная задача.
+Покупка: неизвестный склад, переполнение, нехватка денег, повтор id с другими параметрами — typed-отказ без частичной выдачи и списания (T14, T15). Готовка резервирует ингредиенты на `CookingRun`; отмена возвращает резерв, ранний commit и чужой run отклоняются (T17). Task 024 подключает `prepare_food → take_food → eat` к lifecycle и NPC replan. В прототипе доступность `take_food` в меню проверяется через `ActionService.Validate`. Для покупки, выбора рецепта и потребления блюда отдельного сценового интерфейса пока нет.
 
 ### 6.3. Будущее социальное действие (проектное расширение, не реализовано)
 
@@ -109,7 +118,7 @@ Approach  --таймаут / NotifyUnreachable-->  Finished(Failed: ApproachTime
 
 ### 6.4. Сохранение и восстановление
 
-`ActionService.CaptureSnapshot` сохраняет счётчик `exec.N`, текущие исполнения и `ActionEffectLedger`; `ActionExecutionSnapshot` хранит команду, стадию и прошедшие тики, `ActionEffectRunSnapshot` — типизированный payload эффектов, уже доставленные целые единицы и комфорт. При загрузке незавершённое действие продолжается по D22: резерв слота восстанавливается на тот же `ExecutionId`, применённая часть эффекта не повторяется, будущая часть остаётся к выполнению. `ActionQueueService` сохраняет элементы, их ID, режим автономии и кулдауны.
+`ActionService.CaptureSnapshot` сохраняет счётчик `exec.N`, текущие исполнения и `ActionEffectLedger`; `ActionExecutionSnapshot` хранит команду, reservation-пары, стадию и прошедшие тики, `ActionEffectRunSnapshot` — типизированный payload эффектов, уже доставленные целые единицы и комфорт. При загрузке незавершённое действие продолжается по D22: вся группа слотов восстанавливается на тот же `ExecutionId`, применённая часть эффекта не повторяется, будущая часть остаётся к выполнению. Отсутствующее поле reservations читается как legacy-команда с одним `TargetId`/`SlotId`; queued snapshot сохраняет те же пары и `SlotWaitStartedAtTick` (legacy-значение по умолчанию — 0).
 
 Поза Animator, NavMeshAgent и позиция `GameObject` не сериализуются. После загрузки Presentation должна привязаться к восстановленному действию; точный кадр анимации не обещан. Несовпадение `generatorVersion` или `contentVersion` отклоняется до построения сессии; правила восстановления описаны в [SAVE_PERSISTENCE](SAVE_PERSISTENCE.md).
 
@@ -117,6 +126,8 @@ Approach  --таймаут / NotifyUnreachable-->  Finished(Failed: ApproachTime
 
 - Освобождение слота происходит при логическом `Finished`, а не после визуального выхода из позы: пока персонаж выходит из кресла или кровати, место уже свободно для другого (часть A07, связано с T22). Не реализовано, затрагивает анимацию и `InteractionController`.
 - Объекты регистрируются в `WorldObjectRegistry` сценой при старте контроллера; автоматического удаления при уничтожении `GameObject` нет, `Remove` вызывают явно.
-- Очередь не имеет UI; в сцену подключена, но автономия выключена (`chooser` не задан).
+- Перемещение существующей мебели не интегрировано с `WorldObjectRegistry`: текущая `RoomFurnitureLayout` поддерживает только создание/проверку/добавление placement, поэтому согласованность активных резервов при move пока не определена.
+- Очередь не имеет UI; в сцене отсутствуют NPC roster/weights, поэтому NPC автономия там не включена.
 - Списание цены действия (`ActionDefinitionAsset.Cost`) не реализовано, цена только отображается.
-- Отмена при удалении цели сейчас вручную: `CancelTargeting(targetId)`; автоматической связи с жизненным циклом объекта нет.
+- `RequiredFundsMinorUnits` — только eligibility threshold; транзакционное списание по этому требованию не реализовано. Travel-time, goals, social/emotion/knowledge factors пока нейтральны.
+- Удаление через `WorldObjectRegistry.Remove` автоматически отменяет активные действия по событию реестра; уничтожение `GameObject` само по себе не удаляет объект из реестра — вызывающая сторона по-прежнему должна вызвать `Remove`.

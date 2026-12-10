@@ -77,6 +77,40 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void ActionEffectsMatchAtNormalAndFastestSpeedAfterPausedTime()
+		{
+			NeedsState normalNeeds = _characters.Get(Actor).Needs;
+			normalNeeds.SetPoints(NeedKind.Energy, 10m);
+			ActionExecution normalAction = _service.Submit(new ActionCommand(Actor, Bed, BedSlot, "sleep")).Execution;
+			_service.NotifyArrived(normalAction.ExecutionId);
+
+			SimulationRunner fastRunner = CreateIndependentRunner(out CharacterRegistry fastCharacters, out ActionService fastService, out GameClock fastClock);
+			NeedsState fastNeeds = fastCharacters.Get(Actor).Needs;
+			fastNeeds.SetPoints(NeedKind.Energy, 10m);
+			ActionExecution fastAction = fastService.Submit(new ActionCommand(Actor, Bed, BedSlot, "sleep")).Execution;
+			fastService.NotifyArrived(fastAction.ExecutionId);
+			fastClock.SetSpeed(GameSpeed.Fastest);
+			fastClock.RequestPause(PauseOwner);
+			fastRunner.Advance(10f);
+
+			Assert.That(fastAction.PerformedTicks, Is.Zero);
+			Assert.That(fastClock.Tick, Is.Zero);
+			fastClock.ReleasePause(PauseOwner);
+
+			RunSeconds(60f * OneGameMinuteSeconds);
+
+			for (int frame = 0; frame < 24; frame++)
+			{
+				fastRunner.Advance(FrameSeconds);
+			}
+
+			Assert.That(_clock.Tick, Is.EqualTo(60));
+			Assert.That(fastClock.Tick, Is.EqualTo(_clock.Tick));
+			Assert.That(normalAction.PerformedTicks, Is.EqualTo(fastAction.PerformedTicks));
+			Assert.That(normalNeeds.PointsOf(NeedKind.Energy), Is.EqualTo(fastNeeds.PointsOf(NeedKind.Energy)));
+		}
+
+		[Test]
 		public void SleepFreezesNeedDrainButOtherActionsDoNot()
 		{
 			NeedsState needs = _characters.Get(Actor).Needs;

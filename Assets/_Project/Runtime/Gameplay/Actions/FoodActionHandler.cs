@@ -1,0 +1,465 @@
+using System;
+using System.Collections.Generic;
+using LifeSim.Gameplay.Actions.Effects;
+using LifeSim.Gameplay.Characters;
+using LifeSim.Gameplay.Content;
+using LifeSim.Gameplay.Kitchen;
+using LifeSim.Gameplay.Needs;
+using LifeSim.Gameplay.World;
+
+namespace LifeSim.Gameplay.Actions
+{
+	public sealed class FoodActionHandler
+	{
+		public const string TakeFoodActionId = "take_food";
+		public const string EatActionId = "eat";
+		public const string CookActionId = "cook";
+		public const string PrepareFoodActionId = "prepare_food";
+
+		private readonly GameDataCatalog _catalog;
+		private readonly KitchenService _kitchen;
+		private readonly CharacterRegistry _characters;
+		private readonly WorldObjectRegistry _objects;
+		private readonly GameEdition _edition;
+
+		public FoodActionHandler(GameDataCatalog catalog, KitchenService kitchen, CharacterRegistry characters, WorldObjectRegistry objects, GameEdition edition)
+		{
+			_catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
+			_kitchen = kitchen ?? throw new ArgumentNullException(nameof(kitchen));
+			_characters = characters ?? throw new ArgumentNullException(nameof(characters));
+			_objects = objects ?? throw new ArgumentNullException(nameof(objects));
+			DefinitionValidation.RequireGameEdition(edition, nameof(edition));
+			_edition = edition;
+		}
+
+		public static bool IsFoodActionId(string actionId)
+		{
+			return actionId == TakeFoodActionId || actionId == EatActionId || IsRecipePreparationActionId(actionId);
+		}
+
+		public static bool IsRecipePreparationActionId(string actionId)
+		{
+			return actionId == CookActionId || actionId == PrepareFoodActionId;
+		}
+
+		public bool TryCreatePlan(ActionCommand command, out FoodActionPlan plan)
+		{
+			plan = null;
+
+			if (!_characters.TryGet(command.ActorId, out Character actor)
+				|| !_objects.TryGet(command.TargetId, out WorldObject target)
+				|| !target.IsAccessible
+				|| !_catalog.TryGetAction(command.ActionId, out ActionDefinition action)
+				|| !action.IsPlayableIn(_edition))
+			{
+				return false;
+			}
+
+			if (command.ActionId == TakeFoodActionId)
+			{
+				return TryCreateTakeFoodPlan(command, action, out plan);
+			}
+
+			if (command.ActionId == EatActionId)
+			{
+				return TryCreateEatPlan(command, action, out plan);
+			}
+
+			if (IsRecipePreparationActionId(command.ActionId))
+			{
+				return TryCreateRecipePlan(command, action, actor, target, out plan);
+			}
+
+			return false;
+		}
+
+		public IReadOnlyList<ActionEffect> EffectsFor(FoodActionPlan plan)
+		{
+			if (plan == null)
+			{
+				throw new ArgumentNullException(nameof(plan));
+			}
+
+			if (plan.Kind != FoodActionKind.Eat || !_catalog.TryGetFood(plan.FoodId, out FoodDefinition food))
+			{
+				return ActionEffectParser.Parse("none");
+			}
+
+			return ActionEffectParser.Parse("hunger:food_value", food.Hunger);
+		}
+
+		public IReadOnlyList<ActionEffect> UtilityEffectsOf(ActionCommand command)
+		{
+			if (!TryCreatePlan(command, out FoodActionPlan plan))
+			{
+				return null;
+			}
+
+			decimal hungerValue = PotentialHunger(plan);
+
+			return hungerValue <= 0m
+				? ActionEffectParser.Parse("none")
+				: ActionEffectParser.Parse("hunger:food_value", hungerValue);
+		}
+
+		public decimal? EffectValueOf(ActionCommand command)
+		{
+			return command.ActionId == EatActionId && TryCreatePlan(command, out FoodActionPlan plan)
+				&& _catalog.TryGetFood(plan.FoodId, out FoodDefinition food)
+				? food.Hunger
+				: (decimal?)null;
+		}
+
+		public int? DurationOf(ActionCommand command)
+		{
+			return TryCreatePlan(command, out FoodActionPlan plan) ? plan.DurationTicks : (int?)null;
+		}
+
+		public bool Begin(string executionId, ActionCommand command, FoodActionPlan plan)
+		{
+			if (plan == null || plan.ActionId != command.ActionId)
+			{
+				return false;
+			}
+
+			if (plan.Kind != FoodActionKind.PrepareRecipe)
+			{
+				return true;
+			}
+
+			CookStartResult result = _kitchen.BeginCook(
+				executionId,
+				plan.RecipeId,
+				plan.StorageId,
+				plan.SkillLevel,
+				plan.EquipmentIds,
+				_edition);
+
+			return result.Started;
+		}
+
+		public void Advance(FoodActionPlan plan, string executionId, int performedTicks)
+		{
+			if (plan != null && plan.Kind == FoodActionKind.PrepareRecipe
+				&& _kitchen.TryGetActiveRun(executionId, out CookingRun run))
+			{
+				run.AdvanceTo(performedTicks);
+			}
+		}
+
+		public bool ValidateActive(FoodActionPlan plan, ActionCommand command, string executionId, int performedTicks)
+		{
+			if (plan == null || plan.ActionId != command.ActionId)
+			{
+				return false;
+			}
+
+			if (plan.Kind == FoodActionKind.PrepareRecipe)
+			{
+				return _kitchen.TryGetActiveRun(executionId, out CookingRun run)
+					&& run.Recipe.Id == plan.RecipeId
+					&& run.StorageId == plan.StorageId
+					&& run.DurationTicks == plan.DurationTicks
+					&& run.PerformedTicks == performedTicks;
+			}
+
+			return TryCreatePlan(command, out FoodActionPlan currentPlan)
+				&& currentPlan.Kind == plan.Kind
+				&& currentPlan.FoodId == plan.FoodId
+				&& currentPlan.DurationTicks == plan.DurationTicks;
+		}
+
+		public bool CanCommit(FoodActionPlan plan, ActionCommand command, string executionId, int performedTicks)
+		{
+			if (!ValidateActive(plan, command, executionId, performedTicks))
+			{
+				return false;
+			}
+
+			if (plan.Kind == FoodActionKind.PrepareRecipe)
+			{
+				return _kitchen.TryGetActiveRun(executionId, out CookingRun run) && run.PerformedTicks >= run.DurationTicks;
+			}
+
+			return true;
+		}
+
+		public bool Commit(FoodActionPlan plan, ActionCommand command, string executionId, int performedTicks)
+		{
+			if (!CanCommit(plan, command, executionId, performedTicks))
+			{
+				return false;
+			}
+
+			switch (plan.Kind)
+			{
+				case FoodActionKind.TakeFood:
+					return _kitchen.TakeFood(command.ActorId, plan.StorageId, plan.FoodId) == TakeFoodStatus.Taken;
+				case FoodActionKind.Eat:
+					FoodDefinition consumed = _kitchen.ConsumeCarried(command.ActorId);
+
+					return consumed != null && consumed.Id == plan.FoodId;
+				case FoodActionKind.PrepareRecipe:
+					return _kitchen.TryGetActiveRun(executionId, out CookingRun run)
+						&& _kitchen.CommitCook(run, performedTicks) == CookCommitStatus.Committed;
+				default:
+					return false;
+			}
+		}
+
+		public void Cancel(FoodActionPlan plan, string executionId)
+		{
+			if (plan != null && plan.Kind == FoodActionKind.PrepareRecipe && _kitchen.TryGetActiveRun(executionId, out CookingRun run))
+			{
+				_kitchen.CancelCook(run);
+			}
+		}
+
+		public bool TryRestorePlan(
+			FoodActionPlanSnapshot snapshot,
+			ActionCommand command,
+			string executionId,
+			int performedTicks,
+			out FoodActionPlan plan)
+		{
+			plan = null;
+
+			if (snapshot == null || !snapshot.Configured || snapshot.EquipmentIds == null || !Enum.IsDefined(typeof(FoodActionKind), snapshot.Kind)
+				|| snapshot.ActionId != command.ActionId || !MatchesKind(snapshot.Kind, snapshot.ActionId)
+				|| snapshot.DurationTicks <= 0 || snapshot.SkillLevel < 0)
+			{
+				return false;
+			}
+
+			try
+			{
+				FoodActionPlan restored = new FoodActionPlan(
+					snapshot.Kind,
+					snapshot.ActionId,
+					snapshot.FoodId,
+					snapshot.RecipeId,
+					snapshot.StorageId,
+					snapshot.DurationTicks,
+					snapshot.SkillLevel,
+					snapshot.EquipmentIds);
+
+				if (restored.Kind == FoodActionKind.PrepareRecipe)
+				{
+					if (!_kitchen.TryGetActiveRun(executionId, out CookingRun run)
+						|| run.Recipe.Id != restored.RecipeId
+						|| run.StorageId != restored.StorageId
+						|| run.DurationTicks != restored.DurationTicks
+						|| run.PerformedTicks != performedTicks)
+					{
+						return false;
+					}
+				}
+				else if (!ValidateActive(restored, command, executionId, performedTicks))
+				{
+					return false;
+				}
+
+				plan = restored;
+
+				return true;
+			}
+			catch (ArgumentException)
+			{
+				return false;
+			}
+		}
+
+		private bool TryCreateTakeFoodPlan(ActionCommand command, ActionDefinition action, out FoodActionPlan plan)
+		{
+			plan = null;
+
+			if (_kitchen.CarriedFoodOf(command.ActorId) != null || !_kitchen.Pantry.Contains(command.TargetId))
+			{
+				return false;
+			}
+
+			if (action.Minutes <= 0)
+			{
+				return false;
+			}
+
+			FoodDefinition selected = null;
+
+			foreach (KeyValuePair<string, int> item in _kitchen.Pantry.StockOf(command.TargetId).Items)
+			{
+				if (item.Value <= 0 || _kitchen.AvailableOf(command.TargetId, item.Key) <= 0
+					|| !_catalog.TryGetFood(item.Key, out FoodDefinition food) || food.Hunger <= 0m || food.Kind == "ingredient")
+				{
+					continue;
+				}
+
+				if (selected == null || food.Hunger > selected.Hunger
+					|| (food.Hunger == selected.Hunger && food.PriceMinorUnits < selected.PriceMinorUnits)
+					|| (food.Hunger == selected.Hunger && food.PriceMinorUnits == selected.PriceMinorUnits && string.CompareOrdinal(food.Id, selected.Id) < 0))
+				{
+					selected = food;
+				}
+			}
+
+			if (selected == null)
+			{
+				return false;
+			}
+
+			plan = new FoodActionPlan(FoodActionKind.TakeFood, action.Id, selected.Id, string.Empty, command.TargetId, action.Minutes, 0, new string[0]);
+
+			return action.Minutes > 0;
+		}
+
+		private bool TryCreateEatPlan(ActionCommand command, ActionDefinition action, out FoodActionPlan plan)
+		{
+			plan = null;
+			string foodId = _kitchen.CarriedFoodOf(command.ActorId);
+
+			if (action.Minutes <= 0 || foodId == null || !_catalog.TryGetFood(foodId, out FoodDefinition food) || food.Hunger <= 0m)
+			{
+				return false;
+			}
+
+			plan = new FoodActionPlan(FoodActionKind.Eat, action.Id, foodId, string.Empty, string.Empty, action.Minutes, 0, new string[0]);
+
+			return true;
+		}
+
+		private bool TryCreateRecipePlan(ActionCommand command, ActionDefinition action, Character actor, WorldObject target, out FoodActionPlan plan)
+		{
+			plan = null;
+
+			if (!_catalog.TryGetItem(target.DefinitionId, out ItemDefinition _))
+			{
+				return false;
+			}
+
+			List<string> equipmentIds = new List<string>();
+
+			foreach (WorldObject worldObject in _objects.All)
+			{
+				if (worldObject.IsAccessible && !equipmentIds.Contains(worldObject.DefinitionId))
+				{
+					equipmentIds.Add(worldObject.DefinitionId);
+				}
+			}
+
+			equipmentIds.Sort(StringComparer.Ordinal);
+
+			int skillLevel = string.IsNullOrEmpty(action.SkillId) || !actor.State.SkillLevels.TryGetValue(action.SkillId, out int level) ? 0 : level;
+			RecipeDefinition selectedRecipe = null;
+			string selectedStorageId = null;
+			decimal selectedHungerValue = decimal.MinValue;
+			List<string> storageIds = new List<string>(_kitchen.Pantry.StorageIds);
+
+			foreach (RecipeDefinition recipe in _catalog.AllRecipes)
+			{
+				if (!recipe.IsPlayableIn(_edition) || recipe.ActionId != action.Id || !Contains(recipe.EquipmentIds, target.DefinitionId)
+					|| recipe.Minutes != decimal.Truncate(recipe.Minutes) || recipe.Minutes <= 0m || recipe.Minutes > int.MaxValue)
+				{
+					continue;
+				}
+
+				decimal hungerValue = OutputHunger(recipe);
+
+				if (hungerValue <= 0m)
+				{
+					continue;
+				}
+
+				foreach (string storageId in storageIds)
+				{
+					CookFailure failure;
+
+					try
+					{
+						failure = _kitchen.CanBeginCook(recipe.Id, storageId, skillLevel, equipmentIds, _edition);
+					}
+					catch (FormatException)
+					{
+						continue;
+					}
+
+					if (failure != CookFailure.None)
+					{
+						continue;
+					}
+
+					if (selectedRecipe == null || hungerValue > selectedHungerValue
+						|| (hungerValue == selectedHungerValue && recipe.Minutes < selectedRecipe.Minutes)
+						|| (hungerValue == selectedHungerValue && recipe.Minutes == selectedRecipe.Minutes && string.CompareOrdinal(recipe.Id, selectedRecipe.Id) < 0))
+					{
+						selectedRecipe = recipe;
+						selectedStorageId = storageId;
+						selectedHungerValue = hungerValue;
+					}
+
+					break;
+				}
+			}
+
+			if (selectedRecipe == null)
+			{
+				return false;
+			}
+
+			plan = new FoodActionPlan(
+				FoodActionKind.PrepareRecipe,
+				action.Id,
+				string.Empty,
+				selectedRecipe.Id,
+				selectedStorageId,
+				(int)selectedRecipe.Minutes,
+				skillLevel,
+				equipmentIds);
+
+			return true;
+		}
+
+		private decimal PotentialHunger(FoodActionPlan plan)
+		{
+			if (plan.Kind == FoodActionKind.PrepareRecipe)
+			{
+				return _catalog.TryGetRecipe(plan.RecipeId, out RecipeDefinition recipe) ? OutputHunger(recipe) : 0m;
+			}
+
+			return _catalog.TryGetFood(plan.FoodId, out FoodDefinition food) ? food.Hunger : 0m;
+		}
+
+		private decimal OutputHunger(RecipeDefinition recipe)
+		{
+			decimal value = 0m;
+
+			foreach (RecipeIngredient output in recipe.Outputs)
+			{
+				if (_catalog.TryGetFood(output.FoodId, out FoodDefinition food))
+				{
+					value += food.Hunger * output.Quantity;
+				}
+			}
+
+			return value;
+		}
+
+		private static bool Contains(IReadOnlyList<string> ids, string id)
+		{
+			foreach (string candidate in ids)
+			{
+				if (candidate == id)
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		private static bool MatchesKind(FoodActionKind kind, string actionId)
+		{
+			return kind == FoodActionKind.TakeFood && actionId == TakeFoodActionId
+				|| kind == FoodActionKind.Eat && actionId == EatActionId
+				|| kind == FoodActionKind.PrepareRecipe && IsRecipePreparationActionId(actionId);
+		}
+	}
+}

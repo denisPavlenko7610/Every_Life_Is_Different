@@ -27,8 +27,8 @@ namespace LifeSim.Gameplay.Characters
 				{
 					Id = character.Id,
 					Control = character.Control,
-					AccountId = character.AccountId,
-					Needs = character.Needs.CaptureSnapshot()
+					Definition = character.Definition.CaptureSnapshot(),
+					State = character.State.CaptureSnapshot()
 				});
 			}
 
@@ -48,17 +48,16 @@ namespace LifeSim.Gameplay.Characters
 			{
 				foreach (CharacterSnapshot saved in snapshot.Characters)
 				{
-					if (saved == null || saved.Needs == null || !Enum.IsDefined(typeof(CharacterControl), saved.Control))
+					if (saved == null || saved.Definition == null || saved.State == null
+						|| !Enum.IsDefined(typeof(CharacterControl), saved.Control)
+						|| !CharacterDefinition.TryRestoreSnapshot(saved.Definition, out CharacterDefinition definition)
+						|| definition.Id != saved.Id
+						|| !CharacterState.TryRestoreSnapshot(_needsRules, saved.State, out CharacterState state))
 					{
 						return false;
 					}
 
-					Character character = restored.Register(saved.Id, saved.Control, saved.AccountId);
-
-					if (!character.Needs.RestoreSnapshot(saved.Needs))
-					{
-						return false;
-					}
+					restored.Register(definition, saved.Control, state);
 				}
 			}
 			catch (ArgumentException)
@@ -84,14 +83,30 @@ namespace LifeSim.Gameplay.Characters
 
 		public Character Register(string id, CharacterControl control, string accountId)
 		{
+			CharacterDefinition definition = new CharacterDefinition(id, id, CharacterDefinition.UnassignedAppearanceId, new string[0], new string[0], new string[0]);
+
+			return Register(definition, control, accountId);
+		}
+
+		public Character Register(CharacterDefinition definition, CharacterControl control, string accountId)
+		{
+			if (definition == null)
+			{
+				throw new ArgumentNullException(nameof(definition));
+			}
+
+			CharacterState state = new CharacterState(accountId, new NeedsState(_needsRules));
+
+			return Register(definition, control, state);
+		}
+
+		private Character Register(CharacterDefinition definition, CharacterControl control, CharacterState state)
+		{
+			string id = definition.Id;
+
 			if (string.IsNullOrWhiteSpace(id))
 			{
 				throw new ArgumentException("Character id must not be empty.", nameof(id));
-			}
-
-			if (string.IsNullOrWhiteSpace(accountId))
-			{
-				throw new ArgumentException("Account id must not be empty.", nameof(accountId));
 			}
 
 			if (!Enum.IsDefined(typeof(CharacterControl), control))
@@ -104,7 +119,7 @@ namespace LifeSim.Gameplay.Characters
 				throw new InvalidOperationException("Character '" + id + "' is already registered.");
 			}
 
-			Character character = new Character(id, control, accountId, new NeedsState(_needsRules));
+			Character character = new Character(definition, control, state);
 			_byId.Add(id, character);
 			int index = _ordered.FindIndex(existing => string.CompareOrdinal(existing.Id, id) > 0);
 
@@ -154,6 +169,8 @@ namespace LifeSim.Gameplay.Characters
 	{
 		public string Id;
 		public CharacterControl Control;
+		public CharacterDefinitionSnapshot Definition;
+		public CharacterStateSnapshot State;
 		public string AccountId;
 		public NeedsStateSnapshot Needs;
 	}

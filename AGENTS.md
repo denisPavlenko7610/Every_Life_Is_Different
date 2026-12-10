@@ -2,7 +2,17 @@
 
 This file contains repository-wide instructions and applies to every project folder. `Docs/AGENTS.md` adds documentation-tree-specific rules only; when working under `Docs/`, follow both files. Preserve any pre-existing local changes and report conflicts rather than silently choosing between incompatible requirements.
 
-Read `Docs/README.md`, `Docs/Docs/DOCUMENT_INDEX.md`, `Docs/Docs/GDD.md`, `Docs/Docs/ARCHITECTURE.md`, `Docs/Docs/DECISIONS.md` and the current task specification in `Docs/Tasks/` if one exists before edits. For simulation work also read `Docs/Docs/SIMULATION.md` and `Docs/Docs/CONTENT.md`. For art work read `Docs/Docs/ART_ASSETS.md` and the latest `Docs/Docs/AssetAudit_*.md`. The package files were unpacked one level deep: `Docs/GDD.md` in a package file means `Docs/Docs/GDD.md` here, `Tasks/001_*.md` means `Docs/Tasks/001_*.md`. `Docs/TASK_LIST.md` is a plan, not authorization. Implement only the explicit current task, not the complete design. Existing repository conventions and user instructions take precedence over the package.
+## Orientation and reading budget
+
+Orient yourself before edits with `Docs/README.md` and `Docs/Docs/DOCUMENT_INDEX.md`; both are small and are read in full. Do not read the large design documents in full by default: locate the document and heading first, then read only that range.
+
+- Find the target with `grep`/`rg` by document title, stable ID (for example `D30`), section heading or the task's "Прочитать" line, then read a bounded range with `offset`/`limit`.
+- Read in full only the relevant task sections of `Docs/Tasks.md`, `Docs/Docs/ARCHITECTURE.md` and `Docs/Docs/DECISIONS.md` for architecture changes, and `Docs/Docs/SIMULATION.md` with `Docs/Docs/CONTENT.md` for simulation work.
+- `Docs/Docs/GDD.md` (~144 KB), `Docs/Docs/FUNCTIONAL_SPEC.md` (~179 KB) and `Docs/Docs/UI_DESIGN.md` (~97 KB) are read by section only, unless the owner asks for a global review. `Docs/Tasks.md` is the canonical queue and criteria source for TASK, LD and UI; follow its links to the relevant design contracts.
+- For art work read the relevant sections of `Docs/Docs/ART_ASSETS.md` and the latest `Docs/Docs/AssetAudit_*.md`.
+- Re-read the exact section before editing it; never edit or cite a document you only grepped. The file on disk wins over a summary, memory or an earlier report.
+
+Name the documents and sections actually read in the task report. The package was unpacked one level deeper: for example, package `Docs/GDD.md` maps to `Docs/Docs/GDD.md` here. Task reports under `Docs/Docs/` are evidence, not task queues. Implement only the current explicit task, not the complete design; existing repository conventions and user instructions take precedence over the package.
 
 ## Rules
 - Use the installed Unity version and existing packages. Never upgrade Unity, change render pipeline, add paid dependencies, enable cloud services or introduce packages without explicit authorization. Inspect manifest and ProjectVersion.txt first. The project runs Unity 7 (`7000.0.0a23`, moved there by the owner on 2026-12-07); do not assume a C# feature or API beyond what compiles in the installed Editor.
@@ -32,7 +42,7 @@ Map of all documents: `Docs/Docs/DOCUMENT_INDEX.md`. When organizing the project
 
 - Demo and Full are built from one Unity project and one codebase (`GAME_EDITIONS.md`, `DEMO_DESIGN.md`, `DEMO_SAVE_TRANSFER.md`, `BUILD_PIPELINE.md`, `STEAM_INTEGRATION.md`, `EDITION_TEST_MATRIX.md`). Do not implement editions, build profiles, Steam integration or demo-save transfer unless the current task says so. Until then: no `if (demo)` or edition define symbols in simulation rules, no global `Resources` catalogs, no static singletons, the game clock, random streams and world state owned by one session that can be disposed and recreated.
 - `Docs/Docs/GameData/` (v0.5, start at its `README.md` and `CATALOG_INDEX.md`) holds preliminary CSV catalogs and balance rules: proposals for playtests, not an import-ready or production dataset. Use it only when the current task says so, never import it into Unity or copy its numbers into code on your own.
-- `Docs/TASK_LIST.md` is the only ordered plan of tasks 003–113 toward the full game. It is a plan, not authorization: implement only the task the owner names, read its "Прочитать" line first, and stop at "Владелец:" items instead of guessing.
+- `Docs/Tasks.md` is the only task source for TASK-000, tasks 003–113, and the level-design/UI queues. Take the task named by the owner, or if none is named, take the next open unblocked task in list order. Read its "Прочитать" line first, work one task at a time, and stop at "Владелец:" items or ambiguous blocked/gate situations instead of guessing.
 - Do not create empty modules, folders or asmdefs to match the target structure.
 - After each task record the real changes and check results in `Docs/Docs/PROJECT_STATUS.md` and in the task report; use `PASS`/`FAIL`/`NOT RUN`. An architectural decision goes to `DECISIONS.md` only after the owner agrees.
 
@@ -66,7 +76,7 @@ Tools/                          # PowerShell/Python helpers
 
 ## Assets
 - Use assets that are already in the project first: `Assets/ThirdPartyAssets/Packs` (3D), `UI`, `Audio` and project variants in `Assets/_Project/Art`. Audit what is really imported (see the latest `Docs/Docs/AssetAudit_*.md`) before asking for anything; never assume a model, clip or texture exists.
-- If nothing imported fits, search the internet for candidates, do not pick one silently. Prefer free CC0/permissive packs (budget for 3D is $0, Quaternius family first, see `Docs/Docs/ART_ASSETS.md`), verify the license on the author's page, and give the user 2-4 options, each with name, URL, license, size or model count, and what it would cover.
+- If nothing imported fits, search the internet for candidates, do not pick one silently. Prefer free packs whose licenses permit commercial use (budget for 3D is $0, CC0/permissive preferred, Quaternius family first; see `Docs/Docs/ART_ASSETS.md`), verify the license on the author's page, and give the user 2-4 options, each with name, URL, license, size or model count, and what it would cover.
 - Download only the option the user chooses, and say filename, source and size before downloading. Keep the archive outside the repository, import it under `Assets/ThirdPartyAssets/Packs/<Pack>/` with its license file and `.meta` files, never commit archives, then record it in `Docs/Docs/ASSET_REGISTER.csv` and the asset audit. Never download paid content.
 
 ## Reusing UnityTemplates
@@ -89,8 +99,9 @@ Owner decision, 2026-12-07; it overrides the older package docs where they diffe
 - Use the Input System package already installed (`Active Input Handling` is `Input System Package (New)`); do not call `UnityEngine.Input`.
 
 ## Task list
-- Plan of work until release: `Docs/TASK_LIST.md`. Take tasks in list order, one at a time; do nothing from the next task.
-- When a task from this list is done and reported (report in `Docs/Docs/TaskNNN_Report.md`, `PROJECT_STATUS.md` updated), delete its block (`### NNN · ...`) from `TASK_LIST.md` and its spec file `Docs/Tasks/NNN_*.md` if one exists. The report stays. A dependency on a number that is no longer in the list counts as done.
+- Plan of work until release: `Docs/Tasks.md`. Take tasks in list order, one at a time; do nothing from the next task while the current one is in progress.
+- After a task is done and reported (report in `Docs/Docs/TaskNNN_Report.md`, `PROJECT_STATUS.md` updated), continue with the next open unblocked task from `Docs/Tasks.md` unless the owner specified a different task. Skip blocked tasks, unresolved failed Gates, and "Владелец:" decisions that are not yet made; if the next task is ambiguous, stop and ask the owner.
+- When a task from this list is done and reported, update its status/evidence in `Tasks.md`; reports stay separate. Do not create another task-spec list or delete completed task IDs before their status and acceptance are recorded.
 - Do not delete a task that has a failed or NOT RUN acceptance item the owner has not accepted; a Gate task is deleted only when it passed.
 
 ## Working procedure for every task (owner regulation, TASK-000, 2026-12-08)

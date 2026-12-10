@@ -3,6 +3,7 @@ using LifeSim.Application.Simulation;
 using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Economy;
+using LifeSim.Gameplay.Simulation;
 using LifeSim.Gameplay.World;
 using LifeSim.Presentation.Animation;
 using LifeSim.Presentation.Navigation;
@@ -33,6 +34,9 @@ namespace LifeSim.Presentation.Interaction
 		private SimulationRunner _runner;
 		private Ledger _ledger;
 		private CharacterRegistry _characters;
+		private NavMeshTravelRouteProvider _travelRouteProvider;
+		private InteractionPointRegistry _interactionPointRegistry;
+		private bool _initialized;
 		private VisualState _visualState = VisualState.Standing;
 		private InteractionPoint _trackedPoint;
 		private InteractionPoint _posePoint;
@@ -57,6 +61,8 @@ namespace LifeSim.Presentation.Interaction
 
 		public string VisualStateName => _visualState.ToString();
 
+		public float CurrentActionProgress => _service == null ? 0f : _service.CurrentOf(_actorId)?.PerformProgress ?? 0f;
+
 		private enum VisualState
 		{
 			Standing,
@@ -66,12 +72,14 @@ namespace LifeSim.Presentation.Interaction
 		}
 
 		[Inject]
-		public void Construct(GameSession session)
+		public void Construct(GameSession session, NavMeshTravelRouteProvider travelRouteProvider, InteractionPointRegistry interactionPointRegistry)
 		{
 			if (_service != null)
 			{
 				_service.ExecutionChanged -= OnExecutionChanged;
 			}
+
+			_travelRouteProvider?.UnregisterActor(_actorId, _mover);
 
 			_session = session;
 			_actorId = session.PlayerActorId;
@@ -81,21 +89,54 @@ namespace LifeSim.Presentation.Interaction
 			_runner = session.Runner;
 			_ledger = session.Ledger;
 			_characters = session.Characters;
+			_travelRouteProvider = travelRouteProvider;
+			_interactionPointRegistry = interactionPointRegistry;
 			_service.ExecutionChanged += OnExecutionChanged;
 		}
 
 		private void Start()
 		{
+			Character character = _characters.Get(_actorId);
+
+			if (character.State.HasPosition)
+			{
+				WorldPosition position = character.State.Position;
+
+				if (!_mover.Resume(ToVector3(position), transform.rotation))
+				{
+					Debug.LogError("Character '" + _actorId + "' could not restore its saved navigation position.", this);
+				}
+			}
+			else
+			{
+				character.State.SetInitialPosition(ToWorldPosition(transform.position));
+			}
+
+			_travelRouteProvider.RegisterActor(_actorId, _mover);
+
 			foreach (InteractionPoint point in _points)
 			{
-				_objects.Register(point.TargetId, point.DefinitionId, new[] { point.SlotId });
+				_interactionPointRegistry.Register(point);
+				_objects.Register(
+					point.TargetId,
+					point.DefinitionId,
+					new[] { point.SlotId },
+					approachPosition: ToWorldPosition(point.ApproachPosition));
 			}
+
+			_initialized = true;
+			RestoreCurrentExecution();
 		}
 
 		private void OnEnable()
 		{
 			_hud.ActionChosen += OnActionChosen;
 			_hud.CancelRequested += OnCancelRequested;
+
+			if (_initialized)
+			{
+				RestoreCurrentExecution();
+			}
 		}
 
 		private void OnDisable()
@@ -110,6 +151,8 @@ namespace LifeSim.Presentation.Interaction
 			{
 				_service.ExecutionChanged -= OnExecutionChanged;
 			}
+
+			_travelRouteProvider?.UnregisterActor(_actorId, _mover);
 		}
 
 		private void Update()
@@ -123,6 +166,12 @@ namespace LifeSim.Presentation.Interaction
 			float timeScale = _runner.TimeScale;
 			_mover.SetTimeScale(timeScale);
 			_clips.SetTimeScale(timeScale);
+
+			if (timeScale <= 0f)
+			{
+				return;
+			}
+
 			PollArrival();
 			UpdateBlend(deltaTime * timeScale);
 			TryBeginWalk();
@@ -147,7 +196,15 @@ namespace LifeSim.Presentation.Interaction
 		{
 			bool isSlotFree = _service.IsSlotFreeFor(point.SlotId, _actorId);
 
-			return ActionAvailability.Evaluate(_service.IsContentAvailable(action.Id), isSlotFree, _mover.CanReach(point.ApproachPosition), action.Cost, _ledger.BalanceOf(_characters.Get(_actorId).AccountId));
+			ActionAvailability availability = ActionAvailability.Evaluate(_service.IsContentAvailable(action.Id), isSlotFree, _mover.CanReach(point.ApproachPosition), action.Cost, _ledger.BalanceOf(_characters.Get(_actorId).AccountId));
+			ActionCommand command = new ActionCommand(_actorId, point.TargetId, point.SlotId, action.Id);
+
+			if (availability.IsAvailable && _service.Validate(command) != ActionFailure.None)
+			{
+				return new ActionAvailability(ActionAvailability.UnavailableReasonKey, null);
+			}
+
+			return availability;
 		}
 
 		public void OpenMenu(InteractionPoint point, Vector2 screenPosition)
@@ -196,7 +253,7 @@ namespace LifeSim.Presentation.Interaction
 
 		private void OnExecutionChanged(ActionExecution execution)
 		{
-			if (execution.Command.ActorId != _actorId)
+			if (_session.IsDisposed || execution.Command.ActorId != _actorId)
 			{
 				return;
 			}
@@ -211,12 +268,38 @@ namespace LifeSim.Presentation.Interaction
 					_goal = _trackedPoint.ApproachPosition;
 					break;
 				case ActionStage.Perform:
+					if (_trackedPoint == null || _trackedPoint.TargetId != execution.Command.TargetId)
+					{
+						_trackedPoint = FindPoint(execution.Command.TargetId);
+					}
+
 					BeginEnter(execution);
 					break;
 				case ActionStage.Finished:
 					BeginFinish();
 					break;
 			}
+		}
+
+		private void RestoreCurrentExecution()
+		{
+			ActionExecution execution = _service.CurrentOf(_actorId);
+
+			if (execution == null)
+			{
+				return;
+			}
+
+			_trackedPoint = FindPoint(execution.Command.TargetId);
+
+			if (execution.Stage == ActionStage.Perform && execution.StageTicks > 0)
+			{
+				BeginResume(execution);
+
+				return;
+			}
+
+			OnExecutionChanged(execution);
 		}
 
 		private void PollArrival()
@@ -276,6 +359,18 @@ namespace LifeSim.Presentation.Interaction
 				return;
 			}
 
+			_clips.Play(_poseLoopKey);
+		}
+
+		private void BeginResume(ActionExecution execution)
+		{
+			_posePoint = _trackedPoint;
+			_mover.Suspend();
+			string poseKey = PoseKeyOf(_posePoint, execution.Command.ActionId);
+			_poseLoopKey = ResolveLoopKey(poseKey);
+			_poseExitKey = poseKey + ExitSuffix;
+			transform.SetPositionAndRotation(_posePoint.AnchorPosition, _posePoint.AnchorRotation);
+			_visualState = VisualState.Posed;
 			_clips.Play(_poseLoopKey);
 		}
 
@@ -369,6 +464,16 @@ namespace LifeSim.Presentation.Interaction
 			}
 
 			return _clips.Has(poseKey) ? poseKey : CharacterClipPlayer.IdleKey;
+		}
+
+		private static WorldPosition ToWorldPosition(Vector3 position)
+		{
+			return new WorldPosition(position.x, position.y, position.z);
+		}
+
+		private static Vector3 ToVector3(WorldPosition position)
+		{
+			return new Vector3(position.X, position.Y, position.Z);
 		}
 
 		private static string PoseKeyOf(InteractionPoint point, string actionId)

@@ -6,7 +6,7 @@
 
 ## 1. Состав пакета
 
-Поместить новые файлы в `Docs/GameData/UnusualEvents/`, не заменяя `EventRules.csv`, `NewsTemplates.csv`, `Actions.csv` или другие действующие каталоги.
+Поместить новые файлы в `Docs/Docs/GameData/UnusualEvents/`, не заменяя `EventRules.csv`, `NewsTemplates.csv`, `Actions.csv` или другие действующие каталоги.
 
 | Файл | Назначение |
 |---|---|
