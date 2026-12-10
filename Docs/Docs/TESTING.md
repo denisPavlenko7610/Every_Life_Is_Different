@@ -1,6 +1,6 @@
 # Тестирование
 
-Обновлено 08.12.2026 (TASK-000). Проверкой считается только то, что реально запускалось; остальное — `NOT RUN`.
+Обновлено 09.12.2026 (Task 020). Проверкой считается только то, что реально запускалось; остальное — `NOT RUN`.
 
 ## Команды
 
@@ -32,7 +32,8 @@ unity command console status
 
 | Набор | Сборка | Путь | Что проверяет |
 |---|---|---|---|
-| EditMode | `LifeSim.EditModeTests` | `Assets/_Project/Tests/EditMode` | чистые правила без сцены: часы, потребности, действия, очередь, эффекты, экономика, кухня, каталог, локализация, сессия, архитектура сборок |
+| EditMode | `LifeSim.EditModeTests` | `Assets/_Project/Tests/EditMode` | чистые правила без сцены: часы, потребности, действия, очередь, эффекты, экономика, кухня, каталог, локализация, сессия, persistence, архитектура сборок |
+| GameData CSV и asset bindings | `LifeSim.EditModeTests` | `Assets/_Project/Tests/EditMode/CsvTableTests.cs`, `AssetIntegrityTests.cs` | BOM и quoting CSV, multiline-поля, структурные ошибки, необязательные колонки; GUID-ссылки prefab-ов и ассетов |
 | PlayMode | `LifeSim.PlayModeTests` | `Assets/_Project/Tests/PlayMode` | сцена `InteractionPrototype`: клик-перемещение, действия, меню, HUD, пауза и скорость; переходы игра → меню → игра (`SessionLifecyclePlayTests`) |
 
 Общие фикстуры: `ActionTestWorld` (каталог, реестр персонажей). Тесты строят маленький мир целиком (реальные `CharacterRegistry`, `ActionService`, `Ledger`), а не моки.
@@ -42,7 +43,7 @@ unity command console status
 | ID | Покрытие | Тесты |
 |---|---|---|
 | T01, T02, T04 | PASS (EditMode) | `SimulationStepperTests`, `GameClockTests` |
-| T03 | NOT COVERED: границы дня и лимит Demo не реализованы | — |
+| T03 | PASS (EditMode, на уровне шага мира): ни одна логическая минута не пропущена и не повторена при неровных кадрах, паузах и смене скорости; флаги часа/дня однократны и стоят на своих тиках, в том числе при старте на границе и паузе на границе; шаг на тике лимита доставляется один раз, после него шагов нет, продление лимита продолжает без повтора; действие через полночь и на лимите ведёт себя по длительности. НЕ РЕАЛИЗОВАНО: политика лимита Demo (зависит от редакций), потребителей флагов часа/дня нет | `SimulationBoundaryTests` (9, проверено мутациями: лимит, флаг границы, двойной шаг потребностей на границе), `GameClockTests` |
 | T05–T08 | PASS (EditMode) | `InteractionCoreTests` (`Service_*`, `Execution_*`) |
 | T09 | PASS (EditMode) | `ActionQueueTests` |
 | T10, T11 | PASS (EditMode) | `ActionEffectsTests`, `InteractionCoreTests.Service_SubmitStartsAndPublishesStages` |
@@ -53,8 +54,11 @@ unity command console status
 | T19 | PASS (EditMode + PlayMode): два объекта одного определения имеют независимые слоты, повтор экземпляра или слота диагностируется и ничего не меняет, удаление объекта отменяет только его исполнения | `WorldObjectTests`, `WorldObjectsPlayTests` |
 | T18 | PASS (EditMode + PlayMode): черновик, чужой edition, неизвестный обработчик и нулевая длительность не стартуют ни прямым вызовом, ни из очереди, ни из автономии; меню отключает пункт тем же контрактом; кухня не берёт склад под черновой рецепт | `ContentAvailabilityTests`, `KitchenTests.Cook_RefusesDraftRecipesBeforeTouchingTheStock`, `ActionAvailabilityTests`, PlayMode `WorldObjectsPlayTests` |
 | T27 | PASS: повторный импорт не меняет и не теряет строки, статусы сохраняются, неактивность черновых строк проверена по реальному каталогу, `GD050`/`GD051` диагностируют статус и обработчик | `ContentAvailabilityTests.RealCatalog_*`, `GameDataValidatorTests` |
-| T20, T26 | NOT COVERED: функция не реализована или проверка не написана | — |
-| T21, T22 | PlayMode частично (пауза и перемещение в `InteractionPrototypePlayTests`); отказ `Warp` вручную не проверялся | — |
+| T20 | PASS (EditMode + PlayMode): игрок, второй игрок и два NPC в одной сессии; управлять можно только персонажем с `CharacterControl.Player`, смена публикуется один раз; HUD и статус действия показывают только управляемого, чужие отказы, потребности и тосты их не меняют, при смене персонажа деньги, потребности и статус перерисовываются без ложного тоста; неуправляемый визуальный исполнитель игнорирует клики; выключенные и уничтоженные представления не останавливают мир | `GameSessionTests` (`Control_*`, `World_*`), PlayMode `SharedHudPlayTests` (6; проверено мутацией: без фильтра по актёру падают 2 теста) |
+| T26 | PASS (EditMode, статическая проверка текста сериализации): в `Assets/_Project` нет компонентов без скрипта и скриптов без загружаемого класса, нет ссылок по GUID на отсутствующие ассеты (сцены, префабы, ассеты, материалы, контроллеры, UXML/USS), нет локальных `fileID` без объекта в файле; сканеры проверены на синтетических дефектах. НЕ ПОКРЫТО: сброс authoring-полей без битой ссылки (частично ловят PlayMode-тесты сцены), `SerializeReference` (в проекте не используется), запеченный NavMesh (бинарный, ссылок не несёт) | `AssetIntegrityTests` (5) |
+| Task 020 | PASS (EditMode): canonical JSON roundtrip, 100 циклов, продолжение действия без повторных эффектов, сохранённый ledger ID, активная готовка/резерв, paused load, повреждённый main → `.bak`, отказ записи/замены, реальный Windows `File.Replace`, несовместимая версия, bounded read, path traversal и миграция v0→v1 | `SavePersistenceTests` (8); полный EditMode 555/555 |
+| T21 | PASS (PlayMode): цель на другом острове и вне меша отказывается без движения и без ложного `Arrived`, потеря агента или меша на ходу не даёт прибытия, `Resume` вне меша возвращает `false` и обнуляет достижимость; на сцене недостижимая точка подхода даёт `Failed(Unreachable)`, свободный слот и тост, провал возврата на меш логируется, персонаж не «ходит» и следующее действие отказывает | `CharacterMoverPlayTests` (10, синтетический NavMesh из двух островов), `NavigationFailurePlayTests` (3) |
+| T22 | PARTIAL: пауза и перемещение в `InteractionPrototypePlayTests`; пауза во время позы и освобождение слота после визуального выхода не проверены | — |
 | T24 | PASS частично: `TextService` (формат, плюрализация, fallback); меню и HUD используют один язык, тексты меню есть во всех 13 локалях | `LocalizationTests`, `SessionLifecyclePlayTests` (`MenuText_…`, `Language_…`) |
 | T25 | PASS (EditMode) | `ArchitectureTests` |
 

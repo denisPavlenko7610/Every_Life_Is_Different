@@ -1,6 +1,6 @@
 # Third-party notices — рабочий реестр
 
-v0.3 · этот документ не является финальными credits. Никакие ресурсы не подтверждены как импортированные. ASSET_REGISTER.csv и SUPPORT_ASSETS.md содержат кандидатов. Не копировать неподтверждённые лицензии в публичный build.
+v0.3 · этот документ не является финальными credits. Ниже — рабочий реестр семейств; фактические импорты и их локальные лицензии фиксируются в ASSET_REGISTER.csv. Не копировать неподтверждённые лицензии в публичный build.
 
 | Семейство | Источник | Что проверить | Статус |
 |---|---|---|---|
@@ -11,7 +11,8 @@ v0.3 · этот документ не является финальными cre
 | Mixamo | https://www.mixamo.com/ | Условия конкретных загрузок и запрет отдельной перепродажи | CANDIDATE |
 | Sonniss | https://gdc.sonniss.com/ | Лицензию конкретного года, ограничения распространения исходников | CANDIDATE |
 | Abstraction | https://tallbeard.itch.io/music-loop-bundle | Лицензию выбранных треков | CANDIDATE |
-| Incompetech | https://incompetech.com/ | Атрибуцию выбранной композиции и версию CC | CANDIDATE |
+| Incompetech | https://incompetech.com/ | Атрибуцию выбранной композиции и версию CC | VERIFIED: 3 трека (Wholesome, Relaxing Piano Music, Tranquility Base), CC BY 4.0, текст атрибуции в `Assets/ThirdPartyAssets/Audio/Music/Music/License.txt`; при выпуске включить в credits |
+| OpenGameArt | https://opengameart.org/ | Лицензию конкретного файла | VERIFIED: 4 трека (Vaporware, Cozy Puzzle In-Game 2, First Light Particles, Forget Me Not), CC0 1.0, источники в `Audio/Music/Music/License.txt` |
 | Asset Store packages | https://assetstore.unity.com/ | EULA, restricted assets, условия seat/redistribution | CANDIDATE |
 
 ## Запись для каждого реально используемого источника

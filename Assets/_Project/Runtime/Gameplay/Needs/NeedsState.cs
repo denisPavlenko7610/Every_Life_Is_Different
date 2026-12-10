@@ -24,6 +24,43 @@ namespace LifeSim.Gameplay.Needs
 
 		public int Comfort => _comfort;
 
+		public NeedsStateSnapshot CaptureSnapshot()
+		{
+			return new NeedsStateSnapshot
+			{
+				Units = (long[])_units.Clone(),
+				Comfort = _comfort
+			};
+		}
+
+		public bool RestoreSnapshot(NeedsStateSnapshot snapshot)
+		{
+			if (snapshot == null)
+			{
+				return false;
+			}
+
+			long maximum = ToUnits(NeedsRules.MaximumPoints);
+
+			if (snapshot.Units == null || snapshot.Units.Length != NeedKinds.Count || snapshot.Comfort < 0 || snapshot.Comfort > NeedsRules.MaximumComfort)
+			{
+				return false;
+			}
+
+			for (int index = 0; index < snapshot.Units.Length; index++)
+			{
+				if (snapshot.Units[index] < 0 || snapshot.Units[index] > maximum)
+				{
+					return false;
+				}
+			}
+
+			Array.Copy(snapshot.Units, _units, _units.Length);
+			_comfort = snapshot.Comfort;
+
+			return true;
+		}
+
 		public bool AllowsHeavyActions => LevelOf(NeedKind.Energy) != NeedLevel.Critical && LevelOf(NeedKind.Hunger) != NeedLevel.Critical;
 
 		public decimal PointsOf(NeedKind need)
@@ -123,5 +160,12 @@ namespace LifeSim.Gameplay.Needs
 		{
 			return (long)decimal.Round(points * NeedsRules.UnitsPerPoint, MidpointRounding.AwayFromZero);
 		}
+	}
+
+	[Serializable]
+	public sealed class NeedsStateSnapshot
+	{
+		public long[] Units;
+		public int Comfort;
 	}
 }

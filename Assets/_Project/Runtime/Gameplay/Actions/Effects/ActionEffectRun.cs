@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using LifeSim.Gameplay.Needs;
 
 namespace LifeSim.Gameplay.Actions.Effects
@@ -58,6 +59,111 @@ namespace LifeSim.Gameplay.Actions.Effects
 		public int PerformedTicks => _performedTicks;
 
 		public bool IsFinished => State == ActionEffectRunState.Committed || State == ActionEffectRunState.Cancelled;
+
+		public ActionEffectRunSnapshot CaptureSnapshot()
+		{
+			ActionEffectSnapshot[] effects = new ActionEffectSnapshot[_effects.Count];
+
+			for (int index = 0; index < _effects.Count; index++)
+			{
+				effects[index] = new ActionEffectSnapshot
+				{
+					Kind = _effects[index].Kind,
+					Need = _effects[index].Need,
+					Amount = _effects[index].Amount.ToString(CultureInfo.InvariantCulture)
+				};
+			}
+
+			return new ActionEffectRunSnapshot
+			{
+				RunId = RunId,
+				DurationTicks = DurationTicks,
+				State = State,
+				PerformedTicks = _performedTicks,
+				ComfortApplied = _comfortApplied,
+				Effects = effects,
+				DeliveredUnits = (long[])_deliveredUnits.Clone()
+			};
+		}
+
+		public static bool TryRestoreSnapshot(ActionEffectRunSnapshot snapshot, NeedsState needs, ActionEffectLedger ledger, out ActionEffectRun run)
+		{
+			run = null;
+
+			if (snapshot == null || snapshot.Effects == null || snapshot.DeliveredUnits == null
+				|| snapshot.DurationTicks <= 0
+				|| snapshot.Effects.Length != snapshot.DeliveredUnits.Length
+				|| snapshot.PerformedTicks < 0 || snapshot.PerformedTicks > snapshot.DurationTicks
+				|| snapshot.ComfortApplied < -NeedsRules.MaximumComfort || snapshot.ComfortApplied > NeedsRules.MaximumComfort
+				|| (snapshot.State != ActionEffectRunState.Pending && snapshot.State != ActionEffectRunState.Running))
+			{
+				return false;
+			}
+
+			List<ActionEffect> effects = new List<ActionEffect>(snapshot.Effects.Length);
+
+			foreach (ActionEffectSnapshot effect in snapshot.Effects)
+			{
+				if (effect == null || !Enum.IsDefined(typeof(ActionEffectKind), effect.Kind)
+					|| !Enum.IsDefined(typeof(NeedKind), effect.Need)
+					|| !decimal.TryParse(effect.Amount, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal amount))
+				{
+					return false;
+				}
+
+				effects.Add(new ActionEffect(effect.Kind, effect.Need, amount));
+			}
+
+			try
+			{
+				run = new ActionEffectRun(snapshot.RunId, effects, snapshot.DurationTicks, needs, ledger);
+			}
+			catch (ArgumentException)
+			{
+				return false;
+			}
+			catch (InvalidOperationException)
+			{
+				return false;
+			}
+
+			if (snapshot.State == ActionEffectRunState.Pending && (snapshot.PerformedTicks != 0 || snapshot.ComfortApplied != 0))
+			{
+				run = null;
+
+				return false;
+			}
+
+			try
+			{
+				for (int index = 0; index < effects.Count; index++)
+				{
+					long expected = effects[index].Kind == ActionEffectKind.Need
+						? (long)decimal.Round(effects[index].Amount * NeedsRules.UnitsPerPoint * snapshot.PerformedTicks / snapshot.DurationTicks, MidpointRounding.AwayFromZero)
+						: 0L;
+
+					if (snapshot.DeliveredUnits[index] != expected)
+					{
+						run = null;
+
+						return false;
+					}
+				}
+			}
+			catch (OverflowException)
+			{
+				run = null;
+
+				return false;
+			}
+
+			run.State = snapshot.State;
+			run._performedTicks = snapshot.PerformedTicks;
+			run._comfortApplied = snapshot.ComfortApplied;
+			Array.Copy(snapshot.DeliveredUnits, run._deliveredUnits, run._deliveredUnits.Length);
+
+			return true;
+		}
 
 		public void Start()
 		{
@@ -140,5 +246,25 @@ namespace LifeSim.Gameplay.Actions.Effects
 				_comfortApplied = 0;
 			}
 		}
+	}
+
+	[Serializable]
+	public sealed class ActionEffectRunSnapshot
+	{
+		public string RunId;
+		public int DurationTicks;
+		public ActionEffectRunState State;
+		public int PerformedTicks;
+		public int ComfortApplied;
+		public ActionEffectSnapshot[] Effects;
+		public long[] DeliveredUnits;
+	}
+
+	[Serializable]
+	public sealed class ActionEffectSnapshot
+	{
+		public ActionEffectKind Kind;
+		public NeedKind Need;
+		public string Amount;
 	}
 }

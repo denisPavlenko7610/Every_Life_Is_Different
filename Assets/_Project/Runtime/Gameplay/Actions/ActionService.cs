@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using LifeSim.Gameplay.Actions.Effects;
 using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
@@ -103,6 +104,106 @@ namespace LifeSim.Gameplay.Actions
 		public ActionFailure Validate(ActionCommand command)
 		{
 			return Prepare(command, out ActionDefinition _, out IReadOnlyList<ActionEffect> _);
+		}
+
+		public ActionServiceSnapshot CaptureSnapshot()
+		{
+			List<string> actorIds = new List<string>(_byActor.Keys);
+			actorIds.Sort(StringComparer.Ordinal);
+			List<ActiveActionSnapshot> activeActions = new List<ActiveActionSnapshot>();
+
+			foreach (string actorId in actorIds)
+			{
+				ActiveAction active = _byActor[actorId];
+				activeActions.Add(new ActiveActionSnapshot
+				{
+					Execution = active.Execution.CaptureSnapshot(),
+					Run = active.Run.CaptureSnapshot()
+				});
+			}
+
+			return new ActionServiceSnapshot
+			{
+				Sequence = _sequence,
+				EffectLedger = _effectLedger.CaptureSnapshot(),
+				ActiveActions = activeActions.ToArray()
+			};
+		}
+
+		public bool TryRestoreSnapshot(ActionServiceSnapshot snapshot)
+		{
+			if (snapshot == null || snapshot.EffectLedger == null || snapshot.ActiveActions == null
+				|| snapshot.Sequence < 0 || _byActor.Count > 0 || _byExecution.Count > 0 || _effectLedger.CommittedCount > 0)
+			{
+				return false;
+			}
+
+			ActionEffectLedger validationLedger = new ActionEffectLedger();
+
+			if (!validationLedger.TryRestoreSnapshot(snapshot.EffectLedger))
+			{
+				return false;
+			}
+
+			SlotReservations validationReservations = new SlotReservations();
+			HashSet<string> actorIds = new HashSet<string>(StringComparer.Ordinal);
+			HashSet<string> executionIds = new HashSet<string>(StringComparer.Ordinal);
+			List<ActionExecution> executions = new List<ActionExecution>();
+			int highestSequence = 0;
+
+			foreach (ActiveActionSnapshot saved in snapshot.ActiveActions)
+			{
+				if (saved == null || saved.Execution == null || saved.Run == null
+					|| !_characters.Contains(saved.Execution.ActorId)
+					|| !_objects.TryGet(saved.Execution.TargetId, out WorldObject target)
+					|| !target.HasSlot(saved.Execution.SlotId)
+					|| !_catalog.TryGetAction(saved.Execution.ActionId, out ActionDefinition definition)
+					|| !IsPlayable(definition)
+					|| !actorIds.Add(saved.Execution.ActorId)
+					|| !executionIds.Add(saved.Execution.ExecutionId)
+					|| !TryGetSequence(saved.Execution.ExecutionId, out int sequence))
+				{
+					return false;
+				}
+
+				if (!ActionExecution.TryRestoreSnapshot(saved.Execution, definition, validationReservations, out ActionExecution execution)
+					|| saved.Run.RunId != execution.ExecutionId
+					|| saved.Run.DurationTicks != execution.DurationTicks
+					|| saved.Run.PerformedTicks != execution.PerformedTicks
+					|| (execution.Stage == ActionStage.Approach && saved.Run.State != ActionEffectRunState.Pending)
+					|| (execution.Stage == ActionStage.Perform && saved.Run.State != ActionEffectRunState.Running)
+					|| !ActionEffectRun.TryRestoreSnapshot(saved.Run, _characters.Get(execution.Command.ActorId).Needs, validationLedger, out ActionEffectRun _))
+				{
+					return false;
+				}
+
+				executions.Add(execution);
+				highestSequence = Math.Max(highestSequence, sequence);
+			}
+
+			if (snapshot.Sequence < highestSequence || !_effectLedger.TryRestoreSnapshot(snapshot.EffectLedger))
+			{
+				return false;
+			}
+
+			for (int index = 0; index < snapshot.ActiveActions.Length; index++)
+			{
+				ActiveActionSnapshot saved = snapshot.ActiveActions[index];
+
+				if (!ActionExecution.TryRestoreSnapshot(saved.Execution, executions[index].Definition, _reservations, out ActionExecution execution)
+					|| !ActionEffectRun.TryRestoreSnapshot(saved.Run, _characters.Get(execution.Command.ActorId).Needs, _effectLedger, out ActionEffectRun run))
+				{
+					return false;
+				}
+
+				ActiveAction active = new ActiveAction(execution, run);
+				_byActor.Add(execution.Command.ActorId, active);
+				_byExecution.Add(execution.ExecutionId, active);
+			}
+
+			_sequence = snapshot.Sequence;
+
+			return true;
 		}
 
 		public SubmitResult Submit(ActionCommand command)
@@ -293,6 +394,16 @@ namespace LifeSim.Gameplay.Actions
 			return definition.IsPlayableIn(_edition) && definition.Minutes > 0 && ActionEffectParser.IsSupported(definition.EffectHint);
 		}
 
+		private static bool TryGetSequence(string executionId, out int sequence)
+		{
+			sequence = 0;
+
+			return executionId != null
+				&& executionId.StartsWith(ExecutionIdPrefix, StringComparison.Ordinal)
+				&& int.TryParse(executionId.Substring(ExecutionIdPrefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out sequence)
+				&& sequence > 0;
+		}
+
 		private void OnObjectRemoved(WorldObject worldObject)
 		{
 			CancelTargeting(worldObject.InstanceId);
@@ -332,5 +443,20 @@ namespace LifeSim.Gameplay.Actions
 
 			public ActionEffectRun Run { get; }
 		}
+	}
+
+	[Serializable]
+	public sealed class ActionServiceSnapshot
+	{
+		public int Sequence;
+		public ActionEffectLedgerSnapshot EffectLedger;
+		public ActiveActionSnapshot[] ActiveActions;
+	}
+
+	[Serializable]
+	public sealed class ActiveActionSnapshot
+	{
+		public ActionExecutionSnapshot Execution;
+		public ActionEffectRunSnapshot Run;
 	}
 }

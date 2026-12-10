@@ -65,10 +65,20 @@ namespace LifeSim.Tests
 		[Test]
 		public void BuildIsIdempotentAndKeepsPrefabGuids()
 		{
-			string path = FurniturePrefabBuilder.PrefabPath("desk_basic");
-			string before = AssetDatabase.AssetPathToGUID(path);
+			string[] ids = { "desk_basic", "bed_comfort", "cash_register" };
+			string[] guids = new string[ids.Length];
+
+			for (int index = 0; index < ids.Length; index++)
+			{
+				guids[index] = AssetDatabase.AssetPathToGUID(FurniturePrefabBuilder.PrefabPath(ids[index]));
+			}
+
 			FurniturePrefabBuilder.Build();
-			Assert.AreEqual(before, AssetDatabase.AssetPathToGUID(path));
+
+			for (int index = 0; index < ids.Length; index++)
+			{
+				Assert.AreEqual(guids[index], AssetDatabase.AssetPathToGUID(FurniturePrefabBuilder.PrefabPath(ids[index])));
+			}
 		}
 	}
 }

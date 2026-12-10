@@ -7,13 +7,19 @@ namespace LifeSim.Editor.Furniture
 {
 	public static class FurniturePrefabBuilder
 	{
-		public const string MenuPath = "LifeSim/Furniture/Build Kenney Furniture Prefabs";
+		public const string MenuPath = "LifeSim/Furniture/Build Demo Household Prefabs";
 		public const string OutputFolder = "Assets/_Project/Prefabs/Furniture";
 		public const string ModelFolder = "Assets/ThirdPartyAssets/Packs/Kenney Furniture Kit/FBX/";
 		public const float ImportScale = 0.2f;
 		public const string AnchorPrefix = "Anchor_";
 		public const string AnchorsName = "Anchors";
 		public const string ModelName = "Model";
+
+		private const string HouseInteriorModelFolder = "Assets/ThirdPartyAssets/Packs/Ultimate House Interior Pack - June 2020-20261207T115214Z-1-001/Ultimate House Interior Pack - June 2020/FBX/";
+		private const string SushiEnvironmentModelFolder = "Assets/ThirdPartyAssets/Packs/Sushi Restaurant Kit - May 2023/Environment/FBX/";
+		private const string SushiDecorationModelFolder = "Assets/ThirdPartyAssets/Packs/Sushi Restaurant Kit - May 2023/Decoration/FBX/";
+		private const string Grab3DPropsFolder = "Assets/ThirdPartyAssets/Packs/Grab3D CC0 Props/";
+		private const float QuaterniusInteriorScale = 0.5f;
 
 		private const float ApproachDistance = 0.55f;
 		private const float SeatHeight = 0.45f;
@@ -22,12 +28,24 @@ namespace LifeSim.Editor.Furniture
 
 		private readonly struct PartSpec
 		{
-			public readonly string Model;
+			public readonly string ModelPath;
+			public readonly float ImportScale;
+			public readonly Vector3 LocalScale;
 			public readonly Vector3 Offset;
 
 			public PartSpec(string model, Vector3 offset)
 			{
-				Model = model;
+				ModelPath = ModelFolder + model + ".fbx";
+				ImportScale = FurniturePrefabBuilder.ImportScale;
+				LocalScale = Vector3.one;
+				Offset = offset;
+			}
+
+			public PartSpec(string modelPath, float localScale, Vector3 offset)
+			{
+				ModelPath = modelPath;
+				ImportScale = 0f;
+				LocalScale = Vector3.one * localScale;
 				Offset = offset;
 			}
 		}
@@ -107,8 +125,216 @@ namespace LifeSim.Editor.Furniture
 			new ItemSpec(
 				"book_basic",
 				new[] { new PartSpec("books", Vector3.zero) },
-				new AnchorSpec[0])
+				new AnchorSpec[0]),
+			new ItemSpec(
+				"bed_comfort",
+				new[] { HousePart("Bed_Single") },
+				new[]
+				{
+					new AnchorSpec("approach", bounds => new Pose(new Vector3(0f, 0f, bounds.max.z + ApproachDistance), FacingBack)),
+					new AnchorSpec("lie_pose", bounds => new Pose(new Vector3(0f, bounds.max.y - SeatPoseOffset, 0f), Quaternion.identity))
+				}),
+			new ItemSpec(
+				"chair_padded",
+				new[] { HousePart("Chair_2") },
+				new[]
+				{
+					new AnchorSpec("approach", bounds => new Pose(new Vector3(bounds.max.x + ApproachDistance, 0f, 0f), Quaternion.Euler(0f, -90f, 0f))),
+					new AnchorSpec("seat_pose", bounds => new Pose(new Vector3(0f, SeatHeight - SeatPoseOffset, 0f), Quaternion.identity))
+				}),
+			new ItemSpec(
+				"armchair_basic",
+				new[] { HousePart("Couch_Small2") },
+				new[]
+				{
+					new AnchorSpec("approach", bounds => new Pose(new Vector3(bounds.max.x + ApproachDistance, 0f, 0f), Quaternion.Euler(0f, -90f, 0f))),
+					new AnchorSpec("device_access_optional", bounds => new Pose(new Vector3(0f, bounds.center.y, bounds.max.z), FacingBack)),
+					new AnchorSpec("seat_pose", bounds => new Pose(new Vector3(0f, SeatHeight - SeatPoseOffset, 0f), Quaternion.identity))
+				}),
+			new ItemSpec(
+				"table_coffee",
+				new[] { HousePart("Table_RoundSmall2") },
+				new[]
+				{
+					new AnchorSpec("surface_slot", bounds => new Pose(new Vector3(0f, bounds.max.y, 0f), Quaternion.identity))
+				}),
+			new ItemSpec(
+				"nightstand",
+				new[] { HousePart("NightStand_2") },
+				new[]
+				{
+					new AnchorSpec("approach", bounds => new Pose(new Vector3(0f, 0f, bounds.max.z + ApproachDistance), FacingBack)),
+					new AnchorSpec("storage_access", bounds => new Pose(new Vector3(0f, bounds.center.y, bounds.max.z), FacingBack)),
+					new AnchorSpec("surface_slot", bounds => new Pose(new Vector3(0f, bounds.max.y, 0f), Quaternion.identity))
+				}),
+			new ItemSpec(
+				"dresser",
+				new[] { HousePart("Drawer_1") },
+				new[]
+				{
+					new AnchorSpec("approach", bounds => new Pose(new Vector3(0f, 0f, bounds.max.z + ApproachDistance), FacingBack)),
+					new AnchorSpec("storage_access", bounds => new Pose(new Vector3(0f, bounds.center.y, bounds.max.z), FacingBack))
+				}),
+			new ItemSpec(
+				"bookshelf_basic",
+				new[] { HousePart("Bookshelf") },
+				new[]
+				{
+					new AnchorSpec("approach", bounds => new Pose(new Vector3(0f, 0f, bounds.max.z + ApproachDistance), FacingBack)),
+					new AnchorSpec("device_access_optional", bounds => new Pose(new Vector3(0f, bounds.center.y, bounds.max.z), FacingBack)),
+					new AnchorSpec("storage_access", bounds => new Pose(new Vector3(0f, bounds.center.y, bounds.max.z), FacingBack))
+				}),
+			new ItemSpec(
+				"shelf_wall",
+				new[] { SushiEnvironmentPart("Wall_Shelves") },
+				new[]
+				{
+					new AnchorSpec("surface_slot", bounds => new Pose(new Vector3(0f, bounds.max.y, 0f), Quaternion.identity))
+				}),
+			new ItemSpec(
+				"counter_basic",
+				new[] { HousePart("Kitchen_Cabinet1") },
+				new[]
+				{
+					new AnchorSpec("approach", bounds => new Pose(new Vector3(0f, 0f, bounds.max.z + ApproachDistance), FacingBack)),
+					new AnchorSpec("surface_slot", bounds => new Pose(new Vector3(0f, bounds.max.y, 0f), Quaternion.identity)),
+					new AnchorSpec("work_surface", bounds => new Pose(new Vector3(0f, bounds.max.y, bounds.max.z), FacingBack))
+				}),
+			new ItemSpec(
+				"sink_kitchen",
+				new[] { HousePart("Kitchen_Sink") },
+				new[]
+				{
+					new AnchorSpec("approach", bounds => new Pose(new Vector3(0f, 0f, bounds.max.z + ApproachDistance), FacingBack)),
+					new AnchorSpec("hand_reach", bounds => new Pose(new Vector3(0f, bounds.max.y, bounds.max.z), FacingBack))
+				}),
+			new ItemSpec(
+				"shower_basic",
+				new[] { HousePart("Bathroom_Shower1") },
+				new[]
+				{
+					new AnchorSpec("approach", bounds => new Pose(new Vector3(0f, 0f, bounds.max.z + ApproachDistance), FacingBack)),
+					new AnchorSpec("wash_pose", bounds => new Pose(new Vector3(0f, bounds.max.y * 0.5f, bounds.center.z), Quaternion.identity))
+				}),
+			new ItemSpec(
+				"toilet_basic",
+				new[] { HousePart("Bathroom_Toilet") },
+				new[]
+				{
+					new AnchorSpec("approach", bounds => new Pose(new Vector3(0f, 0f, bounds.max.z + ApproachDistance), FacingBack)),
+					new AnchorSpec("seat_pose", bounds => new Pose(new Vector3(0f, SeatHeight - SeatPoseOffset, bounds.center.z), FacingBack))
+				}),
+			new ItemSpec(
+				"sink_bath",
+				new[] { HousePart("Bathroom_Sink") },
+				new[]
+				{
+					new AnchorSpec("approach", bounds => new Pose(new Vector3(0f, 0f, bounds.max.z + ApproachDistance), FacingBack)),
+					new AnchorSpec("hand_reach", bounds => new Pose(new Vector3(0f, bounds.max.y, bounds.max.z), FacingBack))
+				}),
+			new ItemSpec(
+				"mirror_basic",
+				new[] { HousePart("Bathroom_Mirror1") },
+				new[]
+				{
+					new AnchorSpec("approach", bounds => new Pose(new Vector3(0f, 0f, bounds.max.z + ApproachDistance), FacingBack))
+				}),
+			new ItemSpec(
+				"phone_basic",
+				new[] { new PartSpec(Grab3DPropsFolder + "Smartphone/smartphone.fbx", 1f, Vector3.zero) },
+				new[]
+				{
+					new AnchorSpec("device_access", bounds => new Pose(bounds.center, Quaternion.identity)),
+					new AnchorSpec("device_access_optional", bounds => new Pose(bounds.center, Quaternion.identity))
+				}),
+			new ItemSpec(
+				"lamp_basic",
+				new[] { HousePart("Light_Desk") },
+				new[]
+				{
+					new AnchorSpec("hand_reach_optional", bounds => new Pose(bounds.center, Quaternion.identity))
+				}),
+			new ItemSpec(
+				"lamp_floor",
+				new[] { HousePart("Light_Floor1") },
+				new[]
+				{
+					new AnchorSpec("hand_reach_optional", bounds => new Pose(bounds.center, Quaternion.identity))
+				}),
+			new ItemSpec(
+				"lamp_ceiling",
+				new[] { HousePart("Light_Ceiling1") },
+				new[]
+				{
+					new AnchorSpec("hand_reach_optional", bounds => new Pose(bounds.center, Quaternion.identity))
+				}),
+			new ItemSpec(
+				"plant_large",
+				new[] { HousePart("Houseplant_4") },
+				new[]
+				{
+					new AnchorSpec("hand_reach", bounds => new Pose(new Vector3(0f, bounds.max.y * 0.5f, bounds.max.z), FacingBack))
+				}),
+			new ItemSpec("rug_small", new[] { HousePart("Carpet_1") }, new AnchorSpec[0]),
+			new ItemSpec("painting", new[] { SushiDecorationPart("Decoration_Painting") }, new AnchorSpec[0]),
+			new ItemSpec("clock_wall", new[] { new PartSpec(Grab3DPropsFolder + "Wall Clock/wall-clock.fbx", 1f, Vector3.zero) }, new AnchorSpec[0]),
+			new ItemSpec("curtain", new[] { HousePart("Curtains_Double") }, new AnchorSpec[0]),
+			new ItemSpec(
+				"bin",
+				new[] { HousePart("Trashcan_Cylindric") },
+				new[]
+				{
+					new AnchorSpec("tool_grip_optional", bounds => new Pose(new Vector3(0f, bounds.max.y * 0.5f, bounds.max.z), FacingBack))
+				}),
+			new ItemSpec(
+				"bench_public",
+				new[] { SushiEnvironmentPart("Environment_Bench") },
+				new[]
+				{
+					new AnchorSpec("approach", bounds => new Pose(new Vector3(0f, 0f, bounds.max.z + ApproachDistance), FacingBack)),
+					new AnchorSpec("seat_pose", bounds => new Pose(new Vector3(0f, SeatHeight - SeatPoseOffset, 0f), Quaternion.identity))
+				}),
+			new ItemSpec(
+				"cafe_counter",
+				new[] { SushiEnvironmentPart("Environment_Counter_Straight") },
+				new[]
+				{
+					new AnchorSpec("customer_approach", bounds => new Pose(new Vector3(0f, 0f, bounds.max.z + ApproachDistance), FacingBack)),
+					new AnchorSpec("staff_approach", bounds => new Pose(new Vector3(0f, 0f, bounds.min.z - ApproachDistance), Quaternion.identity))
+				}),
+			new ItemSpec(
+				"shop_shelf",
+				new[] { SushiEnvironmentPart("Wall_Shelves") },
+				new[]
+				{
+					new AnchorSpec("approach", bounds => new Pose(new Vector3(0f, 0f, bounds.max.z + ApproachDistance), FacingBack)),
+					new AnchorSpec("display_access", bounds => new Pose(new Vector3(0f, bounds.center.y, bounds.max.z), FacingBack))
+				}),
+			new ItemSpec(
+				"cash_register",
+				new[] { new PartSpec(Grab3DPropsFolder + "Cash Register/cash-register.fbx", 1f, Vector3.zero) },
+				new[]
+				{
+					new AnchorSpec("approach", bounds => new Pose(new Vector3(0f, 0f, bounds.max.z + ApproachDistance), FacingBack)),
+					new AnchorSpec("display_access", bounds => new Pose(new Vector3(0f, bounds.max.y, bounds.max.z), FacingBack)),
+					new AnchorSpec("staff_approach", bounds => new Pose(new Vector3(0f, 0f, bounds.min.z - ApproachDistance), Quaternion.identity))
+				})
 		};
+
+		private static PartSpec HousePart(string model)
+		{
+			return new PartSpec(HouseInteriorModelFolder + model + ".fbx", QuaterniusInteriorScale, Vector3.zero);
+		}
+
+		private static PartSpec SushiEnvironmentPart(string model)
+		{
+			return new PartSpec(SushiEnvironmentModelFolder + model + ".fbx", QuaterniusInteriorScale, Vector3.zero);
+		}
+
+		private static PartSpec SushiDecorationPart(string model)
+		{
+			return new PartSpec(SushiDecorationModelFolder + model + ".fbx", QuaterniusInteriorScale, Vector3.zero);
+		}
 
 		public static string PrefabPath(string id)
 		{
@@ -164,7 +390,10 @@ namespace LifeSim.Editor.Furniture
 			{
 				foreach (PartSpec part in item.Parts)
 				{
-					ApplyImportScale(ModelFolder + part.Model + ".fbx");
+					if (part.ImportScale > 0f)
+					{
+						ApplyImportScale(part.ModelPath, part.ImportScale);
+					}
 				}
 
 				if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(item.Id)) == null)
@@ -177,7 +406,7 @@ namespace LifeSim.Editor.Furniture
 			AssetDatabase.Refresh();
 		}
 
-		private static void ApplyImportScale(string modelPath)
+		private static void ApplyImportScale(string modelPath, float importScale)
 		{
 			ModelImporter importer = AssetImporter.GetAtPath(modelPath) as ModelImporter;
 
@@ -186,12 +415,12 @@ namespace LifeSim.Editor.Furniture
 				throw new InvalidOperationException("Model not found: " + modelPath);
 			}
 
-			if (Mathf.Approximately(importer.globalScale, ImportScale))
+			if (Mathf.Approximately(importer.globalScale, importScale))
 			{
 				return;
 			}
 
-			importer.globalScale = ImportScale;
+			importer.globalScale = importScale;
 			importer.SaveAndReimport();
 		}
 
@@ -233,14 +462,15 @@ namespace LifeSim.Editor.Furniture
 
 		private static void PlacePart(Transform parent, PartSpec part)
 		{
-			GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(ModelFolder + part.Model + ".fbx");
+			GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(part.ModelPath);
 
 			if (asset == null)
 			{
-				throw new InvalidOperationException("Model not found: " + part.Model);
+				throw new InvalidOperationException("Model not found: " + part.ModelPath);
 			}
 
 			GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(asset, parent);
+			instance.transform.localScale = part.LocalScale;
 			instance.transform.localPosition = Vector3.zero;
 			Bounds bounds = BoundsOf(instance);
 			instance.transform.localPosition = new Vector3(part.Offset.x - bounds.center.x, part.Offset.y - bounds.min.y, part.Offset.z - bounds.center.z);

@@ -5,6 +5,7 @@ using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Economy;
+using LifeSim.Gameplay.Needs;
 using NUnit.Framework;
 
 using ContentAction = LifeSim.Gameplay.Content.ActionDefinition;
@@ -157,6 +158,88 @@ namespace LifeSim.Tests
 				Assert.That(fresh.Runner.IsClosed, Is.False);
 				Assert.That(fresh.Runner.Advance(FrameSeconds * FramesPerGameHour), Is.GreaterThan(0));
 			}
+		}
+
+		[Test]
+		public void Control_StartsOnThePlayerAndOnlyPlayerCharactersCanBeControlled()
+		{
+			using (GameSession session = Start())
+			{
+				AddCharacter(session, "actor.b", CharacterControl.Player);
+				AddCharacter(session, "npc.1", CharacterControl.Npc);
+
+				Assert.That(session.ControlledActorId, Is.EqualTo(Player));
+				Assert.That(session.TryControl("npc.1"), Is.False);
+				Assert.That(session.TryControl("ghost"), Is.False);
+				Assert.That(session.TryControl(null), Is.False);
+				Assert.That(session.ControlledActorId, Is.EqualTo(Player));
+				Assert.That(session.TryControl("actor.b"), Is.True);
+				Assert.That(session.ControlledActorId, Is.EqualTo("actor.b"));
+				Assert.That(session.PlayerActorId, Is.EqualTo(Player));
+			}
+		}
+
+		[Test]
+		public void Control_SwitchingIsPublishedOnceAndRepeatsAreSilent()
+		{
+			using (GameSession session = Start())
+			{
+				AddCharacter(session, "actor.b", CharacterControl.Player);
+				List<string> changes = new List<string>();
+				session.ControlledActorChanged += changes.Add;
+
+				Assert.That(session.TryControl(Player), Is.True);
+				Assert.That(session.TryControl("actor.b"), Is.True);
+				Assert.That(session.TryControl("actor.b"), Is.True);
+				Assert.That(session.TryControl("npc.missing"), Is.False);
+				Assert.That(session.TryControl(Player), Is.True);
+
+				Assert.That(changes, Is.EqualTo(new[] { "actor.b", Player }));
+			}
+		}
+
+		[Test]
+		public void Control_AClosedSessionRefusesToSwitch()
+		{
+			GameSession session = Start();
+			AddCharacter(session, "actor.b", CharacterControl.Player);
+			session.Dispose();
+
+			Assert.That(session.TryControl("actor.b"), Is.False);
+			Assert.That(session.ControlledActorId, Is.EqualTo(Player));
+		}
+
+		[Test]
+		public void World_NpcActivityNeitherMovesTheControlNorWaitsForAnyView()
+		{
+			using (GameSession session = Start())
+			{
+				AddCharacter(session, "npc.1", CharacterControl.Npc);
+				AddCharacter(session, "npc.2", CharacterControl.Npc);
+				session.Objects.Register("bed.second", Bed, new[] { "bed.second.slot0" });
+				List<string> changes = new List<string>();
+				session.ControlledActorChanged += changes.Add;
+				SubmitResult sleep = session.Actions.Submit(new ActionCommand("npc.1", "bed.second", "bed.second.slot0", "sleep"));
+				session.Actions.NotifyArrived(sleep.Execution.ExecutionId);
+				long before = session.Clock.Tick;
+				decimal energyBefore = session.Characters.Get("npc.1").Needs.PointsOf(NeedKind.Energy);
+				decimal playerHunger = session.Characters.Get(Player).Needs.PointsOf(NeedKind.Hunger);
+
+				RunFrames(session, FramesPerGameHour);
+
+				Assert.That(session.Clock.Tick, Is.GreaterThan(before));
+				Assert.That(session.Characters.Get("npc.1").Needs.PointsOf(NeedKind.Energy), Is.Not.EqualTo(energyBefore));
+				Assert.That(session.Characters.Get(Player).Needs.PointsOf(NeedKind.Hunger), Is.LessThan(playerHunger));
+				Assert.That(session.ControlledActorId, Is.EqualTo(Player));
+				Assert.That(changes, Is.Empty);
+			}
+		}
+
+		private static void AddCharacter(GameSession session, string actorId, CharacterControl control)
+		{
+			string accountId = "account." + actorId;
+			session.Ledger.OpenAccount(accountId, actorId, Money.Zero, session.Clock.Tick);
+			session.Characters.Register(actorId, control, accountId);
 		}
 
 		private static GameDataCatalog CreateCatalog()
