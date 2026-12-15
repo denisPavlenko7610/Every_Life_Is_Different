@@ -69,25 +69,58 @@ namespace DynamicWeatherSystem
 
         // --- WeatherModule ---
 
+        // Last weather values (before multipliers)
+        private Color _weatherTint = Color.white;
+        private float _weatherExposure = 1f;
+        private bool _hasWeatherValues;
+        private float _exposureMultiplier = 1f;
+        private Color _tintMultiplier = Color.white;
+
+        /// <summary>Multiplies the weather skybox exposure (e.g. darker at night). Default 1. Applies immediately.</summary>
+        public float ExposureMultiplier
+        {
+            get => _exposureMultiplier;
+            set { _exposureMultiplier = Mathf.Max(0f, value); if (_hasWeatherValues) ApplySky(_weatherTint, _weatherExposure); }
+        }
+
+        /// <summary>Multiplies the weather skybox tint. Default white. Applies immediately.</summary>
+        public Color TintMultiplier
+        {
+            get => _tintMultiplier;
+            set { _tintMultiplier = value; if (_hasWeatherValues) ApplySky(_weatherTint, _weatherExposure); }
+        }
+
+        /// <summary>Weather skybox exposure before multipliers.</summary>
+        public float WeatherExposure => _weatherExposure;
+
+        /// <summary>Weather skybox tint before multipliers.</summary>
+        public Color WeatherTint => _weatherTint;
+
+        /// <summary>The runtime skybox material driven by this module (null if no skybox).</summary>
+        public Material SkyboxInstance => _skyboxInstance;
+
         public override void Blend(WeatherStateData from, WeatherStateData to, float t)
         {
             if (!_isReady) return;
 
-            Color tint     = Color.Lerp(from.skyboxTint,     to.skyboxTint,     t);
-            float exposure = Mathf.Lerp(from.skyboxExposure, to.skyboxExposure, t);
+            _weatherTint      = Color.Lerp(from.skyboxTint,     to.skyboxTint,     t);
+            _weatherExposure  = Mathf.Lerp(from.skyboxExposure, to.skyboxExposure, t);
+            _hasWeatherValues = true;
 
-            ApplySky(tint, exposure);
+            ApplySky(_weatherTint, _weatherExposure);
         }
 
         // --- Internal Logic ---
 
         private void ApplySky(Color tint, float exposure)
         {
+            if (!_isReady || _skyboxInstance == null) return;
+
             if (_hasTint)
-                _skyboxInstance.SetColor(_activeTintPropertyId, tint);
+                _skyboxInstance.SetColor(_activeTintPropertyId, tint * _tintMultiplier);
 
             if (_hasExposure)
-                _skyboxInstance.SetFloat(ExposureId, exposure);
+                _skyboxInstance.SetFloat(ExposureId, exposure * _exposureMultiplier);
         }
 
         /// <summary>

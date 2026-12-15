@@ -1,3 +1,4 @@
+﻿using LifeSim.Application.Actions;
 using LifeSim.Application.Session;
 using LifeSim.Application.Simulation;
 using LifeSim.Gameplay.Actions;
@@ -30,6 +31,7 @@ namespace LifeSim.Presentation.Interaction
 		private string _actorId;
 		private ActionService _service;
 		private ActionQueueService _queue;
+		private PlayerActionQueue _playerActions;
 		private WorldObjectRegistry _objects;
 		private SimulationRunner _runner;
 		private Ledger _ledger;
@@ -52,6 +54,7 @@ namespace LifeSim.Presentation.Interaction
 		private float _blendSeconds;
 		private string _poseLoopKey;
 		private string _poseExitKey;
+		private string _visualExitExecutionId;
 
 		public string ActorId => _actorId;
 
@@ -72,7 +75,7 @@ namespace LifeSim.Presentation.Interaction
 		}
 
 		[Inject]
-		public void Construct(GameSession session, NavMeshTravelRouteProvider travelRouteProvider, InteractionPointRegistry interactionPointRegistry)
+		public void Construct(GameSession session, NavMeshTravelRouteProvider travelRouteProvider, InteractionPointRegistry interactionPointRegistry, PlayerActionQueue playerActions)
 		{
 			if (_service != null)
 			{
@@ -85,6 +88,7 @@ namespace LifeSim.Presentation.Interaction
 			_actorId = session.PlayerActorId;
 			_service = session.Actions;
 			_queue = session.Queue;
+			_playerActions = playerActions;
 			_objects = session.Objects;
 			_runner = session.Runner;
 			_ledger = session.Ledger;
@@ -113,6 +117,7 @@ namespace LifeSim.Presentation.Interaction
 			}
 
 			_travelRouteProvider.RegisterActor(_actorId, _mover);
+			_hud.BindActor(_actorId, transform);
 
 			foreach (InteractionPoint point in _points)
 			{
@@ -131,7 +136,6 @@ namespace LifeSim.Presentation.Interaction
 		private void OnEnable()
 		{
 			_hud.ActionChosen += OnActionChosen;
-			_hud.CancelRequested += OnCancelRequested;
 
 			if (_initialized)
 			{
@@ -142,11 +146,17 @@ namespace LifeSim.Presentation.Interaction
 		private void OnDisable()
 		{
 			_hud.ActionChosen -= OnActionChosen;
-			_hud.CancelRequested -= OnCancelRequested;
 		}
 
 		private void OnDestroy()
 		{
+			CompleteVisualExit();
+
+			if (_hud != null)
+			{
+				_hud.UnbindActor(transform);
+			}
+
 			if (_service != null)
 			{
 				_service.ExecutionChanged -= OnExecutionChanged;
@@ -240,14 +250,16 @@ namespace LifeSim.Presentation.Interaction
 
 		private void OnActionChosen(InteractionPoint point, ActionDefinitionAsset action)
 		{
-			RequestAction(point, action);
-		}
-
-		private void OnCancelRequested()
-		{
-			if (IsControlled)
+			if (!IsControlled)
 			{
-				CancelCurrent();
+				return;
+			}
+
+			EnqueueResult result = _playerActions.Enqueue(new ActionCommand(_actorId, point.TargetId, point.SlotId, action.Id));
+
+			if (!result.Accepted)
+			{
+				_hud.ShowFailure(result.Failure);
 			}
 		}
 
@@ -343,6 +355,13 @@ namespace LifeSim.Presentation.Interaction
 
 		private void BeginEnter(ActionExecution execution)
 		{
+			CompleteVisualExit();
+
+			if (_service.RequestVisualExitReservation(execution.ExecutionId))
+			{
+				_visualExitExecutionId = execution.ExecutionId;
+			}
+
 			_posePoint = _trackedPoint;
 			_mover.Suspend();
 			string poseKey = PoseKeyOf(_posePoint, execution.Command.ActionId);
@@ -364,6 +383,13 @@ namespace LifeSim.Presentation.Interaction
 
 		private void BeginResume(ActionExecution execution)
 		{
+			CompleteVisualExit();
+
+			if (_service.RequestVisualExitReservation(execution.ExecutionId))
+			{
+				_visualExitExecutionId = execution.ExecutionId;
+			}
+
 			_posePoint = _trackedPoint;
 			_mover.Suspend();
 			string poseKey = PoseKeyOf(_posePoint, execution.Command.ActionId);
@@ -398,6 +424,7 @@ namespace LifeSim.Presentation.Interaction
 			if (_visualState == VisualState.Standing)
 			{
 				_mover.Stop();
+				CompleteVisualExit();
 			}
 		}
 
@@ -442,6 +469,18 @@ namespace LifeSim.Presentation.Interaction
 
 			_visualState = VisualState.Standing;
 			_posePoint = null;
+			CompleteVisualExit();
+		}
+
+		private void CompleteVisualExit()
+		{
+			if (_visualExitExecutionId == null)
+			{
+				return;
+			}
+
+			_service?.CompleteVisualExit(_visualExitExecutionId);
+			_visualExitExecutionId = null;
 		}
 
 		private void UpdateLocomotionClip()

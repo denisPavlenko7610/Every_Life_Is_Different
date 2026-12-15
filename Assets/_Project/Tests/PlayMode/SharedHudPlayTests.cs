@@ -233,7 +233,7 @@ namespace LifeSim.PlayModeTests
 		{
 			string accountId = "account." + actorId;
 			_session.Ledger.OpenAccount(accountId, actorId, Money.FromUnits(cash), _session.Clock.Tick);
-			_session.Characters.Register(actorId, control, accountId);
+			TestCharacterViews.SpawnNearPlayer(_session.Characters.Register(actorId, control, accountId));
 		}
 
 		private NeedsState Needs(string actorId)

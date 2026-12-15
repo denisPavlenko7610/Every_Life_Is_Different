@@ -1,6 +1,6 @@
-using LifeSim.Presentation.Input;
+﻿using LifeSim.Presentation.Input;
 using UnityEngine;
-using UnityEngine.InputSystem;
+using LifeSim.Presentation.UI.Common;
 using VContainer;
 
 namespace LifeSim.Presentation.Cameras
@@ -10,12 +10,26 @@ namespace LifeSim.Presentation.Cameras
 	{
 		[SerializeField] private Camera _camera;
 		[SerializeField] private PrototypeCameraSettings _settings = new PrototypeCameraSettings();
+		[SerializeField] private Transform _homeTarget;
+		[SerializeField] private bool _smoothMotion = true;
 
-		private IPointerBlocker _blocker;
+		private const float TownPitch = 72f;
+		private const float TownPadding = 1.08f;
+		private const float LotMinimumSize = 12f;
+		private CameraPose _preOverview;
+		private float _lastAspect;
+		private bool _overview;
+		private bool _dragging;
+
+		private UiToolkitPointerBlocker _blocker;
+		private UiRouter _router;
+		private WorldInputContext _input = new WorldInputContext();
 		private CameraPose _target;
 		private CameraPose _current;
 		private bool _ready;
 		private bool _orbiting;
+
+		public Camera ViewCamera => _camera;
 
 		public CameraPose Current => _current;
 
@@ -25,10 +39,20 @@ namespace LifeSim.Presentation.Cameras
 
 		public bool IsOrbiting => _orbiting;
 
+		public bool IsTownOverview => _overview;
+
+		public bool SmoothMotion
+		{
+			get => _smoothMotion;
+			set => _smoothMotion = value;
+		}
+
 		[Inject]
-		public void Construct(IPointerBlocker blocker)
+		public void Construct(UiToolkitPointerBlocker blocker, WorldInputContext input, UiRouter router)
 		{
 			_blocker = blocker;
+			_input = input;
+			_router = router;
 		}
 
 		private void Awake()
@@ -44,20 +68,45 @@ namespace LifeSim.Presentation.Cameras
 			}
 
 			float deltaTime = Time.unscaledDeltaTime;
-			Keyboard keyboard = Keyboard.current;
-			Mouse mouse = Mouse.current;
+			_input.Sample();
 
-			if (keyboard != null)
+			if (_overview && _router != null && !_router.Contains(UiRoute.Map))
 			{
-				ReadKeyboard(keyboard, deltaTime);
+				ExitTownOverview();
 			}
 
-			if (mouse != null)
+			if (_settings.IsTownRig && !Mathf.Approximately(_lastAspect, _camera.aspect))
 			{
-				ReadMouse(mouse);
+				_lastAspect = _camera.aspect;
+
+				if (_overview)
+				{
+					FitTown();
+				}
+
+				ConstrainTarget();
 			}
 
-			_current = PrototypeCameraRules.Smooth(_current, _target, _settings.SmoothTime, deltaTime);
+			if (_input.Cancel && _overview && _router == null)
+			{
+				ExitTownOverview();
+			}
+
+			if ((_router == null || _router.AllowsCamera) && !_input.Cancel)
+			{
+				if (_blocker == null || !_blocker.IsTextInputFocused)
+				{
+					ReadKeyboard(deltaTime);
+				}
+
+				ReadPointer();
+			}
+			else
+			{
+				ResetDrag();
+			}
+
+			_current = PrototypeCameraRules.Smooth(_current, _target, _smoothMotion ? _settings.SmoothTime : 0f, deltaTime);
 			ApplyCurrent();
 		}
 
@@ -68,8 +117,16 @@ namespace LifeSim.Presentation.Cameras
 				return;
 			}
 
+			EndOverview();
 			_target = _settings.HomePose;
-			_orbiting = false;
+
+			if (_homeTarget != null)
+			{
+				_target.Pivot = _homeTarget.position;
+			}
+
+			ConstrainTarget();
+			ResetDrag();
 
 			if (snap)
 			{
@@ -84,6 +141,94 @@ namespace LifeSim.Presentation.Cameras
 			_ready = false;
 		}
 
+		public void Configure(Camera cameraComponent, PrototypeCameraSettings settings, Transform homeTarget)
+		{
+			_settings = settings;
+			_homeTarget = homeTarget;
+			Configure(cameraComponent);
+		}
+
+		public void BindHomeTarget(Transform target)
+		{
+			_homeTarget = target;
+		}
+
+		public void FocusOn(Vector3 position)
+		{
+			if (!Initialize())
+			{
+				return;
+			}
+
+			ResetToHome(false);
+			_target.Pivot = position;
+			ConstrainTarget();
+		}
+
+		public void FocusLot(Bounds lot)
+		{
+			if (!Initialize())
+			{
+				return;
+			}
+
+			EndOverview();
+			_target.Pitch = _settings.HomePitch;
+			_target.Pivot = lot.center;
+			_target.OrthographicSize = Mathf.Max(LotMinimumSize,
+				PrototypeCameraRules.FitSize(lot, _target.Yaw, _target.Pitch, _camera.aspect, TownPadding));
+			ConstrainTarget();
+		}
+
+		public void ToggleTownOverview()
+		{
+			if (!Initialize() || !_settings.IsTownRig)
+			{
+				return;
+			}
+
+			if (_overview)
+			{
+				ExitTownOverview();
+				return;
+			}
+
+			if (_router != null && !_router.Open(UiRoute.Map))
+			{
+				return;
+			}
+
+			_preOverview = _target;
+			_overview = true;
+			_target.Pitch = TownPitch;
+			FitTown();
+			ResetDrag();
+		}
+
+		private void ExitTownOverview()
+		{
+			EndOverview();
+			_target = _preOverview;
+			ConstrainTarget();
+			ResetDrag();
+		}
+
+		private void EndOverview()
+		{
+			if (_overview)
+			{
+				_overview = false;
+				_router?.Close(UiRoute.Map);
+			}
+		}
+
+		private void FitTown()
+		{
+			_target.Pivot = _settings.PanLimits.center;
+			_target.OrthographicSize = PrototypeCameraRules.FitSize(_settings.PanLimits, _target.Yaw, _target.Pitch,
+				_camera.aspect, TownPadding);
+		}
+
 		public void ZoomByNotches(float notches)
 		{
 			if (!Initialize())
@@ -91,7 +236,25 @@ namespace LifeSim.Presentation.Cameras
 				return;
 			}
 
-			_target.OrthographicSize = PrototypeCameraRules.ZoomBy(_target.OrthographicSize, notches, _settings.ZoomSensitivity, _settings.MinOrthographicSize, _settings.MaxOrthographicSize);
+			ZoomAt(notches, Vector2.zero);
+		}
+
+		public void ZoomAt(float notches, Vector2 centeredViewport)
+		{
+			if (!Initialize() || _overview)
+			{
+				return;
+			}
+
+			Vector3 before = _settings.IsTownRig ? PrototypeCameraRules.GroundOffset(_target, _camera.aspect, centeredViewport) : Vector3.zero;
+			_target.OrthographicSize = PrototypeCameraRules.ZoomBy(_target.OrthographicSize, notches,
+				_settings.ZoomSensitivity, _settings.MinOrthographicSize, MaxSize());
+
+			if (_settings.IsTownRig)
+			{
+				_target.Pivot += before - PrototypeCameraRules.GroundOffset(_target, _camera.aspect, centeredViewport);
+				ConstrainTarget();
+			}
 		}
 
 		public void PanBy(Vector2 input, float deltaTime)
@@ -101,8 +264,11 @@ namespace LifeSim.Presentation.Cameras
 				return;
 			}
 
-			Vector3 pivot = _target.Pivot + PrototypeCameraRules.PanDelta(_target.Yaw, input, _settings.PanSpeed, _target.OrthographicSize, deltaTime);
-			_target.Pivot = PrototypeCameraRules.ClampPivot(pivot, _settings.PanLimits);
+			if (!_overview)
+			{
+				_target.Pivot += PrototypeCameraRules.PanDelta(_target.Yaw, input, _settings.PanSpeed, _target.OrthographicSize, deltaTime);
+				ConstrainTarget();
+			}
 		}
 
 		public void OrbitBy(Vector2 pointerDelta)
@@ -113,6 +279,13 @@ namespace LifeSim.Presentation.Cameras
 			}
 
 			_target = PrototypeCameraRules.Orbit(_target, pointerDelta, _settings.OrbitDegreesPerPixel, _settings.MinPitch, _settings.MaxPitch);
+
+			if (_overview)
+			{
+				FitTown();
+			}
+
+			ConstrainTarget();
 		}
 
 		private bool Initialize()
@@ -145,65 +318,117 @@ namespace LifeSim.Presentation.Cameras
 			_camera.nearClipPlane = _settings.NearClipPlane;
 			_camera.farClipPlane = _settings.FarClipPlane;
 			_target = _settings.HomePose;
+			_lastAspect = _camera.aspect;
+			ConstrainTarget();
 			_current = _target;
-			_orbiting = false;
+			ResetDrag();
 			_ready = true;
 			ApplyCurrent();
 
 			return true;
 		}
 
-		private void ReadKeyboard(Keyboard keyboard, float deltaTime)
+		private void ReadKeyboard(float deltaTime)
 		{
-			if (keyboard.homeKey.wasPressedThisFrame)
+			if (_input.Home)
 			{
 				ResetToHome(false);
 			}
 
-			Vector2 input = Vector2.zero;
-			input.x += keyboard.dKey.isPressed ? 1f : 0f;
-			input.x -= keyboard.aKey.isPressed ? 1f : 0f;
-			input.y += keyboard.wKey.isPressed ? 1f : 0f;
-			input.y -= keyboard.sKey.isPressed ? 1f : 0f;
-
-			if (input != Vector2.zero)
+			if (_input.Map)
 			{
-				PanBy(input, deltaTime);
+				ToggleTownOverview();
+			}
+
+			if (_input.Pan != Vector2.zero)
+			{
+				PanBy(_input.Pan, deltaTime);
 			}
 		}
 
-		private void ReadMouse(Mouse mouse)
+		private void ReadPointer()
 		{
-			Vector2 pointer = mouse.position.ReadValue();
-			bool overUi = _blocker != null && _blocker.IsPointerOverUi(pointer.x, pointer.y);
+			Vector2 position = _input.Position;
+			bool overUi = _blocker != null && _blocker.IsPointerOverUi(position.x, position.y);
 
-			if (mouse.rightButton.wasPressedThisFrame && !overUi)
+			if (!_input.RightHeld || overUi || _input.LeftHeld)
+			{
+				_orbiting = false;
+			}
+			else if (_input.RightPressed)
 			{
 				_orbiting = true;
 			}
 
-			if (!mouse.rightButton.isPressed)
-			{
-				_orbiting = false;
-			}
-
 			if (_orbiting)
 			{
-				OrbitBy(mouse.delta.ReadValue());
+				OrbitBy(_input.Delta);
 			}
 
-			float scroll = mouse.scroll.ReadValue().y;
-
-			if (scroll != 0f && !overUi)
+			if (!_input.MiddleHeld || overUi || _input.LeftHeld || _input.RightHeld)
 			{
-				ZoomByNotches(PrototypeCameraRules.ScrollToNotches(scroll, _settings.RawScrollUnitsPerNotch));
+				_dragging = false;
 			}
+			else if (_input.MiddlePressed)
+			{
+				_dragging = _settings.IsTownRig && !_overview;
+			}
+
+			if (_dragging)
+			{
+				Vector2 pixelSize = _camera.pixelRect.size;
+				Vector2 delta = new Vector2(_input.Delta.x / pixelSize.x, _input.Delta.y / pixelSize.y) * 2f;
+				_target.Pivot -= PrototypeCameraRules.GroundOffset(_target, _camera.aspect, delta);
+				ConstrainTarget();
+			}
+
+			if (_input.Scroll != 0f && !overUi && !_input.LeftHeld && !_input.MiddleHeld)
+			{
+				Vector2 viewport = _camera.ScreenToViewportPoint(position);
+				ZoomAt(PrototypeCameraRules.ScrollToNotches(_input.Scroll, _settings.RawScrollUnitsPerNotch), viewport * 2f - Vector2.one);
+			}
+		}
+
+		private void OnApplicationFocus(bool focused)
+		{
+			if (!focused)
+			{
+				ResetDrag();
+			}
+		}
+
+		private void OnDisable()
+		{
+			ResetDrag();
+		}
+
+		private void ResetDrag()
+		{
+			_orbiting = false;
+			_dragging = false;
+		}
+
+		private float MaxSize()
+		{
+			return !_settings.IsTownRig ? _settings.MaxOrthographicSize : Mathf.Max(_settings.MaxOrthographicSize,
+				PrototypeCameraRules.FitSize(_settings.PanLimits, _target.Yaw, _target.Pitch, _camera.aspect, TownPadding));
+		}
+
+		private void ConstrainTarget()
+		{
+			_target.OrthographicSize = Mathf.Clamp(_target.OrthographicSize, _settings.MinOrthographicSize, MaxSize());
+			_target.Pivot = _settings.IsTownRig
+				? PrototypeCameraRules.ClampTownPivot(_target, _settings.PanLimits, _camera.aspect)
+				: PrototypeCameraRules.ClampPivot(_target.Pivot, _settings.PanLimits);
 		}
 
 		private void ApplyCurrent()
 		{
 			transform.SetPositionAndRotation(_current.Pivot, Quaternion.Euler(_current.Pitch, _current.Yaw, 0f));
-			_camera.transform.SetLocalPositionAndRotation(new Vector3(0f, 0f, -_settings.CameraDistance), Quaternion.identity);
+			float distance = _settings.IsTownRig
+				? Mathf.Min(_settings.CameraDistance, Mathf.Max(30f, _current.OrthographicSize * 2.4f))
+				: _settings.CameraDistance;
+			_camera.transform.SetLocalPositionAndRotation(Vector3.back * distance, Quaternion.identity);
 			_camera.orthographicSize = _current.OrthographicSize;
 		}
 	}

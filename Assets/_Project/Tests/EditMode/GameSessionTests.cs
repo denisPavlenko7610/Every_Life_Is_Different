@@ -48,6 +48,27 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void RunnerUsesOneClockWithOneOrTwentyFourNpcs()
+		{
+			using GameSession oneNpc = Start();
+			using GameSession manyNpcs = Start();
+
+			oneNpc.Characters.Register("npc.0", CharacterControl.Npc, "account.npc.0");
+
+			for (int index = 0; index < 24; index++)
+			{
+				manyNpcs.Characters.Register("npc." + index, CharacterControl.Npc, "account.npc." + index);
+			}
+
+			long startTick = oneNpc.Clock.Tick;
+			RunFrames(oneNpc, FramesPerGameHour);
+			RunFrames(manyNpcs, FramesPerGameHour);
+
+			Assert.That(oneNpc.Clock.Tick, Is.GreaterThan(startTick));
+			Assert.That(manyNpcs.Clock.Tick, Is.EqualTo(oneNpc.Clock.Tick));
+		}
+
+		[Test]
 		public void StartNew_OpensThePlayerAccountRegistersThePlayerAndStartsAtTheStartHour()
 		{
 			using (GameSession session = Start())

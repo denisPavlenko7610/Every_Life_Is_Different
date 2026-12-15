@@ -1,0 +1,27 @@
+{
+  "SchemaVersion": 1,
+  "DefinitionsAssetPath": "Assets/_Project/Content/Definitions/GameDataDefinitions.asset",
+  "GeneratorVersion": "headless-runner-smoke-1",
+  "Seed": 12345,
+  "StartHour": 8,
+  "DurationDays": 30,
+  "Speed": 10,
+  "Edition": 1,
+  "AutonomyCooldownTicks": 60,
+  "TravelSpeedUnitsPerTick": 1.0,
+  "PlayerActorId": "actor.headless.smoke",
+  "PlayerAccountId": "account.headless.smoke",
+  "Actors": [
+    {
+      "Id": "actor.headless.smoke",
+      "DisplayName": "Headless smoke",
+      "AppearanceId": "appearance.unassigned",
+      "IsNpc": false,
+      "PositionX": 0.0,
+      "PositionY": 0.0,
+      "PositionZ": 0.0
+    }
+  ],
+  "WorldObjects": [],
+  "Commands": []
+}

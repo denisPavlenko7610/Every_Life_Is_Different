@@ -1,0 +1,15 @@
+﻿.preview-root {
+    flex-grow: 1;
+    background-image: url("PrototypeBackdrop.png");
+    -unity-background-scale-mode: scale-and-crop;
+    background-color: var(--color-text);
+}
+.preview-scroll { flex-grow: 1; }
+.preview-panel { width: 580px; max-width: 96%; margin: 24px; align-self: flex-start; }
+.preview-row { margin-top: var(--space-3); }
+.preview-section { margin-top: var(--space-3); }
+.preview-need { flex-direction: row; align-items: center; }
+.preview-progress { flex-grow: 1; margin: 0 8px; }
+.preview-progress__fill { width: 60%; }
+.preview-list { max-height: 90px; }
+.preview-scrim { padding: var(--space-4); border-radius: var(--radius-panel); }

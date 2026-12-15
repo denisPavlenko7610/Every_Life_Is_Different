@@ -125,7 +125,10 @@ namespace LifeSim.PlayModeTests
 			VisualElement root = bootstrap.GetComponent<UIDocument>().rootVisualElement;
 			string english = ReadAll(text, "en");
 
+			Label heading = root.Q<Label>("menu-title");
+			Button play = root.Q<Button>("entry-play");
 			CollectionAssert.IsSubsetOf(new[] { text.Get(NewGameKey) }, TextsOf(root));
+			Assert.IsTrue(play.ClassListContains("button"));
 
 			foreach (string locale in Locales)
 			{
@@ -140,12 +143,50 @@ namespace LifeSim.PlayModeTests
 				Assert.IsFalse(string.IsNullOrWhiteSpace(newGame), locale);
 				Assert.IsFalse(string.IsNullOrWhiteSpace(quit), locale);
 				Assert.IsFalse(title.StartsWith("["), locale + " " + title);
+				Assert.AreEqual(title, heading.text, locale);
+				Assert.AreEqual(newGame, play.text, locale);
+				AssertTextFits(play, locale);
 
 				if (locale != "en")
 				{
 					Assert.AreNotEqual(english, ReadAll(text, locale), locale);
 				}
 			}
+		}
+
+		[UnityTest]
+		public IEnumerator SharedMenuButtonShowsFocusAndWrapsLongText()
+		{
+			yield return Load(MenuSceneName);
+
+			MainMenuBootstrap bootstrap = UnityEngine.Object.FindAnyObjectByType<MainMenuBootstrap>();
+			Button play = bootstrap.GetComponent<UIDocument>().rootVisualElement.Q<Button>("entry-play");
+			play.Focus();
+			yield return null;
+			yield return null;
+
+			Assert.AreSame(play, play.focusController.focusedElement);
+			Color32 focus = play.resolvedStyle.borderTopColor;
+			Assert.AreEqual(new Color32(49, 94, 168, 255), focus);
+
+			play.text = string.Join(" ", System.Linq.Enumerable.Repeat("Änderungen übernehmen und zur Auswahl zurückkehren", 8));
+			yield return null;
+			yield return null;
+
+			AssertTextFits(play, "long German text");
+			play.SetEnabled(false);
+			yield return null;
+
+			Assert.AreEqual(FontStyle.Italic, play.resolvedStyle.unityFontStyleAndWeight);
+		}
+
+		private static void AssertTextFits(TextElement element, string description)
+		{
+			Vector2 measured = element.MeasureTextSize(element.text, element.contentRect.width,
+				VisualElement.MeasureMode.Exactly, 0f, VisualElement.MeasureMode.Undefined);
+
+			Assert.Greater(element.contentRect.width, 0f, description);
+			Assert.LessOrEqual(measured.y, element.contentRect.height + 1f, description);
 		}
 
 		[UnityTest]

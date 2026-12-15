@@ -1,0 +1,10 @@
+﻿<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="True">
+    <Style src="CityLayoutWindow.uss" />
+    <ui:VisualElement class="layout-toolbar">
+        <uie:ObjectField name="blueprint" label="Blueprint" class="layout-source" />
+        <ui:Button name="validate" text="Validate" />
+        <ui:Button name="export" text="Export" />
+    </ui:VisualElement>
+    <ui:Label name="status" class="layout-status" />
+    <ui:VisualElement name="map" class="layout-map" picking-mode="Ignore" />
+</ui:UXML>

@@ -8,7 +8,9 @@ using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Economy;
 using LifeSim.Gameplay.Kitchen;
+using LifeSim.Gameplay.Knowledge;
 using LifeSim.Gameplay.Needs;
+using LifeSim.Gameplay.Relationships;
 using LifeSim.Gameplay.Simulation;
 using LifeSim.Gameplay.World;
 using LifeSim.Infrastructure.Persistence;
@@ -431,6 +433,154 @@ namespace LifeSim.Tests
 			using (restored)
 			{
 				Assert.That(restored.Characters.Get(PlayerId).AccountId, Is.EqualTo(accountId));
+			}
+		}
+
+		[Test]
+		public void SchemaTwoMigration_AddsAnEmptyRelationshipSnapshotForLegacySaves()
+		{
+			GameSessionSnapshot snapshot = _session.CaptureSnapshot(_metadata);
+			snapshot.Header.schemaVersion = 2;
+			snapshot.Relationships = null;
+			snapshot.WorldFacts = null;
+			snapshot.Knowledge = null;
+			snapshot.Memory = null;
+			SaveMigrationRunner migrations = SaveMigrationRunner.CreateDefault();
+
+			Assert.That(migrations.TryMigrate(snapshot, GameSession.SaveSchemaVersion, out string errorCode), Is.True);
+			Assert.That(errorCode, Is.Null);
+			Assert.That(snapshot.Header.schemaVersion, Is.EqualTo(4));
+			Assert.That(snapshot.Relationships, Is.Not.Null);
+			Assert.That(snapshot.Relationships.Edges, Is.Empty);
+			Assert.That(snapshot.WorldFacts.Facts, Is.Empty);
+			Assert.That(snapshot.Knowledge.Entries, Is.Empty);
+			Assert.That(snapshot.Memory.Entries, Is.Empty);
+			Assert.That(GameSession.TryCreateFromSnapshot(_catalog, snapshot, out GameSession restored), Is.True);
+
+			using (restored)
+			{
+				Assert.That(restored.Relationships.All, Is.Empty);
+			}
+		}
+
+		[Test]
+		public void SchemaThreeMigration_AddsEmptyKnowledgeAndMemorySnapshots()
+		{
+			GameSessionSnapshot snapshot = _session.CaptureSnapshot(_metadata);
+			snapshot.Header.schemaVersion = 3;
+			snapshot.WorldFacts = null;
+			snapshot.Knowledge = null;
+			snapshot.Memory = null;
+			SaveMigrationRunner migrations = SaveMigrationRunner.CreateDefault();
+
+			Assert.That(migrations.TryMigrate(snapshot, GameSession.SaveSchemaVersion, out string errorCode), Is.True);
+			Assert.That(errorCode, Is.Null);
+			Assert.That(snapshot.Header.schemaVersion, Is.EqualTo(4));
+			Assert.That(snapshot.WorldFacts.Facts, Is.Empty);
+			Assert.That(snapshot.Knowledge.Entries, Is.Empty);
+			Assert.That(snapshot.Memory.Entries, Is.Empty);
+			Assert.That(GameSession.TryCreateFromSnapshot(_catalog, snapshot, out GameSession restored), Is.True);
+
+			using (restored)
+			{
+				Assert.That(restored.WorldFacts.All, Is.Empty);
+				Assert.That(restored.Knowledge.All, Is.Empty);
+				Assert.That(restored.Memory.All, Is.Empty);
+			}
+		}
+
+		[Test]
+		public void SaveLoad_PreservesDirectedRelationshipAndRepeatCounter()
+		{
+			CharacterDefinition[] definitions =
+			{
+				new CharacterDefinition(PlayerId, "Player", CharacterDefinition.UnassignedAppearanceId, new string[0], new string[0], new string[0]),
+				new CharacterDefinition(ActorBId, "Second", CharacterDefinition.UnassignedAppearanceId, new string[0], new string[0], new string[0])
+			};
+			GameSessionSettings settings = new GameSessionSettings(PlayerId, PlayerAccountId, StartHour, GameEdition.Full, 60, seed: 12345);
+
+			using (GameSession original = GameSession.StartNew(settings, _catalog, definitions))
+			{
+				long gameTick = original.Clock.Tick;
+				RelationshipChange change = new RelationshipChange(16, 8, 0, 0, 0);
+				original.Relationships.ApplyInteraction(PlayerId, ActorBId, "compliment", gameTick, change);
+				RelationshipApplicationResult repeated = original.Relationships.ApplyInteraction(PlayerId, ActorBId, "compliment", gameTick, change);
+
+				Assert.That(repeated.RepeatIndex, Is.EqualTo(1));
+				Assert.That(repeated.AppliedChange.Liking, Is.EqualTo(8));
+				Assert.That(original.Relationships.TryGet(ActorBId, PlayerId, out RelationshipEdge _), Is.False);
+
+				GameSessionSnapshot snapshot = original.CaptureSnapshot(_metadata);
+
+				Assert.That(snapshot.Header.schemaVersion, Is.EqualTo(GameSession.SaveSchemaVersion));
+				Assert.That(_store.Save(SlotId, snapshot).Succeeded, Is.True);
+				SaveSlotLoadResult loaded = _store.Load(SlotId);
+				Assert.That(loaded.Status, Is.EqualTo(SaveLoadStatus.Loaded));
+				Assert.That(GameSession.TryCreateFromSnapshot(_catalog, loaded.Snapshot, out GameSession restored), Is.True);
+
+				using (restored)
+				{
+					Assert.That(restored.Relationships.TryGet(PlayerId, ActorBId, out RelationshipEdge edge), Is.True);
+					Assert.That(edge.Liking, Is.EqualTo(24));
+					Assert.That(edge.Trust, Is.EqualTo(12));
+					Assert.That(edge.LastContactTick, Is.EqualTo(gameTick));
+					Assert.That(restored.Relationships.TryGet(ActorBId, PlayerId, out RelationshipEdge _), Is.False);
+
+					RelationshipApplicationResult afterLoad = restored.Relationships.ApplyInteraction(PlayerId, ActorBId, "compliment", gameTick, change);
+
+					Assert.That(afterLoad.RepeatIndex, Is.EqualTo(2));
+					Assert.That(afterLoad.AppliedChange.Liking, Is.EqualTo(4));
+				}
+			}
+		}
+
+		[Test]
+		public void SaveLoad_PreservesPrivateKnowledgeAndMemoryState()
+		{
+			CharacterDefinition[] definitions =
+			{
+				new CharacterDefinition(PlayerId, "Player", CharacterDefinition.UnassignedAppearanceId, new string[0], new string[0], new string[0]),
+				new CharacterDefinition(ActorBId, "Second", CharacterDefinition.UnassignedAppearanceId, new string[0], new string[0], new string[0]),
+				new CharacterDefinition("actor.third", "Third", CharacterDefinition.UnassignedAppearanceId, new string[0], new string[0], new string[0])
+			};
+			GameSessionSettings settings = new GameSessionSettings(PlayerId, PlayerAccountId, StartHour, GameEdition.Full, 60, seed: 12345);
+
+			using (GameSession original = GameSession.StartNew(settings, _catalog, definitions))
+			{
+				long gameTick = original.Clock.Tick;
+				WorldFact privateConversation = new WorldFact(
+					"fact.conversation.private",
+					"conversation.closed",
+					"conversation.payload.private",
+					gameTick,
+					new[] { PlayerId, ActorBId },
+					WorldFactVisibility.Private,
+					KnowledgeShareability.None);
+				original.WorldFacts.Register(privateConversation);
+
+				Assert.IsTrue(original.Knowledge.LearnFromParticipation(PlayerId, privateConversation.Id, gameTick));
+				Assert.IsTrue(original.Knowledge.LearnFromParticipation(ActorBId, privateConversation.Id, gameTick));
+				Assert.IsFalse(original.Knowledge.LearnFromParticipation("actor.third", privateConversation.Id, gameTick));
+				Assert.IsFalse(original.Knowledge.TryDeliverByConversation(ActorBId, "actor.third", privateConversation.Id, gameTick));
+				Assert.IsTrue(original.Memory.Remember(PlayerId, privateConversation.Id, gameTick, 30, 2));
+
+				GameSessionSnapshot snapshot = original.CaptureSnapshot(_metadata);
+
+				Assert.That(_store.Save(SlotId, snapshot).Succeeded, Is.True);
+				SaveSlotLoadResult loaded = _store.Load(SlotId);
+				Assert.That(loaded.Status, Is.EqualTo(SaveLoadStatus.Loaded));
+				Assert.That(GameSession.TryCreateFromSnapshot(_catalog, loaded.Snapshot, out GameSession restored), Is.True);
+
+				using (restored)
+				{
+					Assert.That(restored.WorldFacts.All, Has.Count.EqualTo(1));
+					Assert.That(restored.Knowledge.Knows(PlayerId, privateConversation.Id), Is.True);
+					Assert.That(restored.Knowledge.Knows(ActorBId, privateConversation.Id), Is.True);
+					Assert.That(restored.Knowledge.Knows("actor.third", privateConversation.Id), Is.False);
+					Assert.That(restored.Knowledge.TryDeliverByDirectMessage(ActorBId, "actor.third", privateConversation.Id, gameTick), Is.False);
+					Assert.That(restored.Memory.TryGet(PlayerId, privateConversation.Id, out MemoryEntry memory), Is.True);
+					Assert.That(memory.ImportanceAt(gameTick + 4), Is.EqualTo(22));
+				}
 			}
 		}
 

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -89,7 +89,12 @@ namespace LifeSim.Tests
 				.Text("hint", "Wait.")
 				.Text("duration", "8 h")
 				.Integer("hours", 8)
-				.Integer("minutes", 30);
+				.Integer("minutes", 30)
+				.Integer("seconds", 15)
+				.Text("name", "Mira")
+				.Text("id", "H01")
+				.Text("names", "Mira")
+				.Integer("number", 2);
 			int checkedCount = 0;
 
 			foreach (string locale in LocaleCodes.Supported)

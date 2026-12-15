@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement class="debugger-root">
+        <ui:VisualElement class="header">
+            <ui:Label text="LifeSim Debugger" class="window-title" />
+            <ui:Label name="session-status" text="NO ACTIVE SESSION" class="session-status" />
+            <ui:Button name="refresh-button" text="Refresh" class="refresh-button" />
+        </ui:VisualElement>
+        <ui:VisualElement class="toolbar">
+            <ui:Button name="npc-inspector-button" text="NPC Inspector" class="tab-button tab-selected" />
+            <ui:Button name="action-debugger-button" text="Action Debugger" class="tab-button" />
+            <ui:DropdownField name="actor-select" label="Character" class="actor-select" />
+        </ui:VisualElement>
+        <ui:ScrollView name="details-panel" class="details-panel" />
+    </ui:VisualElement>
+</ui:UXML>

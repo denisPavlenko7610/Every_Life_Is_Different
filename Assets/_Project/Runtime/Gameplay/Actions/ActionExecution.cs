@@ -354,7 +354,7 @@ namespace LifeSim.Gameplay.Actions
 
 				if (_travelRoute == null && _stageTicks >= ApproachTimeoutTicks)
 				{
-					Finish(ActionOutcome.Failed, ActionFailure.ApproachTimeout);
+					Finish(ActionOutcome.Failed, ActionFailure.ApproachTimeout, retainReservations: false);
 				}
 
 				return;
@@ -376,17 +376,27 @@ namespace LifeSim.Gameplay.Actions
 
 		public bool Complete()
 		{
+			return Complete(retainReservations: false);
+		}
+
+		internal bool Complete(bool retainReservations)
+		{
 			if (Stage != ActionStage.Commit)
 			{
 				return false;
 			}
 
-			Finish(ActionOutcome.Completed, ActionFailure.None);
+			Finish(ActionOutcome.Completed, ActionFailure.None, retainReservations);
 
 			return true;
 		}
 
 		public bool Fail(ActionFailure failure)
+		{
+			return Fail(failure, retainReservations: false);
+		}
+
+		internal bool Fail(ActionFailure failure, bool retainReservations)
 		{
 			if (Stage == ActionStage.Finished)
 			{
@@ -398,29 +408,38 @@ namespace LifeSim.Gameplay.Actions
 				throw new ArgumentOutOfRangeException(nameof(failure), "A terminal failure reason is required.");
 			}
 
-			Finish(ActionOutcome.Failed, failure);
+			Finish(ActionOutcome.Failed, failure, retainReservations);
 
 			return true;
 		}
 
 		public bool Cancel()
 		{
+			return Cancel(retainReservations: false);
+		}
+
+		internal bool Cancel(bool retainReservations)
+		{
 			if (Stage == ActionStage.Finished)
 			{
 				return false;
 			}
 
-			Finish(ActionOutcome.Cancelled, ActionFailure.None);
+			Finish(ActionOutcome.Cancelled, ActionFailure.None, retainReservations);
 
 			return true;
 		}
 
-		private void Finish(ActionOutcome outcome, ActionFailure failure)
+		private void Finish(ActionOutcome outcome, ActionFailure failure, bool retainReservations)
 		{
 			Stage = ActionStage.Finished;
 			Outcome = outcome;
 			Failure = failure;
-			_reservations.Release(Command.Reservations, ExecutionId);
+
+			if (!retainReservations)
+			{
+				_reservations.Release(Command.Reservations, ExecutionId);
+			}
 		}
 	}
 

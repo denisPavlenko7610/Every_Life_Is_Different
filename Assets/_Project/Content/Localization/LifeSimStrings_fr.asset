@@ -719,6 +719,10 @@ MonoBehaviour:
     m_Localized: "File d\u2019actions"
     m_Metadata:
       m_Items: []
+  - m_Id: 1904140135608491
+    m_Localized: "Recentrer la cam\xE9ra (D\xE9but)"
+    m_Metadata:
+      m_Items: []
   - m_Id: 9985845276816
     m_Localized: "Annuler l\u2019action"
     m_Metadata:
@@ -741,8 +745,16 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 4099837158312640601
+  - m_Id: 1904140135608497
+    m_Localized: Besoins
+    m_Metadata:
+      m_Items: []
   - m_Id: 9985845276821
     m_Localized: Pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904140135608499
+    m_Localized: "Personnage jou\xE9"
     m_Metadata:
       m_Items: []
   - m_Id: 9985845276822
@@ -770,6 +782,14 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 4099837158312640601
+  - m_Id: 1904140135608506
+    m_Localized: Zoom avant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904140135608507
+    m_Localized: "Zoom arri\xE8re"
+    m_Metadata:
+      m_Items: []
   - m_Id: 9985845276828
     m_Localized: "V\xEAtements"
     m_Metadata:
@@ -862,6 +882,10 @@ MonoBehaviour:
       - rid: 4099837158312640601
   - m_Id: 9985845276850
     m_Localized: Quitter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904140135608531
+    m_Localized: "Revenir au menu principal ? La progression non sauvegard\xE9e sera perdue."
     m_Metadata:
       m_Items: []
   - m_Id: 9985845276851
@@ -1500,6 +1524,188 @@ MonoBehaviour:
     m_Localized: Commencer ta vie
     m_Metadata:
       m_Items: []
+  - m_Id: 1904844627685376
+    m_Localized: Centrer sur le personnage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084774526976
+    m_Localized: Incarner {name}
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640601
+  - m_Id: 1937084833247232
+    m_Localized: Membre du foyer {number}
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640601
+  - m_Id: 1937084833247233
+    m_Localized: Accessible
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247234
+    m_Localized: "{id}, all\xE9e des Saules"
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640601
+  - m_Id: 1937084833247235
+    m_Localized: Willowbrook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247236
+    m_Localized: "Ferm\xE9 aux visiteurs pour l'instant"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247237
+    m_Localized: Zoomer sur le terrain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247238
+    m_Localized: Rentrer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247239
+    m_Localized: Votre maison
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247240
+    m_Localized: Carte de la ville (M)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247241
+    m_Localized: "Caf\xE9 du coin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247242
+    m_Localized: "Jardin partag\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247243
+    m_Localized: "\xC9picerie du coin"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247244
+    m_Localized: Bureaux de la ville
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247245
+    m_Localized: Parc des Saules
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247246
+    m_Localized: "Maison priv\xE9e : il faut une invitation"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247247
+    m_Localized: Lieux publics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247248
+    m_Localized: Logements
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247249
+    m_Localized: 'Habitants : {names}'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640601
+  - m_Id: 1937084833247250
+    m_Localized: Vous ne savez pas qui habite ici
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247251
+    m_Localized: Visiter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247252
+    m_Localized: "Visite ajout\xE9e \xE0 la file d'actions"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2213745340399616
+    m_Localized: Visiter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2213745462034432
+    m_Localized: "S\xE9lectionnez un terrain pour voir les d\xE9tails"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762489581568
+    m_Localized: "Annul\xE9e"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913216
+    m_Localized: En cours
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913217
+    m_Localized: "Retirer toutes les actions en attente\_?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913218
+    m_Localized: Remonter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913219
+    m_Localized: Descendre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913220
+    m_Localized: Retirer de la file
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913221
+    m_Localized: "Ex\xE9cuter maintenant"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2228561824137216
+    m_Localized: "{action} : termin\xE9"
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640601
+  - m_Id: 2289492881756160
+    m_Localized: Appliquer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447936
+    m_Localized: "Impossible d\u2019appliquer les param\xE8tres."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447937
+    m_Localized: Audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447938
+    m_Localized: "Mode d\u2019affichage"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447939
+    m_Localized: Interface
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447940
+    m_Localized: Conserver
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447941
+    m_Localized: "R\xE9duire les animations"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447942
+    m_Localized: Annulation dans {seconds} s
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640601
+  - m_Id: 2289492961447943
+    m_Localized: Signaler la fin des actions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447944
+    m_Localized: "Illimit\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447945
+    m_Localized: "Des modifications ne sont pas enregistr\xE9es."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -1583,3 +1789,9 @@ MonoBehaviour:
         - id: 9985845276975
         - id: 9985845276976
         - id: 9985845276977
+        - id: 1937084774526976
+        - id: 1937084833247232
+        - id: 1937084833247234
+        - id: 1937084833247249
+        - id: 2228561824137216
+        - id: 2289492961447942

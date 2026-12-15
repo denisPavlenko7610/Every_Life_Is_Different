@@ -28,7 +28,9 @@ namespace LifeSim.Presentation.Characters
 		private InteractionPoint _interactionPoint;
 		private string _poseLoopKey;
 		private string _poseExitKey;
+		private string _visualExitExecutionId;
 		private bool _isAtPose;
+		private bool _isExitingPose;
 
 		public Character Character => _character;
 
@@ -84,6 +86,7 @@ namespace LifeSim.Presentation.Characters
 
 			if (_actions != null)
 			{
+				CompleteVisualExit();
 				_actions.ExecutionChanged -= OnExecutionChanged;
 			}
 
@@ -116,10 +119,17 @@ namespace LifeSim.Presentation.Characters
 				_mover.Stop();
 				_actions.NotifyArrived(CurrentExecution.ExecutionId);
 			}
+
+			if (timeScale > 0f)
+			{
+				CompleteVisualExitIfReady();
+			}
 		}
 
 		private void OnDestroy()
 		{
+			CompleteVisualExit();
+
 			if (_actions != null)
 			{
 				_actions.ExecutionChanged -= OnExecutionChanged;
@@ -140,7 +150,7 @@ namespace LifeSim.Presentation.Characters
 		{
 			CurrentExecution = execution;
 
-			if (execution == null)
+			if (execution == null || _isExitingPose)
 			{
 				return;
 			}
@@ -189,6 +199,8 @@ namespace LifeSim.Presentation.Characters
 
 		private void BeginPose(ActionExecution execution, bool resume)
 		{
+			CompleteVisualExit();
+
 			if (!_interactionPointRegistry.TryGet(execution.Command.TargetId, execution.Command.SlotId, out _interactionPoint))
 			{
 				if (_character.State.HasPosition)
@@ -200,6 +212,11 @@ namespace LifeSim.Presentation.Characters
 					_mover.Stop();
 				}
 				return;
+			}
+
+			if (_actions.RequestVisualExitReservation(execution.ExecutionId))
+			{
+				_visualExitExecutionId = execution.ExecutionId;
 			}
 
 			_mover.Suspend();
@@ -231,6 +248,8 @@ namespace LifeSim.Presentation.Characters
 			if (!_isAtPose || _interactionPoint == null)
 			{
 				_mover.Stop();
+				_isExitingPose = false;
+				CompleteVisualExit();
 
 				return;
 			}
@@ -243,20 +262,48 @@ namespace LifeSim.Presentation.Characters
 				Debug.LogError("Character '" + _character.Id + "' could not return to the navigation mesh after its action.", this);
 			}
 
-			if (_clips != null)
+			bool hasExitClip = _clips != null && _clips.Has(_poseExitKey);
+
+			if (hasExitClip)
 			{
-				if (_clips.Has(_poseExitKey))
-				{
-					_clips.PlayThen(_poseExitKey, CharacterClipPlayer.IdleKey);
-				}
-				else if (_clips.Has(CharacterClipPlayer.IdleKey))
-				{
-					_clips.Play(CharacterClipPlayer.IdleKey);
-				}
+				hasExitClip = _clips.PlayThen(_poseExitKey, CharacterClipPlayer.IdleKey);
+			}
+			else if (_clips != null && _clips.Has(CharacterClipPlayer.IdleKey))
+			{
+				_clips.Play(CharacterClipPlayer.IdleKey);
 			}
 
 			_interactionPoint = null;
 			_isAtPose = false;
+			_isExitingPose = hasExitClip;
+
+			if (!_isExitingPose)
+			{
+				CompleteVisualExit();
+			}
+		}
+
+		private void CompleteVisualExitIfReady()
+		{
+			if (!_isExitingPose
+				|| _clips != null && _clips.CurrentKey == _poseExitKey)
+			{
+				return;
+			}
+
+			CompleteVisualExit();
+			SyncExecution(_actions.CurrentOf(_character.Id), false);
+		}
+
+		private void CompleteVisualExit()
+		{
+			if (_visualExitExecutionId != null)
+			{
+				_actions?.CompleteVisualExit(_visualExitExecutionId);
+			}
+
+			_visualExitExecutionId = null;
+			_isExitingPose = false;
 		}
 
 		private string ResolveLoopKey(string poseKey)

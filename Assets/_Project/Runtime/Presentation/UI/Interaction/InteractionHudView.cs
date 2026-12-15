@@ -1,10 +1,14 @@
-using System;
+﻿using System;
+using LifeSim.Application.Actions;
 using LifeSim.Application.Session;
 using LifeSim.Application.Text;
 using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Economy;
 using LifeSim.Presentation.Interaction;
+using LifeSim.Presentation.UI.Common;
+using LifeSim.Presentation.UI.Notifications;
+using LifeSim.Presentation.UI.Settings;
 using UnityEngine;
 using UnityEngine.UIElements;
 using VContainer;
@@ -18,6 +22,7 @@ namespace LifeSim.Presentation.UI.Interaction
 		private const string HiddenClass = "hidden";
 		private const float MenuOffsetPixels = 12f;
 		private const string StatusApproachKey = "status.approach";
+		private const string ActionDoneKey = "notice.action_done";
 		private const string ActionArgumentName = "action";
 		private const string CancelKey = "common.cancel";
 		private const string ConfirmKey = "common.confirm";
@@ -31,33 +36,51 @@ namespace LifeSim.Presentation.UI.Interaction
 		private const string AmountArgument = "amount";
 		private const string MinutesArgument = "minutes";
 		private const string HoursArgument = "hours";
+		private const long RefreshMilliseconds = 250;
+		private const float TargetMarkerRadiusMeters = 0.9f;
+		private const float ActorRingRadiusMeters = 0.45f;
 
 		[SerializeField] private UIDocument _document;
 		[SerializeField, Min(0.5f)] private float _toastSeconds = 3f;
+		[SerializeField, Min(0f)] private float _noticeCooldownSeconds = 2f;
 		[SerializeField, Min(0)] private long _confirmFromMinorUnits = 5000;
 
 		private TextService _text;
 		private ActionService _service;
 		private GameSession _session;
+		private PlayerActionQueue _playerActions;
 		private GameDataCatalog _catalog;
 		private VisualElement _menu;
 		private Label _menuTitle;
 		private VisualElement _menuActions;
 		private VisualElement _status;
 		private Label _statusText;
+		private Label _statusTarget;
+		private Label _statusStage;
 		private VisualElement _statusFill;
 		private Button _statusCancel;
-		private Label _toast;
-		private IVisualElementScheduledItem _toastTimer;
+		private Action _cancelExecution;
+		private NoticeQueue _notices;
+		private GameSettings _settings;
+		private NoticeStackView _noticeView;
+		private VisualElement _noticeStack;
 		private ActionExecution _tracked;
 		private Vector2 _menuPanelPosition;
 		private InteractionPoint _menuPoint;
 		private Func<InteractionPoint, ActionDefinitionAsset, ActionAvailability> _menuAvailability;
 		private Vector2 _menuSize;
+		private UiRouter _router;
+		private ActionDefinitionAsset _confirmation;
+		private Camera _camera;
+		private Vector2 _menuAnchorOffset;
+		private bool _menuHasTarget;
+		private IVisualElementScheduledItem _menuRefresh;
+		private VisualElement _targetMarker;
+		private VisualElement _actorRing;
+		private Transform _ringActor;
+		private string _ringActorId;
 
 		public event Action<InteractionPoint, ActionDefinitionAsset> ActionChosen;
-
-		public event Action CancelRequested;
 
 		public bool IsMenuOpen => _menu != null && !_menu.ClassListContains(HiddenClass);
 
@@ -65,12 +88,25 @@ namespace LifeSim.Presentation.UI.Interaction
 
 		public string StatusTextValue => _statusText?.text;
 
-		public string ToastTextValue => _toast != null && !_toast.ClassListContains(HiddenClass) ? _toast.text : null;
+		public string ToastTextValue => _noticeView?.NewestText;
+
+		public NoticeQueue Notices => _notices;
+
+		private static double Now => Time.unscaledTimeAsDouble;
 
 		[Inject]
-		public void Construct(TextService text, ActionService service, GameDataCatalog catalog, GameSession session)
+		public void Construct(TextService text, ActionService service, GameDataCatalog catalog, GameSession session, UiRouter router, PlayerActionQueue playerActions, GameSettings settings)
 		{
+			_settings = settings;
+			if (_router != null)
+			{
+				_router.Changed -= OnRouteChanged;
+			}
+
+			_router = router;
+			_router.Changed += OnRouteChanged;
 			_catalog = catalog;
+			_playerActions = playerActions;
 			if (_text != null)
 			{
 				_text.LanguageChanged -= OnLanguageChanged;
@@ -95,6 +131,9 @@ namespace LifeSim.Presentation.UI.Interaction
 			_session = session;
 			_session.ControlledActorChanged += OnControlledActorChanged;
 			ApplyStaticTexts();
+			_noticeView?.Dispose();
+			_noticeView = null;
+			EnsureNoticeView();
 		}
 
 		private void OnEnable()
@@ -110,25 +149,38 @@ namespace LifeSim.Presentation.UI.Interaction
 			_menuActions = root.Q<VisualElement>("menu-actions");
 			_status = root.Q<VisualElement>("status");
 			_statusText = root.Q<Label>("status-text");
+			_statusTarget = root.Q<Label>("status-target");
+			_statusStage = root.Q<Label>("status-stage");
 			_statusFill = root.Q<VisualElement>("status-fill");
 			_statusCancel = root.Q<Button>("status-cancel");
-			_toast = root.Q<Label>("toast");
-			_statusCancel.clicked += OnCancelClicked;
+			_noticeStack = root.Q<VisualElement>("notice-stack");
+			EnsureNoticeView();
+			_targetMarker = root.Q<VisualElement>("target-marker");
+			_actorRing = root.Q<VisualElement>("actor-ring");
 			ApplyStaticTexts();
+
+			if (_session != null)
+			{
+				OnControlledActorChanged(_session.ControlledActorId);
+			}
 		}
 
 		private void OnDisable()
 		{
-			if (_statusCancel != null)
-			{
-				_statusCancel.clicked -= OnCancelClicked;
-			}
+			UnbindCancel();
 
-			_toastTimer?.Pause();
+			_noticeView?.Dispose();
+			_noticeView = null;
+			HideMenu();
 		}
 
 		private void OnDestroy()
 		{
+			if (_router != null)
+			{
+				_router.Changed -= OnRouteChanged;
+			}
+
 			if (_text != null)
 			{
 				_text.LanguageChanged -= OnLanguageChanged;
@@ -151,21 +203,164 @@ namespace LifeSim.Presentation.UI.Interaction
 			{
 				_statusFill.style.width = Length.Percent(_tracked.PerformProgress * 100f);
 			}
+
+			_notices?.Tick(Now);
+		}
+
+		private void LateUpdate()
+		{
+			UpdateActorRing();
+
+			if (!IsMenuOpen || !_menuHasTarget)
+			{
+				return;
+			}
+
+			if (_menuPoint == null || !_menuPoint.isActiveAndEnabled)
+			{
+				HideMenu();
+
+				return;
+			}
+
+			if (_camera == null)
+			{
+				return;
+			}
+
+			Vector3 anchor = _menuPoint.transform.position;
+
+			if (!TryProject(anchor, out Vector2 panelAnchor))
+			{
+				HideMenu();
+
+				return;
+			}
+
+			Vector2 position = panelAnchor + _menuAnchorOffset;
+
+			if (position != _menuPanelPosition)
+			{
+				_menuPanelPosition = position;
+				PositionMenu();
+			}
+
+			PlaceMarker(_targetMarker, anchor, TargetMarkerRadiusMeters);
+		}
+
+		public void BindCamera(Camera worldCamera)
+		{
+			_camera = worldCamera;
+		}
+
+		public void BindActor(string actorId, Transform actor)
+		{
+			_ringActorId = actorId;
+			_ringActor = actor;
+		}
+
+		public void UnbindActor(Transform actor)
+		{
+			if (_ringActor != actor)
+			{
+				return;
+			}
+
+			_ringActor = null;
+			_ringActorId = null;
+			_actorRing?.AddToClassList(HiddenClass);
+		}
+
+		private void UpdateActorRing()
+		{
+			if (_actorRing == null)
+			{
+				return;
+			}
+
+			bool visible = _ringActor != null && _camera != null && _session != null
+				&& _session.ControlledActorId == _ringActorId
+				&& PlaceMarker(_actorRing, _ringActor.position, ActorRingRadiusMeters);
+			_actorRing.EnableInClassList(HiddenClass, !visible);
+		}
+
+		private bool PlaceMarker(VisualElement marker, Vector3 world, float radiusMeters)
+		{
+			if (marker == null || _camera == null)
+			{
+				return false;
+			}
+
+			Vector3 depthAxis = Vector3.ProjectOnPlane(_camera.transform.forward, Vector3.up).normalized;
+
+			if (!TryProject(world, out Vector2 center)
+				|| !TryProject(world + _camera.transform.right * radiusMeters, out Vector2 side)
+				|| !TryProject(world + depthAxis * radiusMeters, out Vector2 depth))
+			{
+				marker.AddToClassList(HiddenClass);
+
+				return false;
+			}
+
+			Rect ellipse = ScreenAnchor.Ellipse(center, side, depth);
+			marker.style.left = ellipse.x;
+			marker.style.top = ellipse.y;
+			marker.style.width = ellipse.width;
+			marker.style.height = ellipse.height;
+			marker.RemoveFromClassList(HiddenClass);
+
+			return true;
+		}
+
+		private bool TryProject(Vector3 world, out Vector2 panelPosition)
+		{
+			panelPosition = Vector2.zero;
+
+			if (_camera == null || _document.rootVisualElement.panel == null)
+			{
+				return false;
+			}
+
+			Vector3 screen = _camera.WorldToScreenPoint(world);
+
+			if (!ScreenAnchor.IsOnScreen(screen, Screen.width, Screen.height))
+			{
+				return false;
+			}
+
+			panelPosition = RuntimePanelUtils.ScreenToPanel(_document.rootVisualElement.panel, new Vector2(screen.x, Screen.height - screen.y));
+
+			return true;
 		}
 
 		public void ShowMenu(InteractionPoint point, Vector2 screenPosition, Func<InteractionPoint, ActionDefinitionAsset, ActionAvailability> availability)
 		{
+			if (!TryOpenContext())
+			{
+				return;
+			}
+
 			_menuPoint = point;
 			_menuAvailability = availability;
 			_menuTitle.text = _text.Get(point.LabelKey);
 			BuildMenuEntries();
 			OpenMenuAt(screenPosition);
+			_menuHasTarget = true;
+			_menuAnchorOffset = TryProject(point.transform.position, out Vector2 anchor) ? _menuPanelPosition - anchor : Vector2.zero;
+			_menuRefresh?.Pause();
+			_menuRefresh = _menu.schedule.Execute(RefreshAvailability).Every(RefreshMilliseconds);
 		}
 
 		public void ShowCharacterMenu(string characterName, Vector2 screenPosition)
 		{
+			if (!TryOpenContext())
+			{
+				return;
+			}
+
 			_menuPoint = null;
 			_menuAvailability = null;
+			_menuHasTarget = false;
 			_menuTitle.text = characterName;
 			_menuActions.Clear();
 			Label empty = new Label(_text.Get(NoneKey));
@@ -176,28 +371,83 @@ namespace LifeSim.Presentation.UI.Interaction
 
 		public void HideMenu()
 		{
+			if (_confirmation != null)
+			{
+				_confirmation = null;
+				_router.Close(UiRoute.Modal);
+			}
+
+			_router?.Close(UiRoute.Context);
+			HideMenuVisual();
+		}
+
+		private bool TryOpenContext()
+		{
+			return _router.Current == UiRoute.Context || _router.Open(UiRoute.Context);
+		}
+
+		private void OnRouteChanged()
+		{
+			if (!_router.Contains(UiRoute.Context))
+			{
+				_confirmation = null;
+				HideMenuVisual();
+			}
+			else if (_confirmation != null && !_router.Contains(UiRoute.Modal))
+			{
+				ActionDefinitionAsset action = _confirmation;
+				_confirmation = null;
+				BuildMenuEntries();
+				FindEntry(action).Q<Button>()?.Focus();
+			}
+		}
+
+		private void HideMenuVisual()
+		{
+			if (_menu == null)
+			{
+				return;
+			}
+
 			_menu.AddToClassList(HiddenClass);
 			_menu.UnregisterCallback<GeometryChangedEvent>(OnMenuGeometryChanged);
+			_menuRefresh?.Pause();
+			_menuRefresh = null;
+			_targetMarker?.AddToClassList(HiddenClass);
+			_menuHasTarget = false;
 			_menuPoint = null;
 			_menuAvailability = null;
 		}
 
-		public void ShowFailure(ActionFailure failure)
+		public void ShowFailure(ActionFailure failure, string factId = null)
 		{
-			string text = ActionMessages.Describe(_text, failure);
+			string key = ActionMessages.KeyFor(failure);
 
-			if (text != null)
+			if (key != null)
 			{
-				ShowToastText(text);
+				string hint = ActionMessages.HintKeyFor(failure);
+				Notify(new Notice(NoticeKind.Error, NoticeCategories.Action, key, hint, factId, factId, hint != null));
 			}
 		}
 
-		public void ShowToastText(string text)
+		public void Notify(Notice notice)
 		{
-			_toast.text = text;
-			_toast.RemoveFromClassList(HiddenClass);
-			_toastTimer?.Pause();
-			_toastTimer = _toast.schedule.Execute(() => _toast.AddToClassList(HiddenClass)).StartingIn((long)(_toastSeconds * 1000f));
+			if (notice.Kind == NoticeKind.Success && _settings != null && !_settings.SuccessNotices)
+			{
+				return;
+			}
+
+			_notices?.Post(notice, Now);
+		}
+
+		private void EnsureNoticeView()
+		{
+			_notices ??= new NoticeQueue(_toastSeconds, _noticeCooldownSeconds);
+
+			if (_noticeView == null && _noticeStack != null && _text != null && isActiveAndEnabled)
+			{
+				_noticeView = new NoticeStackView(_noticeStack, _text, _notices, () => Now);
+			}
 		}
 
 		private void OpenMenuAt(Vector2 screenPosition)
@@ -216,29 +466,78 @@ namespace LifeSim.Presentation.UI.Interaction
 
 			foreach (ActionDefinitionAsset action in _menuPoint.Actions)
 			{
-				_menuActions.Add(CreateEntry(_menuPoint, action, _menuAvailability(_menuPoint, action)));
+				if (_service.IsContentAvailable(action.Id))
+				{
+					_menuActions.Add(CreateEntry(_menuPoint, action, _menuAvailability(_menuPoint, action)));
+				}
 			}
+
+			if (_menuActions.childCount == 0)
+			{
+				Label empty = new Label(_text.Get(NoneKey));
+				empty.AddToClassList("menu__meta");
+				_menuActions.Add(empty);
+			}
+		}
+
+		private void RefreshAvailability()
+		{
+			if (!IsMenuOpen || !_menuHasTarget || _confirmation != null)
+			{
+				return;
+			}
+
+			if (_menuPoint == null)
+			{
+				HideMenu();
+
+				return;
+			}
+
+			foreach (VisualElement entry in _menuActions.Children())
+			{
+				if (entry.userData is ActionDefinitionAsset action)
+				{
+					ApplyAvailability(entry, _menuAvailability(_menuPoint, action));
+				}
+			}
+		}
+
+		private void ApplyAvailability(VisualElement entry, ActionAvailability availability)
+		{
+			entry.Q<Button>().SetEnabled(availability.IsAvailable);
+			entry.EnableInClassList("menu__entry--disabled", !availability.IsAvailable);
+			Label reason = entry.Q<Label>(className: "menu__reason");
+
+			if (availability.IsAvailable)
+			{
+				reason?.RemoveFromHierarchy();
+
+				return;
+			}
+
+			if (reason == null)
+			{
+				reason = new Label();
+				reason.AddToClassList("menu__reason");
+				entry.Add(reason);
+			}
+
+			reason.text = ActionMessages.Compose(_text, availability.ReasonKey, availability.HintKey);
 		}
 
 		private VisualElement CreateEntry(InteractionPoint point, ActionDefinitionAsset action, ActionAvailability availability)
 		{
-			VisualElement entry = new VisualElement();
+			VisualElement entry = new VisualElement { userData = action };
 			entry.AddToClassList("menu__entry");
 			Button button = new Button(() => OnMenuActionClicked(point, action));
 			button.AddToClassList("button");
 			button.text = _text.Get(action.LabelKey);
-			button.SetEnabled(availability.IsAvailable);
 			entry.Add(button);
 			Label meta = new Label(MetaText(action));
 			meta.AddToClassList("menu__meta");
 			entry.Add(meta);
-
-			if (!availability.IsAvailable)
-			{
-				Label reason = new Label(ActionMessages.Compose(_text, availability.ReasonKey, availability.HintKey));
-				reason.AddToClassList("menu__reason");
-				entry.Add(reason);
-			}
+			ApplyAvailability(entry, availability);
 
 			return entry;
 		}
@@ -285,6 +584,14 @@ namespace LifeSim.Presentation.UI.Interaction
 
 		private void ShowConfirmation(VisualElement entry, InteractionPoint point, ActionDefinitionAsset action)
 		{
+			foreach (VisualElement choice in _menuActions.Children())
+			{
+				if (choice != entry)
+				{
+					choice.SetEnabled(false);
+				}
+			}
+
 			entry.Clear();
 			Label name = new Label(_text.Get(action.LabelKey));
 			name.AddToClassList("menu__prompt");
@@ -292,18 +599,21 @@ namespace LifeSim.Presentation.UI.Interaction
 			Label meta = new Label(MetaText(action));
 			meta.AddToClassList("menu__meta");
 			entry.Add(meta);
-			VisualElement row = new VisualElement();
+			VisualElement row = new VisualElement { name = "action-confirmation" };
 			row.AddToClassList("menu__confirm");
 			Button confirm = new Button(() => Choose(point, action));
 			confirm.AddToClassList("button");
 			confirm.text = _text.Get(ConfirmKey);
-			Button cancel = new Button(BuildMenuEntries);
+			Button cancel = new Button(() => _router.Close(UiRoute.Modal)) { name = "cancel-confirmation" };
 			cancel.AddToClassList("button");
 			cancel.AddToClassList("button--secondary");
 			cancel.text = _text.Get(CancelKey);
 			row.Add(confirm);
 			row.Add(cancel);
 			entry.Add(row);
+			_confirmation = action;
+			_router.Open(UiRoute.Modal);
+			cancel.Focus();
 		}
 
 		private void OnMenuGeometryChanged(GeometryChangedEvent evt)
@@ -332,6 +642,18 @@ namespace LifeSim.Presentation.UI.Interaction
 
 		private void OnMenuActionClicked(InteractionPoint point, ActionDefinitionAsset action)
 		{
+			if (_router.Current != UiRoute.Context)
+			{
+				return;
+			}
+
+			if (point == null)
+			{
+				HideMenu();
+
+				return;
+			}
+
 			if (NeedsConfirmation(action))
 			{
 				ShowConfirmation(FindEntry(action), point, action);
@@ -344,13 +666,9 @@ namespace LifeSim.Presentation.UI.Interaction
 
 		private VisualElement FindEntry(ActionDefinitionAsset action)
 		{
-			string name = _text.Get(action.LabelKey);
-
 			foreach (VisualElement entry in _menuActions.Children())
 			{
-				Button button = entry.Q<Button>();
-
-				if (button != null && button.text == name)
+				if (ReferenceEquals(entry.userData, action))
 				{
 					return entry;
 				}
@@ -365,14 +683,29 @@ namespace LifeSim.Presentation.UI.Interaction
 			ActionChosen?.Invoke(point, action);
 		}
 
-		private void OnCancelClicked()
+		private void UnbindCancel()
 		{
-			CancelRequested?.Invoke();
+			if (_statusCancel != null && _cancelExecution != null)
+			{
+				_statusCancel.clicked -= _cancelExecution;
+				_cancelExecution = null;
+			}
 		}
 
 		private void OnLanguageChanged(string language)
 		{
 			ApplyStaticTexts();
+
+			if (_tracked != null)
+			{
+				ShowExecution(_tracked);
+			}
+
+			if (IsMenuOpen && _menuHasTarget && _menuPoint != null && _confirmation == null)
+			{
+				_menuTitle.text = _text.Get(_menuPoint.LabelKey);
+				BuildMenuEntries();
+			}
 		}
 
 		private void ApplyStaticTexts()
@@ -391,7 +724,9 @@ namespace LifeSim.Presentation.UI.Interaction
 			}
 
 			HideMenu();
+			_notices?.Clear();
 			_tracked = null;
+			UnbindCancel();
 			_status.AddToClassList(HiddenClass);
 			ActionExecution current = _service.CurrentOf(actorId);
 
@@ -403,6 +738,8 @@ namespace LifeSim.Presentation.UI.Interaction
 
 		private void OnExecutionChanged(ActionExecution execution)
 		{
+			RefreshAvailability();
+
 			if (_status == null || execution.Command.ActorId != _session.ControlledActorId)
 			{
 				return;
@@ -410,9 +747,24 @@ namespace LifeSim.Presentation.UI.Interaction
 
 			if (execution.Stage == ActionStage.Finished)
 			{
+				if (_tracked?.ExecutionId != execution.ExecutionId)
+				{
+					return;
+				}
+
 				_tracked = null;
+				UnbindCancel();
 				_status.AddToClassList(HiddenClass);
-				ShowFailure(execution.Failure);
+
+				if (execution.Outcome == ActionOutcome.Completed)
+				{
+					Notify(new Notice(NoticeKind.Success, NoticeCategories.Action, ActionDoneKey, null, execution.ExecutionId, "done:" + execution.ExecutionId,
+						false, new NoticeArgument(ActionArgumentName, _playerActions.Describe(execution).ActionKey)));
+				}
+				else
+				{
+					ShowFailure(execution.Failure, "failed:" + execution.ExecutionId);
+				}
 
 				return;
 			}
@@ -422,10 +774,20 @@ namespace LifeSim.Presentation.UI.Interaction
 
 		private void ShowExecution(ActionExecution execution)
 		{
+			ActionQueueEntry entry = _playerActions.Describe(execution);
+			UnbindCancel();
+			_cancelExecution = () => _playerActions.Cancel(entry.ActorId, entry.ExecutionId);
+			_statusCancel.clicked += _cancelExecution;
 			_tracked = execution;
-			string label = _text.Get(execution.Definition.NameKey);
+			string label = _text.Get(entry.ActionKey);
 			_statusText.text = execution.Stage == ActionStage.Approach ? _text.Format(StatusApproachKey, new TextArguments().Text(ActionArgumentName, label)) : label;
-			_statusFill.style.width = Length.Percent(execution.PerformProgress * 100f);
+			_statusTarget.text = entry.TargetKey == null ? string.Empty : _text.Get(entry.TargetKey);
+			_statusTarget.EnableInClassList(HiddenClass, entry.TargetKey == null);
+			bool performing = entry.Stage != ActionStage.Approach;
+			_statusStage.text = performing ? _text.Get("hud.action_performing") : string.Empty;
+			_statusStage.EnableInClassList(HiddenClass, !performing);
+			_statusFill.parent.EnableInClassList(HiddenClass, !performing);
+			_statusFill.style.width = Length.Percent(entry.Progress * 100f);
 			_status.RemoveFromClassList(HiddenClass);
 		}
 	}

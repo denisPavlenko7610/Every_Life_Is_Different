@@ -2,6 +2,7 @@
     "name": "LifeSim.EditModeTests",
     "rootNamespace": "LifeSim.Tests",
     "references": [
+        "RD.Foundation",
         "LifeSim.Presentation",
         "LifeSim.Application",
         "LifeSim.Editor",

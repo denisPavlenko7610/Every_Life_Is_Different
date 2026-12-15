@@ -26,6 +26,14 @@ namespace DynamicWeatherSystem
                  "material is generated at runtime.")]
         [SerializeField] private Material snowMaterial;
 
+        [Tooltip("Optional flake texture (white shapes on black / with alpha) used when no Snow Material is set. " +
+                 "Empty = soft round flakes generated at runtime.")]
+        [SerializeField] private Texture2D flakeTexture;
+
+        [Tooltip("Columns and rows of the flake texture when it is a sprite sheet (e.g. 2 x 2 = four flake shapes). " +
+                 "Each flake picks a random shape.")]
+        [SerializeField] private Vector2Int flakeTextureTiles = Vector2Int.one;
+
         [Header("Emission Area")]
         [Tooltip("Maximum number of particles per second at 100% intensity.")]
         [SerializeField, Min(10)] private int maxEmissionRate = 700;
@@ -60,6 +68,55 @@ namespace DynamicWeatherSystem
         private Texture2D _runtimeTexture;
         private Vector3   _windOffset;
         private bool      _isReady;
+
+        private const int BaseMaxParticles = 6000;
+        // --- Density / occlusion multipliers (used by quality profiles and Pro occlusion) ---
+        private float _density = 1f;
+        private float _emissionMultiplier = 1f;
+        private float _lastIntensity;
+
+        /// <summary>
+        /// Multiplier for the number of particles (0..2). 1 = default.
+        /// Lower it on mobile / VR to save performance. Applies immediately.
+        /// </summary>
+        public float DensityMultiplier
+        {
+            get => _density;
+            set
+            {
+                _density = Mathf.Clamp(value, 0f, 2f);
+                if (!_isReady) return;
+                var main = snowParticles.main;
+                main.maxParticles = Mathf.Max(100, Mathf.RoundToInt(BaseMaxParticles * Mathf.Max(0.05f, _density)));
+                RefreshEmission();
+            }
+        }
+
+        /// <summary>
+        /// Extra emission multiplier (0..1) that does not change the particle budget.
+        /// Used to fade precipitation out (for example indoors). 1 = default.
+        /// </summary>
+        public float EmissionMultiplier
+        {
+            get => _emissionMultiplier;
+            set { _emissionMultiplier = Mathf.Clamp01(value); RefreshEmission(); }
+        }
+
+        /// <summary>Current blended snow intensity (0..1) as last applied by the WeatherManager.</summary>
+        public float CurrentIntensity => _lastIntensity;
+
+        /// <summary>The ParticleSystem used by this module (available after Awake).</summary>
+        public ParticleSystem Particles => snowParticles;
+
+        private int CurrentRate(float intensity) =>
+            intensity > 0.001f ? Mathf.RoundToInt(intensity * maxEmissionRate * _density * _emissionMultiplier) : 0;
+
+        private void RefreshEmission()
+        {
+            if (!_isReady) return;
+            var emission = snowParticles.emission;
+            emission.rateOverTime = CurrentRate(_lastIntensity);
+        }
 
         /// <summary>Transform the snow follows (usually the main camera).</summary>
         public Transform FollowTarget
@@ -116,6 +173,7 @@ namespace DynamicWeatherSystem
             if (!_isReady) return;
 
             float intensity = Mathf.Lerp(from.snowIntensity, to.snowIntensity, t);
+            _lastIntensity  = intensity;
 
             if (intensity <= 0.001f)
             {
@@ -138,7 +196,7 @@ namespace DynamicWeatherSystem
 
             _main.startLifetime = new ParticleSystem.MinMaxCurve(lifetime, lifetime * 1.25f);
             _main.startColor    = Color.Lerp(from.snowColor, to.snowColor, t);
-            _emission.rateOverTime = Mathf.RoundToInt(intensity * maxEmissionRate);
+            _emission.rateOverTime = CurrentRate(intensity);
 
             if (!snowParticles.isPlaying)
                 snowParticles.Play();
@@ -168,7 +226,7 @@ namespace DynamicWeatherSystem
             main.startRotation   = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
             main.startColor      = new Color(1f, 1f, 1f, 0.85f);
             main.gravityModifier = 0f;
-            main.maxParticles    = 6000;
+            main.maxParticles    = BaseMaxParticles;
             main.startLifetime   = spawnHeight / 1.2f;
 
             var emission = snowParticles.emission;
@@ -202,6 +260,30 @@ namespace DynamicWeatherSystem
             AssignMaterial(rend);
         }
 
+        // Random flake shape per particle + slow tumbling when a sprite sheet is used.
+        private void ConfigureSpriteSheet()
+        {
+            int tx = Mathf.Max(1, flakeTextureTiles.x), ty = Mathf.Max(1, flakeTextureTiles.y);
+            int frames = tx * ty;
+
+            var sheet = snowParticles.textureSheetAnimation;
+            sheet.enabled = frames > 1;
+            if (frames > 1)
+            {
+                sheet.mode = ParticleSystemAnimationMode.Grid;
+                sheet.numTilesX = tx;
+                sheet.numTilesY = ty;
+                sheet.animation = ParticleSystemAnimationType.WholeSheet;
+                sheet.frameOverTime = new ParticleSystem.MinMaxCurve(0f);
+                sheet.startFrame = new ParticleSystem.MinMaxCurve(0f, frames - 0.001f);
+                sheet.cycleCount = 1;
+            }
+
+            var rot = snowParticles.rotationOverLifetime;
+            rot.enabled = true;
+            rot.z = new ParticleSystem.MinMaxCurve(-0.8f, 0.8f);   // radians per second
+        }
+
         private void AssignMaterial(ParticleSystemRenderer rend)
         {
             if (snowMaterial != null)
@@ -214,13 +296,21 @@ namespace DynamicWeatherSystem
 
             if (_runtimeMaterial == null)
             {
-                Debug.LogWarning("[SnowModule] URP particle shader not found. " +
+                Debug.LogWarning("[SnowModule] Particle shader not found. " +
                     "The default particle material will be used.", this);
                 return;
             }
 
-            _runtimeTexture = WeatherParticleUtility.CreateSoftDotTexture();
-            WeatherParticleUtility.SetTexture(_runtimeMaterial, _runtimeTexture);
+            if (flakeTexture != null)
+            {
+                WeatherParticleUtility.SetTexture(_runtimeMaterial, flakeTexture);
+                ConfigureSpriteSheet();
+            }
+            else
+            {
+                _runtimeTexture = WeatherParticleUtility.CreateSoftDotTexture();
+                WeatherParticleUtility.SetTexture(_runtimeMaterial, _runtimeTexture);
+            }
             rend.sharedMaterial = _runtimeMaterial;
         }
     }

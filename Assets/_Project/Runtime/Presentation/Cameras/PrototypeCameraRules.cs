@@ -6,6 +6,7 @@ namespace LifeSim.Presentation.Cameras
 	{
 		public const float FullCircleDegrees = 360f;
 		public const float NormalizedScrollThresholdShare = 0.25f;
+		private const float TownEdgeMargin = 12f;
 
 		public static float ScrollToNotches(float rawScroll, float rawUnitsPerNotch)
 		{
@@ -60,6 +61,36 @@ namespace LifeSim.Presentation.Cameras
 			pose.Pitch = ClampPitch(pose.Pitch - pointerDelta.y * degreesPerPixel, minPitch, maxPitch);
 
 			return pose;
+		}
+
+		public static Vector3 GroundOffset(CameraPose pose, float aspect, Vector2 centeredViewport)
+		{
+			Quaternion yaw = Quaternion.Euler(0f, pose.Yaw, 0f);
+			float depth = pose.OrthographicSize / Mathf.Sin(pose.Pitch * Mathf.Deg2Rad);
+			return yaw * new Vector3(centeredViewport.x * pose.OrthographicSize * aspect, 0f, centeredViewport.y * depth);
+		}
+
+		public static float FitSize(Bounds bounds, float yaw, float pitch, float aspect, float padding)
+		{
+			Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
+			Vector3 right = rotation * Vector3.right;
+			Vector3 up = rotation * Vector3.up;
+			return Mathf.Max(ProjectionExtent(bounds.extents, up), ProjectionExtent(bounds.extents, right) / aspect) * padding;
+		}
+
+		public static Vector3 ClampTownPivot(CameraPose pose, Bounds bounds, float aspect)
+		{
+			Vector3 first = GroundOffset(pose, aspect, Vector2.one);
+			Vector3 second = GroundOffset(pose, aspect, new Vector2(1f, -1f));
+			Vector3 extent = bounds.extents;
+			extent.x = Mathf.Clamp(extent.x - Mathf.Max(Mathf.Abs(first.x), Mathf.Abs(second.x)) + TownEdgeMargin, 0f, extent.x);
+			extent.z = Mathf.Clamp(extent.z - Mathf.Max(Mathf.Abs(first.z), Mathf.Abs(second.z)) + TownEdgeMargin, 0f, extent.z);
+			return ClampPivot(pose.Pivot, new Bounds(bounds.center, extent * 2f));
+		}
+
+		private static float ProjectionExtent(Vector3 extent, Vector3 axis)
+		{
+			return Mathf.Abs(axis.x) * extent.x + Mathf.Abs(axis.y) * extent.y + Mathf.Abs(axis.z) * extent.z;
 		}
 
 		public static CameraPose Smooth(CameraPose current, CameraPose target, float smoothTime, float deltaTime)

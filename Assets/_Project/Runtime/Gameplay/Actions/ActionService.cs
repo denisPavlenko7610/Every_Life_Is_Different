@@ -25,6 +25,65 @@ namespace LifeSim.Gameplay.Actions
 		public bool Started => Execution != null;
 	}
 
+#if UNITY_EDITOR
+	public sealed class ActionServiceDebugRecord
+	{
+		private ActionServiceDebugRecord(
+			ActionCommand command,
+			string executionId,
+			ActionOutcome outcome,
+			ActionFailure failure,
+			int elapsedTicks,
+			int travelTicks,
+			int durationTicks)
+		{
+			Command = command;
+			ExecutionId = executionId;
+			Outcome = outcome;
+			Failure = failure;
+			ElapsedTicks = elapsedTicks;
+			TravelTicks = travelTicks;
+			DurationTicks = durationTicks;
+		}
+
+		public ActionCommand Command { get; }
+
+		public string ExecutionId { get; }
+
+		public ActionOutcome Outcome { get; }
+
+		public ActionFailure Failure { get; }
+
+		public int ElapsedTicks { get; }
+
+		public int TravelTicks { get; }
+
+		public int DurationTicks { get; }
+
+		internal static ActionServiceDebugRecord FromSubmissionFailure(ActionCommand command, ActionFailure failure)
+		{
+			return new ActionServiceDebugRecord(command, string.Empty, ActionOutcome.Failed, failure, 0, 0, 0);
+		}
+
+		internal static ActionServiceDebugRecord FromExecution(ActionExecution execution)
+		{
+			int routeTicks = execution.Route == null ? 0 : execution.Route.DurationTicks;
+			int elapsedTicks = execution.PerformedTicks > 0 || execution.Outcome == ActionOutcome.Completed
+				? routeTicks + execution.PerformedTicks
+				: execution.StageTicks;
+
+			return new ActionServiceDebugRecord(
+				execution.Command,
+					execution.ExecutionId,
+				execution.Outcome,
+				execution.Failure,
+				elapsedTicks,
+				routeTicks,
+				execution.DurationTicks);
+		}
+	}
+#endif
+
 	public sealed class ActionService
 	{
 		public const string SleepActionId = "sleep";
@@ -44,7 +103,13 @@ namespace LifeSim.Gameplay.Actions
 		private readonly ActionEffectLedger _effectLedger = new ActionEffectLedger();
 		private readonly SortedDictionary<string, ActiveAction> _byActor = new SortedDictionary<string, ActiveAction>(StringComparer.Ordinal);
 		private readonly Dictionary<string, ActiveAction> _byExecution = new Dictionary<string, ActiveAction>(StringComparer.Ordinal);
+		private readonly HashSet<string> _visualExitReservationRequests = new HashSet<string>(StringComparer.Ordinal);
+		private readonly Dictionary<string, ActionExecution> _retainedVisualExitReservations = new Dictionary<string, ActionExecution>(StringComparer.Ordinal);
 		private readonly List<ActiveAction> _scratch = new List<ActiveAction>();
+#if UNITY_EDITOR
+		private readonly Dictionary<string, ActionServiceDebugRecord> _lastSuccessfulExecutions = new Dictionary<string, ActionServiceDebugRecord>(StringComparer.Ordinal);
+		private readonly Dictionary<string, ActionServiceDebugRecord> _lastFailures = new Dictionary<string, ActionServiceDebugRecord>(StringComparer.Ordinal);
+#endif
 
 		private int _sequence;
 
@@ -86,6 +151,22 @@ namespace LifeSim.Gameplay.Actions
 
 		public int CommittedEffectCount => _effectLedger.CommittedCount;
 
+#if UNITY_EDITOR
+		public bool TryGetLastSuccessful(string actorId, out ActionServiceDebugRecord record)
+		{
+			record = null;
+
+			return actorId != null && _lastSuccessfulExecutions.TryGetValue(actorId, out record);
+		}
+
+		public bool TryGetLastFailure(string actorId, out ActionServiceDebugRecord record)
+		{
+			record = null;
+
+			return actorId != null && _lastFailures.TryGetValue(actorId, out record);
+		}
+#endif
+
 		public ActionExecution CurrentOf(string actorId)
 		{
 			return actorId != null && _byActor.TryGetValue(actorId, out ActiveAction active) ? active.Execution : null;
@@ -108,6 +189,54 @@ namespace LifeSim.Gameplay.Actions
 			return _reservations.OwnerOf(slotId);
 		}
 
+		public bool RequestVisualExitReservation(string executionId)
+		{
+			if (string.IsNullOrWhiteSpace(executionId)
+				|| !_byExecution.TryGetValue(executionId, out ActiveAction active)
+				|| active.Execution.Stage != ActionStage.Perform && active.Execution.Stage != ActionStage.Commit)
+			{
+				return false;
+			}
+
+			_visualExitReservationRequests.Add(executionId);
+
+			return true;
+		}
+
+		public bool CompleteVisualExit(string executionId)
+		{
+			if (string.IsNullOrWhiteSpace(executionId))
+			{
+				return false;
+			}
+
+			if (_visualExitReservationRequests.Remove(executionId))
+			{
+				return true;
+			}
+
+			if (!_retainedVisualExitReservations.TryGetValue(executionId, out ActionExecution execution))
+			{
+				return false;
+			}
+
+			_retainedVisualExitReservations.Remove(executionId);
+
+			return _reservations.Release(execution.Command.Reservations, executionId);
+		}
+
+		public void ReleaseAllPresentationReservations()
+		{
+			_visualExitReservationRequests.Clear();
+
+			foreach (KeyValuePair<string, ActionExecution> retained in _retainedVisualExitReservations)
+			{
+				_reservations.Release(retained.Value.Command.Reservations, retained.Key);
+			}
+
+			_retainedVisualExitReservations.Clear();
+		}
+
 		public bool IsSlotFreeFor(string slotId, string actorId)
 		{
 			string owner = _reservations.OwnerOf(slotId);
@@ -122,7 +251,14 @@ namespace LifeSim.Gameplay.Actions
 
 		public ActionFailure Validate(ActionCommand command)
 		{
-			return Prepare(command, out ActionDefinition _, out IReadOnlyList<ActionEffect> _, out FoodActionPlan _);
+			ActionFailure failure = Prepare(command, out ActionDefinition _, out IReadOnlyList<ActionEffect> _, out FoodActionPlan _);
+
+			if (failure != ActionFailure.None)
+			{
+				return failure;
+			}
+
+			return HasVisualExitReservationConflict(command) ? ActionFailure.SlotOccupied : ActionFailure.None;
 		}
 
 		public ActionServiceSnapshot CaptureSnapshot()
@@ -153,7 +289,9 @@ namespace LifeSim.Gameplay.Actions
 		public bool TryRestoreSnapshot(ActionServiceSnapshot snapshot)
 		{
 			if (snapshot == null || snapshot.EffectLedger == null || snapshot.ActiveActions == null
-				|| snapshot.Sequence < 0 || _byActor.Count > 0 || _byExecution.Count > 0 || _effectLedger.CommittedCount > 0)
+				|| snapshot.Sequence < 0 || _byActor.Count > 0 || _byExecution.Count > 0
+				|| _visualExitReservationRequests.Count > 0 || _retainedVisualExitReservations.Count > 0
+				|| _effectLedger.CommittedCount > 0)
 			{
 				return false;
 			}
@@ -249,7 +387,12 @@ namespace LifeSim.Gameplay.Actions
 
 			if (failure != ActionFailure.None)
 			{
-				return new SubmitResult(null, failure);
+				return RejectSubmission(command, failure);
+			}
+
+			if (HasVisualExitReservationConflict(command))
+			{
+				return RejectSubmission(command, ActionFailure.SlotOccupied);
 			}
 
 			TravelRoute travelRoute = null;
@@ -264,7 +407,7 @@ namespace LifeSim.Gameplay.Actions
 					|| !_travelRouteProvider.TryCreateRoute(command.ActorId, routeActor.State.Position, target.ApproachPosition, out travelRoute)
 					|| travelRoute == null || travelRoute.DurationTicks == int.MaxValue)
 				{
-					return new SubmitResult(null, ActionFailure.Unreachable);
+					return RejectSubmission(command, ActionFailure.Unreachable);
 				}
 
 				approachTimeoutTicks = Math.Max(_approachTimeoutTicks, travelRoute.DurationTicks + 1);
@@ -286,12 +429,15 @@ namespace LifeSim.Gameplay.Actions
 				out ActionExecution execution,
 				out ActionFailure startFailure))
 			{
-				return new SubmitResult(null, startFailure);
+				return RejectSubmission(command, startFailure);
 			}
 
 			if (foodPlan != null && !_foodActionHandler.Begin(executionId, command, foodPlan))
 			{
 				execution.Fail(ActionFailure.Unavailable);
+#if UNITY_EDITOR
+				RecordTerminalOutcome(execution);
+#endif
 
 				return new SubmitResult(null, ActionFailure.Unavailable);
 			}
@@ -320,7 +466,9 @@ namespace LifeSim.Gameplay.Actions
 				return false;
 			}
 
-			if (!active.Execution.Cancel())
+			bool retainReservations = _visualExitReservationRequests.Contains(active.Execution.ExecutionId);
+
+			if (!active.Execution.Cancel(retainReservations))
 			{
 				return false;
 			}
@@ -360,7 +508,8 @@ namespace LifeSim.Gameplay.Actions
 
 		public bool NotifyArrived(string executionId)
 		{
-			if (executionId == null || !_byExecution.TryGetValue(executionId, out ActiveAction active) || !active.Execution.NotifyArrived())
+			if (executionId == null || !_byExecution.TryGetValue(executionId, out ActiveAction active)
+				|| IsExitingPose(active.Execution.Command.ActorId) || !active.Execution.NotifyArrived())
 			{
 				return false;
 			}
@@ -403,7 +552,7 @@ namespace LifeSim.Gameplay.Actions
 			{
 				ActiveAction active = _scratch[index];
 
-				if (!_byExecution.ContainsKey(active.Execution.ExecutionId))
+				if (!_byExecution.ContainsKey(active.Execution.ExecutionId) || IsExitingPose(active.Execution.Command.ActorId))
 				{
 					continue;
 				}
@@ -446,7 +595,7 @@ namespace LifeSim.Gameplay.Actions
 
 					if (failure != ActionFailure.None)
 					{
-						active.Execution.Fail(failure);
+						active.Execution.Fail(failure, _visualExitReservationRequests.Contains(active.Execution.ExecutionId));
 					}
 					else
 					{
@@ -454,11 +603,11 @@ namespace LifeSim.Gameplay.Actions
 
 						if (active.FoodPlan != null && !_foodActionHandler.Commit(active.FoodPlan, active.Execution.Command, active.Execution.ExecutionId, active.Execution.PerformedTicks))
 						{
-							active.Execution.Fail(ActionFailure.Unavailable);
+							active.Execution.Fail(ActionFailure.Unavailable, _visualExitReservationRequests.Contains(active.Execution.ExecutionId));
 						}
 						else
 						{
-							active.Execution.Complete();
+							active.Execution.Complete(_visualExitReservationRequests.Contains(active.Execution.ExecutionId));
 						}
 					}
 				}
@@ -491,7 +640,7 @@ namespace LifeSim.Gameplay.Actions
 
 						if (failure != ActionFailure.None)
 						{
-							active.Execution.Fail(failure);
+							active.Execution.Fail(failure, _visualExitReservationRequests.Contains(active.Execution.ExecutionId));
 						}
 						else
 						{
@@ -500,11 +649,11 @@ namespace LifeSim.Gameplay.Actions
 
 							if (active.FoodPlan != null && !_foodActionHandler.Commit(active.FoodPlan, active.Execution.Command, active.Execution.ExecutionId, active.Execution.PerformedTicks))
 							{
-								active.Execution.Fail(ActionFailure.Unavailable);
+								active.Execution.Fail(ActionFailure.Unavailable, _visualExitReservationRequests.Contains(active.Execution.ExecutionId));
 							}
 							else
 							{
-								active.Execution.Complete();
+								active.Execution.Complete(_visualExitReservationRequests.Contains(active.Execution.ExecutionId));
 							}
 						}
 					}
@@ -620,6 +769,32 @@ namespace LifeSim.Gameplay.Actions
 			return ActionFailure.None;
 		}
 
+		private SubmitResult RejectSubmission(ActionCommand command, ActionFailure failure)
+		{
+#if UNITY_EDITOR
+			if (!string.IsNullOrWhiteSpace(command.ActorId))
+			{
+				_lastFailures[command.ActorId] = ActionServiceDebugRecord.FromSubmissionFailure(command, failure);
+			}
+#endif
+
+			return new SubmitResult(null, failure);
+		}
+
+#if UNITY_EDITOR
+		private void RecordTerminalOutcome(ActionExecution execution)
+		{
+			if (execution.Outcome == ActionOutcome.Completed)
+			{
+				_lastSuccessfulExecutions[execution.Command.ActorId] = ActionServiceDebugRecord.FromExecution(execution);
+			}
+			else if (execution.Outcome == ActionOutcome.Failed)
+			{
+				_lastFailures[execution.Command.ActorId] = ActionServiceDebugRecord.FromExecution(execution);
+			}
+		}
+#endif
+
 		private bool IsPlayable(ActionDefinition definition)
 		{
 			if (!definition.IsPlayableIn(_edition))
@@ -673,6 +848,43 @@ namespace LifeSim.Gameplay.Actions
 			return false;
 		}
 
+		private bool IsExitingPose(string actorId)
+		{
+			foreach (ActionExecution exiting in _retainedVisualExitReservations.Values)
+			{
+				if (exiting.Command.ActorId == actorId)
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		private bool HasVisualExitReservationConflict(ActionCommand command)
+		{
+			if (!_byActor.TryGetValue(command.ActorId, out ActiveAction active)
+				|| !_visualExitReservationRequests.Contains(active.Execution.ExecutionId))
+			{
+				return false;
+			}
+
+			for (int commandIndex = 0; commandIndex < command.Reservations.Count; commandIndex++)
+			{
+				string slotId = command.Reservations[commandIndex].SlotId;
+
+				for (int activeIndex = 0; activeIndex < active.Execution.Command.Reservations.Count; activeIndex++)
+				{
+					if (active.Execution.Command.Reservations[activeIndex].SlotId == slotId)
+					{
+						return true;
+					}
+				}
+			}
+
+			return false;
+		}
+
 		private static bool TryGetSequence(string executionId, out int sequence)
 		{
 			sequence = 0;
@@ -691,6 +903,9 @@ namespace LifeSim.Gameplay.Actions
 		private void Retire(ActiveAction active)
 		{
 			ActionExecution execution = active.Execution;
+#if UNITY_EDITOR
+			RecordTerminalOutcome(execution);
+#endif
 
 			if (execution.Outcome == ActionOutcome.Completed)
 			{
@@ -709,6 +924,11 @@ namespace LifeSim.Gameplay.Actions
 			}
 
 			_byExecution.Remove(execution.ExecutionId);
+
+			if (_visualExitReservationRequests.Remove(execution.ExecutionId))
+			{
+				_retainedVisualExitReservations.Add(execution.ExecutionId, execution);
+			}
 		}
 
 		private sealed class ActiveAction

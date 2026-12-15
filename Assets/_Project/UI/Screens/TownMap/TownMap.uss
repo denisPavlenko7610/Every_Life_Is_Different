@@ -1,0 +1,400 @@
+﻿#town-map {
+    --map-home: #F2B441;
+    --map-home-soft: #FDF1D6;
+    --map-public: #3E9C8F;
+    --map-public-soft: #DDF2EC;
+    --map-private: #7C8DA6;
+    --map-private-soft: #E7ECF3;
+    --map-ink: #1F3540;
+}
+
+.lifesim-ui .map-open {
+    position: absolute;
+    left: 24px;
+    top: 24px;
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 16px 6px 8px;
+    border-radius: 24px;
+    border-bottom-width: 4px;
+    border-bottom-color: var(--color-accent-pressed);
+    transition-property: translate, background-color;
+    transition-duration: 0.12s, 0.12s;
+}
+
+.lifesim-ui .map-open:hover {
+    translate: 0 -2px;
+}
+
+.map-open__icon {
+    width: 30px;
+    height: 30px;
+    margin-right: 8px;
+    -unity-background-image-tint-color: #FFFFFF;
+}
+
+.map-open__label {
+    color: #FFFFFF;
+    -unity-font-style: bold;
+    font-size: 18px;
+}
+
+.map-vignette {
+    border-width: 56px;
+    border-color: rgba(18, 38, 46, 0.22);
+}
+
+.map-heading {
+    position: absolute;
+    top: 24px;
+    left: 24px;
+    width: 380px;
+    padding: 16px 16px 12px;
+    border-radius: 22px;
+    border-width: 0;
+    border-bottom-width: 5px;
+    border-bottom-color: #C3D5CF;
+    background-color: rgba(250, 252, 248, 0.96);
+}
+
+.map-heading__row {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.map-heading__titles {
+    flex-shrink: 1;
+    flex-grow: 1;
+    margin-right: 8px;
+}
+
+.map-city {
+    font-size: 30px;
+    -unity-font-style: bold;
+    color: var(--map-ink);
+    white-space: normal;
+}
+
+.map-hint {
+    font-size: 15px;
+    color: var(--color-text-secondary);
+    white-space: normal;
+    margin-top: 2px;
+}
+
+.map-filters {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.lifesim-ui .map-filters .map-filter {
+    flex-direction: row;
+    align-items: center;
+    padding: 4px 12px 4px 8px;
+    margin: 0 6px 6px 0;
+    min-height: 36px;
+    border-radius: 18px;
+    border-width: 2px;
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+    transition-property: background-color, border-color;
+    transition-duration: 0.12s, 0.12s;
+}
+
+.lifesim-ui .map-filters .map-filter:hover {
+    background-color: var(--color-muted);
+    border-color: var(--color-border);
+}
+
+.lifesim-ui .map-filters .map-filter.button--active {
+    background-color: var(--map-ink);
+    border-color: var(--map-ink);
+}
+
+.map-filter__label {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: var(--color-text);
+}
+
+.button--active .map-filter__label {
+    color: #FFFFFF;
+}
+
+.map-filter__swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 7px;
+    margin-right: 6px;
+    border-width: 2px;
+    border-color: #FFFFFF;
+}
+
+.map-filter__swatch--all {
+    background-color: var(--color-accent);
+}
+
+.map-filter__swatch--home {
+    background-color: var(--map-private);
+}
+
+.map-filter__swatch--public {
+    background-color: var(--map-public);
+}
+
+.lifesim-ui .map-close {
+    width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    flex-shrink: 0;
+    border-radius: 20px;
+    font-size: 22px;
+    color: var(--color-text);
+    background-color: var(--color-muted);
+    border-color: var(--color-muted);
+}
+
+.lifesim-ui .map-close:hover {
+    background-color: var(--color-border);
+    border-color: var(--color-border);
+}
+
+.map-lot {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    width: 360px;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 22px;
+    border-width: 0;
+    border-bottom-width: 5px;
+    border-bottom-color: #C3D5CF;
+    background-color: rgba(250, 252, 248, 0.97);
+}
+
+.map-lot__banner {
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 16px;
+    background-color: var(--map-private);
+}
+
+.map-lot--home .map-lot__banner {
+    background-color: var(--map-home);
+}
+
+.map-lot--public .map-lot__banner {
+    background-color: var(--map-public);
+}
+
+.map-lot__icon {
+    width: 26px;
+    height: 26px;
+    margin-right: 8px;
+    -unity-background-image-tint-color: #FFFFFF;
+}
+
+.map-lot__type {
+    color: #FFFFFF;
+    font-size: 15px;
+    -unity-font-style: bold;
+    white-space: normal;
+    flex-shrink: 1;
+}
+
+.map-lot__body {
+    padding: 14px 18px 16px;
+}
+
+.map-lot__name {
+    font-size: 26px;
+    -unity-font-style: bold;
+    color: var(--map-ink);
+    white-space: normal;
+}
+
+.map-lot__residents {
+    white-space: normal;
+    color: var(--color-text-secondary);
+    font-size: 16px;
+    margin-top: 2px;
+}
+
+.map-lot__residents {
+    margin-top: 8px;
+}
+
+.map-lot__chip {
+    flex-direction: row;
+    align-items: center;
+    align-self: flex-start;
+    margin: 12px 0 14px;
+    padding: 4px 12px 4px 8px;
+    border-radius: 14px;
+    background-color: #DCF1E4;
+}
+
+.map-lot__chip-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 5px;
+    margin-right: 6px;
+    background-color: var(--color-positive);
+}
+
+.map-lot__access {
+    white-space: normal;
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: var(--color-positive);
+    flex-shrink: 1;
+}
+
+.map-lot__chip--limited {
+    background-color: #F8EBD3;
+}
+
+.map-lot__chip--limited .map-lot__chip-dot {
+    background-color: var(--color-warning);
+}
+
+.map-lot__chip--limited .map-lot__access {
+    color: var(--color-warning);
+}
+
+.map-lot__actions {
+    flex-direction: row;
+}
+
+.lifesim-ui .map-action {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0;
+    border-radius: 14px;
+    border-bottom-width: 4px;
+    -unity-font-style: bold;
+}
+
+.lifesim-ui .map-action--primary {
+    margin-left: 8px;
+    border-bottom-color: var(--color-accent-pressed);
+}
+
+.lifesim-ui .map-action--secondary {
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+}
+
+.lifesim-ui .map-action--secondary:hover {
+    background-color: var(--color-muted);
+    border-color: var(--color-border);
+}
+
+.lifesim-ui .map-action:disabled {
+    opacity: 0.45;
+}
+
+.lifesim-ui .map-pin {
+    position: absolute;
+    translate: -50% -100%;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+    margin: 0;
+    min-height: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    transition-property: scale;
+    transition-duration: 0.12s;
+}
+
+.lifesim-ui .map-pin:hover, .lifesim-ui .map-pin:focus {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.map-pin__bubble {
+    flex-direction: row;
+    align-items: center;
+    padding: 4px 12px 4px 4px;
+    border-radius: 18px;
+    background-color: #FFFFFF;
+    border-width: 2px;
+    border-color: #FFFFFF;
+    border-bottom-width: 4px;
+    border-bottom-color: #B9CBC6;
+}
+
+.map-pin__badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 14px;
+    margin-right: 6px;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--map-private);
+}
+
+.map-pin__icon {
+    width: 18px;
+    height: 18px;
+    -unity-background-image-tint-color: #FFFFFF;
+}
+
+.map-pin__label {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: var(--map-ink);
+    white-space: nowrap;
+}
+
+.map-pin__tail {
+    width: 4px;
+    height: 12px;
+    border-radius: 2px;
+    background-color: #FFFFFF;
+}
+
+.map-pin--public .map-pin__badge {
+    background-color: var(--map-public);
+}
+
+.map-pin--home .map-pin__badge {
+    background-color: var(--map-home);
+}
+
+.map-pin--home .map-pin__bubble {
+    background-color: var(--map-home-soft);
+}
+
+.lifesim-ui .map-pin:hover .map-pin__bubble {
+    border-color: var(--color-accent-soft);
+    border-bottom-color: var(--color-accent);
+}
+
+.lifesim-ui .map-pin--selected .map-pin__bubble {
+    background-color: var(--map-ink);
+    border-color: var(--map-ink);
+    border-bottom-color: #0E1E25;
+}
+
+.lifesim-ui .map-pin--selected .map-pin__label {
+    color: #FFFFFF;
+}
+
+.lifesim-ui .map-pin--selected .map-pin__tail {
+    background-color: var(--map-ink);
+}
+
+.lifesim-ui .map-pin:focus .map-pin__bubble,
+.lifesim-ui .map-close:focus,
+.lifesim-ui .map-filter:focus,
+.lifesim-ui .map-action:focus,
+.lifesim-ui .map-open:focus {
+    border-color: var(--color-focus);
+}

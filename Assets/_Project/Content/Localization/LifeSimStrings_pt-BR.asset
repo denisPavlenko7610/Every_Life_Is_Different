@@ -719,6 +719,10 @@ MonoBehaviour:
     m_Localized: "Fila de a\xE7\xF5es"
     m_Metadata:
       m_Items: []
+  - m_Id: 1904140135608491
+    m_Localized: "Redefinir c\xE2mera (Home)"
+    m_Metadata:
+      m_Items: []
   - m_Id: 9985845276816
     m_Localized: "Cancelar a\xE7\xE3o"
     m_Metadata:
@@ -741,8 +745,16 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 4099837158312640598
+  - m_Id: 1904140135608497
+    m_Localized: Necessidades
+    m_Metadata:
+      m_Items: []
   - m_Id: 9985845276821
     m_Localized: Pausa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904140135608499
+    m_Localized: Jogador
     m_Metadata:
       m_Items: []
   - m_Id: 9985845276822
@@ -770,6 +782,14 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 4099837158312640598
+  - m_Id: 1904140135608506
+    m_Localized: Aproximar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904140135608507
+    m_Localized: Afastar
+    m_Metadata:
+      m_Items: []
   - m_Id: 9985845276828
     m_Localized: Roupas
     m_Metadata:
@@ -862,6 +882,10 @@ MonoBehaviour:
       - rid: 4099837158312640598
   - m_Id: 9985845276850
     m_Localized: Sair
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904140135608531
+    m_Localized: "Voltar ao menu principal? O progresso n\xE3o salvo ser\xE1 perdido."
     m_Metadata:
       m_Items: []
   - m_Id: 9985845276851
@@ -1500,6 +1524,188 @@ MonoBehaviour:
     m_Localized: "Come\xE7ar sua vida"
     m_Metadata:
       m_Items: []
+  - m_Id: 1904844627685376
+    m_Localized: Focar no personagem
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084774526976
+    m_Localized: Jogar como {name}
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640598
+  - m_Id: 1937084833247232
+    m_Localized: "Membro da fam\xEDlia {number}"
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640598
+  - m_Id: 1937084833247233
+    m_Localized: "Aberto para voc\xEA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247234
+    m_Localized: Rua dos Salgueiros, {id}
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640598
+  - m_Id: 1937084833247235
+    m_Localized: Willowbrook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247236
+    m_Localized: Fechado para visitantes por enquanto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247237
+    m_Localized: Aproximar do lote
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247238
+    m_Localized: Ir para casa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247239
+    m_Localized: Sua casa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247240
+    m_Localized: Mapa da cidade (M)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247241
+    m_Localized: "Caf\xE9 da esquina"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247242
+    m_Localized: "Horta comunit\xE1ria"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247243
+    m_Localized: Mercadinho da esquina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247244
+    m_Localized: "Escrit\xF3rio da cidade"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247245
+    m_Localized: Parque dos Salgueiros
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247246
+    m_Localized: "Casa particular: voc\xEA precisa de um convite"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247247
+    m_Localized: "Lugares p\xFAblicos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247248
+    m_Localized: "Resid\xEAncias"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247249
+    m_Localized: 'Moradores: {names}'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640598
+  - m_Id: 1937084833247250
+    m_Localized: "Voc\xEA n\xE3o sabe quem mora aqui"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247251
+    m_Localized: Visitar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247252
+    m_Localized: "Visita adicionada \xE0 fila de a\xE7\xF5es"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2213745340399616
+    m_Localized: Visitar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2213745462034432
+    m_Localized: Selecione um lote para ver os detalhes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762489581568
+    m_Localized: Cancelada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913216
+    m_Localized: Em andamento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913217
+    m_Localized: "Limpar todas as a\xE7\xF5es pendentes?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913218
+    m_Localized: Mover para cima
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913219
+    m_Localized: Mover para baixo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913220
+    m_Localized: Remover da fila
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913221
+    m_Localized: Executar agora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2228561824137216
+    m_Localized: "{action}: conclu\xEDdo"
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640598
+  - m_Id: 2289492881756160
+    m_Localized: Aplicar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447936
+    m_Localized: "N\xE3o foi poss\xEDvel aplicar as configura\xE7\xF5es."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447937
+    m_Localized: "\xC1udio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447938
+    m_Localized: "Modo de exibi\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447939
+    m_Localized: Interface
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447940
+    m_Localized: Manter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447941
+    m_Localized: Reduzir movimento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447942
+    m_Localized: Revertendo em {seconds} s
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640598
+  - m_Id: 2289492961447943
+    m_Localized: "Avisar quando a\xE7\xF5es terminarem"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447944
+    m_Localized: Sem limite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447945
+    m_Localized: "H\xE1 altera\xE7\xF5es n\xE3o salvas."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -1583,3 +1789,9 @@ MonoBehaviour:
         - id: 9985845276975
         - id: 9985845276976
         - id: 9985845276977
+        - id: 1937084774526976
+        - id: 1937084833247232
+        - id: 1937084833247234
+        - id: 1937084833247249
+        - id: 2228561824137216
+        - id: 2289492961447942

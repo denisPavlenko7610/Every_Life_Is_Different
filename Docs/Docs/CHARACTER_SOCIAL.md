@@ -6,7 +6,7 @@
 
 CharacterDefinition (генерируемые стабильные свойства): имя, взрослый возраст/группа, appearance ID, traits, начальные ценности и интересы. Runtime: needs, mood modifiers, skills, деньги/имущество, жильё, договоры, планы, отношения, знания, память. Данные определяют решения; модель и анимация только отображают. Возраст в демо не требует старения. Не использовать пол, внешность или имя как автоматический признак моральных качеств.
 
-Контракт Task 022: `CharacterDefinition` хранит стабильный ID, имя, appearance ID, traits, values и interests как неизменяемые данные. `CharacterState` хранит состояние жизни — account ID, needs, навыки, optional home ID и plans; снимки сохраняют definition и state независимо от вида. `GameSession` владеет реестром и текущим `ControlledActorId`; `PlayerActorId` остаётся исходным актёром, а `TryControl` переключает выбор только на зарегистрированного игрока. `CharacterView` привязывается к одному `Character` и не владеет его состоянием.
+В текущей модели `CharacterDefinition` хранит стабильный ID, имя, appearance ID, traits, values и interests как неизменяемые данные. `CharacterState` хранит состояние жизни — account ID, needs, навыки, optional home ID и plans; снимки сохраняют definition и state независимо от вида. `GameSession` владеет реестром и текущим `ControlledActorId`; `PlayerActorId` остаётся исходным актёром, а `TryControl` переключает выбор только на зарегистрированного игрока. `CharacterView` привязывается к одному `Character` и не владеет его состоянием.
 
 Потребности 0–100 (100 удовлетворена): hunger, energy, hygiene, comfort, social, fun. Decay в игровых тиках; эффекты ограничены диапазоном; отрицательные состояния влияют на utility и продуктивность, не заставляют постоянно кликать. Туалет и загрязнение — расширение после проверки рутины. Initial balance hypothesis: планировать 2–3 приёма пищи, один сон и один душ в сутки; протестировать фактическую длительность/восстановление. Автоповтор утреннего распорядка после освоения действия, если игра слишком рутинна. Состояние критическое, если требуется вмешательство, но не создавать обязательную смерть в демо.
 
@@ -48,6 +48,8 @@ Directed edge A→B: familiarity, liking, trust, respect, romanticInterest, tens
 
 Повтор одного разговора в коротком окне даёт уменьшающийся эффект; повторная помощь ценна, если действительно совершено полезное действие. Не делать скрытый grind одной кнопки. Негативная реакция должна иметь понятное основание, но не обязательно подробно раскрывать тайные причины.
 
+Task 044 implementation (D38): edge presence encodes familiarity; no numeric familiarity field is stored. Repeating the same interaction within 60 game ticks halves its delta on each repeat; after the window the repeat series resets. Neighbor/colleague/friend statuses wait for the causal event graph in Task 047, and agreements remain separate.
+
 ## 4. Договоры, обещания и группы
 
 Agreement: parties, type, terms, createdAt, deadline, status (proposed/accepted/rejected/completed/cancelled/breached), causeIds. Promise не выполнено, пока действие не завершилось. Перенос до дедлайна — новый согласованный срок, не автоматическое нарушение. Игрок получает напоминание, NPC учитывает договор в utility. Отмена встречи освобождает календарь обоих; сообщения получают только соответствующие участники.
@@ -57,6 +59,8 @@ Agreement: parties, type, terms, createdAt, deadline, status (proposed/accepted/
 ## 5. Память и знания
 
 Memory — личная значимая оценка известного факта. Knowledge — доступ к факту/сообщению с источником, временем и уверенностью. Истинный WorldFact неизменен. Не превращать память в глобальную базу сведений всех NPC. Для демо — достоверные знания, без сложного распространения ложных слухов. Ограничивать часто повторяемые малозначимые воспоминания; важные факты и используемые causal references не удалять без стратегии compaction. NPC благодарит за помощь, только если знает о ней. Возможность поступить иначе зависит от фактического состояния и отношения к источнику.
+
+Task 046 implementation: `WorldFactRegistry` owns immutable fact snapshots; `KnowledgeService` stores actor-specific source/time/reliability/shareability through participation, observation, direct message, conversation, and public-news channels; `MemoryService` computes importance decay from game ticks. Private facts reach participants only unless an allowed shareability channel is explicitly granted. Unknown-vacancy selection remains NOT RUN until the vacancy/job candidate system in Task 040.
 
 ## 6. Acceptance
 

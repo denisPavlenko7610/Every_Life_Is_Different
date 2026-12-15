@@ -1,0 +1,21 @@
+.ui-icon {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: var(--color-text);
+    background-image: url("project://database/Assets/ThirdPartyAssets/UI/kenney_game-icons/PNG/White/2x/information.png");
+}
+
+.ui-icon--action { background-image: url("project://database/Assets/ThirdPartyAssets/UI/kenney_game-icons/PNG/White/2x/singleplayer.png"); }
+.ui-icon--pause { background-image: url("project://database/Assets/ThirdPartyAssets/UI/kenney_game-icons/PNG/White/2x/pause.png"); }
+.ui-icon--speed { background-image: url("project://database/Assets/ThirdPartyAssets/UI/kenney_game-icons/PNG/White/2x/fastForward.png"); }
+.ui-icon--home { background-image: url("project://database/Assets/ThirdPartyAssets/UI/kenney_game-icons/PNG/White/2x/home.png"); }
+.ui-icon--relationships { background-image: url("project://database/Assets/ThirdPartyAssets/UI/kenney_game-icons/PNG/White/2x/multiplayer.png"); }
+.ui-icon--skills { background-image: url("project://database/Assets/ThirdPartyAssets/UI/kenney_game-icons/PNG/White/2x/medal1.png"); }
+.ui-icon--work { background-image: url("project://database/Assets/ThirdPartyAssets/UI/kenney_game-icons/PNG/White/2x/wrench.png"); }
+.ui-icon--phone { background-image: url("project://database/Assets/ThirdPartyAssets/UI/kenney_game-icons/PNG/White/2x/phone.png"); }
+.ui-icon--inventory { background-image: url("project://database/Assets/ThirdPartyAssets/UI/kenney_game-icons/PNG/White/2x/shoppingBasket.png"); }
+.ui-icon--goal { background-image: url("project://database/Assets/ThirdPartyAssets/UI/kenney_game-icons/PNG/White/2x/target.png"); }
+.ui-icon--map { background-image: url("project://database/Assets/ThirdPartyAssets/UI/kenney_game-icons/PNG/White/2x/menuGrid.png"); }
+.ui-icon--warning { background-image: url("project://database/Assets/ThirdPartyAssets/UI/kenney_game-icons/PNG/White/2x/warning.png"); }

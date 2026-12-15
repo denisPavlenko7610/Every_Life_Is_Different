@@ -1,0 +1,524 @@
+{
+  "cityId": "town_willowbrook",
+  "layoutVersion": 1,
+  "bounds": {
+    "minX": -116,
+    "maxX": 116,
+    "minZ": -116,
+    "maxZ": 116
+  },
+  "roads": [
+    {
+      "minX": -50,
+      "maxX": -38,
+      "minZ": -116,
+      "maxZ": 116
+    },
+    {
+      "minX": 38,
+      "maxX": 50,
+      "minZ": -116,
+      "maxZ": 116
+    },
+    {
+      "minX": -116,
+      "maxX": 116,
+      "minZ": -50,
+      "maxZ": -38
+    },
+    {
+      "minX": -116,
+      "maxX": 116,
+      "minZ": 38,
+      "maxZ": 50
+    }
+  ],
+  "lots": [
+    {
+      "id": "h01",
+      "kind": "a",
+      "bounds": {
+        "minX": -112,
+        "maxX": -84,
+        "minZ": 52,
+        "maxZ": 90
+      },
+      "dwellings": [
+        {
+          "id": "home",
+          "housing": "studio_basic",
+          "edition": "demo"
+        }
+      ],
+      "entrances": [
+        {
+          "id": "entrance_home",
+          "unitId": "home",
+          "side": "s",
+          "center": -98,
+          "roadEdge": 50,
+          "halfWidth": 1
+        }
+      ]
+    },
+    {
+      "id": "h02",
+      "kind": "b",
+      "bounds": {
+        "minX": -82,
+        "maxX": -54,
+        "minZ": 52,
+        "maxZ": 90
+      },
+      "dwellings": [
+        {
+          "id": "home",
+          "housing": "flat_one",
+          "edition": "demo"
+        }
+      ],
+      "entrances": [
+        {
+          "id": "entrance_home",
+          "unitId": "home",
+          "side": "s",
+          "center": -68,
+          "roadEdge": 50,
+          "halfWidth": 1
+        }
+      ]
+    },
+    {
+      "id": "h03",
+      "kind": "b",
+      "bounds": {
+        "minX": -34,
+        "maxX": -4,
+        "minZ": 52,
+        "maxZ": 90
+      },
+      "dwellings": [
+        {
+          "id": "home",
+          "housing": "flat_one",
+          "edition": "demo"
+        }
+      ],
+      "entrances": [
+        {
+          "id": "entrance_home",
+          "unitId": "home",
+          "side": "s",
+          "center": -19,
+          "roadEdge": 50,
+          "halfWidth": 1
+        }
+      ]
+    },
+    {
+      "id": "h04",
+      "kind": "d",
+      "bounds": {
+        "minX": 4,
+        "maxX": 34,
+        "minZ": 52,
+        "maxZ": 90
+      },
+      "dwellings": [
+        {
+          "id": "a",
+          "housing": "studio_basic",
+          "edition": "demo"
+        },
+        {
+          "id": "b",
+          "housing": "studio_basic",
+          "edition": "demo"
+        }
+      ],
+      "entrances": [
+        {
+          "id": "entrance_a",
+          "unitId": "a",
+          "side": "s",
+          "center": 16,
+          "roadEdge": 50,
+          "halfWidth": 1
+        },
+        {
+          "id": "entrance_b",
+          "unitId": "b",
+          "side": "s",
+          "center": 22,
+          "roadEdge": 50,
+          "halfWidth": 1
+        }
+      ]
+    },
+    {
+      "id": "h05",
+      "kind": "c",
+      "bounds": {
+        "minX": 54,
+        "maxX": 82,
+        "minZ": 52,
+        "maxZ": 90
+      },
+      "dwellings": [
+        {
+          "id": "home",
+          "housing": "flat_large",
+          "edition": "full"
+        }
+      ],
+      "entrances": [
+        {
+          "id": "entrance_home",
+          "unitId": "home",
+          "side": "s",
+          "center": 68,
+          "roadEdge": 50,
+          "halfWidth": 1
+        }
+      ]
+    },
+    {
+      "id": "h06",
+      "kind": "a",
+      "bounds": {
+        "minX": 84,
+        "maxX": 112,
+        "minZ": 52,
+        "maxZ": 90
+      },
+      "dwellings": [
+        {
+          "id": "home",
+          "housing": "studio_basic",
+          "edition": "demo"
+        }
+      ],
+      "entrances": [
+        {
+          "id": "entrance_home",
+          "unitId": "home",
+          "side": "s",
+          "center": 98,
+          "roadEdge": 50,
+          "halfWidth": 1
+        }
+      ]
+    },
+    {
+      "id": "h07",
+      "kind": "c",
+      "bounds": {
+        "minX": -112,
+        "maxX": -54,
+        "minZ": -34,
+        "maxZ": -4
+      },
+      "dwellings": [
+        {
+          "id": "home",
+          "housing": "flat_large",
+          "edition": "full"
+        }
+      ],
+      "entrances": [
+        {
+          "id": "entrance_home",
+          "unitId": "home",
+          "side": "e",
+          "center": -19,
+          "roadEdge": -50,
+          "halfWidth": 1
+        }
+      ]
+    },
+    {
+      "id": "h08",
+      "kind": "b",
+      "bounds": {
+        "minX": -112,
+        "maxX": -54,
+        "minZ": 4,
+        "maxZ": 34
+      },
+      "dwellings": [
+        {
+          "id": "home",
+          "housing": "flat_one",
+          "edition": "demo"
+        }
+      ],
+      "entrances": [
+        {
+          "id": "entrance_home",
+          "unitId": "home",
+          "side": "e",
+          "center": 19,
+          "roadEdge": -50,
+          "halfWidth": 1
+        }
+      ]
+    },
+    {
+      "id": "h09",
+      "kind": "a",
+      "bounds": {
+        "minX": -112,
+        "maxX": -84,
+        "minZ": -90,
+        "maxZ": -52
+      },
+      "dwellings": [
+        {
+          "id": "home",
+          "housing": "studio_basic",
+          "edition": "demo"
+        }
+      ],
+      "entrances": [
+        {
+          "id": "entrance_home",
+          "unitId": "home",
+          "side": "n",
+          "center": -98,
+          "roadEdge": -50,
+          "halfWidth": 1
+        }
+      ]
+    },
+    {
+      "id": "h10",
+      "kind": "d",
+      "bounds": {
+        "minX": -82,
+        "maxX": -54,
+        "minZ": -90,
+        "maxZ": -52
+      },
+      "dwellings": [
+        {
+          "id": "a",
+          "housing": "studio_basic",
+          "edition": "demo"
+        },
+        {
+          "id": "b",
+          "housing": "studio_basic",
+          "edition": "demo"
+        }
+      ],
+      "entrances": [
+        {
+          "id": "entrance_a",
+          "unitId": "a",
+          "side": "n",
+          "center": -71,
+          "roadEdge": -50,
+          "halfWidth": 1
+        },
+        {
+          "id": "entrance_b",
+          "unitId": "b",
+          "side": "n",
+          "center": -65,
+          "roadEdge": -50,
+          "halfWidth": 1
+        }
+      ]
+    },
+    {
+      "id": "h11",
+      "kind": "c",
+      "bounds": {
+        "minX": 54,
+        "maxX": 82,
+        "minZ": -90,
+        "maxZ": -52
+      },
+      "dwellings": [
+        {
+          "id": "home",
+          "housing": "flat_large",
+          "edition": "full"
+        }
+      ],
+      "entrances": [
+        {
+          "id": "entrance_home",
+          "unitId": "home",
+          "side": "n",
+          "center": 68,
+          "roadEdge": -50,
+          "halfWidth": 1
+        }
+      ]
+    },
+    {
+      "id": "h12",
+      "kind": "b",
+      "bounds": {
+        "minX": 84,
+        "maxX": 112,
+        "minZ": -90,
+        "maxZ": -52
+      },
+      "dwellings": [
+        {
+          "id": "home",
+          "housing": "flat_one",
+          "edition": "demo"
+        }
+      ],
+      "entrances": [
+        {
+          "id": "entrance_home",
+          "unitId": "home",
+          "side": "n",
+          "center": 98,
+          "roadEdge": -50,
+          "halfWidth": 1
+        }
+      ]
+    },
+    {
+      "id": "park",
+      "kind": "park",
+      "labelKey": "map.place.park",
+      "publicAccess": true,
+      "bounds": {
+        "minX": -34,
+        "maxX": 34,
+        "minZ": -34,
+        "maxZ": 34
+      },
+      "placeId": "place",
+      "entrances": [
+        {
+          "id": "entrance_n",
+          "unitId": "",
+          "side": "n",
+          "center": 0,
+          "roadEdge": 38,
+          "halfWidth": 1
+        },
+        {
+          "id": "entrance_s",
+          "unitId": "",
+          "side": "s",
+          "center": 0,
+          "roadEdge": -38,
+          "halfWidth": 1
+        },
+        {
+          "id": "entrance_e",
+          "unitId": "",
+          "side": "e",
+          "center": 0,
+          "roadEdge": 38,
+          "halfWidth": 1
+        },
+        {
+          "id": "entrance_w",
+          "unitId": "",
+          "side": "w",
+          "center": 0,
+          "roadEdge": -38,
+          "halfWidth": 1
+        }
+      ]
+    },
+    {
+      "id": "cafe",
+      "kind": "cafe",
+      "labelKey": "map.place.cafe",
+      "bounds": {
+        "minX": 54,
+        "maxX": 112,
+        "minZ": -34,
+        "maxZ": -4
+      },
+      "placeId": "place",
+      "entrances": [
+        {
+          "id": "entrance_w",
+          "unitId": "",
+          "side": "w",
+          "center": -19,
+          "roadEdge": 50,
+          "halfWidth": 1
+        }
+      ]
+    },
+    {
+      "id": "market",
+      "kind": "market",
+      "labelKey": "map.place.market",
+      "bounds": {
+        "minX": 54,
+        "maxX": 112,
+        "minZ": 4,
+        "maxZ": 34
+      },
+      "placeId": "place",
+      "entrances": [
+        {
+          "id": "entrance_w",
+          "unitId": "",
+          "side": "w",
+          "center": 19,
+          "roadEdge": 50,
+          "halfWidth": 1
+        }
+      ]
+    },
+    {
+      "id": "office",
+      "kind": "office",
+      "labelKey": "map.place.office",
+      "bounds": {
+        "minX": -34,
+        "maxX": -4,
+        "minZ": -90,
+        "maxZ": -52
+      },
+      "placeId": "place",
+      "entrances": [
+        {
+          "id": "entrance_n",
+          "unitId": "",
+          "side": "n",
+          "center": -19,
+          "roadEdge": -50,
+          "halfWidth": 1
+        }
+      ]
+    },
+    {
+      "id": "garden",
+      "kind": "garden",
+      "labelKey": "map.place.garden",
+      "publicAccess": true,
+      "bounds": {
+        "minX": 4,
+        "maxX": 34,
+        "minZ": -90,
+        "maxZ": -52
+      },
+      "placeId": "place",
+      "entrances": [
+        {
+          "id": "entrance_n",
+          "unitId": "",
+          "side": "n",
+          "center": 19,
+          "roadEdge": -50,
+          "halfWidth": 1
+        }
+      ]
+    }
+  ]
+}

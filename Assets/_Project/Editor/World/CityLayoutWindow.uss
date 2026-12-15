@@ -1,0 +1,12 @@
+﻿.layout-toolbar { flex-direction: row; align-items: center; padding: 8px; }
+.layout-source { flex-grow: 1; }
+.layout-status { white-space: normal; padding: 4px 8px; }
+.layout-map { flex-grow: 1; margin: 8px; }
+.layout-region { position: absolute; align-items: center; justify-content: center; overflow: hidden; }
+.layout-region Label { font-size: 11px; color: rgb(243, 245, 238); -unity-text-align: middle-center; }
+.layout-ground { background-color: rgb(37, 56, 49); }
+.layout-road { background-color: rgb(62, 69, 72); }
+.layout-house { background-color: rgb(62, 100, 79); }
+.layout-public { background-color: rgb(112, 78, 49); }
+.layout-entrance { background-color: rgb(215, 186, 112); }
+

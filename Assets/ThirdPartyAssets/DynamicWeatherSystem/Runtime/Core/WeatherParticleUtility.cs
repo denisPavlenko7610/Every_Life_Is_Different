@@ -4,12 +4,13 @@ using UnityEngine.Rendering;
 namespace DynamicWeatherSystem
 {
     /// <summary>
-    /// Shared helpers for particle-based weather modules (rain, snow).
-    /// Internal to the package: not part of the public API.
+    /// Shared helpers for particle-based weather effects (rain, snow, splashes).
+    /// Works with both the Universal Render Pipeline and the Built-in renderer.
     /// </summary>
-    internal static class WeatherParticleUtility
+    public static class WeatherParticleUtility
     {
-        private const string UrpParticleUnlit = "Universal Render Pipeline/Particles/Unlit";
+        private const string UrpParticleUnlit     = "Universal Render Pipeline/Particles/Unlit";
+        private const string BuiltInParticleUnlit = "Particles/Standard Unlit";
 
         private static readonly int SurfaceId  = Shader.PropertyToID("_Surface");
         private static readonly int BlendId    = Shader.PropertyToID("_Blend");
@@ -20,11 +21,16 @@ namespace DynamicWeatherSystem
         private static readonly int ZWriteId   = Shader.PropertyToID("_ZWrite");
         private static readonly int BaseMapId  = Shader.PropertyToID("_BaseMap");
         private static readonly int MainTexId  = Shader.PropertyToID("_MainTex");
+        private static readonly int ModeId     = Shader.PropertyToID("_Mode");
+
+        /// <summary>True when no Scriptable Render Pipeline is active (Built-in renderer).</summary>
+        public static bool IsBuiltInPipeline => GraphicsSettings.currentRenderPipeline == null;
 
         /// <summary>
-        /// Creates a runtime alpha-blended particle material.
+        /// Creates a runtime alpha-blended particle material for the active render pipeline.
         /// Order of preference:
-        ///   1. URP "Particles/Unlit" shader (found via Shader.Find).
+        ///   1. The pipeline's unlit particle shader (URP "Particles/Unlit" or
+        ///      Built-in "Particles/Standard Unlit"), found via Shader.Find.
         ///   2. A copy of the renderer's current material (the pipeline default particle
         ///      material, which is always included in builds).
         /// Returns null if neither is available.
@@ -32,7 +38,7 @@ namespace DynamicWeatherSystem
         public static Material CreateTransparentMaterial(ParticleSystemRenderer rend, string name)
         {
             Material mat = null;
-            var shader = Shader.Find(UrpParticleUnlit);
+            var shader = Shader.Find(IsBuiltInPipeline ? BuiltInParticleUnlit : UrpParticleUnlit);
 
             if (shader != null && shader.isSupported)
                 mat = new Material(shader);
@@ -60,7 +66,10 @@ namespace DynamicWeatherSystem
             SetIfPresent(mat, SrcBlendAlphaId, (float)BlendMode.One);
             SetIfPresent(mat, DstBlendAlphaId, (float)BlendMode.OneMinusSrcAlpha);
             SetIfPresent(mat, ZWriteId, 0f);
-            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            if (IsBuiltInPipeline)
+                SetIfPresent(mat, ModeId, 2f);   // Built-in Standard Particle: Fade
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");   // URP
+            mat.EnableKeyword("_ALPHABLEND_ON");              // Built-in
             mat.renderQueue = (int)RenderQueue.Transparent;
         }
 
@@ -98,6 +107,35 @@ namespace DynamicWeatherSystem
                 pixels[y * size + x] = new Color32(255, 255, 255, (byte)(a * 255f));
             }
 
+            tex.SetPixels32(pixels);
+            tex.Apply(false, true);
+            return tex;
+        }
+
+        /// <summary>
+        /// Generates a thin soft ring texture (white, alpha ring), e.g. for splash rings.
+        /// </summary>
+        public static Texture2D CreateRingTexture(int size = 64, float radius = 0.78f, float width = 0.12f)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+            {
+                name       = "DWS_Ring_Runtime",
+                wrapMode   = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear
+            };
+
+            float half = (size - 1) * 0.5f;
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float dx = (x - half) / half;
+                float dy = (y - half) / half;
+                float d  = Mathf.Sqrt(dx * dx + dy * dy);
+                float a  = Mathf.Clamp01(1f - Mathf.Abs(d - radius) / width);
+                a = a * a * (3f - 2f * a);
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)(a * 255f));
+            }
             tex.SetPixels32(pixels);
             tex.Apply(false, true);
             return tex;

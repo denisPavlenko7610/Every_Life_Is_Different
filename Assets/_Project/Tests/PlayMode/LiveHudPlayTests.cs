@@ -1,11 +1,13 @@
-using System.Collections;
+﻿using System.Collections;
 using LifeSim.Application.Session;
 using LifeSim.Application.Text;
 using LifeSim.Bootstrap;
 using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Economy;
 using LifeSim.Gameplay.Needs;
+using LifeSim.Gameplay.Simulation;
 using LifeSim.Gameplay.Simulation.Clock;
+using LifeSim.Presentation.Cameras;
 using LifeSim.Presentation.Input;
 using LifeSim.Presentation.UI.HUD;
 using LifeSim.Presentation.UI.Interaction;
@@ -230,19 +232,47 @@ namespace LifeSim.PlayModeTests
 				yield return null;
 				yield return null;
 
+				Font font = _root.Q("hud-root").resolvedStyle.unityFontDefinition.font;
+				Assert.IsNotNull(font, locale);
+				string expectedFont = locale switch
+				{
+					"ja" => "NotoSansJP",
+					"ko" => "NotoSansKR",
+					"zh_cn" => "NotoSansSC",
+					"zh_tw" => "NotoSansTC",
+					_ => "Nunito"
+				};
+				StringAssert.Contains(expectedFont, font.name, locale);
+
 				foreach (Label label in _root.Query<Label>().ToList())
 				{
-					if (label.ClassListContains("hidden") || string.IsNullOrEmpty(label.text) || label.resolvedStyle.display == DisplayStyle.None || label.name == "toast")
+					if (!IsDisplayed(label) || string.IsNullOrEmpty(label.text) || label.name == "notice-text")
 					{
 						continue;
 					}
 
-					Vector2 size = label.MeasureTextSize(label.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined);
-					Assert.LessOrEqual(size.x, label.contentRect.width + TextFitTolerance, locale + ": '" + label.text + "' is clipped horizontally in " + label.name);
+					bool wraps = label.resolvedStyle.whiteSpace == WhiteSpace.Normal;
+					Vector2 size = label.MeasureTextSize(label.text, label.contentRect.width,
+						wraps ? VisualElement.MeasureMode.Exactly : VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined);
+					Assert.LessOrEqual(size.x, label.contentRect.width + TextFitTolerance, locale + ": " + label.text);
+					Assert.LessOrEqual(size.y, label.contentRect.height + TextFitTolerance, locale + ": " + label.text);
 				}
 
 				Click("speed-pause");
 			}
+		}
+
+		private static bool IsDisplayed(VisualElement element)
+		{
+			for (VisualElement ancestor = element; ancestor != null; ancestor = ancestor.parent)
+			{
+				if (ancestor.resolvedStyle.display == DisplayStyle.None)
+				{
+					return false;
+				}
+			}
+
+			return true;
 		}
 
 		[UnityTest]
@@ -276,6 +306,101 @@ namespace LifeSim.PlayModeTests
 			Assert.IsTrue(_blocker.IsPointerOverUi(insideNeeds.x, insideNeeds.y));
 			Assert.IsTrue(_blocker.IsPointerOverUi(insideControls.x, insideControls.y));
 			Assert.IsFalse(_blocker.IsPointerOverUi(worldCenter.x, worldCenter.y));
+		}
+
+		[UnityTest]
+		public IEnumerator NeedsDockKeepsItsRowsAndStateAcrossPauseAndLocaleChange()
+		{
+			VisualElement list = _root.Q("needs-list");
+			VisualElement firstRow = list[0];
+			NeedsState needs = _characters.Get(_session.PlayerActorId).Needs;
+			float previousScale = Time.timeScale;
+			Time.timeScale = 0f;
+
+			try
+			{
+				Click("speed-pause");
+				Click("needs-toggle");
+				_text.SetLanguage("ja");
+
+				yield return null;
+
+				Assert.IsTrue(_clock.IsPausedBy(LiveHudView.PauseOwnerId));
+				Assert.AreEqual(DisplayStyle.None, list.resolvedStyle.display);
+				Assert.AreEqual(_text.Get("hud.needs"), _root.Q<Button>("needs-toggle").text);
+
+				Click("needs-toggle");
+				Click("speed-3");
+
+				yield return null;
+
+				Assert.AreEqual(DisplayStyle.Flex, list.resolvedStyle.display);
+				Assert.AreSame(firstRow, list[0]);
+				Assert.AreSame(needs, _characters.Get(_session.PlayerActorId).Needs);
+				Assert.IsFalse(_clock.IsPaused);
+				Assert.AreEqual(GameSpeed.Fast, _clock.Speed);
+			}
+			finally
+			{
+				Time.timeScale = previousScale;
+			}
+		}
+
+		[UnityTest]
+		public IEnumerator HudTracksOnlyTheControlledPlayer()
+		{
+			const string npcId = "actor.hud-npc";
+			const string playerId = "actor.hud-player";
+			const string accountId = "account.hud-player";
+			Character npc = _characters.Register(npcId, CharacterControl.Npc, "account.hud-npc");
+			npc.Needs.SetPoints(NeedKind.Hunger, 7m);
+			Assert.IsFalse(_session.TryControl(npcId));
+
+			yield return null;
+
+			Label name = _root.Q<Label>("actor-name");
+			VisualElement hunger = _root.Q("needs-list")[(int)NeedKind.Hunger];
+			Assert.AreEqual(_text.Get("hud.player"), name.text);
+			Assert.AreNotEqual("7", hunger.Q<Label>(className: "need__value").text);
+
+			CharacterDefinition definition = new CharacterDefinition(playerId, "Casey", CharacterDefinition.UnassignedAppearanceId,
+				System.Array.Empty<string>(), System.Array.Empty<string>(), System.Array.Empty<string>());
+			Character player = _characters.Register(definition, CharacterControl.Player, accountId);
+			Money balance = Money.FromMinorUnits(23050);
+			_ledger.OpenAccount(accountId, playerId, balance, _clock.Tick);
+			player.Needs.SetPoints(NeedKind.Hunger, 19m);
+			Assert.IsTrue(_session.TryControl(playerId));
+
+			yield return null;
+
+			Assert.AreEqual(player.Name, name.text);
+			Assert.AreEqual("19", hunger.Q<Label>(className: "need__value").text);
+			Assert.AreEqual(_text.Format("hud.money", new TextArguments().Money("amount", balance)), _root.Q<Label>("money-label").text);
+		}
+
+		[UnityTest]
+		public IEnumerator CameraToolbarChangesOnlyTheCamera()
+		{
+			PrototypeCameraController rig = Object.FindAnyObjectByType<PrototypeCameraController>();
+			Assert.IsNotNull(rig);
+			rig.ResetToHome(true);
+			float homeSize = rig.Target.OrthographicSize;
+			CharacterState actor = _characters.Get(_session.PlayerActorId).State;
+			WorldPosition position = actor.Position;
+
+			Click("camera-zoom-in");
+			Assert.Less(rig.Target.OrthographicSize, homeSize);
+			Click("camera-zoom-out");
+			Click("camera-home");
+
+			yield return null;
+
+			Assert.AreEqual(homeSize, rig.Target.OrthographicSize);
+			Click("actor-portrait");
+			Vector3 focus = new Vector3(position.X, position.Y, position.Z);
+			Assert.AreEqual(focus, rig.Target.Pivot);
+			Assert.AreEqual(position, actor.Position);
+			Assert.AreEqual(_text.Get("hud.camera_home"), _root.Q<Button>("camera-home").tooltip);
 		}
 
 		private void Click(string buttonName)

@@ -2,13 +2,16 @@
     "name": "LifeSim.PlayModeTests",
     "rootNamespace": "LifeSim.PlayModeTests",
     "references": [
+        "RD.Menus",
+        "RD.Foundation",
         "LifeSim.Application",
         "LifeSim.Gameplay",
         "LifeSim.Infrastructure",
         "LifeSim.Presentation",
         "LifeSim.Bootstrap",
         "VContainer",
-        "UnityEngine.TestRunner"
+        "UnityEngine.TestRunner",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

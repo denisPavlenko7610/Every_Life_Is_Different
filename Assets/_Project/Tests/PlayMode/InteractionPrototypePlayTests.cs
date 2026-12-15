@@ -7,10 +7,13 @@ using LifeSim.Application.Text;
 using LifeSim.Bootstrap;
 using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Characters;
+using LifeSim.Gameplay.Economy;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Kitchen;
 using LifeSim.Gameplay.Needs;
+using LifeSim.Gameplay.Simulation;
 using LifeSim.Gameplay.Simulation.Clock;
+using LifeSim.Gameplay.World;
 using LifeSim.Presentation.Animation;
 using LifeSim.Presentation.Characters;
 using LifeSim.Presentation.Input;
@@ -184,6 +187,7 @@ namespace LifeSim.PlayModeTests
 			Vector3 pausedRoot = _controller.transform.position;
 			Vector3 pausedModel = _clips.transform.localPosition;
 			Quaternion pausedModelRotation = _clips.transform.localRotation;
+			Assert.IsNotNull(_service.SlotOwnerOf(_sofa.SlotId));
 			yield return new WaitForSeconds(0.3f);
 
 			Assert.AreEqual("Exiting", _controller.VisualStateName);
@@ -194,6 +198,7 @@ namespace LifeSim.PlayModeTests
 			_clock.ReleasePause(pauseOwner);
 			yield return WaitUntil(() => _controller.VisualStateName == "Standing");
 
+			Assert.IsNull(_service.SlotOwnerOf(_sofa.SlotId));
 			Assert.Less(FlatDistance(_controller.transform.position, _sofa.ApproachPosition), ArriveDistance);
 		}
 
@@ -224,7 +229,9 @@ namespace LifeSim.PlayModeTests
 			InteractionPrototypeScope scope = UnityEngine.Object.FindAnyObjectByType<InteractionPrototypeScope>();
 			CharacterViewFactory factory = scope.Container.Resolve(typeof(CharacterViewFactory), null) as CharacterViewFactory;
 			GameSession session = scope.Container.Resolve(typeof(GameSession), null) as GameSession;
-			session.Characters.Register("actor.c", CharacterControl.Npc, "account.actor.c");
+			session.Ledger.OpenAccount("account.actor.c", "actor.c", Money.Zero, session.Clock.Tick);
+			session.Ledger.OpenAccount("account.actor.d", "actor.d", Money.Zero, session.Clock.Tick);
+			session.Characters.Register("actor.c", CharacterControl.Player, "account.actor.c");
 			session.Characters.Register("actor.d", CharacterControl.Npc, "account.actor.d");
 			Character[] characters =
 			{
@@ -304,10 +311,17 @@ namespace LifeSim.PlayModeTests
 				ActionDefinitionAsset sleep = Array.Find(_bed.Actions, action => action != null && action.Id == ActionService.SleepActionId);
 				Assert.IsNotNull(sleep);
 
-				SubmitResult submitted = _service.Submit(new ActionCommand(ActorB, _bed.TargetId, _bed.SlotId, sleep.Id));
+				ActionCommand command = new ActionCommand(ActorB, _bed.TargetId, _bed.SlotId, sleep.Id);
+				Assert.IsTrue(actor.State.HasPosition);
+				Assert.AreEqual(ActionFailure.None, _service.Validate(command));
+				WorldObject bed = _session.Objects.Get(_bed.TargetId);
+				Assert.IsTrue(bed.HasApproachPosition);
+				Assert.IsTrue(_session.TravelRouteProvider.TryCreateRoute(ActorB, actor.State.Position, bed.ApproachPosition, out TravelRoute measuredRoute));
+				SubmitResult submitted = _service.Submit(command);
 				Assert.IsTrue(submitted.Started, "Action failed with " + submitted.Failure + ".");
 				execution = submitted.Execution;
 				Assert.IsNotNull(execution.Route);
+				Assert.AreEqual(measuredRoute.DurationTicks, execution.Route.DurationTicks);
 				Assert.Greater(execution.Route.DurationTicks, 0);
 				_service.Advance(execution.Route.DurationTicks);
 				Assert.AreEqual(ActionStage.Perform, execution.Stage);
@@ -418,6 +432,7 @@ namespace LifeSim.PlayModeTests
 			_controller.RequestAction(_bed, _bed.Actions[0]);
 
 			yield return WaitUntil(() => _controller.IsPosed);
+			decimal atPose = needs.PointsOf(NeedKind.Energy);
 			yield return new WaitForSeconds(1f);
 
 			_controller.RequestMove(_bed.ApproachPosition);
@@ -425,7 +440,7 @@ namespace LifeSim.PlayModeTests
 			yield return WaitUntil(() => _service.CurrentOf(_controller.ActorId) == null);
 
 			decimal energy = needs.PointsOf(NeedKind.Energy);
-			Assert.Greater(energy, 10m);
+			Assert.Greater(energy, atPose);
 			Assert.Less(energy, 95m);
 			Assert.AreEqual(committedBefore, _service.CommittedEffectCount);
 			Assert.IsNull(_service.SlotOwnerOf(_bed.SlotId));
@@ -515,21 +530,59 @@ namespace LifeSim.PlayModeTests
 		}
 
 		[UnityTest, Timeout(120000)]
-		public IEnumerator Cancel_WhilePerformingReleasesSlotAndStandsUp()
+		public IEnumerator Cancel_WhilePerformingHoldsSlotUntilVisualExitCompletes()
 		{
+			InteractionPrototypeScope scope = UnityEngine.Object.FindAnyObjectByType<InteractionPrototypeScope>();
+			CharacterViewFactory factory = scope.Container.Resolve<CharacterViewFactory>();
+			GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(MenCasualPrefabPath);
+			CharacterView competitor = factory.Create(
+				_characters.Get(ActorB),
+				prefab,
+				_bed.ApproachPosition,
+				_bed.ApproachRotation
+			);
+
 			_controller.RequestAction(_bed, _bed.Actions[0]);
 
 			yield return WaitUntil(() => _controller.IsPosed);
 
+			ActionExecution execution = _service.CurrentOf(_controller.ActorId);
 			_controller.CancelCurrent();
 
-			Assert.IsNull(_service.SlotOwnerOf(_bed.SlotId));
+			Assert.AreEqual("Exiting", _controller.VisualStateName);
+			Assert.AreEqual(execution.ExecutionId, _service.SlotOwnerOf(_bed.SlotId));
+			ActionCommand competingCommand = new ActionCommand(ActorB, _bed.TargetId, _bed.SlotId, _bed.Actions[0].Id);
 			Assert.IsNull(_service.CurrentOf(_controller.ActorId));
 
-			yield return WaitUntil(() => _controller.VisualStateName == "Standing");
+			yield return WaitUntil(() =>
+				{
+					if (_controller.VisualStateName == "Standing")
+					{
+						return true;
+					}
 
+					SubmitResult blocked = _service.Submit(competingCommand);
+					Assert.IsFalse(blocked.Started);
+					Assert.AreEqual(ActionFailure.SlotOccupied, blocked.Failure);
+					Assert.IsNull(competitor.CurrentExecution);
+					Assert.AreEqual(execution.ExecutionId, _service.SlotOwnerOf(_bed.SlotId));
+
+					return false;
+				}
+			);
+
+			Assert.IsNull(_service.SlotOwnerOf(_bed.SlotId));
 			Assert.Less(FlatDistance(_controller.transform.position, _bed.ApproachPosition), ArriveDistance);
 			Assert.IsFalse(_hud.IsStatusVisible);
+
+			SubmitResult next = _service.Submit(competingCommand);
+			Assert.IsTrue(next.Started, next.Failure.ToString());
+			Assert.AreEqual(next.Execution.ExecutionId, _service.SlotOwnerOf(_bed.SlotId));
+			Assert.IsFalse(_service.CompleteVisualExit(execution.ExecutionId));
+
+			yield return WaitUntil(() => competitor.CurrentExecution?.Stage == ActionStage.Perform);
+
+			Assert.AreEqual(next.Execution.ExecutionId, competitor.CurrentExecution.ExecutionId);
 		}
 
 		[UnityTest, Timeout(120000)]
@@ -558,12 +611,14 @@ namespace LifeSim.PlayModeTests
 
 			yield return WaitUntil(() => _controller.IsPosed);
 
+			ActionExecution execution = _service.CurrentOf(_controller.ActorId);
 			_controller.RequestMove(target);
 
-			Assert.IsNull(_service.SlotOwnerOf(_bed.SlotId));
+			Assert.AreEqual(execution.ExecutionId, _service.SlotOwnerOf(_bed.SlotId));
 
 			yield return WaitUntil(() => _controller.VisualStateName == "Standing" && _mover.Status == MoveStatus.Idle && FlatDistance(_controller.transform.position, target) < ArriveDistance);
 
+			Assert.IsNull(_service.SlotOwnerOf(_bed.SlotId));
 			Assert.IsFalse(_controller.IsPosed);
 			Assert.AreEqual(0, _service.ActiveCount);
 		}
@@ -571,6 +626,7 @@ namespace LifeSim.PlayModeTests
 		[UnityTest, Timeout(60000)]
 		public IEnumerator OccupiedSlot_IsRejectedWithLocalizedMessage()
 		{
+			TestCharacterViews.SpawnNearPlayer(_characters.Get(ActorB));
 			SubmitResult other = _service.Submit(new ActionCommand(ActorB, _bed.TargetId, _bed.SlotId, _bed.Actions[0].Id));
 			Assert.IsTrue(other.Started);
 

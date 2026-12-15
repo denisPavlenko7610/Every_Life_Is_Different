@@ -31,6 +31,26 @@ namespace LifeSim.Presentation.Cameras
 		[field: SerializeField] public float NearClipPlane { get; private set; } = 0.3f;
 		[field: SerializeField] public float FarClipPlane { get; private set; } = 120f;
 
+		[field: SerializeField] public bool IsTownRig { get; private set; }
+
+		public static PrototypeCameraSettings ForTown(Bounds bounds, Vector3 home)
+		{
+			return new PrototypeCameraSettings
+			{
+				IsTownRig = true,
+				PanLimits = bounds,
+				HomePivot = home,
+				HomePitch = 50f,
+				HomeOrthographicSize = 10f,
+				MinOrthographicSize = 5f,
+				MaxOrthographicSize = 185f,
+				MinPitch = 35f,
+				MaxPitch = 75f,
+				CameraDistance = 355f,
+				FarClipPlane = 950f
+			};
+		}
+
 		public CameraPose HomePose => new CameraPose(HomePivot, HomeYaw, HomePitch, HomeOrthographicSize);
 
 		public bool TryValidate(out string error)

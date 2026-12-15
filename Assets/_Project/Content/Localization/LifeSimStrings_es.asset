@@ -719,6 +719,10 @@ MonoBehaviour:
     m_Localized: Cola de acciones
     m_Metadata:
       m_Items: []
+  - m_Id: 1904140135608491
+    m_Localized: "Restablecer c\xE1mara (Inicio)"
+    m_Metadata:
+      m_Items: []
   - m_Id: 9985845276816
     m_Localized: "Cancelar acci\xF3n"
     m_Metadata:
@@ -741,8 +745,16 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 4099837158312640597
+  - m_Id: 1904140135608497
+    m_Localized: Necesidades
+    m_Metadata:
+      m_Items: []
   - m_Id: 9985845276821
     m_Localized: Pausa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904140135608499
+    m_Localized: Jugador
     m_Metadata:
       m_Items: []
   - m_Id: 9985845276822
@@ -770,6 +782,14 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 4099837158312640597
+  - m_Id: 1904140135608506
+    m_Localized: Acercar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904140135608507
+    m_Localized: Alejar
+    m_Metadata:
+      m_Items: []
   - m_Id: 9985845276828
     m_Localized: Ropa
     m_Metadata:
@@ -862,6 +882,10 @@ MonoBehaviour:
       - rid: 4099837158312640597
   - m_Id: 9985845276850
     m_Localized: Salir
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904140135608531
+    m_Localized: "\xBFVolver al men\xFA principal? Se perder\xE1 el progreso no guardado."
     m_Metadata:
       m_Items: []
   - m_Id: 9985845276851
@@ -1500,6 +1524,188 @@ MonoBehaviour:
     m_Localized: Comenzar tu vida
     m_Metadata:
       m_Items: []
+  - m_Id: 1904844627685376
+    m_Localized: Centrar en el personaje
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084774526976
+    m_Localized: Jugar como {name}
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640597
+  - m_Id: 1937084833247232
+    m_Localized: Miembro del hogar {number}
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640597
+  - m_Id: 1937084833247233
+    m_Localized: Abierto para ti
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247234
+    m_Localized: Calle del Sauce, {id}
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640597
+  - m_Id: 1937084833247235
+    m_Localized: Willowbrook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247236
+    m_Localized: Cerrado a visitantes por ahora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247237
+    m_Localized: Acercar al solar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247238
+    m_Localized: Ir a casa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247239
+    m_Localized: Tu casa
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247240
+    m_Localized: Mapa del pueblo (M)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247241
+    m_Localized: "Caf\xE9 de la esquina"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247242
+    m_Localized: Huerto comunitario
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247243
+    m_Localized: Tienda de la esquina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247244
+    m_Localized: Oficinas del pueblo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247245
+    m_Localized: Parque de los Sauces
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247246
+    m_Localized: "Casa privada: necesitas una invitaci\xF3n"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247247
+    m_Localized: "Lugares p\xFAblicos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247248
+    m_Localized: Viviendas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247249
+    m_Localized: 'Residentes: {names}'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640597
+  - m_Id: 1937084833247250
+    m_Localized: "No sabes qui\xE9n vive aqu\xED"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247251
+    m_Localized: Visitar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247252
+    m_Localized: "Visita a\xF1adida a la cola de acciones"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2213745340399616
+    m_Localized: Visitar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2213745462034432
+    m_Localized: Selecciona un solar para ver los detalles
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762489581568
+    m_Localized: Cancelada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913216
+    m_Localized: En curso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913217
+    m_Localized: "\xBFQuitar todas las acciones pendientes?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913218
+    m_Localized: Mover antes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913219
+    m_Localized: "Mover despu\xE9s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913220
+    m_Localized: Quitar de la cola
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913221
+    m_Localized: Realizar ahora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2228561824137216
+    m_Localized: '{action}: hecho'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640597
+  - m_Id: 2289492881756160
+    m_Localized: Aplicar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447936
+    m_Localized: No se pudieron aplicar los ajustes.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447937
+    m_Localized: Audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447938
+    m_Localized: Modo de pantalla
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447939
+    m_Localized: Interfaz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447940
+    m_Localized: Mantener
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447941
+    m_Localized: Reducir movimiento
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447942
+    m_Localized: "Se revertir\xE1 en {seconds} s"
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640597
+  - m_Id: 2289492961447943
+    m_Localized: Avisar al terminar acciones
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447944
+    m_Localized: "Sin l\xEDmite"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447945
+    m_Localized: Hay cambios sin guardar.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -1583,3 +1789,9 @@ MonoBehaviour:
         - id: 9985845276975
         - id: 9985845276976
         - id: 9985845276977
+        - id: 1937084774526976
+        - id: 1937084833247232
+        - id: 1937084833247234
+        - id: 1937084833247249
+        - id: 2228561824137216
+        - id: 2289492961447942

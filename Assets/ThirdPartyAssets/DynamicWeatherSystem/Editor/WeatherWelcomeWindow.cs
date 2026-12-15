@@ -5,7 +5,7 @@ using UnityEngine;
 namespace DynamicWeatherSystem.Editor
 {
     /// <summary>
-    /// Welcome window: quick start, what's new, documentation and other assets by the publisher.
+    /// Welcome window: quick start, what's new, documentation, the Pro edition and other assets by the publisher.
     /// Layout: header, sidebar navigation, page content, and a small footer with the review button.
     ///
     /// Opens automatically once per package version (never on every editor start),
@@ -16,12 +16,51 @@ namespace DynamicWeatherSystem.Editor
         // ------------------------------------------------------------------
         // Package info and links. Update these before each release.
         // ------------------------------------------------------------------
-        public const string Version = "1.1.0";
+        public const string Version = "1.2.1";
 
         private const string ReviewUrl =
             "https://assetstore.unity.com/packages/tools/particles-effects/urp-dynamic-weather-system-370650#reviews";
         private const string PublisherUrl =
             "https://assetstore.unity.com/publishers/118971";
+        // Asset Store page of Dynamic Weather System Pro. Empty = the publisher page is opened instead.
+        private const string ProUrl = "https://assetstore.unity.com/packages/package/428442";
+
+        // ------------------------------------------------------------------
+        // Pro detection. The free core has no reference to the Pro assemblies, so it looks up
+        // DynamicWeatherSystem.Pro.WeatherProInfo by name: present = Pro is installed.
+        // ------------------------------------------------------------------
+
+        private static System.Type s_proInfo;
+        private static bool s_proChecked;
+
+        private static System.Type ProInfo
+        {
+            get
+            {
+                if (!s_proChecked)
+                {
+                    s_proInfo = System.Type.GetType("DynamicWeatherSystem.Pro.WeatherProInfo, DynamicWeatherSystem.Pro.Runtime");
+                    s_proChecked = true;
+                }
+                return s_proInfo;
+            }
+        }
+
+        /// <summary>True when Dynamic Weather System Pro is installed in the project.</summary>
+        public static bool ProInstalled => ProInfo != null;
+
+        private static string ProVersion => ProConst("Version") ?? "";
+        private static string ProStoreUrl => ProConst("StoreUrl") ?? ProUrl;
+        private static string ProReviewUrl => ProStoreUrl + "#reviews";
+
+        private static string ProConst(string name)
+        {
+            var f = ProInfo?.GetField(name, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+            return f != null ? f.GetValue(null) as string : null;
+        }
+
+        /// <summary>What the auto-open remembers: the core version, plus the Pro version when installed.</summary>
+        private static string ShownKey => ProInstalled ? Version + "|pro" + ProVersion : Version;
 
         // ------------------------------------------------------------------
 
@@ -29,10 +68,11 @@ namespace DynamicWeatherSystem.Editor
         private const string PrefShowOnUpdate     = "DynamicWeatherSystem.Welcome.ShowOnUpdate";
         private const string MenuPath             = "Tools/Dynamic Weather System/";
 
-        private enum Page { QuickStart, WhatsNew, Documentation }
+        private enum Page { QuickStart, WhatsNew, Documentation, Pro }
 
-        private static readonly string[] PageLabels =
-            { "Quick Start", "What's New", "Documentation" };
+        private static string[] PageLabels => ProInstalled
+            ? new[] { "Quick Start", "What's New", "Documentation", "Pro Tools" }
+            : new[] { "Quick Start", "What's New", "Documentation", "Pro Version" };
 
         private const float HeaderHeight  = 58f;
         private const float FooterHeight  = 30f;
@@ -79,7 +119,7 @@ namespace DynamicWeatherSystem.Editor
         private static void OpenDocumentation() => OpenDoc("README.md");
 
         [MenuItem(MenuPath + "Leave a Review", false, 40)]
-        private static void OpenReview() => Application.OpenURL(ReviewUrl);
+        private static void OpenReview() => Application.OpenURL(ProInstalled ? ProReviewUrl : ReviewUrl);
 
         [InitializeOnLoadMethod]
         private static void ShowOnceAfterImportOrUpdate()
@@ -92,12 +132,17 @@ namespace DynamicWeatherSystem.Editor
                 if (!EditorPrefs.GetBool(PrefShowOnUpdate, true)) return;
 
                 string lastShown = EditorPrefs.GetString(PrefLastShownVersion, "");
-                if (lastShown == Version) return;
+                string key = ShownKey;
+                if (lastShown == key) return;
 
-                EditorPrefs.SetString(PrefLastShownVersion, Version);
+                EditorPrefs.SetString(PrefLastShownVersion, key);
 
-                // First import → Quick Start. Update from an older version → What's New.
-                Open(string.IsNullOrEmpty(lastShown) ? Page.QuickStart : Page.WhatsNew);
+                // First import → Quick Start. Pro just installed or updated → Pro Tools.
+                // Update of the free core → What's New.
+                Page page = string.IsNullOrEmpty(lastShown) ? Page.QuickStart
+                          : ProInstalled && !lastShown.EndsWith("|pro" + ProVersion) ? Page.Pro
+                          : Page.WhatsNew;
+                Open(page);
             };
         }
 
@@ -133,13 +178,16 @@ namespace DynamicWeatherSystem.Editor
             EditorGUI.DrawRect(r, HeaderBg);
             EditorGUI.DrawRect(new Rect(r.x, r.yMax - 2, r.width, 2), Accent);
 
-            GUI.Label(new Rect(r.x + 18, r.y + 10, r.width - 140, 24), "URP Dynamic Weather System", _title);
-            GUI.Label(new Rect(r.x + 18, r.y + 32, r.width - 140, 18),
-                "Lightweight, modular weather for the Universal Render Pipeline", _version);
+            bool pro = ProInstalled;
+            GUI.Label(new Rect(r.x + 18, r.y + 10, r.width - 160, 24),
+                pro ? "URP Dynamic Weather System Pro" : "URP Dynamic Weather System", _title);
+            GUI.Label(new Rect(r.x + 18, r.y + 32, r.width - 160, 18),
+                pro ? "Weather and time of day for URP and Built-in"
+                    : "Lightweight, modular weather for the Universal Render Pipeline", _version);
 
-            var badge = new Rect(r.xMax - 82, r.y + 18, 64, 20);
-            EditorGUI.DrawRect(badge, new Color(1f, 1f, 1f, 0.12f));
-            GUI.Label(badge, "v" + Version, _badge);
+            var badge = new Rect(r.xMax - 102, r.y + 18, 84, 20);
+            EditorGUI.DrawRect(badge, pro ? new Color(1f, 0.78f, 0.25f, 0.30f) : new Color(1f, 1f, 1f, 0.12f));
+            GUI.Label(badge, pro ? "Pro v" + ProVersion : "v" + Version, _badge);
         }
 
         private void DrawSidebar(Rect r)
@@ -203,6 +251,7 @@ namespace DynamicWeatherSystem.Editor
                 case Page.QuickStart:    DrawQuickStart();    break;
                 case Page.WhatsNew:      DrawWhatsNew();      break;
                 case Page.Documentation: DrawDocumentation(); break;
+                case Page.Pro:           DrawPro();           break;
             }
 
             GUILayout.Space(8);
@@ -224,7 +273,7 @@ namespace DynamicWeatherSystem.Editor
             var saved = GUI.backgroundColor;
             GUI.backgroundColor = new Color(1f, 0.80f, 0.30f);
             if (GUI.Button(reviewRect, "★ Leave a Review", _smallButton))
-                Application.OpenURL(ReviewUrl);
+                Application.OpenURL(ProInstalled ? ProReviewUrl : ReviewUrl);
             GUI.backgroundColor = saved;
             EditorGUIUtility.AddCursorRect(reviewRect, MouseCursor.Link);
 
@@ -279,21 +328,25 @@ namespace DynamicWeatherSystem.Editor
         {
             PageTitle("What's New in " + Version, "Free update — thanks for using the Weather System!");
 
-            Section("New", new[]
-            {
-                "Snow Module and a new Snow preset",
-                "Lightning Module with flashes and thunder (no audio files needed)",
-                "Wind Module: drives a WindZone and tilts rain and snow",
-                "Weather Cycle: automatic weather changes, no code",
-                "Events: WeatherChangeStarted / WeatherChanged (C# and UnityEvents)",
-                "One-click setup and \"Add Missing Modules\" in the Inspector",
-            });
-
             Section("Fixed", new[]
             {
-                "Rain is now properly transparent (color alpha works)",
-                "Quieter Console: transition logs are off by default",
-                "Optional ambient light control on the Light Module",
+                "This window recognises Dynamic Weather System Pro: with Pro installed it shows the Pro tools, " +
+                "documentation and review link instead of the comparison",
+                "Documentation shows the right version number",
+                "Same core as Pro 1.0.1, so importing either package over the other never rolls anything back",
+            });
+
+            Section("In 1.2", new[]
+            {
+                "\"Pro Version\" page in this window, comparing the free and Pro editions",
+                "Modules expose their current values (rain intensity, wind, colors) for your own scripts",
+                "No changes needed in your scenes or weather states",
+            });
+
+            Section("In 1.1", new[]
+            {
+                "Snow, Lightning and Wind modules, Weather Cycle, change events",
+                "One-click setup and \"Add Missing Modules\" in the Inspector",
             });
 
             using (new EditorGUILayout.VerticalScope(_card))
@@ -346,6 +399,95 @@ namespace DynamicWeatherSystem.Editor
             }
         }
 
+        private void DrawPro()
+        {
+            if (ProInstalled) { DrawProInstalled(); return; }
+
+            PageTitle("Dynamic Weather System Pro",
+                "The paid edition, built on this same free core. Everything you use here keeps working; " +
+                "your weather states and scenes carry over. Pro adds:");
+
+            using (new EditorGUILayout.VerticalScope(_card))
+            {
+                CompareRow("", "Free", "Pro", true);
+                CompareRow("Render pipelines", "URP", "URP + Built-in");
+                CompareRow("Weather presets", "5", "20");
+                CompareRow("Rain, snow, fog, wind, lightning", "✓", "✓");
+                CompareRow("Day / night cycle: sun, moon, stars", "–", "✓");
+                CompareRow("Procedural sky and weather-driven clouds", "–", "✓");
+                CompareRow("Wet surfaces and puddles with real reflections", "–", "✓");
+                CompareRow("Realistic rain: lit streaks, splashes, wet lens", "–", "✓");
+                CompareRow("Snow that builds up on surfaces", "–", "✓");
+                CompareRow("Height fog and visible lightning bolts", "–", "✓");
+                CompareRow("Indoor detection and rain sounds by surface", "–", "✓");
+                CompareRow("Street lamps that switch on at night", "–", "✓");
+                CompareRow("Quality profiles: PC, console, mobile, VR, WebGL", "–", "✓");
+                CompareRow("Timeline tracks for weather and time of day", "–", "✓");
+            }
+
+            GUILayout.Space(8);
+            if (GUILayout.Button(new GUIContent("View Pro on the Asset Store  ↗", "Opens the Asset Store page in your browser"),
+                                 GUILayout.Height(28)))
+                Application.OpenURL(string.IsNullOrEmpty(ProUrl) ? PublisherUrl : ProUrl);
+            GUILayout.Space(2);
+            GUILayout.Label("The free version stays complete and keeps being updated.", _body);
+        }
+
+        // With Pro installed: no comparison or store button, just the Pro tools and documentation.
+        private void DrawProInstalled()
+        {
+            PageTitle("Pro " + ProVersion + " is installed — thank you!",
+                "Everything from the free core keeps working. These are the Pro tools to get started:");
+
+            ProRow("Add Pro to your scene",
+                "Creates a WeatherSystem Pro, or adds the Pro components to the selected WeatherSystem.",
+                "Create", () => EditorApplication.ExecuteMenuItem("GameObject/Dynamic Weather System/Weather System Pro"),
+                "Add to Selected", () => EditorApplication.ExecuteMenuItem("Tools/Dynamic Weather System/Pro/Add Pro Components to Selected WeatherSystem"));
+
+            ProRow("Scene Doctor",
+                "Checks your scene and pipeline settings and fixes common setup issues with one click.",
+                "Open", () => EditorApplication.ExecuteMenuItem("Tools/Dynamic Weather System/Pro/Scene Doctor"));
+
+            ProRow("Pro demo scenes",
+                "A rainy street with on-screen controls, and the same street on foot.",
+                "Open Demo", () => OpenSceneByName("Scene WeatherSystem Pro"),
+                "Walk Demo", () => OpenSceneByName("Scene WeatherSystem Pro Walk"));
+
+            ProRow("Pro documentation",
+                "Every Pro component, editor tool, platform profile and the Timeline tracks.",
+                "Open", () => OpenProDoc("README_Pro.md"),
+                "Changelog", () => OpenProDoc("CHANGELOG_Pro.md"));
+
+            GUILayout.Space(4);
+            using (new EditorGUILayout.VerticalScope(_card))
+            {
+                GUILayout.Label("Enjoying Pro?", _heading);
+                GUILayout.Label("A short review on the Asset Store helps more than anything else.", _body);
+                GUILayout.Space(2);
+                if (GUILayout.Button("★ Review Pro on the Asset Store  ↗", GUILayout.Height(24)))
+                    Application.OpenURL(ProReviewUrl);
+            }
+        }
+
+        private void ProRow(string title, string description, string button, System.Action action,
+                            string button2 = null, System.Action action2 = null)
+        {
+            using (new EditorGUILayout.HorizontalScope(_card))
+            {
+                using (new EditorGUILayout.VerticalScope())
+                {
+                    GUILayout.Label(title, _heading);
+                    GUILayout.Label(description, _body);
+                }
+                using (new EditorGUILayout.VerticalScope(GUILayout.Width(112)))
+                {
+                    if (GUILayout.Button(button, GUILayout.Height(22))) action();
+                    if (button2 != null && GUILayout.Button(button2, GUILayout.Height(22))) action2();
+                }
+            }
+            GUILayout.Space(4);
+        }
+
         // ------------------------------------------------------------------
         // Building blocks
         // ------------------------------------------------------------------
@@ -384,6 +526,17 @@ namespace DynamicWeatherSystem.Editor
                     GUILayout.Label("•  " + item, _body);
             }
             GUILayout.Space(6);
+        }
+
+        private void CompareRow(string feature, string free, string pro, bool header = false)
+        {
+            var style = header ? _heading : _body;
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Label(feature, style);
+                GUILayout.Label(free, style, GUILayout.Width(70));
+                GUILayout.Label(pro, style, GUILayout.Width(110));
+            }
         }
 
         private void DocRow(string title, string description, string file)
@@ -429,6 +582,33 @@ namespace DynamicWeatherSystem.Editor
             {
                 Debug.LogWarning("[DynamicWeatherSystem] Documentation file not found: " + fileName);
             }
+        }
+
+        private static void OpenProDoc(string fileName)
+        {
+            foreach (var guid in AssetDatabase.FindAssets(System.IO.Path.GetFileNameWithoutExtension(fileName)))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!path.EndsWith("/Documentation/" + fileName)) continue;
+                var asset = AssetDatabase.LoadAssetAtPath<Object>(path);
+                AssetDatabase.OpenAsset(asset);
+                EditorGUIUtility.PingObject(asset);
+                return;
+            }
+            Debug.LogWarning("[DynamicWeatherSystem] Pro documentation file not found: " + fileName);
+        }
+
+        private static void OpenSceneByName(string sceneName)
+        {
+            foreach (var guid in AssetDatabase.FindAssets(sceneName + " t:SceneAsset"))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                if (System.IO.Path.GetFileNameWithoutExtension(path) != sceneName) continue;
+                if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                    EditorSceneManager.OpenScene(path);
+                return;
+            }
+            Debug.LogWarning("[DynamicWeatherSystem] Scene not found: " + sceneName);
         }
 
         private static void OpenDemoScene()

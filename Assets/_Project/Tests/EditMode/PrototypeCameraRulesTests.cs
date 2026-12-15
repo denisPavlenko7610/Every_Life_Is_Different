@@ -106,6 +106,27 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void FitSizeUsesBothProjectedAxes()
+		{
+			Bounds bounds = new Bounds(Vector3.zero, new Vector3(200f, 0f, 100f));
+			Assert.AreEqual(50f, PrototypeCameraRules.FitSize(bounds, 0f, 90f, 2f, 1f), Tolerance);
+			Assert.AreEqual(200f, PrototypeCameraRules.FitSize(bounds, 0f, 90f, 0.5f, 1f), Tolerance);
+			Assert.AreEqual(100f, PrototypeCameraRules.FitSize(bounds, 90f, 90f, 2f, 1f), Tolerance);
+		}
+
+		[Test]
+		public void TownPanLimitsShrinkAtWideZoomWithoutInvertingBounds()
+		{
+			Bounds bounds = new Bounds(Vector3.zero, new Vector3(232f, 0f, 232f));
+			CameraPose pose = new CameraPose(new Vector3(112f, 0f, -102f), 45f, 60f, 8f);
+			Vector3 near = PrototypeCameraRules.ClampTownPivot(pose, bounds, 1.77f);
+			pose.OrthographicSize = 185f;
+			Vector3 far = PrototypeCameraRules.ClampTownPivot(pose, bounds, 1.77f);
+			Assert.Greater(near.sqrMagnitude, far.sqrMagnitude);
+			Assert.AreEqual(Vector3.zero, far);
+		}
+
+		[Test]
 		public void Orbit_ChangesYawAndClampsPitch()
 		{
 			CameraPose pose = new CameraPose(Vector3.zero, 45f, 45f, 6f);

@@ -75,6 +75,18 @@ namespace DynamicWeatherSystem
         /// <summary>Current lightning frequency in strikes per minute.</summary>
         public float Frequency => _frequency;
 
+        /// <summary>
+        /// When false, strikes still happen (thunder, Struck event) but the flash light stays off.
+        /// Useful on low-end devices where additional lights are expensive. Default: true.
+        /// </summary>
+        public bool UseFlashLight { get; set; } = true;
+
+        /// <summary>Extra thunder volume multiplier (0..1), e.g. lower indoors. Default: 1.</summary>
+        public float ThunderVolumeMultiplier { get; set; } = 1f;
+
+        /// <summary>The AudioSource used for thunder (available after Awake).</summary>
+        public AudioSource ThunderSource => _thunderSource;
+
         // --- Lifecycle ---
 
         private void Awake()
@@ -220,6 +232,12 @@ namespace DynamicWeatherSystem
                 return;
             }
 
+            if (!UseFlashLight)
+            {
+                flashLight.enabled = false;
+                return;
+            }
+
             flashLight.enabled   = true;
             flashLight.color     = flashColor;
             flashLight.intensity = EvaluateFlicker(u) * flashIntensity * _flashScale;
@@ -250,7 +268,7 @@ namespace DynamicWeatherSystem
             if (clip == null || _thunderSource == null) return;
 
             _thunderSource.pitch = Random.Range(0.85f, 1.1f);
-            _thunderSource.PlayOneShot(clip, thunderVolume * _thunderVolumeScale);
+            _thunderSource.PlayOneShot(clip, thunderVolume * _thunderVolumeScale * Mathf.Clamp01(ThunderVolumeMultiplier));
         }
 
         /// <summary>Generates a rumbling thunder clip from filtered noise.</summary>

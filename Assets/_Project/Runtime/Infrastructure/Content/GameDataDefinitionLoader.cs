@@ -12,7 +12,7 @@ namespace LifeSim.Infrastructure.Content
 
 		private const decimal MinorUnitsPerDataUnit = 100m;
 
-		public static GameDataCatalog Load(GameDataDefinitionsAsset asset)
+		public static GameDataCatalog Load(GameDataDefinitionsAsset asset, ItemDefinition sceneItem = null, ActionDefinition sceneAction = null)
 		{
 			if (asset == null)
 			{
@@ -54,6 +54,16 @@ namespace LifeSim.Infrastructure.Content
 				{
 					throw new FormatException(row.Catalog + ".csv [" + row.Id + "]: " + exception.Message, exception);
 				}
+			}
+
+			if (sceneItem != null)
+			{
+				items.Add(sceneItem);
+			}
+
+			if (sceneAction != null)
+			{
+				actions.Add(sceneAction);
 			}
 
 			return new GameDataCatalog(items, food, recipes, actions, parameters);

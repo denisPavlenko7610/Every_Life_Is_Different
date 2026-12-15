@@ -6,6 +6,7 @@ using LifeSim.Bootstrap;
 using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
+using LifeSim.Gameplay.Simulation;
 using LifeSim.Gameplay.World;
 using LifeSim.Presentation.Interaction;
 using NUnit.Framework;
@@ -70,8 +71,9 @@ namespace LifeSim.PlayModeTests
 		{
 			InteractionPoint bed = FindPoint(BedTargetId);
 			ActionDefinitionAsset sleep = bed.Actions[0];
-			_session.Characters.Register(ExtraActorId, CharacterControl.Npc, "account." + ExtraActorId);
-			_session.Objects.Register(ExtraBedId, bed.DefinitionId, new[] { ExtraBedSlot });
+			TestCharacterViews.SpawnNearPlayer(_session.Characters.Register(ExtraActorId, CharacterControl.Npc, "account." + ExtraActorId));
+			Vector3 approach = bed.ApproachPosition;
+			_session.Objects.Register(ExtraBedId, bed.DefinitionId, new[] { ExtraBedSlot }, WorldObjectAccess.Accessible, new WorldPosition(approach.x, approach.y, approach.z));
 
 			SubmitResult player = _session.Actions.Submit(new ActionCommand(_session.PlayerActorId, bed.TargetId, bed.SlotId, sleep.Id));
 			SubmitResult other = _session.Actions.Submit(new ActionCommand(ExtraActorId, ExtraBedId, ExtraBedSlot, sleep.Id));

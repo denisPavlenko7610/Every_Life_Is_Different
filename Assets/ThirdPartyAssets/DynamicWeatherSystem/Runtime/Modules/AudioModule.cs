@@ -33,6 +33,23 @@ namespace DynamicWeatherSystem
         private AudioClip _trackedFrom;
         private AudioClip _trackedTo;
 
+        // Last state volumes (before master/extra multipliers), re-applied when multipliers change
+        private float _volA, _volB;
+        private float _volumeMultiplier = 1f;
+
+        /// <summary>
+        /// Extra volume multiplier (0..1) on top of Master Volume. Used for example to lower
+        /// weather audio indoors. Applies immediately. 1 = default.
+        /// </summary>
+        public float VolumeMultiplier
+        {
+            get => _volumeMultiplier;
+            set { _volumeMultiplier = Mathf.Clamp01(value); ApplyVolumes(); }
+        }
+
+        /// <summary>The two internal AudioSources (available after Awake).</summary>
+        public AudioSource[] Sources => new[] { _sourceA, _sourceB };
+
         // --- Lifecycle ---
 
         private void Awake()
@@ -58,18 +75,28 @@ namespace DynamicWeatherSystem
             if (from.ambientClip == to.ambientClip)
             {
                 // Same clip: interpolate volume on sourceB only; sourceA is silenced
-                _sourceA.volume = 0f;
-                _sourceB.volume = Mathf.Lerp(from.ambientVolume, to.ambientVolume, t) * masterVolume;
+                _volA = 0f;
+                _volB = Mathf.Lerp(from.ambientVolume, to.ambientVolume, t);
             }
             else
             {
                 // Different clips: full crossfade
-                _sourceA.volume = Mathf.Lerp(from.ambientVolume, 0f, t) * masterVolume;
-                _sourceB.volume = Mathf.Lerp(0f, to.ambientVolume, t)   * masterVolume;
+                _volA = Mathf.Lerp(from.ambientVolume, 0f, t);
+                _volB = Mathf.Lerp(0f, to.ambientVolume, t);
             }
+
+            ApplyVolumes();
         }
 
         // --- Internal Logic ---
+
+        private void ApplyVolumes()
+        {
+            if (_sourceA == null || _sourceB == null) return;
+            float k = masterVolume * _volumeMultiplier;
+            _sourceA.volume = _volA * k;
+            _sourceB.volume = _volB * k;
+        }
 
         /// <summary>
         /// Configures both AudioSources to begin a crossfade.
@@ -79,7 +106,7 @@ namespace DynamicWeatherSystem
         private void InitializeCrossfade(AudioClip fromClip, float fromVolume, AudioClip toClip)
         {
             // Source A: outgoing clip at starting volume
-            SetupSource(_sourceA, fromClip, fromVolume * masterVolume);
+            SetupSource(_sourceA, fromClip, fromVolume * masterVolume * _volumeMultiplier);
 
             // Source B: incoming clip, silenced
             if (_sourceB.clip != toClip)

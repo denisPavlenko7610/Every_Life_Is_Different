@@ -141,15 +141,16 @@ namespace LifeSim.PlayModeTests
 			Assert.IsNull(_session.Actions.SlotOwnerOf(_sofa.SlotId));
 			Assert.AreEqual(ActionOutcome.Cancelled, _finished[_finished.Count - 1].Outcome);
 
-			int finishedBefore = _finished.Count;
-			_controller.RequestAction(_bed, _bed.Actions[0]);
+			SubmitResult next = _session.Actions.Submit(new ActionCommand(_session.PlayerActorId, _bed.TargetId, _bed.SlotId, _bed.Actions[0].Id));
 
-			yield return WaitUntil(() => _finished.Count > finishedBefore);
-
-			ActionExecution next = _finished[_finished.Count - 1];
-
-			Assert.AreEqual(ActionOutcome.Failed, next.Outcome);
+			Assert.IsFalse(next.Started);
 			Assert.AreEqual(ActionFailure.Unreachable, next.Failure);
+
+			_controller.RequestAction(_bed, _bed.Actions[0]);
+			yield return null;
+			yield return null;
+
+			Assert.IsNull(_session.Actions.CurrentOf(_session.PlayerActorId));
 			Assert.IsNull(_session.Actions.SlotOwnerOf(_bed.SlotId));
 			Assert.AreEqual(MoveStatus.Idle, _mover.Status);
 		}

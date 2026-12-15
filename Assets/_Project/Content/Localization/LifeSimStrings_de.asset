@@ -719,6 +719,10 @@ MonoBehaviour:
     m_Localized: Aktionswarteschlange
     m_Metadata:
       m_Items: []
+  - m_Id: 1904140135608491
+    m_Localized: "Kamera zur\xFCcksetzen (Pos1)"
+    m_Metadata:
+      m_Items: []
   - m_Id: 9985845276816
     m_Localized: Aktion abbrechen
     m_Metadata:
@@ -741,8 +745,16 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 4099837158312640596
+  - m_Id: 1904140135608497
+    m_Localized: "Bed\xFCrfnisse"
+    m_Metadata:
+      m_Items: []
   - m_Id: 9985845276821
     m_Localized: Pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904140135608499
+    m_Localized: Spielfigur
     m_Metadata:
       m_Items: []
   - m_Id: 9985845276822
@@ -770,6 +782,14 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 4099837158312640596
+  - m_Id: 1904140135608506
+    m_Localized: Heranzoomen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904140135608507
+    m_Localized: Herauszoomen
+    m_Metadata:
+      m_Items: []
   - m_Id: 9985845276828
     m_Localized: Kleidung
     m_Metadata:
@@ -862,6 +882,10 @@ MonoBehaviour:
       - rid: 4099837158312640596
   - m_Id: 9985845276850
     m_Localized: Beenden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904140135608531
+    m_Localized: "Zum Hauptmen\xFC zur\xFCckkehren? Nicht gespeicherter Fortschritt geht verloren."
     m_Metadata:
       m_Items: []
   - m_Id: 9985845276851
@@ -1500,6 +1524,188 @@ MonoBehaviour:
     m_Localized: Dein Leben beginnen
     m_Metadata:
       m_Items: []
+  - m_Id: 1904844627685376
+    m_Localized: Spielfigur fokussieren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084774526976
+    m_Localized: Als {name} spielen
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640596
+  - m_Id: 1937084833247232
+    m_Localized: Haushaltsmitglied {number}
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640596
+  - m_Id: 1937084833247233
+    m_Localized: "F\xFCr dich offen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247234
+    m_Localized: Weidenweg {id}
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640596
+  - m_Id: 1937084833247235
+    m_Localized: Willowbrook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247236
+    m_Localized: "Derzeit f\xFCr Besucher geschlossen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247237
+    m_Localized: "Zum Grundst\xFCck"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247238
+    m_Localized: Nach Hause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247239
+    m_Localized: Dein Zuhause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247240
+    m_Localized: Stadtkarte (M)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247241
+    m_Localized: "Eckcaf\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247242
+    m_Localized: Gemeinschaftsgarten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247243
+    m_Localized: Eckladen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247244
+    m_Localized: "B\xFCrohaus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247245
+    m_Localized: Weidenpark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247246
+    m_Localized: 'Privathaus: Du brauchst eine Einladung'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247247
+    m_Localized: "\xD6ffentliche Orte"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247248
+    m_Localized: "Wohnh\xE4user"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247249
+    m_Localized: 'Bewohner: {names}'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640596
+  - m_Id: 1937084833247250
+    m_Localized: "Du wei\xDFt nicht, wer hier wohnt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247251
+    m_Localized: Besuchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247252
+    m_Localized: "Besuch zur Aktionsliste hinzugef\xFCgt"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2213745340399616
+    m_Localized: Besuchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2213745462034432
+    m_Localized: "W\xE4hle ein Grundst\xFCck, um Details zu sehen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762489581568
+    m_Localized: Abgebrochen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913216
+    m_Localized: "L\xE4uft"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913217
+    m_Localized: Alle geplanten Aktionen entfernen?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913218
+    m_Localized: Nach oben
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913219
+    m_Localized: Nach unten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913220
+    m_Localized: Aus der Warteschlange entfernen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913221
+    m_Localized: "Jetzt ausf\xFChren"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2228561824137216
+    m_Localized: '{action}: erledigt'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640596
+  - m_Id: 2289492881756160
+    m_Localized: "\xDCbernehmen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447936
+    m_Localized: "Die Einstellungen konnten nicht \xFCbernommen werden."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447937
+    m_Localized: Audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447938
+    m_Localized: Anzeigemodus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447939
+    m_Localized: "Oberfl\xE4che"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447940
+    m_Localized: Behalten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447941
+    m_Localized: Bewegung reduzieren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447942
+    m_Localized: "Zur\xFCcksetzen in {seconds} s"
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640596
+  - m_Id: 2289492961447943
+    m_Localized: Bei abgeschlossenen Aktionen benachrichtigen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447944
+    m_Localized: Unbegrenzt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447945
+    m_Localized: "Es gibt ungespeicherte \xC4nderungen."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -1583,3 +1789,9 @@ MonoBehaviour:
         - id: 9985845276975
         - id: 9985845276976
         - id: 9985845276977
+        - id: 1937084774526976
+        - id: 1937084833247232
+        - id: 1937084833247234
+        - id: 1937084833247249
+        - id: 2228561824137216
+        - id: 2289492961447942

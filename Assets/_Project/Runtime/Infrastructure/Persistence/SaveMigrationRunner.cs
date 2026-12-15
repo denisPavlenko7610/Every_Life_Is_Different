@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using LifeSim.Application.Session;
 using LifeSim.Gameplay.Characters;
+using LifeSim.Gameplay.Knowledge;
+using LifeSim.Gameplay.Relationships;
 
 namespace LifeSim.Infrastructure.Persistence
 {
@@ -41,7 +43,9 @@ namespace LifeSim.Infrastructure.Persistence
 			return new SaveMigrationRunner(new ISaveMigration[]
 			{
 				new SaveSchemaZeroToOneMigration(),
-				new SaveSchemaOneToTwoMigration()
+				new SaveSchemaOneToTwoMigration(),
+				new SaveSchemaTwoToThreeMigration(),
+				new SaveSchemaThreeToFourMigration()
 			});
 		}
 
@@ -153,6 +157,56 @@ namespace LifeSim.Infrastructure.Persistence
 			}
 
 			return true;
+		}
+	}
+
+	public sealed class SaveSchemaTwoToThreeMigration : ISaveMigration
+	{
+		public int FromVersion => 2;
+
+		public int ToVersion => 3;
+
+		public bool TryMigrate(GameSessionSnapshot snapshot)
+		{
+			if (snapshot == null || snapshot.Header == null || snapshot.Header.schemaVersion != FromVersion)
+			{
+				return false;
+			}
+
+			if (snapshot.Relationships == null)
+			{
+				snapshot.Relationships = new RelationshipServiceSnapshot
+				{
+					Edges = new RelationshipEdgeSnapshot[0]
+				};
+			}
+			else if (snapshot.Relationships.Edges == null)
+			{
+				return false;
+			}
+
+			return true;
+		}
+	}
+
+	public sealed class SaveSchemaThreeToFourMigration : ISaveMigration
+	{
+		public int FromVersion => 3;
+
+		public int ToVersion => 4;
+
+		public bool TryMigrate(GameSessionSnapshot snapshot)
+		{
+			if (snapshot == null || snapshot.Header == null || snapshot.Header.schemaVersion != FromVersion)
+			{
+				return false;
+			}
+
+			snapshot.WorldFacts = snapshot.WorldFacts ?? new WorldFactRegistrySnapshot { Facts = new WorldFactSnapshot[0] };
+			snapshot.Knowledge = snapshot.Knowledge ?? new KnowledgeServiceSnapshot { Entries = new KnowledgeEntrySnapshot[0] };
+			snapshot.Memory = snapshot.Memory ?? new MemoryServiceSnapshot { Entries = new MemoryEntrySnapshot[0] };
+
+			return snapshot.WorldFacts.Facts != null && snapshot.Knowledge.Entries != null && snapshot.Memory.Entries != null;
 		}
 	}
 }

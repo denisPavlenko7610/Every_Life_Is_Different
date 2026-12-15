@@ -1,0 +1,283 @@
+.settings-screen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(18, 32, 40, 0.45);
+}
+
+.settings-card {
+    width: 760px;
+    max-width: 94%;
+    max-height: 92%;
+    padding: 24px;
+    border-top-left-radius: 24px;
+    border-top-right-radius: 24px;
+    border-bottom-left-radius: 24px;
+    border-bottom-right-radius: 24px;
+    border-bottom-width: 6px;
+    border-bottom-color: #B9CDC7;
+}
+
+.settings-card__title {
+    font-size: 26px;
+    color: #1F3540;
+    margin-bottom: 16px;
+}
+
+.settings-card__body {
+    flex-direction: row;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 260px;
+}
+
+.settings-tabs {
+    width: 190px;
+    flex-shrink: 0;
+    margin-right: 20px;
+}
+
+.settings-tab {
+    height: 44px;
+    margin: 0 0 8px 0;
+    padding: 0 16px;
+    -unity-text-align: middle-left;
+    white-space: normal;
+    border-top-left-radius: 22px;
+    border-top-right-radius: 22px;
+    border-bottom-left-radius: 22px;
+    border-bottom-right-radius: 22px;
+    border-left-width: 0;
+    border-right-width: 0;
+    border-top-width: 0;
+    border-bottom-width: 0;
+    background-color: rgba(31, 53, 64, 0.06);
+    color: #1F3540;
+}
+
+.settings-tab:hover {
+    background-color: rgba(31, 53, 64, 0.12);
+}
+
+.settings-tab:focus {
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-top-width: 2px;
+    border-bottom-width: 2px;
+    border-left-color: var(--color-focus);
+    border-right-color: var(--color-focus);
+    border-top-color: var(--color-focus);
+    border-bottom-color: var(--color-focus);
+}
+
+.settings-tab--selected {
+    background-color: #1F3540;
+    color: #FFFFFF;
+    -unity-font-style: bold;
+}
+
+.settings-tab--selected:hover {
+    background-color: #1F3540;
+}
+
+.settings-scroll {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.settings-row {
+    flex-direction: row;
+    align-items: center;
+    min-height: 52px;
+    padding: 6px 12px;
+    margin-bottom: 6px;
+    border-top-left-radius: 14px;
+    border-top-right-radius: 14px;
+    border-bottom-left-radius: 14px;
+    border-bottom-right-radius: 14px;
+    background-color: rgba(62, 156, 143, 0.07);
+}
+
+.settings-row__label {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    white-space: normal;
+    color: #1F3540;
+    margin-right: 12px;
+}
+
+.settings-row__control {
+    width: 46%;
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.settings-row__toggle {
+    justify-content: flex-end;
+}
+
+.settings-row__slider {
+    flex-direction: row;
+    align-items: center;
+}
+
+.settings-row__slider-input {
+    flex-grow: 1;
+    margin: 0;
+}
+
+.settings-row__value {
+    width: 56px;
+    -unity-text-align: middle-right;
+    color: #1F3540;
+}
+
+.settings-card__status {
+    min-height: 22px;
+    margin-top: 10px;
+    white-space: normal;
+    color: var(--color-warning);
+}
+
+.settings-card__footer {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 8px;
+}
+
+.settings-card__footer .button {
+    margin: 4px 8px 4px 0;
+}
+
+.settings-card__spacer {
+    flex-grow: 1;
+}
+
+.settings-confirm {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(18, 32, 40, 0.55);
+    border-top-left-radius: 24px;
+    border-top-right-radius: 24px;
+    border-bottom-left-radius: 24px;
+    border-bottom-right-radius: 24px;
+}
+
+.settings-confirm__card {
+    width: 420px;
+    max-width: 90%;
+    padding: 24px;
+}
+
+.settings-confirm__countdown {
+    margin: 8px 0 16px 0;
+    white-space: normal;
+    color: #1F3540;
+}
+
+.settings-confirm__actions {
+    flex-direction: row;
+    justify-content: flex-end;
+}
+
+.settings-confirm__actions .button {
+    margin-left: 8px;
+}
+
+.settings-row__control .unity-base-popup-field__input,
+.settings-row__control.unity-base-popup-field > .unity-base-field__input {
+    min-height: 36px;
+    padding: 0 14px;
+    border-top-left-radius: 18px;
+    border-top-right-radius: 18px;
+    border-bottom-left-radius: 18px;
+    border-bottom-right-radius: 18px;
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-left-color: #B9CDC7;
+    border-right-color: #B9CDC7;
+    border-top-color: #B9CDC7;
+    border-bottom-color: #B9CDC7;
+    background-color: #FFFFFF;
+    color: #1F3540;
+}
+
+.settings-row__control .unity-base-popup-field__input:hover {
+    border-left-color: #3E9C8F;
+    border-right-color: #3E9C8F;
+    border-top-color: #3E9C8F;
+    border-bottom-color: #3E9C8F;
+}
+
+.settings-row__control .unity-base-popup-field__arrow {
+    -unity-background-image-tint-color: #3E9C8F;
+}
+
+.settings-row__toggle .unity-toggle__checkmark {
+    width: 24px;
+    height: 24px;
+    border-top-left-radius: 7px;
+    border-top-right-radius: 7px;
+    border-bottom-left-radius: 7px;
+    border-bottom-right-radius: 7px;
+    border-left-color: #B9CDC7;
+    border-right-color: #B9CDC7;
+    border-top-color: #B9CDC7;
+    border-bottom-color: #B9CDC7;
+    background-color: #FFFFFF;
+}
+
+.settings-row__toggle:checked .unity-toggle__checkmark {
+    background-color: #3E9C8F;
+    border-left-color: #3E9C8F;
+    border-right-color: #3E9C8F;
+    border-top-color: #3E9C8F;
+    border-bottom-color: #3E9C8F;
+    -unity-background-image-tint-color: #FFFFFF;
+}
+
+.settings-row__slider-input .unity-base-slider__tracker {
+    height: 6px;
+    margin-top: -3px;
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+    border-bottom-left-radius: 3px;
+    border-bottom-right-radius: 3px;
+    background-color: #D5E3DF;
+    border-left-width: 0;
+    border-right-width: 0;
+    border-top-width: 0;
+    border-bottom-width: 0;
+}
+
+.settings-row__slider-input .unity-base-slider__dragger {
+    width: 20px;
+    height: 20px;
+    margin-top: -10px;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    border-bottom-left-radius: 10px;
+    border-bottom-right-radius: 10px;
+    background-color: #3E9C8F;
+    border-left-color: #FFFFFF;
+    border-right-color: #FFFFFF;
+    border-top-color: #FFFFFF;
+    border-bottom-color: #FFFFFF;
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-top-width: 2px;
+    border-bottom-width: 2px;
+}

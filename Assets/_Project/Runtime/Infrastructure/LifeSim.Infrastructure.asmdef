@@ -2,6 +2,7 @@
     "name": "LifeSim.Infrastructure",
     "rootNamespace": "LifeSim.Infrastructure",
     "references": [
+        "RD.Foundation",
         "LifeSim.Application",
         "LifeSim.Gameplay",
         "Unity.Localization",

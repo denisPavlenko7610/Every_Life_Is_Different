@@ -21,12 +21,24 @@ namespace DynamicWeatherSystem.Editor
             RefreshStateList();
         }
 
+        /// <summary>
+        /// Extra inspector sections drawn after the module list (used by add-ons such as the Pro package
+        /// to show their own status without replacing this inspector).
+        /// </summary>
+        public static event System.Action<WeatherManager> ExtraSections;
+
         public override void OnInspectorGUI()
         {
             DrawDefaultInspector();
 
             EditorGUILayout.Space(12);
             DrawModulesSection((WeatherManager)target);
+
+            if (ExtraSections != null)
+            {
+                EditorGUILayout.Space(12);
+                ExtraSections((WeatherManager)target);
+            }
 
             EditorGUILayout.Space(12);
             DrawSectionHeader("Play Mode Preview");

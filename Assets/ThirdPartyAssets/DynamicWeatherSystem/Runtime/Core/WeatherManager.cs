@@ -58,6 +58,7 @@ namespace DynamicWeatherSystem
         private WeatherStateData _runtimeSnapshot;
         private Coroutine _activeTransition;
         private float _transitionProgress;
+        private bool _snapshotIsVisual;   // _runtimeSnapshot holds what is on screen (after ApplyBlend)
 
         // --- Public API ---
 
@@ -169,11 +170,13 @@ namespace DynamicWeatherSystem
             }
             else
             {
-                _fromState = _currentState;
+                // After ApplyBlend (e.g. Timeline), start from exactly what is on screen.
+                _fromState = _snapshotIsVisual && _runtimeSnapshot != null ? _runtimeSnapshot : _currentState;
             }
 
             _currentState = state;
             _transitionProgress = 0f;
+            _snapshotIsVisual = false;
 
             NotifyStarted(previous, state);
 
@@ -186,6 +189,43 @@ namespace DynamicWeatherSystem
             }
 
             _activeTransition = StartCoroutine(TransitionRoutine(_fromState, state, duration));
+        }
+
+        /// <summary>
+        /// Applies a blend between two states directly, without a timed transition and without
+        /// raising events. Intended for tools that drive the weather frame by frame, such as the
+        /// Pro Timeline track. A later SetWeather() starts from exactly this visual state.
+        /// </summary>
+        /// <param name="from">State at t = 0 (null = same as <paramref name="to"/>).</param>
+        /// <param name="to">State at t = 1 (null = same as <paramref name="from"/>).</param>
+        /// <param name="t">Blend factor [0, 1].</param>
+        public void ApplyBlend(WeatherStateData from, WeatherStateData to, float t)
+        {
+            if (from == null) from = to;
+            if (to == null) to = from;
+            if (from == null) return;
+
+            if (_activeTransition != null)
+            {
+                StopCoroutine(_activeTransition);
+                _activeTransition = null;
+            }
+
+            t = Mathf.Clamp01(t);
+            BlendAll(from, to, t);
+
+            // Remember the visual result so the next SetWeather() continues from it.
+            if (_runtimeSnapshot == null)
+            {
+                _runtimeSnapshot = ScriptableObject.CreateInstance<WeatherStateData>();
+                _runtimeSnapshot.name = "_Snapshot";
+                _runtimeSnapshot.stateName = "_Snapshot";
+                _runtimeSnapshot.hideFlags = HideFlags.DontSave;
+            }
+            WeatherStateData.LerpInto(_runtimeSnapshot, from, to, t);
+            _snapshotIsVisual = true;
+            _currentState = t < 0.5f ? from : to;
+            _transitionProgress = 0f;
         }
 
         // --- Internal Logic ---

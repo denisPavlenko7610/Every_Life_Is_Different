@@ -1,0 +1,171 @@
+.lifesim-ui {
+    --color-panel: #F8FAF5;
+    --color-surface: #FFFFFF;
+    --color-text: #243B42;
+    --color-text-secondary: #52636A;
+    --color-accent: #327F78;
+    --color-accent-hover: #286A65;
+    --color-accent-pressed: #225852;
+    --color-border: #CAD8D5;
+    --color-negative: #A83642;
+    --color-warning: #98610C;
+    --color-positive: #287547;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --radius: 8px;
+    --radius-panel: 12px;
+    --radius-dialog: 16px;
+    --color-muted: #E8EFEC;
+    --color-accent-soft: #D9EFE8;
+    --color-focus: #315EA8;
+    --color-money: #276A54;
+    --color-scrim: rgba(25, 44, 52, 0.48);
+    --font-size-base: 18px;
+    -unity-font-definition: url("project://database/Assets/_Project/Art/Fonts/Noto_Sans,Nunito,Nunito_Sans/Nunito/static/Nunito-Regular.ttf");
+    font-size: var(--font-size-base);
+    color: var(--color-text);
+}
+
+.lifesim-ui.lang-ja {
+    -unity-font-definition: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansJP-Regular.otf");
+}
+
+.lifesim-ui.lang-ko {
+    -unity-font-definition: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansKR-Regular.otf");
+}
+
+.lifesim-ui.lang-zh_cn {
+    -unity-font-definition: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansSC-Regular.otf");
+}
+
+.lifesim-ui.lang-zh_tw {
+    -unity-font-definition: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansTC-Regular.otf");
+}
+
+.hidden {
+    display: none;
+}
+
+.panel {
+    background-color: var(--color-panel);
+    border-color: var(--color-border);
+    border-width: 1px;
+    border-radius: var(--radius-panel);
+    padding: var(--space-3);
+}
+
+.lifesim-ui .button {
+    min-height: 44px;
+    margin: 0 0 var(--space-1) 0;
+    padding: var(--space-2) var(--space-4);
+    color: var(--color-surface);
+    background-color: var(--color-accent);
+    border-width: 2px;
+    border-color: var(--color-accent);
+    border-radius: var(--radius);
+    -unity-text-align: middle-center;
+    white-space: normal;
+    font-size: var(--font-size-base);
+}
+
+.lifesim-ui .button:hover {
+    background-color: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+}
+
+.lifesim-ui .button:active {
+    background-color: var(--color-accent-pressed);
+    border-color: var(--color-accent-pressed);
+}
+
+.lifesim-ui .button:focus {
+    border-color: var(--color-focus);
+}
+
+.lifesim-ui .button:disabled {
+    color: var(--color-text-secondary);
+    background-color: var(--color-muted);
+    border-color: var(--color-border);
+    -unity-font-style: italic;
+}
+
+.lifesim-ui .button--secondary {
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+}
+
+.lifesim-ui .button--secondary:hover {
+    background-color: var(--color-panel);
+    border-color: var(--color-accent);
+}
+
+.progress-track {
+    height: 10px;
+    background-color: var(--color-surface);
+    border-color: var(--color-border);
+    border-width: 1px;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0;
+    background-color: var(--color-accent);
+}
+
+.toast-surface {
+    padding: var(--space-3) var(--space-4);
+    background-color: var(--color-surface);
+    border-color: var(--color-negative);
+    border-width: 2px;
+    border-radius: var(--radius);
+    color: var(--color-text);
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.ui-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.ui-header { font-size: 24px; -unity-font-style: bold; white-space: normal; }
+.ui-secondary { font-size: 16px; color: var(--color-text-secondary); white-space: normal; }
+.ui-caption { white-space: normal; color: var(--color-text-secondary); }
+.ui-card { background-color: var(--color-surface); border-radius: var(--radius-panel); padding: var(--space-3); }
+.ui-badge { background-color: var(--color-accent-soft); color: var(--color-text); border-radius: var(--radius); padding: var(--space-1) var(--space-2); align-self: flex-start; }
+.ui-action-tile { flex-direction: row; align-items: center; padding: var(--space-2); margin-bottom: var(--space-2); background-color: var(--color-muted); border-radius: var(--radius); }
+.ui-wrap { flex-direction: row; flex-wrap: wrap; }
+.ui-wrap > * { margin-right: var(--space-2); margin-bottom: var(--space-2); }
+.ui-scroll { min-height: 80px; }
+.ui-field .unity-base-field__input { background-color: var(--color-surface); color: var(--color-text); min-height: 40px; border-color: var(--color-border); border-width: 1px; border-radius: var(--radius); }
+.ui-field .unity-base-field__input:focus { border-color: var(--color-focus); }
+.ui-field .unity-base-field__label { color: var(--color-text); }
+.ui-scrim { background-color: var(--color-scrim); align-items: center; justify-content: center; }
+.ui-dialog { width: 500px; max-width: 92%; padding: var(--space-5); background-color: var(--color-surface); border-radius: var(--radius-dialog); }
+.ui-tooltip { padding: var(--space-2); background-color: var(--color-text); color: var(--color-surface); border-radius: var(--radius); white-space: normal; }
+.ui-state { padding: var(--space-3); background-color: var(--color-muted); color: var(--color-text); white-space: normal; border-radius: var(--radius); }
+.ui-state--error { border-left-width: 3px; border-left-color: var(--color-negative); }
+
+.lifesim-ui .button--danger { background-color: var(--color-negative); border-color: var(--color-negative); }
+.lifesim-ui .button--danger:hover { background-color: #832838; border-color: #832838; }
+.lifesim-ui .button--secondary:active { background-color: var(--color-border); }
+.lifesim-ui .button--secondary:focus, .lifesim-ui .button--danger:focus { border-color: var(--color-focus); }
+.lifesim-ui .button--secondary:disabled, .lifesim-ui .button--danger:disabled {
+    color: var(--color-text-secondary);
+    background-color: var(--color-muted);
+    border-color: var(--color-border);
+}
+
+.reduced-motion * {
+    transition-duration: 0s;
+}

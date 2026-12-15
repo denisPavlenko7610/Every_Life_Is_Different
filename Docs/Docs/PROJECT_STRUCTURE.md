@@ -1,7 +1,7 @@
 # Структура Unity-проекта
-v0.4 · предлагаемый стандарт для LifeSim; уточняет ARCHITECTURE.md. Применять постепенно, только в scope текущей задачи. Существующие совместимые соглашения сохранять. Раздел 0 описывает фактическое дерево после Task 024 (10.12.2026); разделы 1–6 — целевой ориентир, где он отличается, действует раздел 0.
+v0.4 · предлагаемый стандарт для LifeSim; уточняет ARCHITECTURE.md. Применять постепенно, только в scope текущей задачи. Существующие совместимые соглашения сохранять. Раздел 0 описывает фактическое дерево на 10.12.2026; разделы 1–6 — целевой ориентир, где он отличается, действует раздел 0.
 
-## 0. Фактическая структура (обновлена Task 024)
+## 0. Фактическая структура
 Корень игры — `Assets/_Project`; сторонние ресурсы — `Assets/ThirdPartyAssets`. Слой — это сборка; фича — папка внутри слоя. Гибридных сборок по фичам нет (D30).
 ```
 Assets/_Project/
@@ -10,26 +10,28 @@ Assets/_Project/
       Actions/           ActionService, ActionExecution, ActionQueueService, SlotReservations, FoodActionHandler
         Effects/         ActionEffectParser, ActionEffectRun, ActionEffectLedger
       AI/                NpcUtilityPlanner, NpcRandomStreams, utility decision snapshots
-      Characters/        Character, CharacterRegistry
+      Characters/        Character, CharacterState, CharacterRegistry
       Content/           неизменяемые определения и GameDataCatalog
       Economy/           Ledger, Money, EconomyRules
       Housing/           сетка размещения мебели
       Kitchen/           KitchenService, Pantry, FoodStock, CookingRun
       Needs/             NeedsState, NeedsRules
-      Simulation/        SimulationStepper; Clock/ — GameClock, FixedTickAccumulator
-      World/             WorldObject, WorldObjectRegistry (экземпляры, доступ и слоты)
+      Simulation/        WorldPosition, TravelRoute, SimulationStepper; Clock/ — GameClock, FixedTickAccumulator
+      World/             WorldObject, WorldObjectRegistry (экземпляры, доступ и слоты), CityDefinition и LotDefinition
     Application/       LifeSim.Application    noEngineReferences; → Gameplay
       Simulation/        SimulationRunner, GameClockDriver
       Session/           GameSession, GameSessionSnapshot, SaveMetadata
       Text/              TextService и контракты текста
     Infrastructure/    LifeSim.Infrastructure → Application, Gameplay, Unity Localization
-      Content/           GameDataDefinitionLoader
+      Content/           GameDataDefinitionLoader, CityLayoutAsset (manifest города)
       Localization/      чтение Unity String Table
       Persistence/       SaveSlotStore, SaveFileSystem, SaveMigrationRunner
     Presentation/      LifeSim.Presentation   → Application, Gameplay, VContainer, Input System
-      Animation/ Cameras/ Input/ Interaction/ Navigation/ UI/{Common,HUD,Interaction,MainMenu}
+      Characters/       CharacterView, CharacterViewFactory
+      Navigation/       CharacterMover, NavMeshTravelRouteProvider
+      Animation/ Cameras/ Input/ Interaction/ UI/{Common,HUD,Interaction,MainMenu}
     Bootstrap/         LifeSim.Bootstrap      → все runtime-слои, VContainer; composition root и SimulationTicker
-  Editor/              LifeSim.Editor         только Editor; Content/, Build/, Interaction/, Prototype/
+  Editor/              LifeSim.Editor         только Editor; Content/, Build/, Interaction/, Prototype/, World/ (blueprint, validate, preview, export)
   Tests/EditMode/      LifeSim.EditModeTests
   Tests/PlayMode/      LifeSim.PlayModeTests
 ```
@@ -144,6 +146,8 @@ Gameplay и Application не ссылаются на UnityEngine, UI, Steam, IO,
 | RelationshipState.cs, RelationshipRules.cs | Runtime/Gameplay/Social/Relationships/ |
 | RecommendCandidateUseCase.cs | Runtime/Application/Simulation/Employment/ |
 | CharacterView.cs | Runtime/Presentation/Characters/ |
+| TravelRoute.cs | Runtime/Gameplay/Simulation/ |
+| NavMeshTravelRouteProvider.cs | Runtime/Presentation/Navigation/ |
 | ActionDefinitionAsset.cs | Runtime/Infrastructure/Content/ |
 | Bed definition .asset | Content/Definitions/Items/ |
 | Bed.prefab (игровой wrapper) | Art/Props/Furniture/ |

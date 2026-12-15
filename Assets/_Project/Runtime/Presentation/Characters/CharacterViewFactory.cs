@@ -57,6 +57,12 @@ namespace LifeSim.Presentation.Characters
 				}
 
 				view.Bind(character);
+
+				if (!view.Mover.Resume(spawnPosition, rotation))
+				{
+					throw new InvalidOperationException("Character '" + character.Id + "' could not be placed on the NavMesh.");
+				}
+
 				view.BindSimulation(_session.Actions, _session.Objects, _session.Runner, _routeProvider, _interactionPointRegistry);
 
 				return view;

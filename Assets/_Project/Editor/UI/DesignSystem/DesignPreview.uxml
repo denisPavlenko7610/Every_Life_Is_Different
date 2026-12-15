@@ -1,0 +1,59 @@
+﻿<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="True">
+    <Style src="../../../UI/Screens/Shared/DesignSystem.uss" />
+    <Style src="../../../UI/Screens/Shared/Icons.uss" />
+    <Style src="DesignPreview.uss" />
+    <ui:VisualElement class="lifesim-ui preview-root">
+        <ui:ScrollView class="preview-scroll">
+            <ui:VisualElement class="panel preview-panel">
+                <ui:Label text="UI design system" class="ui-header" />
+                <ui:VisualElement class="ui-wrap preview-row">
+                    <ui:Button name="preview-primary" text="Primary" class="button" />
+                    <ui:Button text="Secondary" class="button button--secondary" />
+                    <ui:Button text="Destructive" class="button button--danger" />
+                    <ui:Button name="preview-disabled" text="Disabled" class="button" />
+                    <ui:Toggle text="Show labels" value="true" class="ui-field" />
+                </ui:VisualElement>
+                <ui:VisualElement class="ui-card preview-section">
+                    <ui:Label text="Actions and progress" class="ui-header" />
+                    <ui:VisualElement class="ui-action-tile">
+                        <ui:VisualElement class="ui-icon ui-icon--action" picking-mode="Ignore" />
+                        <ui:Label text="Current action" class="ui-caption" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="preview-need">
+                        <ui:Label text="Energy" class="ui-caption" />
+                        <ui:VisualElement class="progress-track preview-progress" picking-mode="Ignore">
+                            <ui:VisualElement class="progress-fill preview-progress__fill" picking-mode="Ignore" />
+                        </ui:VisualElement>
+                        <ui:Label text="60" class="ui-secondary" />
+                    </ui:VisualElement>
+                    <ui:Label text="Ready" class="ui-badge" />
+                </ui:VisualElement>
+                <ui:VisualElement class="ui-card preview-section">
+                    <ui:Label text="Search and list" class="ui-header" />
+                    <ui:TextField label="Search" value="Willowbrook" class="ui-field" />
+                    <ui:ScrollView class="ui-scroll preview-list">
+                        <ui:VisualElement class="ui-wrap">
+                            <ui:Label text="Willowbrook" class="ui-action-tile" />
+                            <ui:Label text="Cedar Hills" class="ui-action-tile" />
+                            <ui:Label text="Maple Junction" class="ui-action-tile" />
+                        </ui:VisualElement>
+                    </ui:ScrollView>
+                </ui:VisualElement>
+                <ui:Label text="Context tooltip" class="ui-tooltip preview-section" />
+                <ui:Label text="Action unavailable" class="toast-surface preview-section" />
+                <ui:VisualElement class="ui-wrap preview-row">
+                    <ui:Label text="Empty · No results" class="ui-state" />
+                    <ui:Label text="Error · Check the selection" class="ui-state ui-state--error" />
+                    <ui:Label text="Loading · Reading data" class="ui-state" />
+                </ui:VisualElement>
+                <ui:VisualElement class="ui-scrim preview-scrim">
+                    <ui:VisualElement class="ui-dialog">
+                        <ui:Label text="Confirm action" class="ui-header" />
+                        <ui:Button text="Änderungen mit dem ausgewählten Haushaltsprofil bestätigen und zum vorherigen Bildschirm zurückkehren" class="button" />
+                        <ui:Button text="Cancel" class="button button--secondary" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:ScrollView>
+    </ui:VisualElement>
+</ui:UXML>

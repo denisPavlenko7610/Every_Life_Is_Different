@@ -719,6 +719,10 @@ MonoBehaviour:
     m_Localized: "Kolejka czynno\u015Bci"
     m_Metadata:
       m_Items: []
+  - m_Id: 1904140135608491
+    m_Localized: "Przywr\xF3\u0107 ustawienie kamery (Home)"
+    m_Metadata:
+      m_Items: []
   - m_Id: 9985845276816
     m_Localized: "Anuluj czynno\u015B\u0107"
     m_Metadata:
@@ -741,8 +745,16 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 4099837158312640603
+  - m_Id: 1904140135608497
+    m_Localized: Potrzeby
+    m_Metadata:
+      m_Items: []
   - m_Id: 9985845276821
     m_Localized: Pauza
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904140135608499
+    m_Localized: Gracz
     m_Metadata:
       m_Items: []
   - m_Id: 9985845276822
@@ -770,6 +782,14 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 4099837158312640603
+  - m_Id: 1904140135608506
+    m_Localized: "Przybli\u017C"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904140135608507
+    m_Localized: Oddal
+    m_Metadata:
+      m_Items: []
   - m_Id: 9985845276828
     m_Localized: "Odzie\u017C"
     m_Metadata:
@@ -862,6 +882,10 @@ MonoBehaviour:
       - rid: 4099837158312640603
   - m_Id: 9985845276850
     m_Localized: "Zako\u0144cz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904140135608531
+    m_Localized: "Wr\xF3ci\u0107 do menu g\u0142\xF3wnego? Niezapisany post\u0119p zostanie utracony."
     m_Metadata:
       m_Items: []
   - m_Id: 9985845276851
@@ -1500,6 +1524,188 @@ MonoBehaviour:
     m_Localized: "Rozpocznij \u017Cycie"
     m_Metadata:
       m_Items: []
+  - m_Id: 1904844627685376
+    m_Localized: "Skup kamer\u0119 na postaci"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084774526976
+    m_Localized: Graj jako {name}
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 1937084833247232
+    m_Localized: Domownik {number}
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 1937084833247233
+    m_Localized: Otwarte dla ciebie
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247234
+    m_Localized: ul. Wierzbowa {id}
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 1937084833247235
+    m_Localized: Willowbrook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247236
+    m_Localized: "Na razie zamkni\u0119te dla odwiedzaj\u0105cych"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247237
+    m_Localized: "Przybli\u017C dzia\u0142k\u0119"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247238
+    m_Localized: "Wr\xF3\u0107 do domu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247239
+    m_Localized: "Tw\xF3j dom"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247240
+    m_Localized: Mapa miasta (M)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247241
+    m_Localized: Kawiarnia na rogu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247242
+    m_Localized: "Ogr\xF3d spo\u0142eczny"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247243
+    m_Localized: Sklep na rogu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247244
+    m_Localized: Biurowiec
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247245
+    m_Localized: Park Wierzbowy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247246
+    m_Localized: 'Prywatny dom: potrzebne zaproszenie'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247247
+    m_Localized: Miejsca publiczne
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247248
+    m_Localized: Domy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247249
+    m_Localized: "Mieszka\u0144cy: {names}"
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 1937084833247250
+    m_Localized: Nie wiesz, kto tu mieszka
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247251
+    m_Localized: "Odwied\u017A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247252
+    m_Localized: "Dodano wizyt\u0119 do kolejki dzia\u0142a\u0144"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2213745340399616
+    m_Localized: "Odwied\u017A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2213745462034432
+    m_Localized: "Wybierz dzia\u0142k\u0119, aby zobaczy\u0107 szczeg\xF3\u0142y"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762489581568
+    m_Localized: Anulowano
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913216
+    m_Localized: W toku
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913217
+    m_Localized: "Usun\u0105\u0107 wszystkie oczekuj\u0105ce czynno\u015Bci?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913218
+    m_Localized: "Przesu\u0144 wy\u017Cej"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913219
+    m_Localized: "Przesu\u0144 ni\u017Cej"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913220
+    m_Localized: "Usu\u0144 z kolejki"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913221
+    m_Localized: Wykonaj teraz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2228561824137216
+    m_Localized: '{action}: gotowe'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 2289492881756160
+    m_Localized: Zastosuj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447936
+    m_Localized: "Nie uda\u0142o si\u0119 zastosowa\u0107 ustawie\u0144."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447937
+    m_Localized: "D\u017Awi\u0119k"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447938
+    m_Localized: "Tryb wy\u015Bwietlania"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447939
+    m_Localized: Interfejs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447940
+    m_Localized: Zachowaj
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447941
+    m_Localized: Ogranicz animacje
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447942
+    m_Localized: "Przywr\xF3cenie za {seconds} s"
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640603
+  - m_Id: 2289492961447943
+    m_Localized: "Powiadamiaj o uko\u0144czonych czynno\u015Bciach"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447944
+    m_Localized: Bez limitu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447945
+    m_Localized: Masz niezapisane zmiany.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -1583,3 +1789,9 @@ MonoBehaviour:
         - id: 9985845276975
         - id: 9985845276976
         - id: 9985845276977
+        - id: 1937084774526976
+        - id: 1937084833247232
+        - id: 1937084833247234
+        - id: 1937084833247249
+        - id: 2228561824137216
+        - id: 2289492961447942

@@ -37,7 +37,7 @@ namespace DynamicWeatherSystem
         [SerializeField] private Transform followTarget;
 
         [Header("Look (optional)")]
-        [Tooltip("Optional material for the rain drops. If empty, a transparent URP particle " +
+        [Tooltip("Optional material for the rain drops. If empty, a transparent particle " +
                  "material is created at runtime.")]
         [SerializeField] private Material rainMaterial;
 
@@ -54,6 +54,63 @@ namespace DynamicWeatherSystem
 
         private Material _runtimeMaterial;
         private bool _isReady;
+
+        private const int BaseMaxParticles = 3000;
+        // --- Density / occlusion multipliers (used by quality profiles and Pro occlusion) ---
+        private float _density = 1f;
+        private float _emissionMultiplier = 1f;
+        private float _lastIntensity;
+        private Color _lastColor = new Color(0.7f, 0.8f, 0.9f, 0.4f);
+        private Vector3 _lastWind;
+
+        /// <summary>
+        /// Multiplier for the number of particles (0..2). 1 = default.
+        /// Lower it on mobile / VR to save performance. Applies immediately.
+        /// </summary>
+        public float DensityMultiplier
+        {
+            get => _density;
+            set
+            {
+                _density = Mathf.Clamp(value, 0f, 2f);
+                if (!_isReady) return;
+                var main = rainParticles.main;
+                main.maxParticles = Mathf.Max(100, Mathf.RoundToInt(BaseMaxParticles * Mathf.Max(0.05f, _density)));
+                RefreshEmission();
+            }
+        }
+
+        /// <summary>
+        /// Extra emission multiplier (0..1) that does not change the particle budget.
+        /// Used to fade precipitation out (for example indoors). 1 = default.
+        /// </summary>
+        public float EmissionMultiplier
+        {
+            get => _emissionMultiplier;
+            set { _emissionMultiplier = Mathf.Clamp01(value); RefreshEmission(); }
+        }
+
+        /// <summary>Current blended rain intensity (0..1) as last applied by the WeatherManager.</summary>
+        public float CurrentIntensity => _lastIntensity;
+
+        /// <summary>Current blended rain color (as last applied).</summary>
+        public Color CurrentColor => _lastColor;
+
+        /// <summary>Current horizontal wind velocity applied to the drops (m/s).</summary>
+        public Vector3 CurrentWindVelocity => _lastWind;
+
+        /// <summary>The ParticleSystem used by this module (available after Awake).</summary>
+        public ParticleSystem Particles => rainParticles;
+
+        private int CurrentRate(float intensity) =>
+            intensity > 0.001f ? Mathf.RoundToInt(intensity * maxEmissionRate * _density * _emissionMultiplier) : 0;
+
+        private void RefreshEmission()
+        {
+            if (!_isReady) return;
+            var emission = rainParticles.emission;
+            emission.rateOverTime = CurrentRate(_lastIntensity);
+        }
         private Vector3 _windOffset;
 
         // --- Lifecycle ---
@@ -122,6 +179,8 @@ namespace DynamicWeatherSystem
 
         private void ApplyRain(float intensity, Color color, float speed, Vector3 wind)
         {
+            _lastIntensity = intensity;
+
             if (intensity <= 0.001f)
             {
                 // Fade to zero — existing particles finish their lifecycle naturally
@@ -143,9 +202,11 @@ namespace DynamicWeatherSystem
 
             // Color and opacity
             _main.startColor = color;
+            _lastColor = color;
+            _lastWind  = wind;
 
             // Emission rate proportional to intensity
-            _emission.rateOverTime = Mathf.RoundToInt(intensity * maxEmissionRate);
+            _emission.rateOverTime = CurrentRate(intensity);
 
             if (!rainParticles.isPlaying)
                 rainParticles.Play();
@@ -180,7 +241,7 @@ namespace DynamicWeatherSystem
             main.startSize       = new ParticleSystem.MinMaxCurve(0.015f, 0.03f);
             main.startColor      = new Color(0.7f, 0.8f, 0.9f, 0.4f);
             main.gravityModifier = 0f;   // velocity is driven by VelocityOverLifetime
-            main.maxParticles    = 3000;
+            main.maxParticles    = BaseMaxParticles;
             main.startLifetime   = spawnHeight / 8f;
 
             // --- Emission: disabled until a state enables it ---
@@ -211,7 +272,7 @@ namespace DynamicWeatherSystem
 
         /// <summary>
         /// Assigns the rain material: the user-provided one if set, otherwise a runtime
-        /// alpha-blended URP particle material. If URP is not available, the
+        /// alpha-blended particle material for the active pipeline (URP or Built-in). Otherwise the
         /// ParticleSystem's default material is kept.
         /// </summary>
         private void AssignMaterial(ParticleSystemRenderer rend)
@@ -226,8 +287,8 @@ namespace DynamicWeatherSystem
 
             if (_runtimeMaterial == null)
             {
-                Debug.LogWarning("[RainModule] URP particle shader not found. " +
-                    "The default material will be used. Make sure URP is installed.", this);
+                Debug.LogWarning("[RainModule] Particle shader not found. " +
+                    "The default particle material will be used.", this);
                 return;
             }
 

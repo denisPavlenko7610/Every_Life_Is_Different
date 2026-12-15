@@ -7,7 +7,9 @@ using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Economy;
 using LifeSim.Gameplay.Kitchen;
+using LifeSim.Gameplay.Knowledge;
 using LifeSim.Gameplay.Needs;
+using LifeSim.Gameplay.Relationships;
 using LifeSim.Gameplay.Simulation;
 using LifeSim.Gameplay.Simulation.Clock;
 using LifeSim.Gameplay.World;
@@ -16,7 +18,7 @@ namespace LifeSim.Application.Session
 {
 	public sealed class GameSession : IDisposable
 	{
-		public const int SaveSchemaVersion = 2;
+		public const int SaveSchemaVersion = 4;
 		public const string LoadPauseOwnerId = "save.load";
 
 		private string _controlledActorId;
@@ -29,6 +31,10 @@ namespace LifeSim.Application.Session
 			Pantry pantry,
 			KitchenService kitchen,
 			CharacterRegistry characters,
+			RelationshipService relationships,
+			WorldFactRegistry worldFacts,
+			KnowledgeService knowledge,
+			MemoryService memory,
 			WorldObjectRegistry objects,
 			ActionService actions,
 			ActionQueueService queue,
@@ -44,6 +50,10 @@ namespace LifeSim.Application.Session
 			Pantry = pantry;
 			Kitchen = kitchen;
 			Characters = characters;
+			Relationships = relationships;
+			WorldFacts = worldFacts;
+			Knowledge = knowledge;
+			Memory = memory;
 			Objects = objects;
 			Actions = actions;
 			Queue = queue;
@@ -73,6 +83,14 @@ namespace LifeSim.Application.Session
 		public KitchenService Kitchen { get; }
 
 		public CharacterRegistry Characters { get; }
+
+		public RelationshipService Relationships { get; }
+
+		public WorldFactRegistry WorldFacts { get; }
+
+		public KnowledgeService Knowledge { get; }
+
+		public MemoryService Memory { get; }
 
 		public WorldObjectRegistry Objects { get; }
 
@@ -197,6 +215,10 @@ namespace LifeSim.Application.Session
 				characters.Register(definition, control, accountId);
 			}
 
+			RelationshipService relationships = new RelationshipService(characters);
+			WorldFactRegistry worldFacts = new WorldFactRegistry(characters);
+			KnowledgeService knowledge = new KnowledgeService(characters, worldFacts);
+			MemoryService memory = new MemoryService(characters, worldFacts, knowledge);
 			Pantry pantry = new Pantry();
 			KitchenService kitchen = new KitchenService(catalog, ledger, pantry);
 			WorldObjectRegistry objects = new WorldObjectRegistry(catalog);
@@ -242,7 +264,7 @@ namespace LifeSim.Application.Session
 
 			SimulationRunner runner = new SimulationRunner(new GameClockDriver(clock), new SimulationStepper(characters, actions, queue));
 
-			return new GameSession(settings, catalog, clock, ledger, pantry, kitchen, characters, objects, actions, queue, randomStreams, utilityPlanner, runner, travelRouteProvider);
+			return new GameSession(settings, catalog, clock, ledger, pantry, kitchen, characters, relationships, worldFacts, knowledge, memory, objects, actions, queue, randomStreams, utilityPlanner, runner, travelRouteProvider);
 		}
 
 		public GameSessionSnapshot CaptureSnapshot(SaveMetadata metadata)
@@ -285,6 +307,10 @@ namespace LifeSim.Application.Session
 				ControlledActorId = ControlledActorId,
 				Clock = Clock.CaptureSnapshot(),
 				Characters = Characters.CaptureSnapshot(),
+				Relationships = Relationships.CaptureSnapshot(),
+				WorldFacts = WorldFacts.CaptureSnapshot(),
+				Knowledge = Knowledge.CaptureSnapshot(),
+				Memory = Memory.CaptureSnapshot(),
 				Ledger = Ledger.CaptureSnapshot(),
 				Objects = Objects.CaptureSnapshot(),
 				Pantry = Pantry.CaptureSnapshot(),
@@ -306,7 +332,9 @@ namespace LifeSim.Application.Session
 			session = null;
 
 			if (catalog == null || snapshot == null || !IsValidHeader(snapshot.Header)
-				|| snapshot.Clock == null || snapshot.Characters == null || snapshot.Characters.Characters == null || snapshot.Ledger == null || snapshot.Objects == null
+				|| snapshot.Clock == null || snapshot.Characters == null || snapshot.Characters.Characters == null
+				|| snapshot.Relationships == null || snapshot.WorldFacts == null || snapshot.Knowledge == null || snapshot.Memory == null
+				|| snapshot.Ledger == null || snapshot.Objects == null
 				|| snapshot.Pantry == null || snapshot.Pantry.Storages == null
 				|| snapshot.Kitchen == null || snapshot.Kitchen.Carried == null || snapshot.Actions == null || snapshot.Queue == null
 				|| snapshot.Header.gameTick != snapshot.Clock.Tick || snapshot.Header.controlledActorId != snapshot.ControlledActorId)
@@ -347,6 +375,34 @@ namespace LifeSim.Application.Session
 					|| player.AccountId != header.playerAccountId
 					|| !characters.TryGet(snapshot.ControlledActorId, out Character controlled)
 					|| controlled.Control != CharacterControl.Player)
+				{
+					return false;
+				}
+
+				WorldFactRegistry worldFacts = new WorldFactRegistry(characters);
+
+				if (!worldFacts.TryRestoreSnapshot(snapshot.WorldFacts, clock.Tick))
+				{
+					return false;
+				}
+
+				KnowledgeService knowledge = new KnowledgeService(characters, worldFacts);
+
+				if (!knowledge.TryRestoreSnapshot(snapshot.Knowledge, clock.Tick))
+				{
+					return false;
+				}
+
+				MemoryService memory = new MemoryService(characters, worldFacts, knowledge);
+
+				if (!memory.TryRestoreSnapshot(snapshot.Memory, clock.Tick))
+				{
+					return false;
+				}
+
+				RelationshipService relationships = new RelationshipService(characters);
+
+				if (!relationships.TryRestoreSnapshot(snapshot.Relationships, clock.Tick))
 				{
 					return false;
 				}
@@ -484,7 +540,7 @@ namespace LifeSim.Application.Session
 				}
 
 				SimulationRunner runner = new SimulationRunner(new GameClockDriver(clock), new SimulationStepper(characters, actions, queue));
-				session = new GameSession(settings, catalog, clock, ledger, pantry, kitchen, characters, objects, actions, queue, randomStreams, utilityPlanner, runner, travelRouteProvider)
+				session = new GameSession(settings, catalog, clock, ledger, pantry, kitchen, characters, relationships, worldFacts, knowledge, memory, objects, actions, queue, randomStreams, utilityPlanner, runner, travelRouteProvider)
 				{
 					_controlledActorId = snapshot.ControlledActorId
 				};
@@ -629,6 +685,7 @@ namespace LifeSim.Application.Session
 			}
 
 			IsDisposed = true;
+			Actions.ReleaseAllPresentationReservations();
 			Runner.Close();
 
 			foreach (Character character in Characters.All)

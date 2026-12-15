@@ -1,0 +1,54 @@
+﻿<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="TownMap.uss" />
+    <ui:VisualElement name="town-map" class="ui-layer" picking-mode="Ignore">
+        <ui:Button name="map-open" class="button map-open">
+            <ui:VisualElement class="ui-icon ui-icon--map map-open__icon" picking-mode="Ignore" />
+            <ui:Label name="map-open-label" class="map-open__label" picking-mode="Ignore" />
+        </ui:Button>
+        <ui:VisualElement name="map-overview" class="ui-layer hidden" picking-mode="Ignore">
+            <ui:VisualElement name="map-vignette" class="ui-layer map-vignette" picking-mode="Ignore" />
+            <ui:VisualElement name="map-markers" class="ui-layer" picking-mode="Ignore" />
+            <ui:VisualElement class="panel map-heading">
+                <ui:VisualElement class="map-heading__row">
+                    <ui:VisualElement class="map-heading__titles">
+                        <ui:Label name="map-city" class="map-city" />
+                        <ui:Label name="map-hint" class="map-hint" />
+                    </ui:VisualElement>
+                    <ui:Button name="map-close" class="button map-close" text="×" />
+                </ui:VisualElement>
+                <ui:VisualElement class="map-filters">
+                    <ui:Button name="map-all" class="button map-filter">
+                        <ui:VisualElement class="map-filter__swatch map-filter__swatch--all" picking-mode="Ignore" />
+                        <ui:Label name="map-all-label" class="map-filter__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="map-home-filter" class="button map-filter">
+                        <ui:VisualElement class="map-filter__swatch map-filter__swatch--home" picking-mode="Ignore" />
+                        <ui:Label name="map-home-label" class="map-filter__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="map-public-filter" class="button map-filter">
+                        <ui:VisualElement class="map-filter__swatch map-filter__swatch--public" picking-mode="Ignore" />
+                        <ui:Label name="map-public-label" class="map-filter__label" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="map-lot" class="panel map-lot hidden">
+                <ui:VisualElement name="map-lot-banner" class="map-lot__banner">
+                    <ui:VisualElement name="map-lot-icon" class="ui-icon map-lot__icon" picking-mode="Ignore" />
+                    <ui:Label name="map-lot-type" class="map-lot__type" />
+                </ui:VisualElement>
+                <ui:VisualElement class="map-lot__body">
+                    <ui:Label name="map-lot-name" class="map-lot__name" />
+                    <ui:Label name="map-lot-residents" class="map-lot__residents" />
+                    <ui:VisualElement name="map-lot-access-chip" class="map-lot__chip">
+                        <ui:VisualElement class="map-lot__chip-dot" picking-mode="Ignore" />
+                        <ui:Label name="map-lot-access" class="map-lot__access" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="map-lot__actions">
+                        <ui:Button name="map-focus" class="button map-action map-action--secondary" />
+                        <ui:Button name="map-visit" class="button map-action map-action--primary" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

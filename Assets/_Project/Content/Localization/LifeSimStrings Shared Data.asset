@@ -703,6 +703,10 @@ MonoBehaviour:
     m_Key: hud.actions
     m_Metadata:
       m_Items: []
+  - m_Id: 1904140135608491
+    m_Key: hud.camera_home
+    m_Metadata:
+      m_Items: []
   - m_Id: 9985845276816
     m_Key: hud.cancel_action
     m_Metadata:
@@ -723,8 +727,16 @@ MonoBehaviour:
     m_Key: hud.money
     m_Metadata:
       m_Items: []
+  - m_Id: 1904140135608497
+    m_Key: hud.needs
+    m_Metadata:
+      m_Items: []
   - m_Id: 9985845276821
     m_Key: hud.pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904140135608499
+    m_Key: hud.player
     m_Metadata:
       m_Items: []
   - m_Id: 9985845276822
@@ -749,6 +761,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9985845276827
     m_Key: hud.time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904140135608506
+    m_Key: hud.zoom_in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904140135608507
+    m_Key: hud.zoom_out
     m_Metadata:
       m_Items: []
   - m_Id: 9985845276828
@@ -841,6 +861,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9985845276850
     m_Key: menu.exit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904140135608531
+    m_Key: menu.leave_confirm
     m_Metadata:
       m_Items: []
   - m_Id: 9985845276851
@@ -1465,6 +1489,182 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9985849470990
     m_Key: world.start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904844627685376
+    m_Key: hud.focus_actor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084774526976
+    m_Key: hud.control_character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247232
+    m_Key: hud.household_member
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247233
+    m_Key: map.accessible
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247234
+    m_Key: map.address
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247235
+    m_Key: map.city.town_willowbrook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247236
+    m_Key: map.closed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247237
+    m_Key: map.focus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247238
+    m_Key: map.go_home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247239
+    m_Key: map.legend_home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247240
+    m_Key: map.open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247241
+    m_Key: map.place.cafe
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247242
+    m_Key: map.place.garden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247243
+    m_Key: map.place.market
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247244
+    m_Key: map.place.office
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247245
+    m_Key: map.place.park
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247246
+    m_Key: map.private
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247247
+    m_Key: map.public
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247248
+    m_Key: map.residential
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247249
+    m_Key: map.residents
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247250
+    m_Key: map.residents_unknown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247251
+    m_Key: map.visit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247252
+    m_Key: map.visit_queued
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2213745340399616
+    m_Key: action.visit_entrance.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2213745462034432
+    m_Key: map.hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762489581568
+    m_Key: hud.action_cancelled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913216
+    m_Key: hud.action_performing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913217
+    m_Key: hud.queue_clear_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913218
+    m_Key: hud.queue_earlier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913219
+    m_Key: hud.queue_later
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913220
+    m_Key: hud.queue_remove
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913221
+    m_Key: hud.queue_run_now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2228561824137216
+    m_Key: notice.action_done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492881756160
+    m_Key: settings.apply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447936
+    m_Key: settings.apply_failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447937
+    m_Key: settings.audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447938
+    m_Key: settings.display_mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447939
+    m_Key: settings.interface
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447940
+    m_Key: settings.keep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447941
+    m_Key: settings.reduced_motion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447942
+    m_Key: settings.revert_in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447943
+    m_Key: settings.success_notices
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447944
+    m_Key: settings.unlimited
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447945
+    m_Key: settings.unsaved
     m_Metadata:
       m_Items: []
   m_Metadata:

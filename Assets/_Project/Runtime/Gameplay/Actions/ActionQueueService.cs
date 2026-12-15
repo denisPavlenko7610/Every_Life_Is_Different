@@ -78,7 +78,23 @@ namespace LifeSim.Gameplay.Actions
 
 		public IReadOnlyList<QueuedAction> QueueOf(string actorId)
 		{
-			return Actor(actorId).Items.AsReadOnly();
+			if (!_characters.Contains(actorId))
+			{
+				throw new KeyNotFoundException("Character '" + actorId + "' is not registered.");
+			}
+
+			return _actors.TryGetValue(actorId, out ActorQueue actor) ? actor.Pending : Array.Empty<QueuedAction>();
+		}
+
+		public QueueSource CurrentSourceOf(string actorId)
+		{
+			return _actors.TryGetValue(actorId, out ActorQueue actor) ? actor.CurrentSource : QueueSource.Player;
+		}
+
+		public int CurrentItemIdOf(string actorId, string executionId)
+		{
+			return _actors.TryGetValue(actorId, out ActorQueue actor) && actor.CurrentExecutionId == executionId
+				? actor.CurrentItemId : 0;
 		}
 
 		public ActionQueueSnapshot CaptureSnapshot()
@@ -331,6 +347,31 @@ namespace LifeSim.Gameplay.Actions
 
 		public SubmitResult ReplaceCurrent(ActionCommand command)
 		{
+			return ReplaceCurrent(command, 0);
+		}
+
+		public SubmitResult RunPendingNow(string actorId, int itemId)
+		{
+			ActorQueue actor = Actor(actorId);
+			int index = actor.IndexOf(itemId);
+
+			if (index < 0 || actor.Items[index].Source != QueueSource.Player)
+			{
+				return new SubmitResult(null, ActionFailure.Unavailable);
+			}
+
+			SubmitResult result = ReplaceCurrent(actor.Items[index].Command, itemId);
+
+			if (result.Started)
+			{
+				Remove(actorId, itemId);
+			}
+
+			return result;
+		}
+
+		private SubmitResult ReplaceCurrent(ActionCommand command, int itemId)
+		{
 			bool wasRunning = _service.CurrentOf(command.ActorId) != null;
 			SubmitResult result = _service.Submit(command);
 
@@ -338,10 +379,12 @@ namespace LifeSim.Gameplay.Actions
 			{
 				ActorQueue actor = Actor(command.ActorId);
 				actor.CurrentSource = QueueSource.Player;
+				actor.CurrentItemId = itemId;
+				actor.CurrentExecutionId = result.Execution.ExecutionId;
 
 				if (wasRunning)
 				{
-					Publish(QueueChangeKind.CurrentInterrupted, command.ActorId, 0, QueueSource.Player, QueueInterruptReason.ExplicitReplace);
+					Publish(QueueChangeKind.CurrentInterrupted, command.ActorId, itemId, QueueSource.Player, QueueInterruptReason.ExplicitReplace);
 				}
 			}
 
@@ -498,6 +541,8 @@ namespace LifeSim.Gameplay.Actions
 				{
 					actor.Items.RemoveAt(0);
 					actor.CurrentSource = item.Source;
+					actor.CurrentItemId = item.Id;
+					actor.CurrentExecutionId = result.Execution.ExecutionId;
 					Publish(QueueChangeKind.Started, actorId, item.Id, item.Source);
 
 					return;
@@ -530,6 +575,8 @@ namespace LifeSim.Gameplay.Actions
 						{
 							actor.Items.RemoveAt(0);
 							actor.CurrentSource = item.Source;
+							actor.CurrentItemId = item.Id;
+							actor.CurrentExecutionId = result.Execution.ExecutionId;
 							Publish(QueueChangeKind.Started, actorId, item.Id, item.Source);
 
 							return;
@@ -709,11 +756,22 @@ namespace LifeSim.Gameplay.Actions
 
 		private sealed class ActorQueue
 		{
+			public ActorQueue()
+			{
+				Pending = Items.AsReadOnly();
+			}
+
 			public List<QueuedAction> Items { get; } = new List<QueuedAction>();
+
+			public IReadOnlyList<QueuedAction> Pending { get; }
 
 			public AutonomyMode Mode { get; set; }
 
 			public QueueSource CurrentSource { get; set; }
+
+			public int CurrentItemId { get; set; }
+
+			public string CurrentExecutionId { get; set; }
 
 			public HashSet<NeedSuggestion> Warned { get; } = new HashSet<NeedSuggestion>();
 

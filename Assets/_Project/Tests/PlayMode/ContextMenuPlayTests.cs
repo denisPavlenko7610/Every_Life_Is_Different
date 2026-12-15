@@ -1,9 +1,12 @@
-using System.Collections;
+﻿using System.Collections;
+using LifeSim.Application.Session;
 using LifeSim.Application.Text;
 using LifeSim.Bootstrap;
 using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
+using LifeSim.Gameplay.Economy;
+using LifeSim.Presentation.Cameras;
 using LifeSim.Presentation.Input;
 using LifeSim.Presentation.Interaction;
 using LifeSim.Presentation.UI.Interaction;
@@ -26,6 +29,11 @@ namespace LifeSim.PlayModeTests
 		private const string OtherActor = "actor.other";
 		private const float EdgeTolerance = 0.5f;
 		private const string RequiresConfirmationField = "_requiresConfirmation";
+		private const string CostField = "_costMinorUnits";
+		private const string IdField = "_id";
+		private const string Shop = "external.test_shop";
+		private const string SecondPlayer = "actor.second_player";
+		private const float RefreshWaitSeconds = 0.6f;
 
 		private static readonly string[] Locales = { "en", "ru", "uk", "zh_cn", "es", "pt_br", "de", "fr", "ja", "pl", "ko", "tr", "zh_tw" };
 
@@ -39,6 +47,7 @@ namespace LifeSim.PlayModeTests
 		private InteractionHudView _hud;
 		private InteractionPoint _bed;
 		private ActionService _service;
+		private GameSession _session;
 		private TextService _text;
 		private IPointerBlocker _blocker;
 		private VisualElement _root;
@@ -56,10 +65,11 @@ namespace LifeSim.PlayModeTests
 			InteractionPrototypeScope scope = Object.FindAnyObjectByType<InteractionPrototypeScope>();
 			_controller = Object.FindAnyObjectByType<InteractionController>();
 			_hud = Object.FindAnyObjectByType<InteractionHudView>();
+			_session = scope.Container.Resolve<GameSession>();
 			_service = scope.Container.Resolve(typeof(ActionService), null) as ActionService;
 			_catalog = scope.Container.Resolve(typeof(GameDataCatalog), null) as GameDataCatalog;
 			CharacterRegistry characters = scope.Container.Resolve(typeof(CharacterRegistry), null) as CharacterRegistry;
-			characters.Register(OtherActor, CharacterControl.Npc, "account." + OtherActor);
+			TestCharacterViews.SpawnNearPlayer(characters.Register(OtherActor, CharacterControl.Npc, "account." + OtherActor));
 			_text = scope.Container.Resolve(typeof(TextService), null) as TextService;
 			_blocker = scope.Container.Resolve(typeof(IPointerBlocker), null) as IPointerBlocker;
 			_root = _hud.GetComponent<UIDocument>().rootVisualElement;
@@ -169,11 +179,13 @@ namespace LifeSim.PlayModeTests
 
 			yield return null;
 
+			_session.Clock.RequestPause("test.menu");
 			Click(_menu.Query<Button>().ToList()[0]);
 
 			yield return null;
 
-			Assert.IsNotNull(_service.CurrentOf(_controller.ActorId));
+			Assert.IsNull(_service.CurrentOf(_controller.ActorId));
+			Assert.AreEqual(1, _session.Queue.QueueOf(_controller.ActorId).Count);
 			Assert.IsFalse(_hud.IsMenuOpen);
 
 			_bed.Actions[0] = original;
@@ -181,18 +193,20 @@ namespace LifeSim.PlayModeTests
 		}
 
 		[UnityTest]
-		public IEnumerator PlainActionStartsWithoutConfirmation()
+		public IEnumerator PlainActionQueuesWithoutConfirmation()
 		{
 			OpenAtCenter();
 
 			yield return null;
 			yield return null;
 
+			_session.Clock.RequestPause("test.menu");
 			Click(_menu.Q<Button>());
 
 			yield return null;
 
-			Assert.IsNotNull(_service.CurrentOf(_controller.ActorId));
+			Assert.IsNull(_service.CurrentOf(_controller.ActorId));
+			Assert.AreEqual(1, _session.Queue.QueueOf(_controller.ActorId).Count);
 			Assert.IsFalse(_hud.IsMenuOpen);
 		}
 
@@ -298,6 +312,211 @@ namespace LifeSim.PlayModeTests
 					Assert.IsFalse(value.StartsWith("["), locale + " " + key);
 				}
 			}
+		}
+
+		[UnityTest]
+		public IEnumerator OpenMenuFollowsSlotChangesWithoutReopening()
+		{
+			OpenAtCenter();
+
+			yield return null;
+			yield return null;
+
+			Assert.IsTrue(_menu.Q<Button>().enabledSelf);
+			Assert.IsTrue(_service.Submit(new ActionCommand(OtherActor, _bed.TargetId, _bed.SlotId, _bed.Actions[0].Id)).Started);
+
+			yield return null;
+
+			Assert.IsTrue(_hud.IsMenuOpen);
+			Assert.IsFalse(_menu.Q<Button>().enabledSelf);
+			Assert.AreEqual(ActionMessages.Compose(_text, "error.busy", "hint.busy"), _menu.Q<Label>(className: "menu__reason").text);
+
+			_service.Cancel(OtherActor);
+
+			yield return null;
+
+			Assert.IsTrue(_menu.Q<Button>().enabledSelf);
+			Assert.IsNull(_menu.Q<Label>(className: "menu__reason"));
+		}
+
+		[UnityTest]
+		public IEnumerator OpenMenuFollowsBalanceChangesWithoutReopening()
+		{
+			ActionDefinitionAsset original = _bed.Actions[0];
+			ActionDefinitionAsset priced = WithField(original, CostField, 1000);
+			_bed.Actions[0] = priced;
+			string account = _session.Characters.Get(_controller.ActorId).AccountId;
+			Money balance = _session.Ledger.BalanceOf(account);
+			Money spent = balance - Money.FromMinorUnits(500);
+
+			try
+			{
+				OpenAtCenter();
+
+				yield return null;
+				yield return null;
+
+				Assert.IsTrue(_menu.Q<Button>().enabledSelf);
+				Assert.IsTrue(_session.Ledger.Post(new Transaction("tx.menu.spend", Party.ForAccount(account), Party.ForExternal(Shop), spent, "test", _session.Clock.Tick, "menu refresh")).IsApplied);
+
+				yield return new WaitForSecondsRealtime(RefreshWaitSeconds);
+
+				Assert.IsTrue(_hud.IsMenuOpen);
+				Assert.IsFalse(_menu.Q<Button>().enabledSelf);
+				Assert.AreEqual(ActionMessages.Compose(_text, "error.money", "hint.money"), _menu.Q<Label>(className: "menu__reason").text);
+
+				Assert.IsTrue(_session.Ledger.Post(new Transaction("tx.menu.refund", Party.ForExternal(Shop), Party.ForAccount(account), spent, "test", _session.Clock.Tick, "menu refresh")).IsApplied);
+
+				yield return new WaitForSecondsRealtime(RefreshWaitSeconds);
+
+				Assert.IsTrue(_menu.Q<Button>().enabledSelf);
+				Assert.IsNull(_menu.Q<Label>(className: "menu__reason"));
+			}
+			finally
+			{
+				_bed.Actions[0] = original;
+				Object.Destroy(priced);
+			}
+		}
+
+		[UnityTest]
+		public IEnumerator UnplayableContentIsHiddenInsteadOfShownAsBlocked()
+		{
+			ActionDefinitionAsset original = _bed.Actions[0];
+			ActionDefinitionAsset draft = WithField(original, IdField, "action.draft_only_test");
+			_bed.Actions[0] = draft;
+
+			try
+			{
+				OpenAtCenter();
+
+				yield return null;
+				yield return null;
+
+				Assert.IsFalse(_service.IsContentAvailable(draft.Id));
+				Assert.AreEqual(_bed.Actions.Length - 1, _menu.Query<Button>().ToList().Count);
+				Assert.IsNull(_menu.Q<Label>(className: "menu__reason"));
+			}
+			finally
+			{
+				_hud.HideMenu();
+				_bed.Actions[0] = original;
+				Object.Destroy(draft);
+			}
+		}
+
+		[UnityTest]
+		public IEnumerator RemovedTargetClosesTheMenuWithoutErrors()
+		{
+			OpenAtCenter();
+
+			yield return null;
+			yield return null;
+
+			Button entry = _menu.Q<Button>();
+			Object.Destroy(_bed.gameObject);
+
+			yield return null;
+			yield return null;
+
+			Assert.IsFalse(_hud.IsMenuOpen);
+			Assert.IsTrue(_root.Q("target-marker").ClassListContains("hidden"));
+			Click(entry);
+
+			yield return null;
+
+			Assert.IsNull(_service.CurrentOf(_controller.ActorId));
+			Assert.AreEqual(0, _session.Queue.QueueOf(_controller.ActorId).Count);
+			LogAssert.NoUnexpectedReceived();
+		}
+
+		[UnityTest]
+		public IEnumerator MenuAndMarkerFollowTheTargetWhileTheCameraPansAndCloseOffScreen()
+		{
+			PrototypeCameraController rig = Object.FindAnyObjectByType<PrototypeCameraController>();
+			rig.SmoothMotion = false;
+			Camera view = rig.ViewCamera;
+			Vector3 screen = view.WorldToScreenPoint(_bed.transform.position);
+			_controller.OpenMenu(_bed, new Vector2(screen.x, screen.y));
+
+			yield return null;
+			yield return null;
+
+			VisualElement marker = _root.Q("target-marker");
+			Assert.IsFalse(marker.ClassListContains("hidden"));
+			Vector2 menuBefore = _menu.worldBound.position;
+			Vector2 markerBefore = marker.worldBound.center;
+			rig.FocusOn(rig.Current.Pivot + view.transform.right * 1.5f);
+
+			yield return null;
+			yield return null;
+
+			Assert.IsTrue(_hud.IsMenuOpen);
+			Vector2 markerShift = marker.worldBound.center - markerBefore;
+			Vector2 menuShift = _menu.worldBound.position - menuBefore;
+			Assert.Greater(markerShift.magnitude, 5f);
+			Assert.AreEqual(markerShift.x, menuShift.x, 1f);
+			Assert.AreEqual(markerShift.y, menuShift.y, 1f);
+
+			rig.FocusOn(_bed.transform.position + view.transform.right * 60f);
+
+			yield return null;
+			yield return null;
+
+			Assert.IsFalse(_hud.IsMenuOpen);
+			Assert.IsTrue(marker.ClassListContains("hidden"));
+		}
+
+		[UnityTest]
+		public IEnumerator PlayerRingSitsUnderTheControlledActorOnly()
+		{
+			yield return null;
+			yield return null;
+
+			VisualElement ring = _root.Q("actor-ring");
+			Camera view = Object.FindAnyObjectByType<PrototypeCameraController>().ViewCamera;
+			Vector3 screen = view.WorldToScreenPoint(_controller.transform.position);
+			float scale = _root.layout.width / Screen.width;
+			Vector2 expected = new Vector2(screen.x * scale, (Screen.height - screen.y) * scale);
+
+			Assert.IsFalse(ring.ClassListContains("hidden"));
+			Assert.AreEqual(expected.x, ring.worldBound.center.x, 2f);
+			Assert.AreEqual(expected.y, ring.worldBound.center.y, 2f);
+			Assert.Greater(ring.worldBound.width, ring.worldBound.height);
+
+			_session.Ledger.OpenAccount("account." + SecondPlayer, SecondPlayer, Money.Zero, _session.Clock.Tick);
+			_session.Characters.Register(SecondPlayer, CharacterControl.Player, "account." + SecondPlayer);
+			Assert.IsTrue(_session.TryControl(SecondPlayer));
+
+			yield return null;
+
+			Assert.IsTrue(ring.ClassListContains("hidden"));
+
+			Assert.IsTrue(_session.TryControl(_controller.ActorId));
+
+			yield return null;
+
+			Assert.IsFalse(ring.ClassListContains("hidden"));
+		}
+
+		private static ActionDefinitionAsset WithField(ActionDefinitionAsset original, string field, object value)
+		{
+			ActionDefinitionAsset copy = Object.Instantiate(original);
+			SerializedObject serialized = new SerializedObject(copy);
+			SerializedProperty property = serialized.FindProperty(field);
+
+			if (value is string text)
+			{
+				property.stringValue = text;
+			}
+			else
+			{
+				property.longValue = (int)value;
+			}
+
+			serialized.ApplyModifiedPropertiesWithoutUndo();
+
+			return copy;
 		}
 
 		private void OpenAtCenter()

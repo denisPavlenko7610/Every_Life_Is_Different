@@ -1,0 +1,24 @@
+﻿.main-menu__template { flex-grow: 1; }
+
+.lifesim-main-menu .rd-screen {
+    background-color: rgb(27, 44, 48);
+    padding: var(--space-5);
+}
+
+.lifesim-main-menu .rd-screen .rd-screen__content {
+    background-color: var(--color-panel);
+    border-radius: var(--radius-dialog);
+    max-width: 100%;
+}
+
+.lifesim-main-menu .rd-screen .rd-screen__title {
+    color: var(--color-text);
+    font-size: 32px;
+    white-space: normal;
+    margin-bottom: var(--space-4);
+}
+
+.lifesim-main-menu .rd-menu__entries .button {
+    min-height: 44px;
+    margin-bottom: var(--space-2);
+}

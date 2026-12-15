@@ -1,0 +1,55 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace LifeSim.Presentation.Input
+{
+	public sealed class WorldInputContext
+	{
+		private int _frame = -1;
+
+		public bool HasPointer { get; private set; }
+		public Vector2 Position { get; private set; }
+		public Vector2 Delta { get; private set; }
+		public float Scroll { get; private set; }
+		public bool LeftPressed { get; private set; }
+		public bool LeftReleased { get; private set; }
+		public bool LeftHeld { get; private set; }
+		public bool RightPressed { get; private set; }
+		public bool RightHeld { get; private set; }
+		public bool Cancel { get; private set; }
+		public bool Home { get; private set; }
+		public bool Map { get; private set; }
+		public bool MiddlePressed { get; private set; }
+		public bool MiddleHeld { get; private set; }
+		public Vector2 Pan { get; private set; }
+
+		public void Sample()
+		{
+			if (_frame == Time.frameCount)
+			{
+				return;
+			}
+
+			_frame = Time.frameCount;
+			Mouse mouse = Mouse.current;
+			Keyboard keyboard = Keyboard.current;
+			HasPointer = mouse != null;
+			Position = HasPointer ? mouse.position.ReadValue() : Vector2.zero;
+			Delta = HasPointer ? mouse.delta.ReadValue() : Vector2.zero;
+			Scroll = HasPointer ? mouse.scroll.ReadValue().y : 0f;
+			LeftPressed = HasPointer && mouse.leftButton.wasPressedThisFrame;
+			LeftReleased = HasPointer && mouse.leftButton.wasReleasedThisFrame;
+			LeftHeld = HasPointer && mouse.leftButton.isPressed;
+			RightPressed = HasPointer && mouse.rightButton.wasPressedThisFrame;
+			RightHeld = HasPointer && mouse.rightButton.isPressed;
+			Cancel = keyboard != null && keyboard.escapeKey.wasPressedThisFrame;
+			Home = keyboard != null && keyboard.homeKey.wasPressedThisFrame;
+			Map = keyboard != null && keyboard.mKey.wasPressedThisFrame;
+			MiddlePressed = HasPointer && mouse.middleButton.wasPressedThisFrame;
+			MiddleHeld = HasPointer && mouse.middleButton.isPressed;
+			Pan = keyboard == null ? Vector2.zero : new Vector2(
+				(keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed ? 1f : 0f) - (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed ? 1f : 0f),
+				(keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed ? 1f : 0f) - (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed ? 1f : 0f));
+		}
+	}
+}

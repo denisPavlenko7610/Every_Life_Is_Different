@@ -1,40 +1,136 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+﻿<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:Template name="settings-template" src="../Settings/Settings.uxml" />
+    <Style src="../Shared/DesignSystem.uss" />
+    <Style src="../Shared/Icons.uss" />
     <Style src="project://database/Assets/_Project/UI/Screens/InteractionPrototype/Hud.uss" />
-    <ui:VisualElement name="hud-root" class="hud-root" picking-mode="Ignore">
-        <ui:VisualElement name="time-panel" class="panel time-panel">
-            <ui:VisualElement class="time-panel__row">
-                <ui:Label name="day-label" class="time-panel__day" />
-                <ui:Label name="weekday-label" class="time-panel__secondary" />
-            </ui:VisualElement>
-            <ui:VisualElement class="time-panel__row">
-                <ui:Label name="time-label" class="time-panel__time" />
-                <ui:Label name="phase-label" class="time-panel__secondary" />
-            </ui:VisualElement>
-            <ui:Label name="money-label" class="time-panel__money" />
-            <ui:Label name="paused-label" class="time-panel__paused hidden" />
+    <ui:VisualElement name="hud-root" class="hud-root lifesim-ui" picking-mode="Ignore">
+        <ui:VisualElement name="overlay-layer" class="ui-layer" picking-mode="Ignore">
+            <ui:VisualElement name="actor-ring" class="world-marker world-marker--actor hidden" picking-mode="Ignore" />
+            <ui:VisualElement name="target-marker" class="world-marker world-marker--target hidden" picking-mode="Ignore" />
         </ui:VisualElement>
-        <ui:VisualElement name="needs-panel" class="panel needs-panel">
-            <ui:VisualElement name="needs-list" class="needs-panel__list" />
-        </ui:VisualElement>
-        <ui:VisualElement name="bottom-center" class="bottom-center" picking-mode="Ignore">
-            <ui:VisualElement name="status" class="panel status hidden">
-                <ui:Label name="status-text" class="status__text" />
-                <ui:VisualElement name="status-track" class="status__track">
-                    <ui:VisualElement name="status-fill" class="status__fill" />
+        <ui:VisualElement name="hud-layer" class="ui-layer" picking-mode="Ignore">
+            <ui:VisualElement name="camera-toolbar" class="panel camera-toolbar hidden">
+                <ui:Button name="camera-home" class="button camera-toolbar__button">
+                    <ui:VisualElement class="ui-icon ui-icon--home" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="camera-zoom-out" class="button camera-toolbar__button">
+                    <ui:VisualElement class="ui-icon camera-icon--out" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="camera-zoom-in" class="button camera-toolbar__button">
+                    <ui:VisualElement class="ui-icon camera-icon--in" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:VisualElement name="household-switcher" class="household-switcher hidden" />
+            <ui:VisualElement name="actor-panel" class="panel hud-card actor-panel">
+                <ui:Button name="actor-portrait" class="button actor-panel__portrait">
+                    <ui:VisualElement class="ui-icon ui-icon--action actor-panel__silhouette" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:VisualElement class="actor-panel__details">
+                    <ui:Label name="actor-name" class="actor-panel__name" />
+                    <ui:Label name="money-label" class="actor-panel__money" />
                 </ui:VisualElement>
-                <ui:Button name="status-cancel" class="button" />
             </ui:VisualElement>
-            <ui:VisualElement name="time-controls" class="panel time-controls">
-                <ui:Button name="speed-pause" class="button time-controls__button" />
-                <ui:Button name="speed-1" class="button time-controls__button" />
-                <ui:Button name="speed-3" class="button time-controls__button" />
-                <ui:Button name="speed-10" class="button time-controls__button" />
+            <ui:VisualElement name="needs-panel" class="panel hud-card needs-panel">
+                <ui:Button name="needs-toggle" class="button needs-toggle">
+                    <ui:VisualElement name="needs-chevron" class="ui-icon needs-chevron" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:VisualElement name="needs-list" class="needs-panel__list" />
+            </ui:VisualElement>
+            <ui:VisualElement name="queue-panel" class="panel hud-card queue-panel hidden">
+                <ui:VisualElement class="queue-heading">
+                    <ui:Label name="queue-title" class="queue-title" />
+                    <ui:Button name="queue-clear" class="button queue-icon-button" text="&#215;" />
+                </ui:VisualElement>
+                <ui:VisualElement class="queue-preview-row">
+                    <ui:VisualElement name="queue-preview" class="queue-preview" />
+                    <ui:Button name="queue-overflow-toggle" class="button queue-overflow-toggle hidden" />
+                </ui:VisualElement>
+                <ui:ScrollView name="queue-overflow" class="queue-overflow hidden" horizontal-scroller-visibility="Hidden" />
+                <ui:VisualElement name="queue-details" class="queue-details hidden">
+                    <ui:Label name="queue-details-title" class="queue-details__title" />
+                    <ui:Label name="queue-details-state" class="queue-details__state" />
+                    <ui:VisualElement class="queue-detail-buttons">
+                        <ui:Button name="queue-earlier" class="button queue-icon-button" text="&#8593;" />
+                        <ui:Button name="queue-later" class="button queue-icon-button" text="&#8595;" />
+                        <ui:Button name="queue-remove" class="button queue-icon-button" text="&#215;" />
+                        <ui:Button name="queue-run-now" class="button queue-run-now" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:VisualElement name="queue-confirm" class="queue-details hidden">
+                    <ui:Label name="queue-confirm-title" class="queue-details__title" />
+                    <ui:VisualElement class="queue-detail-buttons">
+                        <ui:Button name="queue-clear-cancel" class="button queue-confirm-button" />
+                        <ui:Button name="queue-clear-confirm" class="button queue-confirm-button" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label name="queue-result" class="queue-result hidden" />
+            </ui:VisualElement>
+            <ui:VisualElement name="bottom-center" class="bottom-center" picking-mode="Ignore">
+                <ui:VisualElement name="status" class="panel status hidden">
+                    <ui:VisualElement class="status__header" picking-mode="Ignore">
+                        <ui:VisualElement class="ui-icon ui-icon--action" picking-mode="Ignore" />
+                        <ui:Label name="status-text" class="status__text" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:Label name="status-target" class="status__detail" />
+                    <ui:Label name="status-stage" class="status__detail" />
+                    <ui:VisualElement name="status-track" class="status__track progress-track">
+                        <ui:VisualElement name="status-fill" class="progress-fill" />
+                    </ui:VisualElement>
+                    <ui:Button name="status-cancel" class="button" />
+                </ui:VisualElement>
+                <ui:VisualElement name="time-panel" class="panel hud-card time-panel">
+                    <ui:VisualElement class="time-panel__row time-panel__date">
+                        <ui:Label name="weekday-label" class="time-panel__secondary" />
+                        <ui:Label name="day-label" class="time-panel__day" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="time-panel__row">
+                        <ui:Label name="time-label" class="time-panel__time" />
+                        <ui:Label name="phase-label" class="time-panel__phase" />
+                    </ui:VisualElement>
+                    <ui:Label name="paused-label" class="time-panel__paused hidden" />
+                    <ui:VisualElement name="time-controls" class="time-controls">
+                        <ui:Button name="speed-pause" class="button time-controls__button" />
+                        <ui:Button name="speed-1" class="button time-controls__button" />
+                        <ui:Button name="speed-3" class="button time-controls__button" />
+                        <ui:Button name="speed-10" class="button time-controls__button" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="menu" class="panel menu hidden">
-            <ui:Label name="menu-title" class="menu__title" />
-            <ui:VisualElement name="menu-actions" class="menu__actions" />
+        <ui:VisualElement name="panel-layer" class="ui-layer" picking-mode="Ignore" />
+        <ui:VisualElement name="context-layer" class="ui-layer" picking-mode="Ignore">
+            <ui:VisualElement name="context-scrim" class="ui-layer ui-scrim hidden" />
+            <ui:VisualElement name="menu" class="panel menu hidden">
+                <ui:Label name="menu-title" class="menu__title" />
+                <ui:VisualElement name="menu-actions" class="menu__actions" />
+            </ui:VisualElement>
         </ui:VisualElement>
-        <ui:Label name="toast" class="toast hidden" picking-mode="Ignore" />
+        <ui:VisualElement name="tooltip-layer" class="ui-layer" picking-mode="Ignore" />
+        <ui:VisualElement name="toast-layer" class="ui-layer" picking-mode="Ignore">
+            <ui:VisualElement name="notice-stack" class="notice-stack" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="modal-layer" class="ui-layer" picking-mode="Ignore">
+            <ui:VisualElement name="pause-scrim" class="ui-layer ui-scrim hidden">
+                <ui:VisualElement name="pause-card" class="ui-dialog pause-card">
+                    <ui:Label name="pause-title" class="ui-header" />
+                    <ui:Button name="resume" class="button" />
+                    <ui:Button name="open-settings" class="button button--secondary" />
+                    <ui:Button name="main-menu" class="button button--secondary" />
+                </ui:VisualElement>
+                <ui:VisualElement name="leave-card" class="ui-dialog pause-card hidden">
+                    <ui:Label name="leave-title" class="ui-header" />
+                    <ui:Button name="leave-cancel" class="button button--secondary" />
+                    <ui:Button name="leave-confirm" class="button button--danger" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Instance template="settings-template" name="settings-host" class="ui-layer" picking-mode="Ignore" />
+        <ui:VisualElement name="loading-layer" class="ui-layer" picking-mode="Ignore">
+            <ui:VisualElement name="loading-scrim" class="ui-layer ui-scrim hidden" focusable="true">
+                <ui:VisualElement class="ui-dialog pause-card">
+                    <ui:Label name="loading-title" class="ui-header" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

@@ -1,6 +1,6 @@
-# Тестирование
+﻿# Тестирование
 
-Обновлено 10.12.2026 (Task 023 A02/T01 PASS; Task 024 PASS; Task 026 частично проверена: полный EditMode 591/591, перемещение мебели заблокировано отсутствием move-контракта). Проверкой считается только то, что реально запускалось; остальное — `NOT RUN`.
+Обновлено 11.12.2026 (Task 023 A02/T01 PASS; Task 024 PASS; Task 026 PARTIAL; Task 027 целевые acceptance checks PASS после Warp; Task 028 PASS: 604/604 EditMode, CLI 30 дней x10; Task 029 PASS: 606/606 EditMode; Task 044 PASS: 612/612; Task 046 PARTIAL: S02 PASS, vacancy criterion NOT RUN, 617/617 EditMode). Проверкой считается только то, что реально запускалось; остальное — `NOT RUN`.
 
 ## Команды
 
@@ -38,6 +38,16 @@ unity command console status
 
 Общие фикстуры: `ActionTestWorld` (каталог, реестр персонажей). Тесты строят маленький мир целиком (реальные `CharacterRegistry`, `ActionService`, `Ledger`), а не моки.
 
+Live HUD проверяют `LiveHudPlayTests` в InteractionPrototype и `GameSessionTests.RunnerUsesOneClockWithOneOrTwentyFourNpcs` в EditMode. Кадры и ручная проверка описаны в [отчёте UI-03](TaskUI-03_Report.md).
+
+Очередь действий проверяют `ActionQueueTests` и `ActionQueueHudPlayTests`. Результаты и кадры в [отчёте UI-04](TaskUI-04_Report.md).
+
+Контекстное меню проверяют `ContextMenuPlayTests` и `ScreenAnchorTests`: края экрана, обновление доступности, удаление цели, следование за камерой и кольцо героя. Подробности в [отчёте UI-05](TaskUI-05_Report.md).
+
+Уведомления проверяют `NoticeQueueTests` и `NotificationPlayTests`: лимит видимых, группировка, один показ на факт, реальное время на паузе и очистка при смене персонажа. Подробности в [отчёте UI-06](TaskUI-06_Report.md).
+
+Настройки проверяют `SettingsStorageTests` и `SettingsPlayTests`: хранение языка, маршрут паузы и Esc, смена языка без перезагрузки и после неё, откат дисплея по реальному времени, масштаб UI, уменьшение анимации и фильтр уведомлений. Подробности в [отчёте UI-07](TaskUI-07_Report.md).
+
 ## Соответствие сценариям TASK-000 §15
 
 | ID | Покрытие | Тесты |
@@ -51,19 +61,30 @@ unity command console status
 | T13 | PASS для персонажей, очереди, счетов | `ActionQueueTests.Enqueue_RejectsUnknownActor…`, `LedgerTests`, `KitchenTests` |
 | T14–T17 | PASS (EditMode) | `KitchenTests`, `LedgerTests` |
 | T23 | PASS (EditMode + PlayMode): две сессии не делят часы, счета, персонажей, запуски; `Dispose` отменяет запуски и закрывает runner; после возврата в меню старая сессия закрыта, новая чистая | `GameSessionTests`, `SessionLifecyclePlayTests.GameToMenuToGame_StartsAnIndependentSession` |
+| T23 (UI выхода из игры) | PASS (EditMode + PlayMode): «Главное меню» в меню паузы спрашивает подтверждение (фокус на «Нет», Escape и «Нет» возвращают в паузу), «Да» грузит `MainMenu` один раз при двойном нажатии и освобождает сессию; сбой загрузки возвращает к подтверждению без потери сессии; текст из `TextService` во всех 13 локалях помещается в карточку; паузу снимает только свой владелец | `UiRouterLeaveConfirmTests` (5), `LeaveToMenuPlayTests` (5) |
 | T19 | PASS (EditMode + PlayMode): два объекта одного определения имеют независимые слоты, повтор экземпляра или слота диагностируется и ничего не меняет, удаление объекта отменяет только его исполнения | `WorldObjectTests`, `WorldObjectsPlayTests` |
 | T18 | PASS (EditMode + PlayMode): черновик, чужой edition, неизвестный обработчик и нулевая длительность не стартуют ни прямым вызовом, ни из очереди, ни из автономии; меню отключает пункт тем же контрактом; кухня не берёт склад под черновой рецепт | `ContentAvailabilityTests`, `KitchenTests.Cook_RefusesDraftRecipesBeforeTouchingTheStock`, `ActionAvailabilityTests`, PlayMode `WorldObjectsPlayTests` |
 | T27 | PASS: повторный импорт не меняет и не теряет строки, статусы сохраняются, неактивность черновых строк проверена по реальному каталогу, `GD050`/`GD051` диагностируют статус и обработчик | `ContentAvailabilityTests.RealCatalog_*`, `GameDataValidatorTests` |
 | T20 | PASS (EditMode + PlayMode): игрок, второй игрок и два NPC в одной сессии; управлять можно только персонажем с `CharacterControl.Player`, смена публикуется один раз; HUD и статус действия показывают только управляемого, чужие отказы, потребности и тосты их не меняют, при смене персонажа деньги, потребности и статус перерисовываются без ложного тоста; неуправляемый визуальный исполнитель игнорирует клики; выключенные и уничтоженные представления не останавливают мир | `GameSessionTests` (`Control_*`, `World_*`), PlayMode `SharedHudPlayTests` (6; проверено мутацией: без фильтра по актёру падают 2 теста) |
+| T20 (переключатель семьи) | PASS (PlayMode): ряд кнопок скрыт при одном игроке и не показывает NPC; выбор передаёт управление и перерисовывает HUD; затемнение паузы перекрывает кнопки; подсказки из `TextService` во всех 13 локалях | `HouseholdSwitcherPlayTests` (4) |
 | T26 | PASS (EditMode, статическая проверка текста сериализации): в `Assets/_Project` нет компонентов без скрипта и скриптов без загружаемого класса, нет ссылок по GUID на отсутствующие ассеты (сцены, префабы, ассеты, материалы, контроллеры, UXML/USS), нет локальных `fileID` без объекта в файле; сканеры проверены на синтетических дефектах. НЕ ПОКРЫТО: сброс authoring-полей без битой ссылки (частично ловят PlayMode-тесты сцены), `SerializeReference` (в проекте не используется), запеченный NavMesh (бинарный, ссылок не несёт) | `AssetIntegrityTests` (5) |
 | Task 020 | PASS (EditMode): canonical JSON roundtrip, 100 циклов, продолжение действия без повторных эффектов, сохранённый ledger ID, активная готовка/резерв, paused load, повреждённый main → `.bak`, отказ записи/замены, реальный Windows `File.Replace`, несовместимая версия, bounded read, path traversal и миграция v0→v1 | `SavePersistenceTests` (8); полный EditMode 555/555 |
 | Task 023 (A02, T01) | PASS: Unity EditMode 83/83 и PlayMode 16/16; общий lifecycle player/autonomy, cleanup резерваций, commit revalidation, snapshots и равные результаты при паузе/×1/×10 | `InteractionCoreTests`, `ActionQueueTests`, `SimulationStepperTests`, `SavePersistenceTests`, `InteractionPrototypePlayTests`, `NavigationFailurePlayTests` |
 | Task 024 | PASS (EditMode + PlayMode): shift deadline, доступ/слоты/деньги, близкие seeded candidates, hysteresis, food chain, отмена и JSON save/load recipe run + utility breakdown | `NpcUtilityPlannerTests` (11), `ActionQueueTests`, `GameSessionTests`, `SavePersistenceTests`, `InteractionPrototypePlayTests` (13) |
 | Task 026 | PARTIAL: A01 replan, 3 актёра/2 слота, стабильный порядок по ID, bounded wait/timeout, stale target и сохранение wait tick при load проверены; перемещение мебели и согласованность активных резервов — BLOCKED/NOT RUN | Полный EditMode 591/591; `ActionQueueTests` (`AutonomousQueue_ReplansToAnAvailableAlternativeAfterSlotConflict`, `ThreeActors_UseTwoSlotsWithoutBlockingEachOther`, `SlotConflictPriority_IsStableByActorIdAndNotQueueSource`, `StaleTarget_IsRecheckedBeforeStartAndSkippedWithReason`, wait/timeout/snapshot); `SavePersistenceTests` |
+| Task 027 | PASS (целевые acceptance checks): действие проходит route ticks и завершается, logical position/progress сохраняются, AI учитывает travel-time, view rebind сохраняет anchor/progress; recompile PASS и Console errors 0. Расширенный fixture — 16/18: `CharacterViews_CreateThreeActorsAndDestroyingAViewPreservesItsState` пытается контролировать NPC (по контракту разрешён только Player), `OccupiedSlot_IsRejectedWithLocalizedMessage` запускает ActorB без mover/route. Ручная визуальная проверка NOT RUN | `ActionTravelTests` 3/3, `NpcUtilityPlannerTests.Choose_IncludesNavMeshTravelTicksInCandidateTimeCost` 1/1, `SavePersistenceTests.SaveLoad_PreservesActiveTravelRouteAndLogicalPosition` 1/1, PlayMode `CharacterViewCreatedDuringAction_RestoresAnchorAndProgress` |
+| Task 028 | PASS: одинаковый seed/config даёт одинаковые canonical initial/final fingerprints; x1 и x10 дают одинаковый final state; 30 дней проходят. CLI smoke отчёт содержит версии, trace, metrics, failures и throughput; маршрутная модель `straight-line` не заменяет NavMesh/PlayMode. Полный EditMode 604/604; visual check и G02 (100 seed) NOT RUN | `HeadlessSimulationRunnerTests` (4), CLI `simulation run_headless` через `Tools/Headless/SmokeScenario.json` |
+| Task 029 | PASS: только read-only EditorWindow; `ActionServiceDebugHistoryTests` 2/2 проверяют active stage/progress, last success, rejection reason и terminal `Unreachable`; live probe подтвердил `UnknownAction` без active execution/effect; полный EditMode 606/606. Live NPC/utility и Player build NOT RUN; цветовой фон capture не совпал с computed USS | `ActionServiceDebugHistoryTests`, `SimulationDebuggerWindow` capture в `Temp/Task029-Npc-Final-5.png` |
+| Task 044 | PASS acceptance: S01, unknown-vs-neutral, clamped metrics, 60-tick repeat attenuation/reset, directional save/load и migration v2→v3. Статусы сосед/коллега/друг отложены до causal event graph Task 047; Agreement remains separate | `RelationshipServiceTests` (4), `SavePersistenceTests` (18); полный EditMode 612/612 |
+| Task 046 | PARTIAL по D39: S02 private conversation privacy PASS; participation/observation/direct message/conversation/public-news channels, reliability/shareability, memory decay и schema v4 roundtrip PASS. Unknown-vacancy selection — NOT RUN до Task 040 | `KnowledgeServiceTests` (3), `SavePersistenceTests` (20), полный EditMode 617/617 |
 | T21 | PASS (PlayMode): цель на другом острове и вне меша отказывается без движения и без ложного `Arrived`, потеря агента или меша на ходу не даёт прибытия, `Resume` вне меша возвращает `false` и обнуляет достижимость; на сцене недостижимая точка подхода даёт `Failed(Unreachable)`, свободный слот и тост, провал возврата на меш логируется, персонаж не «ходит» и следующее действие отказывает | `CharacterMoverPlayTests` (10, синтетический NavMesh из двух островов), `NavigationFailurePlayTests` (3) |
-| T22 | PARTIAL: подход ждёт снятия паузы; при выходе из позы на паузе позиция персонажа и положение модели сохраняются, переход продолжается после возобновления. Удержание слота до конца выхода остаётся открытым | `InteractionPrototypePlayTests` (`Paused_ApproachStartsAfterResuming`, `Paused_ExitPoseKeepsRootAndModelInPlace`) |
+| T22 | PASS (целевой PlayMode): пауза сохраняет позу и резерв; второй актёр получает SlotOccupied до конца выхода и вступает в Perform после получения слота; stale callback не освобождает новый резерв. EditMode: естественное завершение, замена, повторный callback. | [Task000_Report.md](Task000_Report.md) |
 | T24 | PASS частично: `TextService` (формат, плюрализация, fallback); меню и HUD используют один язык, тексты меню есть во всех 13 локалях | `LocalizationTests`, `SessionLifecyclePlayTests` (`MenuText_…`, `Language_…`) |
 | T25 | PASS (EditMode) | `ArchitectureTests` |
+
+LD-002: EditMode CityLayoutTests 3/3 PASS, повторный экспорт Willowbrook сохранён с прежним GUID. UI-01: LiveHudPlayTests 9/9 и SessionLifecyclePlayTests 5/5 PASS, 720p/1440p проверены в Unity. Полный прогон 13.12.2026: EditMode 623/623, PlayMode 59/70, 11 падений из baseline UI-00. [Отчёт UI-01](TaskUI-01_Report.md).
+
+LD-003: WillowbrookGrayboxPlayTests 1/1 PASS, 22 входа и полные маршруты к парку. UI-02: UiRouterTests 2/2, UiShellPlayTests 5/5 PASS. Полный прогон Unity: EditMode 625/625 PASS, PlayMode 66/76. Все 10 падений уже были в исходном baseline. См. [LD-003](TaskLD-003_Report.md) и [UI-02](TaskUI-02_Report.md).
 
 ## Ручная проверка (NOT RUN, нужен владелец)
 
@@ -74,3 +95,5 @@ unity command console status
 - Редактор может быть общим с другой сессией: `unity command test status` показывает последний запуск, и чужой запуск подменяет результат. Проверяйте `fullName` в результатах и при расхождении повторяйте запуск.
 - Консоль Editor содержит предупреждения сторонних пакетов (CFXR, Dynamic Weather, пакеты Unity); ошибки проекта проверять через `unity command console status` (`groundTruth.consoleErrors`).
 - Мышиные клики и визуальная проверка — вручную.
+
+TASK-000, 14.12.2026: после Task 027 `Submit` строит NavMesh-маршрут, поэтому дополнительный актёр в PlayMode-тесте создаётся через `TestCharacterViews.SpawnNearPlayer` (вид и mover на NavMesh), а объект, зарегистрированный тестом, получает точку подхода. Полный прогон: EditMode 638/638, PlayMode 93/93.

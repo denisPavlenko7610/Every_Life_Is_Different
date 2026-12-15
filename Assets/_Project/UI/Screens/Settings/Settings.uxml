@@ -1,0 +1,80 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Settings.uss" />
+    <ui:VisualElement name="settings" class="settings-screen">
+        <ui:VisualElement name="settings-card" class="ui-dialog settings-card">
+            <ui:Label name="settings-title" class="ui-header settings-card__title" />
+            <ui:VisualElement class="settings-card__body">
+                <ui:VisualElement name="settings-tabs" class="settings-tabs">
+                    <ui:Button name="settings-tab-display" class="settings-tab" />
+                    <ui:Button name="settings-tab-audio" class="settings-tab" />
+                    <ui:Button name="settings-tab-interface" class="settings-tab" />
+                </ui:VisualElement>
+                <ui:ScrollView name="settings-scroll" class="settings-scroll">
+                    <ui:VisualElement name="settings-group-display" class="settings-group">
+                        <ui:VisualElement class="settings-row">
+                            <ui:Label name="label-display.mode" class="settings-row__label" />
+                            <ui:DropdownField name="display.mode" class="settings-row__control" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="settings-row">
+                            <ui:Label name="label-display.resolution" class="settings-row__label" />
+                            <ui:DropdownField name="display.resolution" class="settings-row__control" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="settings-row">
+                            <ui:Label name="label-display.vsync" class="settings-row__label" />
+                            <ui:Toggle name="display.vsync" class="settings-row__control settings-row__toggle" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="settings-row">
+                            <ui:Label name="label-display.frame-rate" class="settings-row__label" />
+                            <ui:DropdownField name="display.frame-rate" class="settings-row__control" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="settings-group-audio" class="settings-group">
+                        <ui:VisualElement class="settings-row">
+                            <ui:Label name="label-audio.master-volume" class="settings-row__label" />
+                            <ui:VisualElement class="settings-row__control settings-row__slider">
+                                <ui:Slider name="audio.master-volume" class="settings-row__slider-input" />
+                                <ui:Label name="audio.master-volume-value" class="settings-row__value" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="settings-group-interface" class="settings-group">
+                        <ui:VisualElement class="settings-row">
+                            <ui:Label name="label-interface.language" class="settings-row__label" />
+                            <ui:DropdownField name="interface.language" class="settings-row__control" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="settings-row">
+                            <ui:Label name="label-interface.ui-scale" class="settings-row__label" />
+                            <ui:DropdownField name="interface.ui-scale" class="settings-row__control" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="settings-row">
+                            <ui:Label name="label-interface.reduced-motion" class="settings-row__label" />
+                            <ui:Toggle name="interface.reduced-motion" class="settings-row__control settings-row__toggle" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="settings-row">
+                            <ui:Label name="label-interface.success-notices" class="settings-row__label" />
+                            <ui:Toggle name="interface.success-notices" class="settings-row__control settings-row__toggle" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:ScrollView>
+            </ui:VisualElement>
+            <ui:Label name="settings-status" class="settings-card__status" />
+            <ui:VisualElement class="settings-card__footer">
+                <ui:Button name="settings-back" class="button button--secondary" />
+                <ui:Button name="settings-defaults" class="button button--secondary" />
+                <ui:VisualElement class="settings-card__spacer" />
+                <ui:Button name="settings-revert" class="button button--secondary" />
+                <ui:Button name="settings-apply" class="button" />
+            </ui:VisualElement>
+            <ui:VisualElement name="settings-confirm" class="settings-confirm hidden">
+                <ui:VisualElement class="ui-dialog settings-confirm__card">
+                    <ui:Label name="settings-confirm-title" class="ui-header" />
+                    <ui:Label name="settings-confirm-countdown" class="settings-confirm__countdown" />
+                    <ui:VisualElement class="settings-confirm__actions">
+                        <ui:Button name="settings-confirm-revert" class="button button--secondary" />
+                        <ui:Button name="settings-confirm-keep" class="button" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

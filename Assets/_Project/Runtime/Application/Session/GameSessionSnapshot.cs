@@ -5,6 +5,8 @@ using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Economy;
 using LifeSim.Gameplay.Kitchen;
+using LifeSim.Gameplay.Knowledge;
+using LifeSim.Gameplay.Relationships;
 using LifeSim.Gameplay.Simulation.Clock;
 using LifeSim.Gameplay.World;
 
@@ -17,6 +19,10 @@ namespace LifeSim.Application.Session
 		public string ControlledActorId;
 		public GameClockSnapshot Clock;
 		public CharacterRegistrySnapshot Characters;
+		public RelationshipServiceSnapshot Relationships;
+		public WorldFactRegistrySnapshot WorldFacts;
+		public KnowledgeServiceSnapshot Knowledge;
+		public MemoryServiceSnapshot Memory;
 		public LedgerSnapshot Ledger;
 		public WorldObjectRegistrySnapshot Objects;
 		public PantrySnapshot Pantry;

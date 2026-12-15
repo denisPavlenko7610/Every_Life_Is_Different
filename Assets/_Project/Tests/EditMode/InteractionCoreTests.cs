@@ -534,6 +534,68 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void Service_VisualExitReservationPreventsReuseAndStaleCompletion()
+		{
+			ActionService service = CreateService(out CharacterRegistry _);
+			ActionExecution first = service.Submit(SleepBy(ActorA)).Execution;
+			Assert.IsTrue(service.NotifyArrived(first.ExecutionId));
+			Assert.IsTrue(service.RequestVisualExitReservation(first.ExecutionId));
+			Assert.IsTrue(service.RequestVisualExitReservation(first.ExecutionId));
+
+			SubmitResult replacement = service.Submit(SleepBy(ActorA));
+			Assert.AreEqual(ActionFailure.SlotOccupied, replacement.Failure);
+			Assert.AreSame(first, service.CurrentOf(ActorA));
+			Assert.IsTrue(service.Cancel(ActorA));
+			Assert.AreEqual(first.ExecutionId, service.SlotOwnerOf(BedSlot));
+			Assert.AreEqual(ActionFailure.SlotOccupied, service.Validate(SleepBy(ActorB)));
+
+			Assert.IsTrue(service.CompleteVisualExit(first.ExecutionId));
+			Assert.IsFalse(service.CompleteVisualExit(first.ExecutionId));
+			ActionExecution second = service.Submit(SleepBy(ActorB)).Execution;
+
+			Assert.AreEqual(second.ExecutionId, service.SlotOwnerOf(BedSlot));
+			Assert.IsFalse(service.CompleteVisualExit(first.ExecutionId));
+			Assert.AreEqual(second.ExecutionId, service.SlotOwnerOf(BedSlot));
+		}
+
+		[Test]
+		public void Service_VisualExitDelaysReplacementApproachWithoutBlockingOtherActors()
+		{
+			ActionService service = CreateService(out CharacterRegistry _);
+			ActionExecution first = service.Submit(SleepBy(ActorA)).Execution;
+			Assert.IsTrue(service.NotifyArrived(first.ExecutionId));
+			Assert.IsTrue(service.RequestVisualExitReservation(first.ExecutionId));
+
+			ActionExecution replacement = service.Submit(SitBy(ActorA)).Execution;
+			Assert.IsNotNull(replacement);
+			Assert.IsFalse(service.NotifyArrived(replacement.ExecutionId));
+			service.Advance(ApproachTimeout);
+
+			Assert.AreEqual(ActionStage.Approach, replacement.Stage);
+			Assert.AreEqual(first.ExecutionId, service.SlotOwnerOf(BedSlot));
+			Assert.IsTrue(service.CompleteVisualExit(first.ExecutionId));
+			Assert.IsTrue(service.NotifyArrived(replacement.ExecutionId));
+			Assert.IsTrue(service.Submit(SleepBy(ActorB)).Started);
+		}
+
+		[Test]
+		public void Service_CompletedActionRetainsVisualExitReservationUntilAcknowledged()
+		{
+			ActionService service = CreateService(out CharacterRegistry _);
+			ActionExecution execution = service.Submit(SleepBy(ActorA)).Execution;
+			service.NotifyArrived(execution.ExecutionId);
+			service.RequestVisualExitReservation(execution.ExecutionId);
+
+			service.Advance(SleepTicks);
+
+			Assert.AreEqual(ActionOutcome.Completed, execution.Outcome);
+			Assert.IsNull(service.CurrentOf(ActorA));
+			Assert.AreEqual(execution.ExecutionId, service.SlotOwnerOf(BedSlot));
+			Assert.IsTrue(service.CompleteVisualExit(execution.ExecutionId));
+			Assert.IsNull(service.SlotOwnerOf(BedSlot));
+		}
+
+		[Test]
 		public void Service_CancelPublishesOnceAndIsIdempotent()
 		{
 			ActionService service = CreateService(out CharacterRegistry _);

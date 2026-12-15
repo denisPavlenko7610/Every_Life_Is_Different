@@ -719,6 +719,10 @@ MonoBehaviour:
     m_Localized: Action queue
     m_Metadata:
       m_Items: []
+  - m_Id: 1904140135608491
+    m_Localized: Reset camera (Home)
+    m_Metadata:
+      m_Items: []
   - m_Id: 9985845276816
     m_Localized: Cancel action
     m_Metadata:
@@ -741,8 +745,16 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 4099837158312640592
+  - m_Id: 1904140135608497
+    m_Localized: Needs
+    m_Metadata:
+      m_Items: []
   - m_Id: 9985845276821
     m_Localized: Pause
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904140135608499
+    m_Localized: Player
     m_Metadata:
       m_Items: []
   - m_Id: 9985845276822
@@ -770,6 +782,14 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 4099837158312640592
+  - m_Id: 1904140135608506
+    m_Localized: Zoom in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904140135608507
+    m_Localized: Zoom out
+    m_Metadata:
+      m_Items: []
   - m_Id: 9985845276828
     m_Localized: Clothing
     m_Metadata:
@@ -862,6 +882,10 @@ MonoBehaviour:
       - rid: 4099837158312640592
   - m_Id: 9985845276850
     m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1904140135608531
+    m_Localized: Return to the main menu? Unsaved progress will be lost.
     m_Metadata:
       m_Items: []
   - m_Id: 9985845276851
@@ -1500,6 +1524,188 @@ MonoBehaviour:
     m_Localized: Begin your life
     m_Metadata:
       m_Items: []
+  - m_Id: 1904844627685376
+    m_Localized: Focus on character
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084774526976
+    m_Localized: Play as {name}
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640592
+  - m_Id: 1937084833247232
+    m_Localized: Household member {number}
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640592
+  - m_Id: 1937084833247233
+    m_Localized: Open to you
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247234
+    m_Localized: '{id} Willow Lane'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640592
+  - m_Id: 1937084833247235
+    m_Localized: Willowbrook
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247236
+    m_Localized: Closed to visitors for now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247237
+    m_Localized: Zoom to lot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247238
+    m_Localized: Go home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247239
+    m_Localized: Your home
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247240
+    m_Localized: Town map (M)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247241
+    m_Localized: "Corner Caf\xE9"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247242
+    m_Localized: Community Garden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247243
+    m_Localized: Corner Market
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247244
+    m_Localized: Town Office
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247245
+    m_Localized: Willow Park
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247246
+    m_Localized: 'Private home: you need an invitation'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247247
+    m_Localized: Public places
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247248
+    m_Localized: Homes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247249
+    m_Localized: 'Residents: {names}'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640592
+  - m_Id: 1937084833247250
+    m_Localized: You don't know who lives here
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247251
+    m_Localized: Visit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1937084833247252
+    m_Localized: Visit added to the action queue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2213745340399616
+    m_Localized: Visit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2213745462034432
+    m_Localized: Select a lot to see details
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762489581568
+    m_Localized: Cancelled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913216
+    m_Localized: In progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913217
+    m_Localized: Clear all pending actions?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913218
+    m_Localized: Move earlier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913219
+    m_Localized: Move later
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913220
+    m_Localized: Remove from queue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2217762539913221
+    m_Localized: Run now
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2228561824137216
+    m_Localized: '{action}: done'
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640592
+  - m_Id: 2289492881756160
+    m_Localized: Apply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447936
+    m_Localized: Could not apply the settings.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447937
+    m_Localized: Audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447938
+    m_Localized: Display mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447939
+    m_Localized: Interface
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447940
+    m_Localized: Keep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447941
+    m_Localized: Reduce motion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447942
+    m_Localized: Reverting in {seconds} s
+    m_Metadata:
+      m_Items:
+      - rid: 4099837158312640592
+  - m_Id: 2289492961447943
+    m_Localized: Notify when actions finish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447944
+    m_Localized: Unlimited
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2289492961447945
+    m_Localized: You have unsaved changes.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -1583,3 +1789,9 @@ MonoBehaviour:
         - id: 9985845276975
         - id: 9985845276976
         - id: 9985845276977
+        - id: 1937084774526976
+        - id: 1937084833247232
+        - id: 1937084833247234
+        - id: 1937084833247249
+        - id: 2228561824137216
+        - id: 2289492961447942

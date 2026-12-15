@@ -179,7 +179,22 @@ namespace LifeSim.Editor.Content.Localization
 				}
 
 				Undo.RecordObjects(undoObjects.ToArray(), "Import GameData localization");
-				collection.ClearAllEntries();
+				HashSet<string> importedKeys = new HashSet<string>(StringComparer.Ordinal);
+
+				foreach (GameDataLocalizationEntry entry in plan.Entries)
+				{
+					importedKeys.Add(entry.Key);
+				}
+
+				for (int index = collection.SharedData.Entries.Count - 1; index >= 0; index--)
+				{
+					SharedTableData.SharedTableEntry entry = collection.SharedData.Entries[index];
+
+					if (!importedKeys.Contains(entry.Key))
+					{
+						collection.RemoveEntry(entry.Id);
+					}
+				}
 			}
 
 			foreach (Locale locale in locales)
