@@ -16,13 +16,15 @@ using LifeSim.Presentation.UI.Common;
 using LifeSim.Presentation.UI.HUD;
 using LifeSim.Presentation.UI.Interaction;
 using LifeSim.Presentation.UI.Map;
+using LifeSim.Presentation.Audio;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.Audio;
 using LifeSim.Infrastructure.Settings;
 using LifeSim.Presentation.UI.Settings;
 using LifeSim.Application.Text;
-using VContainer;
-using VContainer.Unity;
+using RD.DependencyInjection;
+using RD.Audio;
 
 namespace LifeSim.Bootstrap
 {
@@ -37,6 +39,8 @@ namespace LifeSim.Bootstrap
 		[SerializeField] private LiveHudView _liveHud;
 		[SerializeField] private VisualTreeAsset _mapLayout;
 		[SerializeField] private GameDataDefinitionsAsset _definitions;
+		[SerializeField] private AudioMixer _audioMixer;
+		[SerializeField] private AudioClipDefinition[] _audioDefinitions;
 		[SerializeField] private CityLayoutAsset _city;
 		[SerializeField] private Transform _locations;
 		[SerializeField] private PrototypeCameraController _cameraRig;
@@ -50,9 +54,9 @@ namespace LifeSim.Bootstrap
 
 		public GameSession Session => _session;
 
-		protected override void Configure(IContainerBuilder builder)
+		protected override void Configure(ContainerBuilder builder)
 		{
-			if (_definitions == null || _city == null || _hudDocument == null || _mapLayout == null || _locations == null
+			if (_definitions == null || _audioMixer == null || _city == null || _hudDocument == null || _mapLayout == null || _locations == null
 				|| _cameraRig == null || _playerPrefab == null)
 			{
 				throw new InvalidOperationException("WillowbrookScope is missing scene references; run LifeSim/World/Configure Willowbrook Session.");
@@ -64,17 +68,28 @@ namespace LifeSim.Bootstrap
 			GameDataCatalog catalog = GameDataDefinitionLoader.Load(_definitions, TownVisits.EntranceItem(), TownVisits.VisitAction());
 			_session = GameSession.StartNewWithRouteProvider(settings, catalog, travelRouteProvider);
 			TownVisits visits = new TownVisits(_session, layout.ToDefinition(), layout.ToEntrances(ArrivalAt), _homeDwellingId);
+			AudioCueCatalog audioCatalog = new AudioCueCatalog(_audioDefinitions);
 
 			builder.RegisterInstance(TextServiceFactory.Create());
-			builder.Register(resolver => new GameSettings(new SettingsKeyValueStore(GameSettings.LanguageId), resolver.Resolve<TextService>()), Lifetime.Singleton);
+			builder.RegisterFactory<GameSettings>(resolver => new GameSettings(new SettingsKeyValueStore(GameSettings.LanguageId), resolver.Resolve<TextService>(), _audioMixer), Lifetime.Singleton);
+			builder.RegisterInstance(audioCatalog);
+			builder.RegisterFactory<AudioService>(_ => new AudioService(transform), Lifetime.Singleton);
+			builder.RegisterFactory<AudioLoopRegistry>(resolver => new AudioLoopRegistry(resolver.Resolve<AudioService>()), Lifetime.Singleton);
+			builder.RegisterFactory<MusicController>(resolver => new MusicController(resolver.Resolve<AudioService>(), resolver.Resolve<AudioCueCatalog>()), Lifetime.Singleton);
+			builder.RegisterEntryPoint<AudioSettingsInitializer>();
+			builder.RegisterEntryPoint<AudioActionSignalBridge>();
+			builder.RegisterEntryPoint<AudioStateDriver>();
 			UiToolkitPointerBlocker pointerBlocker = new UiToolkitPointerBlocker(_hudDocument);
 			builder.RegisterInstance(pointerBlocker);
 			builder.RegisterInstance<IPointerBlocker>(pointerBlocker);
 			builder.RegisterInstance(_hudDocument);
+			builder.RegisterInstance(_menuSceneName).Keyed("menuScene");
+			builder.RegisterInstance(_mapLayout).Keyed("townMapLayout");
+			builder.RegisterInstance(_locations).Keyed("townLocations");
 			builder.Register<UiRouter>(Lifetime.Singleton);
 			builder.Register<WorldInputContext>(Lifetime.Singleton);
 			builder.Register<SceneNavigator>(Lifetime.Singleton);
-			builder.RegisterEntryPoint<UiShellView>().WithParameter(_menuSceneName);
+			builder.RegisterEntryPoint<UiShellView>().AsSelf();
 			builder.RegisterInstance(_session);
 			builder.RegisterInstance(travelRouteProvider);
 			builder.RegisterInstance(new InteractionPointRegistry());
@@ -87,13 +102,43 @@ namespace LifeSim.Bootstrap
 			builder.RegisterEntryPoint<ActionQueueView>();
 			builder.RegisterInstance(_session.Runner);
 			builder.RegisterInstance(visits);
+			builder.RegisterInstance(_playerPrefab).Keyed("playerPrefab");
 			builder.RegisterComponent(_cameraRig);
 			builder.RegisterComponent(_interactionHud);
 			builder.RegisterComponent(_liveHud);
-			builder.Register<CharacterViewFactory>(Lifetime.Singleton);
-			builder.RegisterEntryPoint<WillowbrookPlayerSpawner>().WithParameter(_playerPrefab);
-			builder.RegisterEntryPoint<TownMapView>().WithParameter(_mapLayout).WithParameter(_locations);
+			builder.RegisterFactory<CharacterViewFactory>(resolver => new CharacterViewFactory(
+				() => Container,
+				resolver.Resolve<GameSession>(),
+				resolver.Resolve<NavMeshTravelRouteProvider>(),
+				resolver.Resolve<InteractionPointRegistry>(),
+				transform
+			), Lifetime.Singleton);
+			builder.RegisterEntryPoint<WillowbrookPlayerSpawner>();
+			builder.RegisterEntryPoint<TownMapView>();
 			builder.RegisterEntryPoint<SimulationTicker>();
+		}
+
+		protected override void Awake()
+		{
+			Build();
+			base.Awake();
+
+			foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+			{
+				foreach (MonoBehaviour component in root.GetComponentsInChildren<MonoBehaviour>(true))
+				{
+					if (component == null || component == this || component is LifetimeScope)
+					{
+						continue;
+					}
+
+					LifetimeScope owner = component.GetComponentInParent<LifetimeScope>();
+					if (owner == null || owner == this)
+					{
+						Container.Inject(component);
+					}
+				}
+			}
 		}
 
 		private WorldPosition ArrivalAt(string lotId, string entranceId)

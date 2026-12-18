@@ -16,6 +16,7 @@ namespace LifeSim.Gameplay.Kitchen
 		private readonly HashSet<string> _usedRunIds = new HashSet<string>(StringComparer.Ordinal);
 		private readonly Dictionary<string, Dictionary<string, int>> _reserved = new Dictionary<string, Dictionary<string, int>>(StringComparer.Ordinal);
 		private readonly Dictionary<string, CookingRun> _activeRuns = new Dictionary<string, CookingRun>(StringComparer.Ordinal);
+		private bool _dishesDirty;
 
 		public KitchenService(GameDataCatalog catalog, Ledger ledger, Pantry pantry)
 		{
@@ -25,6 +26,8 @@ namespace LifeSim.Gameplay.Kitchen
 		}
 
 		public Pantry Pantry => _pantry;
+
+		public bool DishesDirty => _dishesDirty;
 
 		public bool TryGetActiveRun(string runId, out CookingRun run)
 		{
@@ -77,7 +80,8 @@ namespace LifeSim.Gameplay.Kitchen
 			{
 				Carried = carried.ToArray(),
 				UsedRunIds = runIds.ToArray(),
-				ActiveRuns = activeRuns.ToArray()
+				ActiveRuns = activeRuns.ToArray(),
+				DishesDirty = _dishesDirty
 			};
 		}
 
@@ -85,7 +89,7 @@ namespace LifeSim.Gameplay.Kitchen
 		{
 			if (snapshot == null || snapshot.Carried == null || snapshot.UsedRunIds == null || snapshot.ActiveRuns == null
 				|| !Enum.IsDefined(typeof(GameEdition), edition)
-				|| _carried.Count > 0 || _usedRunIds.Count > 0 || _reserved.Count > 0 || _activeRuns.Count > 0)
+				|| _carried.Count > 0 || _usedRunIds.Count > 0 || _reserved.Count > 0 || _activeRuns.Count > 0 || _dishesDirty)
 			{
 				return false;
 			}
@@ -183,6 +187,8 @@ namespace LifeSim.Gameplay.Kitchen
 				_activeRuns.Add(run.Key, run.Value);
 			}
 
+			_dishesDirty = snapshot.DishesDirty;
+
 			return true;
 		}
 
@@ -274,7 +280,20 @@ namespace LifeSim.Gameplay.Kitchen
 			_carried.Remove(actorId);
 			_catalog.TryGetFood(foodId, out FoodDefinition food);
 
+			if (food != null && food.Kind == "meal")
+			{
+				_dishesDirty = true;
+			}
+
 			return food;
+		}
+
+		public bool CanPutBackCarried(string actorId, string storageId)
+		{
+			return actorId != null
+				&& _carried.TryGetValue(actorId, out string foodId)
+				&& _pantry.TryGet(storageId, out FoodStock stock)
+				&& stock.CanAdd(foodId, 1);
 		}
 
 		public PutBackStatus PutBackCarried(string actorId, string storageId)
@@ -300,39 +319,25 @@ namespace LifeSim.Gameplay.Kitchen
 			return PutBackStatus.PutBack;
 		}
 
+		public bool WashDishes()
+		{
+			if (!_dishesDirty)
+			{
+				return false;
+			}
+
+			_dishesDirty = false;
+
+			return true;
+		}
+
 		public BuyStatus Buy(string transactionId, string buyerAccountId, string sellerId, string storageId, string foodId, int quantity, long time, GameEdition edition)
 		{
-			if (quantity <= 0)
-			{
-				throw new ArgumentOutOfRangeException(nameof(quantity), "Quantity must be positive.");
-			}
+			BuyStatus validation = ValidatePurchaseBasics(foodId, quantity, edition, out FoodDefinition food, out Money total);
 
-			DefinitionValidation.RequireGameEdition(edition, nameof(edition));
-
-			if (!_catalog.TryGetFood(foodId, out FoodDefinition food))
+			if (validation != BuyStatus.Bought)
 			{
-				return BuyStatus.UnknownFood;
-			}
-
-			if (food.Edition == EditionAvailability.FullOnly && edition == GameEdition.Demo)
-			{
-				return BuyStatus.NotInEdition;
-			}
-
-			if (food.PriceMinorUnits <= 0)
-			{
-				return BuyStatus.NotForSale;
-			}
-
-			Money total;
-
-			try
-			{
-				total = Money.FromMinorUnits((long)food.PriceMinorUnits * quantity);
-			}
-			catch (OverflowException)
-			{
-				return BuyStatus.LimitExceeded;
+				return validation;
 			}
 
 			Transaction payment = new Transaction(
@@ -384,6 +389,33 @@ namespace LifeSim.Gameplay.Kitchen
 				default:
 					return BuyStatus.LimitExceeded;
 			}
+		}
+
+		public BuyStatus CanBuy(string buyerAccountId, string storageId, string foodId, int quantity, GameEdition edition)
+		{
+			BuyStatus validation = ValidatePurchaseBasics(foodId, quantity, edition, out FoodDefinition _, out Money total);
+
+			if (validation != BuyStatus.Bought)
+			{
+				return validation;
+			}
+
+			if (!_ledger.HasAccount(buyerAccountId))
+			{
+				return BuyStatus.UnknownAccount;
+			}
+
+			if (!_pantry.TryGet(storageId, out FoodStock stock))
+			{
+				return BuyStatus.UnknownStorage;
+			}
+
+			if (!stock.CanAdd(foodId, quantity))
+			{
+				return BuyStatus.StorageFull;
+			}
+
+			return _ledger.BalanceOf(buyerAccountId) < total ? BuyStatus.InsufficientFunds : BuyStatus.Bought;
 		}
 
 		public FoodAssessment Assess(string storageId, string carrierActorId, string buyerAccountId, GameEdition edition)
@@ -670,6 +702,45 @@ namespace LifeSim.Gameplay.Kitchen
 			return new List<KeyValuePair<string, int>>(sums);
 		}
 
+		private BuyStatus ValidatePurchaseBasics(string foodId, int quantity, GameEdition edition, out FoodDefinition food, out Money total)
+		{
+			food = null;
+			total = Money.Zero;
+
+			if (quantity <= 0)
+			{
+				throw new ArgumentOutOfRangeException(nameof(quantity), "Quantity must be positive.");
+			}
+
+			DefinitionValidation.RequireGameEdition(edition, nameof(edition));
+
+			if (!_catalog.TryGetFood(foodId, out food))
+			{
+				return BuyStatus.UnknownFood;
+			}
+
+			if (food.Edition == EditionAvailability.FullOnly && edition == GameEdition.Demo)
+			{
+				return BuyStatus.NotInEdition;
+			}
+
+			if (food.PriceMinorUnits <= 0)
+			{
+				return BuyStatus.NotForSale;
+			}
+
+			try
+			{
+				total = Money.FromMinorUnits((long)food.PriceMinorUnits * quantity);
+			}
+			catch (OverflowException)
+			{
+				return BuyStatus.LimitExceeded;
+			}
+
+			return BuyStatus.Bought;
+		}
+
 		private static bool Contains(IReadOnlyCollection<string> equipment, string required)
 		{
 			foreach (string item in equipment)
@@ -695,6 +766,7 @@ namespace LifeSim.Gameplay.Kitchen
 		public CarriedFoodSnapshot[] Carried;
 		public string[] UsedRunIds;
 		public CookingRunSnapshot[] ActiveRuns;
+		public bool DishesDirty;
 	}
 
 	[Serializable]

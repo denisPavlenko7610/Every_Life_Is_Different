@@ -15,8 +15,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
-using VContainer;
-using VContainer.Unity;
+using RD.DependencyInjection;
 
 namespace LifeSim.PlayModeTests
 {

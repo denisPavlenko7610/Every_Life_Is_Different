@@ -1,6 +1,7 @@
 ﻿using LifeSim.Application.Actions;
 using LifeSim.Application.Session;
 using LifeSim.Application.Simulation;
+using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Kitchen;
 using LifeSim.Infrastructure.Content;
@@ -11,13 +12,16 @@ using LifeSim.Presentation.Interaction;
 using LifeSim.Presentation.SceneFlow;
 using LifeSim.Presentation.UI.Common;
 using LifeSim.Presentation.UI.HUD;
+using LifeSim.Presentation.Audio;
+using LifeSim.Presentation.Vfx;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.Audio;
 using LifeSim.Infrastructure.Settings;
 using LifeSim.Presentation.UI.Settings;
 using LifeSim.Application.Text;
-using VContainer;
-using VContainer.Unity;
+using RD.DependencyInjection;
+using RD.Audio;
 
 namespace LifeSim.Bootstrap
 {
@@ -29,6 +33,8 @@ namespace LifeSim.Bootstrap
 		private const GameEdition PrototypeEdition = GameEdition.Full;
 
 		[SerializeField] private UIDocument _hudDocument;
+		[SerializeField] private AudioMixer _audioMixer;
+		[SerializeField] private AudioClipDefinition[] _audioDefinitions;
 		[SerializeField] private GameDataDefinitionsAsset _definitions;
 		[SerializeField] private string _playerActorId = "actor.a";
 		[SerializeField] private string _playerAccountId = "account.actor.a";
@@ -40,30 +46,46 @@ namespace LifeSim.Bootstrap
 		public GameSession DebugSession => _session;
 #endif
 
-		protected override void Configure(IContainerBuilder builder)
+		protected override void Configure(ContainerBuilder builder)
 		{
-			if (_definitions == null)
+			if (_definitions == null || _audioMixer == null)
 			{
-				throw new System.InvalidOperationException("InteractionPrototypeScope requires a GameDataDefinitionsAsset.");
+				throw new System.InvalidOperationException("InteractionPrototypeScope requires GameDataDefinitionsAsset and AudioMixer references.");
 			}
 
 			GameSessionSettings settings = new GameSessionSettings(_playerActorId, _playerAccountId, StartHour, PrototypeEdition, AutonomyCooldownTicks);
 			NavMeshTravelRouteProvider travelRouteProvider = new NavMeshTravelRouteProvider();
 			InteractionPointRegistry interactionPointRegistry = new InteractionPointRegistry();
-			_session = GameSession.StartNewWithRouteProvider(settings, GameDataDefinitionLoader.Load(_definitions), travelRouteProvider);
+			GameDataCatalog catalog = GameDataDefinitionLoader.Load(
+				_definitions,
+				sceneAction: FoodActionHandler.CreateBuyFoodActionDefinition());
+			_session = GameSession.StartNewWithRouteProvider(settings, catalog, travelRouteProvider);
 			_session.Pantry.Register(FridgeStorageId);
 			_session.Kitchen.AddStartingStock(FridgeStorageId, StartingStock.Standard);
+			AudioCueCatalog audioCatalog = new AudioCueCatalog(_audioDefinitions);
+			GameObject vfxRoot = new GameObject("ActionVfxPresentation");
+			vfxRoot.transform.SetParent(transform, false);
+			ActionVfxPresenter vfx = vfxRoot.AddComponent<ActionVfxPresenter>();
 
 			builder.RegisterInstance(TextServiceFactory.Create());
-			builder.Register(resolver => new GameSettings(new SettingsKeyValueStore(GameSettings.LanguageId), resolver.Resolve<TextService>()), Lifetime.Singleton);
+			builder.RegisterFactory<GameSettings>(resolver => new GameSettings(new SettingsKeyValueStore(GameSettings.LanguageId), resolver.Resolve<TextService>(), _audioMixer), Lifetime.Singleton);
+			builder.RegisterInstance(audioCatalog);
+			builder.RegisterFactory<AudioService>(_ => new AudioService(transform), Lifetime.Singleton);
+			builder.RegisterFactory<AudioLoopRegistry>(resolver => new AudioLoopRegistry(resolver.Resolve<AudioService>()), Lifetime.Singleton);
+			builder.RegisterFactory<MusicController>(resolver => new MusicController(resolver.Resolve<AudioService>(), resolver.Resolve<AudioCueCatalog>()), Lifetime.Singleton);
+			builder.RegisterEntryPoint<AudioSettingsInitializer>();
+			builder.RegisterEntryPoint<AudioActionSignalBridge>();
+			builder.RegisterEntryPoint<AudioStateDriver>();
+			builder.RegisterComponent(vfx);
 			UiToolkitPointerBlocker pointerBlocker = new UiToolkitPointerBlocker(_hudDocument);
 			builder.RegisterInstance(pointerBlocker);
 			builder.RegisterInstance<IPointerBlocker>(pointerBlocker);
 			builder.RegisterInstance(_hudDocument);
+			builder.RegisterInstance(_menuSceneName).Keyed("menuScene");
 			builder.Register<UiRouter>(Lifetime.Singleton);
 			builder.Register<WorldInputContext>(Lifetime.Singleton);
 			builder.Register<SceneNavigator>(Lifetime.Singleton);
-			builder.RegisterEntryPoint<UiShellView>().WithParameter(_menuSceneName);
+			builder.RegisterEntryPoint<UiShellView>().AsSelf();
 			builder.RegisterEntryPoint<HouseholdSwitcherView>();
 			builder.RegisterInstance(_session);
 			builder.RegisterInstance(travelRouteProvider);
@@ -78,8 +100,37 @@ namespace LifeSim.Bootstrap
 			builder.RegisterInstance(new PlayerActionQueue(_session));
 			builder.RegisterEntryPoint<ActionQueueView>();
 			builder.RegisterInstance(_session.Runner);
-			builder.Register<CharacterViewFactory>(Lifetime.Singleton);
+			builder.RegisterFactory<CharacterViewFactory>(resolver => new CharacterViewFactory(
+				() => Container,
+				resolver.Resolve<GameSession>(),
+				resolver.Resolve<NavMeshTravelRouteProvider>(),
+				resolver.Resolve<InteractionPointRegistry>(),
+				transform
+			), Lifetime.Singleton);
 			builder.RegisterEntryPoint<SimulationTicker>();
+		}
+
+		protected override void Awake()
+		{
+			Build();
+			base.Awake();
+
+			foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+			{
+				foreach (MonoBehaviour component in root.GetComponentsInChildren<MonoBehaviour>(true))
+				{
+					if (component == null || component == this || component is LifetimeScope)
+					{
+						continue;
+					}
+
+					LifetimeScope owner = component.GetComponentInParent<LifetimeScope>();
+					if (owner == null || owner == this)
+					{
+						Container.Inject(component);
+					}
+				}
+			}
 		}
 
 		protected override void OnDestroy()

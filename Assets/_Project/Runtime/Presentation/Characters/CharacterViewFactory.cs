@@ -5,29 +5,39 @@ using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Simulation;
 using LifeSim.Presentation.Interaction;
 using LifeSim.Presentation.Navigation;
+using RD.DependencyInjection;
 using UnityEngine;
-using VContainer;
-using VContainer.Unity;
 
 namespace LifeSim.Presentation.Characters
 {
-	public sealed class CharacterViewFactory
+	public sealed class CharacterViewFactory : IDisposable
 	{
-		private readonly IObjectResolver _resolver;
+		private readonly Func<Container> _container;
 		private readonly GameSession _session;
 		private readonly NavMeshTravelRouteProvider _routeProvider;
 		private readonly InteractionPointRegistry _interactionPointRegistry;
+		private readonly Transform _stagingRoot;
 
 		public CharacterViewFactory(
-			IObjectResolver resolver,
+			Func<Container> container,
 			GameSession session,
 			NavMeshTravelRouteProvider routeProvider,
-			InteractionPointRegistry interactionPointRegistry)
+			InteractionPointRegistry interactionPointRegistry,
+			Transform scope)
 		{
-			_resolver = resolver ?? throw new ArgumentNullException(nameof(resolver));
+			_container = container ?? throw new ArgumentNullException(nameof(container));
 			_session = session ?? throw new ArgumentNullException(nameof(session));
 			_routeProvider = routeProvider ?? throw new ArgumentNullException(nameof(routeProvider));
 			_interactionPointRegistry = interactionPointRegistry ?? throw new ArgumentNullException(nameof(interactionPointRegistry));
+			if (scope == null)
+			{
+				throw new ArgumentNullException(nameof(scope));
+			}
+
+			GameObject stagingRoot = new GameObject(nameof(CharacterViewFactory) + "Staging");
+			stagingRoot.SetActive(false);
+			stagingRoot.transform.SetParent(scope, false);
+			_stagingRoot = stagingRoot.transform;
 		}
 
 		public CharacterView Create(Character character, GameObject prefab, Vector3 position, Quaternion rotation, Transform parent = null)
@@ -45,7 +55,9 @@ namespace LifeSim.Presentation.Characters
 			character.State.SetInitialPosition(new WorldPosition(position.x, position.y, position.z));
 			WorldPosition logicalPosition = character.State.Position;
 			Vector3 spawnPosition = new Vector3(logicalPosition.X, logicalPosition.Y, logicalPosition.Z);
-			GameObject instance = _resolver.Instantiate(prefab, spawnPosition, rotation, parent);
+			GameObject instance = _container().Instantiate(prefab, _stagingRoot);
+			instance.transform.SetPositionAndRotation(spawnPosition, rotation);
+			instance.transform.SetParent(parent, true);
 
 			try
 			{
@@ -122,6 +134,14 @@ namespace LifeSim.Presentation.Characters
 			}
 
 			return views.AsReadOnly();
+		}
+
+		public void Dispose()
+		{
+			if (_stagingRoot != null)
+			{
+				UnityEngine.Object.Destroy(_stagingRoot.gameObject);
+			}
 		}
 	}
 }

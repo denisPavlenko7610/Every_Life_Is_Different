@@ -18,7 +18,7 @@ Name the documents and sections actually read in the task report. The package wa
 - Use the installed Unity version and existing packages. Never upgrade Unity, change render pipeline, add paid dependencies, enable cloud services or introduce packages without explicit authorization. Inspect manifest and ProjectVersion.txt first. The project runs Unity 7 (`7000.0.0a23`, moved there by the owner on 2026-12-07); do not assume a C# feature or API beyond what compiles in the installed Editor.
 - Preserve uncommitted work, assets, GUIDs, .meta files and existing scenes. The user may import assets while you work: re-check `git status` before relying on it. No destructive git commands, no replacing README or AGENTS in an existing repository without reconciliation. Never commit secrets, downloaded ZIP files or paid content. Commit only when asked.
 - Runtime gameplay must work offline. Simulation is the source of truth; presentation, news and dialogue do not mutate it directly. Keep C# simulation independent from MonoBehaviour/UnityEngine where practical. Explicit stable IDs, injected random streams and game time; no frame-rate-dependent economic/social outcomes. Use integer monetary minor units.
-- Keep code small and coherent; avoid generic managers, speculative frameworks, ECS/Jobs, global service locators, broad event buses or reflection unless a demonstrated requirement justifies them. Reuse compatible existing modules when present; do not invent missing modules. Dependency injection is VContainer (see "Technology stack"); do not add R3 or any other DI/reactive library just because it is listed in the architecture.
+- Keep code small and coherent; avoid generic managers, speculative frameworks, ECS/Jobs, global service locators, broad event buses or reflection unless a demonstrated requirement justifies them. Reuse compatible existing modules when present; do not invent missing modules. Runtime dependency injection uses the linked `RD.DependencyInjection` module; do not add R3 or other DI/reactive libraries without a demonstrated requirement.
 - Separate serialized definitions from mutable state. Do not mutate ScriptableObject assets during gameplay. Avoid hard-coded asset paths in gameplay logic. Keep third-party assets separate, record provenance and licenses. Do not fabricate model filenames, animation clips or asset counts.
 - User-visible text uses stable localization keys when gameplay UI is implemented. Keep code identifiers in English. Docs/report may be Russian. Maintain accessible UI and optional pause.
 - All authored text shown to players in the game—including UI, dialogue, news, notifications, tutorials, prompts, tooltips, accessibility text and content labels—must have complete, reviewed translations for every locale in `GameData/Texts/UIStrings.csv`: `en` (English), `ru` (Russian), `uk` (Ukrainian), `zh_cn` (Simplified Chinese), `es` (Spanish), `pt_br` (Brazilian Portuguese), `de` (German), `fr` (French), `ja` (Japanese), `pl` (Polish), `ko` (Korean), `tr` (Turkish), and `zh_tw` (Traditional Chinese). The owner accepts the translations already present in GameData as final and reviewed (2026-12-07), regardless of legacy `draft_*` metadata; do not schedule another review of that existing corpus based only on those labels. New or changed player-visible text must have complete, reviewed translations in all 13 locales. Do not ship missing translations or silently rely on another locale as fallback.
@@ -44,7 +44,7 @@ Map of all documents: `Docs/Docs/DOCUMENT_INDEX.md`. When organizing the project
 - `Docs/Docs/GameData/` (v0.5, start at its `README.md` and `CATALOG_INDEX.md`) holds preliminary CSV catalogs and balance rules: proposals for playtests, not an import-ready or production dataset. Use it only when the current task says so, never import it into Unity or copy its numbers into code on your own.
 - `Docs/Tasks.md` is the only task source for TASK-000, tasks 003–113, and the level-design/UI queues. Take the task named by the owner, or if none is named, take the next open unblocked task in list order. Read its "Прочитать" line first, work one task at a time, and stop at "Владелец:" items or ambiguous blocked/gate situations instead of guessing.
 - Do not create empty modules, folders or asmdefs to match the target structure.
-- After each task record the real changes and check results in `Docs/Docs/PROJECT_STATUS.md` and in the task report; use `PASS`/`FAIL`/`NOT RUN`. An architectural decision goes to `DECISIONS.md` only after the owner agrees.
+- After each task record the real changes and check results in `Docs/Docs/PROJECT_STATUS.md` and in the chat reply; use `PASS`/`FAIL`/`NOT RUN`. An architectural decision goes to `DECISIONS.md` only after the owner agrees.
 
 ## Project layout
 The layout follows the sibling game `../Planet_IO` (`Assets/_Project`, layered assemblies, `Tools/`, `Assets/UnityTemplates`). Layer names come from `Docs/Docs/ARCHITECTURE.md`. Create a folder or asmdef only when a task needs it; never add empty placeholders for future systems.
@@ -91,7 +91,7 @@ Owner decision, 2026-12-07; it overrides the older package docs where they diffe
 - Unity 7 and its current features first: prefer the modern built-in API over legacy or deprecated ones (for example `FindAnyObjectByType`/`FindObjectsByType` without sort mode, URP volume overrides for shadows and exposure, Awaitable, UI Toolkit). When an API is marked obsolete in the Editor, use its replacement.
 - UI is UI Toolkit everywhere: UXML + USS + `UIDocument`, localization keys for text, runtime and editor tools alike. No new uGUI/Canvas/TextMeshPro screens, no IMGUI. Pointer-over-UI checks for camera and world input must query UI Toolkit panels, not `EventSystem.IsPointerOverGameObject`.
 - Async is `Awaitable`; UniTask is not used.
-- Dependency injection is VContainer: one `LifetimeScope` composition root in `Runtime/Bootstrap`, constructor injection, no service locators or statics. VContainer 1.19.0 is in `Packages/manifest.json` (added with the owner's permission for Task 002); do not add other packages without authorization.
+- Dependency injection uses `RD.DependencyInjection`: each prototype scene owns its `LifetimeScope` in `Runtime/Bootstrap`; use constructor injection and avoid service locators or static service state. The linked module is sourced from the sibling `../RD.DependencyInjection` checkout.
 
 ## Code style
 - C#: tabs (width 4), Allman braces, `PascalCase` types and members, `_camelCase` private fields, explicit local types instead of `var`, a blank line between logical blocks and before `return`. No code comments or XML docs; express intent through names, constants and validation. Apply to code you add or edit, do not reformat untouched lines.
@@ -100,9 +100,10 @@ Owner decision, 2026-12-07; it overrides the older package docs where they diffe
 
 ## Task list
 - Plan of work until release: `Docs/Tasks.md`. Take tasks in list order, one at a time; do nothing from the next task while the current one is in progress.
-- After a task is done and reported (report in `Docs/Docs/TaskNNN_Report.md`, `PROJECT_STATUS.md` updated), continue with the next open unblocked task from `Docs/Tasks.md` unless the owner specified a different task. Skip blocked tasks, unresolved failed Gates, and "Владелец:" decisions that are not yet made; if the next task is ambiguous, stop and ask the owner.
-- Keep only open tasks in `Tasks.md`. After recording a completed task's acceptance in its report and `PROJECT_STATUS.md`, remove its task entry and retain the report and stable ID in project history.
+- After a task is done and reported in the chat reply (`PROJECT_STATUS.md` updated), continue with the next open unblocked task from `Docs/Tasks.md` unless the owner specified a different task. Skip blocked tasks, unresolved failed Gates, and "Владелец:" decisions that are not yet made; if the next task is ambiguous, stop and ask the owner.
+- Keep only open tasks in `Tasks.md`. After recording a completed task's acceptance in `PROJECT_STATUS.md`, remove its task entry and retain the stable ID in project history.
 - Do not delete a task that has a failed or NOT RUN acceptance item the owner has not accepted; a Gate task is deleted only when it passed.
+- Report task results in the chat reply only. Never create report, summary or status files for a task (for example `*_Report.md`, `*_SUMMARY.md`, `TASK_RESULT.md`).
 
 ## Working procedure for every task (owner regulation, TASK-000, 2026-12-08)
 1. Before starting, read this file and only the relevant docs, code and tests; find the current implementation and reuse its APIs. Do not build a parallel system because you did not look.
@@ -116,3 +117,13 @@ Contracts to know before touching them: [ARCHITECTURE](Docs/Docs/ARCHITECTURE.md
 ## Unity workflow
 - Drive the open Editor with the `unity` CLI (skill `unity-cli`: `unity status`, `unity command console status`, `unity command script eval --file ...`, `unity command test run`); do not hand-edit scene or prefab YAML or invent GUIDs. If the Editor is busy importing it reports `unreachable`: wait, do not kill it.
 - A task is verified only by what was actually run: compile state, console errors, EditMode/PlayMode results, scene inspection. Everything else is `NOT RUN`.
+
+## Check UnityTemplates first
+
+- Before writing reusable code (parsing, saves, settings, audio, input, navigation, UI helpers, timers, localization, startup, state machines, stats, wallet, inventory, quests, cameras and so on), look in the sibling `../UnityTemplates` for an existing module or kit. Scan `../UnityTemplates/Assets/UnityTemplates/Documentation/ModulesCatalog.md` (every package in one line with its dependencies), then read the module `README.md`.
+- Reuse or adapt a fitting module. Write own code only when nothing fits, and say why in the task report. Never copy or fork module sources into this project.
+- Link a module by adding its unit to `UnityTemplates.txt` and running `../UnityTemplates/Tools/Link-UnityTemplates.ps1` with Unity closed.
+
+## Tasks come from Tasks.md
+
+- Always take the next task from `Docs/Tasks.md` first. It is the single task list: keep new tasks there, not in other docs, and mark a task done there only after its acceptance criterion holds.

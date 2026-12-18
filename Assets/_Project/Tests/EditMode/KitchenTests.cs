@@ -1,8 +1,12 @@
 using System.Collections.Generic;
 using LifeSim.Editor.Content;
+using LifeSim.Gameplay.Actions;
+using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Economy;
 using LifeSim.Gameplay.Kitchen;
+using LifeSim.Gameplay.Simulation;
+using LifeSim.Gameplay.World;
 using LifeSim.Infrastructure.Content;
 using NUnit.Framework;
 using UnityEngine;
@@ -19,6 +23,7 @@ namespace LifeSim.Tests
 
 		private Ledger _ledger;
 		private Pantry _pantry;
+		private GameDataCatalog _catalog;
 		private KitchenService _kitchen;
 
 		[SetUp]
@@ -28,7 +33,8 @@ namespace LifeSim.Tests
 			_ledger.OpenAccount(Player, Actor, Money.FromUnits(500m), 0);
 			_pantry = new Pantry();
 			_pantry.Register(Fridge);
-			_kitchen = new KitchenService(CreateCatalog(), _ledger, _pantry);
+			_catalog = CreateCatalog();
+			_kitchen = new KitchenService(_catalog, _ledger, _pantry);
 		}
 
 		[Test]
@@ -78,6 +84,79 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void StoreFoodRequiresCarriedFoodAndOnlyReturnsItWhenTheActionCompletes()
+		{
+			_kitchen.AddStartingStock(Fridge, StartingStock.Standard);
+			CharacterRegistry characters = CreateCharacters();
+			WorldObjectRegistry objects = CreateObjects(_catalog);
+			ActionService service = CreateActionService(characters, objects);
+			ActionCommand command = new ActionCommand(Actor, Fridge, "slot.fridge", FoodActionHandler.StoreFoodActionId);
+			SubmitResult withoutFood = service.Submit(command);
+
+			Assert.That(withoutFood.Failure, Is.EqualTo(ActionFailure.Unavailable));
+			Assert.That(service.SlotOwnerOf("slot.fridge"), Is.Null);
+			Assert.That(_kitchen.TakeFood(Actor, Fridge, "apple"), Is.EqualTo(TakeFoodStatus.Taken));
+
+			SubmitResult cancelled = service.Submit(command);
+
+			Assert.That(cancelled.Started, Is.True, cancelled.Failure.ToString());
+			Assert.That(service.NotifyArrived(cancelled.Execution.ExecutionId), Is.True);
+			Assert.That(service.Cancel(Actor), Is.True);
+			Assert.That(_kitchen.CarriedFoodOf(Actor), Is.EqualTo("apple"));
+			Assert.That(_pantry.StockOf(Fridge).QuantityOf("apple"), Is.EqualTo(1));
+
+			CompleteAction(service, command);
+
+			Assert.That(_kitchen.CarriedFoodOf(Actor), Is.Null);
+			Assert.That(_pantry.StockOf(Fridge).QuantityOf("apple"), Is.EqualTo(2));
+		}
+
+		[Test]
+		public void WashingDishesRequiresDirtyDishesAndOnlyCleansThemWhenTheActionCompletes()
+		{
+			_kitchen.Pantry.StockOf(Fridge).Add("sandwich", 1);
+			CharacterRegistry characters = CreateCharacters();
+			WorldObjectRegistry objects = CreateObjects(_catalog);
+			ActionService service = CreateActionService(characters, objects);
+			ActionCommand command = new ActionCommand(Actor, "sink.kitchen", "slot.sink", FoodActionHandler.WashDishesActionId);
+
+			Assert.That(service.Submit(command).Failure, Is.EqualTo(ActionFailure.Unavailable));
+			Assert.That(_kitchen.TakeFood(Actor, Fridge, "sandwich"), Is.EqualTo(TakeFoodStatus.Taken));
+			Assert.That(_kitchen.ConsumeCarried(Actor).Kind, Is.EqualTo("meal"));
+			Assert.That(_kitchen.DishesDirty, Is.True);
+
+			KitchenService restored = new KitchenService(_catalog, _ledger, _pantry);
+			Assert.That(restored.TryRestoreSnapshot(_kitchen.CaptureSnapshot(), GameEdition.Demo), Is.True);
+			Assert.That(restored.DishesDirty, Is.True);
+
+			SubmitResult cancelled = service.Submit(command);
+
+			Assert.That(cancelled.Started, Is.True, cancelled.Failure.ToString());
+			Assert.That(service.NotifyArrived(cancelled.Execution.ExecutionId), Is.True);
+			Assert.That(service.Cancel(Actor), Is.True);
+			Assert.That(_kitchen.DishesDirty, Is.True);
+
+			CompleteAction(service, command);
+
+			Assert.That(_kitchen.DishesDirty, Is.False);
+			Assert.That(service.Submit(command).Failure, Is.EqualTo(ActionFailure.Unavailable));
+		}
+
+		[Test]
+		public void RestoreSnapshotCannotOverwriteAnExistingDirtyDishesState()
+		{
+			_pantry.StockOf(Fridge).Add("sandwich", 1);
+			_kitchen.TakeFood(Actor, Fridge, "sandwich");
+			_kitchen.ConsumeCarried(Actor);
+			KitchenServiceSnapshot cleanSnapshot = _kitchen.CaptureSnapshot();
+			cleanSnapshot.DishesDirty = false;
+
+			Assert.That(_kitchen.DishesDirty, Is.True);
+			Assert.That(_kitchen.TryRestoreSnapshot(cleanSnapshot, GameEdition.Demo), Is.False);
+			Assert.That(_kitchen.DishesDirty, Is.True);
+		}
+
+		[Test]
 		public void PutBackCarried_ReturnsAnUntouchedPortion()
 		{
 			_kitchen.AddStartingStock(Fridge, StartingStock.Standard);
@@ -100,6 +179,104 @@ namespace LifeSim.Tests
 			Assert.That(_pantry.StockOf(Fridge).QuantityOf("bread"), Is.EqualTo(3));
 			Assert.That(_ledger.BalanceOf(Player), Is.EqualTo(Money.FromUnits(500m - 18m)));
 			Assert.That(_ledger.IsConsistent(), Is.True);
+		}
+
+		[Test]
+		public void FoodPurchaseRequest_RejectsInvalidPayloadsAndAcceptsEmptyLegacySnapshots()
+		{
+			Assert.Throws<System.ArgumentOutOfRangeException>(() => new FoodPurchaseRequest(Shop, Fridge, "bread", 0));
+			Assert.Throws<System.ArgumentException>(() => new ActionCommand(
+				Actor,
+				Fridge,
+				"slot.fridge",
+				FoodActionHandler.EatActionId,
+				new FoodPurchaseRequest(Shop, Fridge, "bread", 1)));
+
+			Assert.That(FoodPurchaseRequest.TryRestoreSnapshot(new FoodPurchaseRequestSnapshot(), out FoodPurchaseRequest legacyRequest), Is.True);
+			Assert.That(legacyRequest, Is.Null);
+			Assert.That(FoodPurchaseRequest.TryRestoreSnapshot(
+				new FoodPurchaseRequestSnapshot { SellerId = Shop, StorageId = Fridge, FoodId = "bread", Quantity = 0 },
+				out FoodPurchaseRequest invalidRequest), Is.False);
+			Assert.That(invalidRequest, Is.Null);
+		}
+
+		[Test]
+		public void ActionService_PurchaseCookingTakingAndEatingShareOneLifecycle()
+		{
+			CharacterRegistry characters = CreateCharacters();
+			WorldObjectRegistry objects = CreateObjects(_catalog);
+			ActionService service = CreateActionService(characters, objects);
+			FoodPurchaseRequest breadOrder = new FoodPurchaseRequest(Shop, Fridge, "bread", 1);
+			ActionCommand breadPurchase = new ActionCommand(Actor, Fridge, "slot.fridge", FoodActionHandler.BuyFoodActionId, breadOrder);
+			ActionCommand unaffordablePurchase = new ActionCommand(
+				Actor,
+				Fridge,
+				"slot.fridge",
+				FoodActionHandler.BuyFoodActionId,
+				new FoodPurchaseRequest(Shop, Fridge, "bread", int.MaxValue));
+
+			Assert.That(service.Validate(unaffordablePurchase), Is.EqualTo(ActionFailure.Unavailable));
+			SubmitResult cancelled = service.Submit(breadPurchase);
+
+			Assert.That(cancelled.Started, Is.True);
+			Assert.That(_ledger.BalanceOf(Player), Is.EqualTo(Money.FromUnits(500m)));
+			Assert.That(_pantry.StockOf(Fridge).QuantityOf("bread"), Is.Zero);
+			Assert.That(service.Cancel(Actor), Is.True);
+			Assert.That(_ledger.BalanceOf(Player), Is.EqualTo(Money.FromUnits(500m)));
+			Assert.That(_pantry.StockOf(Fridge).QuantityOf("bread"), Is.Zero);
+
+			CompleteAction(service, breadPurchase);
+			CompleteAction(service, new ActionCommand(Actor, "counter.1", "slot.counter", FoodActionHandler.CookActionId));
+
+			Assert.That(_pantry.StockOf(Fridge).QuantityOf("bread"), Is.Zero);
+			Assert.That(_pantry.StockOf(Fridge).QuantityOf("cheese"), Is.Zero);
+			Assert.That(_pantry.StockOf(Fridge).QuantityOf("sandwich_pack"), Is.EqualTo(3));
+
+			CompleteAction(service, new ActionCommand(Actor, Fridge, "slot.fridge", FoodActionHandler.TakeFoodActionId));
+			Assert.That(_kitchen.CarriedFoodOf(Actor), Is.EqualTo("sandwich_pack"));
+			CompleteAction(service, new ActionCommand(Actor, Fridge, "slot.fridge", FoodActionHandler.EatActionId));
+
+			Assert.That(_kitchen.CarriedFoodOf(Actor), Is.Null);
+			Assert.That(_ledger.BalanceOf(Player), Is.EqualTo(Money.FromUnits(494m)));
+			Assert.That(_ledger.IsConsistent(), Is.True);
+		}
+
+		[Test]
+		public void PurchaseRequest_SurvivesActiveActionAndQueueSnapshots()
+		{
+			CharacterRegistry characters = CreateCharacters();
+			WorldObjectRegistry objects = CreateObjects(_catalog);
+			ActionService service = CreateActionService(characters, objects);
+			ActionCommand command = new ActionCommand(
+				Actor,
+				Fridge,
+				"slot.fridge",
+				FoodActionHandler.BuyFoodActionId,
+				new FoodPurchaseRequest(Shop, Fridge, "bread", 2));
+			SubmitResult started = service.Submit(command);
+			ActionService restoredService = CreateActionService(characters, objects);
+			ActionServiceSnapshot actionSnapshot = JsonUtility.FromJson<ActionServiceSnapshot>(JsonUtility.ToJson(service.CaptureSnapshot()));
+
+			Assert.That(started.Started, Is.True);
+			Assert.That(restoredService.TryRestoreSnapshot(actionSnapshot), Is.True);
+			ActionExecution restoredExecution = restoredService.CurrentOf(Actor);
+			AssertPurchaseRequest(restoredExecution.Command.PurchaseRequest);
+			Assert.That(service.Cancel(Actor), Is.True);
+			Assert.That(restoredService.NotifyArrived(restoredExecution.ExecutionId), Is.True);
+			restoredService.Advance(restoredExecution.DurationTicks);
+
+			Assert.That(restoredExecution.Outcome, Is.EqualTo(ActionOutcome.Completed));
+			Assert.That(restoredService.NotifyArrived(restoredExecution.ExecutionId), Is.False);
+			Assert.That(_ledger.BalanceOf(Player), Is.EqualTo(Money.FromUnits(488m)));
+			Assert.That(_pantry.StockOf(Fridge).QuantityOf("bread"), Is.EqualTo(2));
+
+			ActionQueueService queue = new ActionQueueService(service, characters, queued => objects.Contains(queued.TargetId), 0);
+			Assert.That(queue.Enqueue(command).Accepted, Is.True);
+			ActionQueueService restoredQueue = new ActionQueueService(service, characters, queued => objects.Contains(queued.TargetId), 0);
+			ActionQueueSnapshot queueSnapshot = JsonUtility.FromJson<ActionQueueSnapshot>(JsonUtility.ToJson(queue.CaptureSnapshot()));
+
+			Assert.That(restoredQueue.TryRestoreSnapshot(queueSnapshot), Is.True);
+			AssertPurchaseRequest(restoredQueue.QueueOf(Actor)[0].Command.PurchaseRequest);
 		}
 
 		[Test]
@@ -442,6 +619,57 @@ namespace LifeSim.Tests
 			return _kitchen.Buy(id, Player, Shop, Fridge, foodId, quantity, Now, GameEdition.Demo);
 		}
 
+		private ActionService CreateActionService(CharacterRegistry characters, WorldObjectRegistry objects)
+		{
+			FoodActionHandler foodActionHandler = new FoodActionHandler(_catalog, _kitchen, characters, objects, GameEdition.Demo, () => Now);
+
+			return new ActionService(
+				_catalog,
+				characters,
+				objects,
+				GameEdition.Demo,
+				ActionService.DefaultApproachTimeoutTicks,
+				foodActionHandler.EffectValueOf,
+				foodActionHandler,
+				_ledger);
+		}
+
+		private static CharacterRegistry CreateCharacters()
+		{
+			CharacterRegistry characters = new CharacterRegistry(ActionTestWorld.Rules());
+			characters.Register(Actor, CharacterControl.Player, Player);
+
+			return characters;
+		}
+
+		private static WorldObjectRegistry CreateObjects(GameDataCatalog catalog)
+		{
+			WorldObjectRegistry objects = new WorldObjectRegistry(catalog);
+			objects.Register(Fridge, "fridge_basic", new[] { "slot.fridge" });
+			objects.Register("counter.1", "counter_basic", new[] { "slot.counter" });
+			objects.Register("sink.kitchen", "sink_kitchen", new[] { "slot.sink" });
+
+			return objects;
+		}
+
+		private static void CompleteAction(ActionService service, ActionCommand command)
+		{
+			SubmitResult result = service.Submit(command);
+
+			Assert.That(result.Started, Is.True, result.Failure.ToString());
+			Assert.That(service.NotifyArrived(result.Execution.ExecutionId), Is.True);
+			service.Advance(result.Execution.DurationTicks);
+			Assert.That(result.Execution.Outcome, Is.EqualTo(ActionOutcome.Completed));
+		}
+
+		private static void AssertPurchaseRequest(FoodPurchaseRequest request)
+		{
+			Assert.That(request.SellerId, Is.EqualTo(Shop));
+			Assert.That(request.StorageId, Is.EqualTo(Fridge));
+			Assert.That(request.FoodId, Is.EqualTo("bread"));
+			Assert.That(request.Quantity, Is.EqualTo(2));
+		}
+
 		private static GameDataCatalog CreateCatalog()
 		{
 			FoodDefinition[] food =
@@ -474,11 +702,23 @@ namespace LifeSim.Tests
 
 			ItemDefinition[] items =
 			{
-				new ItemDefinition("counter_basic", "kitchen", 10000, 1, 0, 1m, 1m, "floor", new string[0], EditionAvailability.AllEditions),
-				new ItemDefinition("stove_basic", "kitchen", 20000, 1, 0, 1m, 1m, "floor", new string[0], EditionAvailability.AllEditions)
+				new ItemDefinition("fridge_basic", "kitchen", 20000, 1, 0, 1m, 1m, "floor", new[] { FoodActionHandler.TakeFoodActionId, FoodActionHandler.StoreFoodActionId }, EditionAvailability.AllEditions),
+				new ItemDefinition("counter_basic", "kitchen", 10000, 1, 0, 1m, 1m, "floor", new[] { FoodActionHandler.PrepareFoodActionId }, EditionAvailability.AllEditions),
+				new ItemDefinition("stove_basic", "kitchen", 20000, 1, 0, 1m, 1m, "floor", new[] { FoodActionHandler.CookActionId }, EditionAvailability.AllEditions),
+				new ItemDefinition("sink_kitchen", "kitchen", 8000, 1, 0, 1m, 1m, "floor", new[] { FoodActionHandler.WashDishesActionId }, EditionAvailability.AllEditions)
+			};
+			ActionDefinition[] actions =
+			{
+				FoodActionHandler.CreateBuyFoodActionDefinition(),
+				new ActionDefinition(FoodActionHandler.TakeFoodActionId, 1, "none", "", "", "none", "fridge", "interact", EditionAvailability.AllEditions, ContentStatus.Implemented),
+				new ActionDefinition(FoodActionHandler.EatActionId, 1, "none", "", "", "none", "food", "eat", EditionAvailability.AllEditions, ContentStatus.Implemented),
+				new ActionDefinition(FoodActionHandler.StoreFoodActionId, 1, "none", "", "", "none", "fridge", "interact", EditionAvailability.AllEditions, ContentStatus.Implemented),
+				new ActionDefinition(FoodActionHandler.WashDishesActionId, 1, "none", "", "", "none", "sink", "interact", EditionAvailability.AllEditions, ContentStatus.Implemented),
+				new ActionDefinition(FoodActionHandler.PrepareFoodActionId, 1, "none", "", "", "none", "counter", "interact", EditionAvailability.AllEditions, ContentStatus.Implemented),
+				new ActionDefinition(FoodActionHandler.CookActionId, 1, "none", "", "", "none", "counter", "cook", EditionAvailability.AllEditions, ContentStatus.Implemented)
 			};
 
-			return new GameDataCatalog(items, food, recipes, new LifeSim.Gameplay.Content.ActionDefinition[0], new ParameterDefinition[0]);
+			return new GameDataCatalog(items, food, recipes, actions, new ParameterDefinition[0]);
 		}
 
 		private static RecipeIngredient[] Ingredients(params object[] pairs)

@@ -66,6 +66,7 @@ namespace LifeSim.Tests
 		public void TextKeys_BuildCatalogKeysFromIds()
 		{
 			Assert.AreEqual("action.take_food.name", LifeSim.Gameplay.Content.ContentTextKeys.Name("action", "take_food"));
+			Assert.AreEqual("common.buy", LifeSim.Gameplay.Content.ContentTextKeys.Name("action", "buy_food"));
 			Assert.AreEqual("item.bed_basic.name", LifeSim.Gameplay.Content.ContentTextKeys.Name("item", "bed_basic"));
 			Assert.AreEqual(LifeSim.Gameplay.Content.ContentTextKeys.Name("action", SleepId), Sleep().NameKey);
 		}

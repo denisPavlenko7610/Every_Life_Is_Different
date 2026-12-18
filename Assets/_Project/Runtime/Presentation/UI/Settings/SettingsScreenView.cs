@@ -203,7 +203,22 @@ namespace LifeSim.Presentation.UI.Settings
 
 				foreach (SettingRow row in section.Rows)
 				{
-					_root.Q<Label>("label-" + row.Id).text = _text.Get(row.LabelKey);
+					string labelName = "label-" + row.Id;
+					Label label = _root.Q<Label>(labelName);
+
+					if (label == null)
+					{
+						throw new InvalidOperationException("Settings template is missing label '" + labelName + "'.");
+					}
+
+					string localizedLabel = _text.Get(row.LabelKey);
+
+					if (localizedLabel == null)
+					{
+						throw new InvalidOperationException("Settings label localization is missing: " + row.LabelKey);
+					}
+
+					label.text = localizedLabel;
 				}
 			}
 

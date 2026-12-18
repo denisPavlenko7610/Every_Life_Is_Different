@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using LifeSim.Application.Session;
@@ -161,10 +162,36 @@ namespace LifeSim.Tests
 
 				session.Queue.Advance(1);
 				ActionExecution eating = session.Actions.CurrentOf(NpcId);
+				Assert.That(session.UtilityPlanner.TryGetLastDecision(NpcId, out UtilityDecision lastDecision), Is.True);
+				UtilityCandidateEvaluation storeFood = lastDecision.Candidates.Single(candidate => candidate.Command.ActionId == FoodActionHandler.StoreFoodActionId);
+				Assert.That(storeFood.Rejection, Is.EqualTo(UtilityCandidateRejection.ActionUnavailable));
+				string candidateDetails = string.Join("; ", lastDecision.Candidates.Select(candidate => candidate.Command.ActionId + ":" + candidate.Rejection + "/" + candidate.Score + "/need=" + candidate.NeedFit + "/time=" + candidate.TimeCost));
+				Assert.That(eating, Is.Not.Null, candidateDetails);
 				Assert.That(eating.Command.ActionId, Is.EqualTo(FoodActionHandler.EatActionId));
 				Assert.That(session.Actions.NotifyArrived(eating.ExecutionId), Is.True);
 				session.Actions.Advance(25);
 				Assert.That(session.Kitchen.CarriedFoodOf(NpcId), Is.Null);
+			}
+		}
+
+		[Test]
+		public void Choose_DoesNotAutonomouslyStartStoreFoodOrWashDishesWithoutHouseholdTaskGoals()
+		{
+			GameDataCatalog catalog = CreateVerifiedFoodCatalog();
+
+			using (GameSession session = CreateSession(Seed, true, false, false, false, false, catalog))
+			{
+				session.Objects.Register("object.kitchen_sink", "sink_kitchen", new[] { "slot.kitchen_sink" });
+				session.Pantry.StockOf(StorageInstanceId).Add("sandwich", 1);
+				Assert.That(session.Kitchen.TakeFood(NpcId, StorageInstanceId, "sandwich"), Is.EqualTo(TakeFoodStatus.Taken));
+				Assert.That(session.Kitchen.ConsumeCarried(NpcId), Is.Not.Null);
+
+				UtilityDecision decision = session.UtilityPlanner.Choose(NpcId, session.Clock.Tick);
+				UtilityCandidateEvaluation storeFood = decision.Candidates.Single(candidate => candidate.Command.ActionId == FoodActionHandler.StoreFoodActionId);
+				UtilityCandidateEvaluation washDishes = decision.Candidates.Single(candidate => candidate.Command.ActionId == FoodActionHandler.WashDishesActionId);
+
+				Assert.That(storeFood.Rejection, Is.EqualTo(UtilityCandidateRejection.ActionUnavailable));
+				Assert.That(washDishes.Rejection, Is.EqualTo(UtilityCandidateRejection.ActionUnavailable));
 			}
 		}
 

@@ -4,7 +4,7 @@ using LifeSim.Presentation.SceneFlow;
 using LifeSim.Presentation.UI.Settings;
 using UnityEngine;
 using UnityEngine.UIElements;
-using VContainer.Unity;
+using RD.DependencyInjection;
 
 namespace LifeSim.Presentation.UI.Common
 {
@@ -36,7 +36,8 @@ namespace LifeSim.Presentation.UI.Common
 		private bool _wasBlocking;
 		private UiRoute _focusRoute;
 
-		public UiShellView(UIDocument document, TextService text, UiRouter routes, SceneNavigator navigator, GameSettings settings, string menuSceneName)
+		public UiShellView(UIDocument document, TextService text, UiRouter routes, SceneNavigator navigator, GameSettings settings,
+			[InjectKey("menuScene")] string menuSceneName)
 		{
 			_settings = settings ?? throw new ArgumentNullException(nameof(settings));
 			_document = document;

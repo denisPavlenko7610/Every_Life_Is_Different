@@ -16,6 +16,11 @@ namespace LifeSim.Gameplay.Content
 			DefinitionValidation.RequireId(id, nameof(id));
 			DefinitionValidation.RequireId(field, nameof(field));
 
+			if (prefix == "action" && id == "buy_food" && field == NameField)
+			{
+				return "common.buy";
+			}
+
 			return prefix + "." + id + "." + field;
 		}
 	}

@@ -17,8 +17,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
-using VContainer;
-using VContainer.Unity;
+using RD.DependencyInjection;
 
 namespace LifeSim.PlayModeTests
 {
@@ -26,6 +25,7 @@ namespace LifeSim.PlayModeTests
 	{
 		private const string ScenePath = "Assets/_Project/Scenes/Prototypes/InteractionPrototype.unity";
 		private const string BedTargetId = "bed_basic";
+		private const string ToiletTargetId = "toilet_basic";
 		private const string OtherActor = "actor.other";
 		private const float EdgeTolerance = 0.5f;
 		private const string RequiresConfirmationField = "_requiresConfirmation";
@@ -46,6 +46,7 @@ namespace LifeSim.PlayModeTests
 		private InteractionController _controller;
 		private InteractionHudView _hud;
 		private InteractionPoint _bed;
+		private InteractionPoint _toilet;
 		private ActionService _service;
 		private GameSession _session;
 		private TextService _text;
@@ -82,9 +83,14 @@ namespace LifeSim.PlayModeTests
 				{
 					_bed = point;
 				}
+				else if (point.TargetId == ToiletTargetId)
+				{
+					_toilet = point;
+				}
 			}
 
 			Assert.IsNotNull(_bed);
+			Assert.IsNotNull(_toilet);
 		}
 
 		[TearDown]
@@ -148,14 +154,14 @@ namespace LifeSim.PlayModeTests
 		[UnityTest]
 		public IEnumerator ExpensiveOrIrreversibleActionAsksForConfirmationOnly()
 		{
-			ActionDefinitionAsset original = _bed.Actions[0];
+			ActionDefinitionAsset original = _toilet.Actions[0];
 			ActionDefinitionAsset guarded = Object.Instantiate(original);
 			SerializedObject serialized = new SerializedObject(guarded);
 			serialized.FindProperty(RequiresConfirmationField).boolValue = true;
 			serialized.ApplyModifiedPropertiesWithoutUndo();
-			_bed.Actions[0] = guarded;
+			_toilet.Actions[0] = guarded;
 
-			OpenAtCenter();
+			_controller.OpenMenu(_toilet, new Vector2(Screen.width / 2f, Screen.height / 2f));
 
 			yield return null;
 			yield return null;
@@ -188,7 +194,7 @@ namespace LifeSim.PlayModeTests
 			Assert.AreEqual(1, _session.Queue.QueueOf(_controller.ActorId).Count);
 			Assert.IsFalse(_hud.IsMenuOpen);
 
-			_bed.Actions[0] = original;
+			_toilet.Actions[0] = original;
 			Object.Destroy(guarded);
 		}
 

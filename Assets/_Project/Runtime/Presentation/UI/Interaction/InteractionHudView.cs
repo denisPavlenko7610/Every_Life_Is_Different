@@ -11,7 +11,7 @@ using LifeSim.Presentation.UI.Notifications;
 using LifeSim.Presentation.UI.Settings;
 using UnityEngine;
 using UnityEngine.UIElements;
-using VContainer;
+using RD.DependencyInjection;
 
 namespace LifeSim.Presentation.UI.Interaction
 {
@@ -81,6 +81,8 @@ namespace LifeSim.Presentation.UI.Interaction
 		private string _ringActorId;
 
 		public event Action<InteractionPoint, ActionDefinitionAsset> ActionChosen;
+
+		public event Action MenuClosed;
 
 		public bool IsMenuOpen => _menu != null && !_menu.ClassListContains(HiddenClass);
 
@@ -409,6 +411,7 @@ namespace LifeSim.Presentation.UI.Interaction
 				return;
 			}
 
+			bool wasOpen = IsMenuOpen;
 			_menu.AddToClassList(HiddenClass);
 			_menu.UnregisterCallback<GeometryChangedEvent>(OnMenuGeometryChanged);
 			_menuRefresh?.Pause();
@@ -417,6 +420,11 @@ namespace LifeSim.Presentation.UI.Interaction
 			_menuHasTarget = false;
 			_menuPoint = null;
 			_menuAvailability = null;
+
+			if (wasOpen)
+			{
+				MenuClosed?.Invoke();
+			}
 		}
 
 		public void ShowFailure(ActionFailure failure, string factId = null)

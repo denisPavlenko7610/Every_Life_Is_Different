@@ -2627,6 +2627,8 @@ MonoBehaviour:
   _liveHud: {fileID: 678706791}
   _mapLayout: {fileID: 9197481963319205126, guid: 4d5879665db419240840bd3d1073f278, type: 3}
   _definitions: {fileID: 11400000, guid: 1c779c097ae69c04b95900fc40e6b264, type: 2}
+  _audioMixer: {fileID: 24100000, guid: 079e4d3dc3f8ad545bd7f3fbebc30c9e, type: 2}
+  _audioDefinitions: []
   _city: {fileID: 11400000, guid: 1c1fce676bafa5540aee6205f0c11d02, type: 2}
   _locations: {fileID: 1635650875}
   _cameraRig: {fileID: 1882750926}
@@ -7661,6 +7663,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: LifeSim.Presentation::LifeSim.Presentation.UI.Interaction.InteractionHudView
   _document: {fileID: 0}
   _toastSeconds: 3
+  _noticeCooldownSeconds: 2
   _confirmFromMinorUnits: 5000
 --- !u!114 &678706791
 MonoBehaviour:

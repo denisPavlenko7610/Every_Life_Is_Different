@@ -9,7 +9,10 @@ namespace LifeSim.Gameplay.Actions
 	{
 		TakeFood,
 		Eat,
-		PrepareRecipe
+		PrepareRecipe,
+		BuyFood,
+		StoreFood,
+		WashDishes
 	}
 
 	public sealed class FoodActionPlan
@@ -22,7 +25,8 @@ namespace LifeSim.Gameplay.Actions
 			string storageId,
 			int durationTicks,
 			int skillLevel,
-			IEnumerable<string> equipmentIds)
+			IEnumerable<string> equipmentIds,
+			FoodPurchaseRequest purchaseRequest = null)
 		{
 			if (!Enum.IsDefined(typeof(FoodActionKind), kind))
 			{
@@ -35,6 +39,11 @@ namespace LifeSim.Gameplay.Actions
 			}
 
 			DefinitionValidation.RequireId(actionId, nameof(actionId));
+
+			if (kind != FoodActionKind.BuyFood && purchaseRequest != null)
+			{
+				throw new ArgumentException("Only food purchase plans can carry a purchase request.", nameof(purchaseRequest));
+			}
 
 			switch (kind)
 			{
@@ -49,6 +58,19 @@ namespace LifeSim.Gameplay.Actions
 					DefinitionValidation.RequireId(recipeId, nameof(recipeId));
 					DefinitionValidation.RequireId(storageId, nameof(storageId));
 					break;
+				case FoodActionKind.BuyFood:
+					if (purchaseRequest == null)
+					{
+						throw new ArgumentNullException(nameof(purchaseRequest));
+					}
+
+					break;
+				case FoodActionKind.StoreFood:
+					DefinitionValidation.RequireId(foodId, nameof(foodId));
+					DefinitionValidation.RequireId(storageId, nameof(storageId));
+					break;
+				case FoodActionKind.WashDishes:
+					break;
 			}
 
 			Kind = kind;
@@ -59,6 +81,7 @@ namespace LifeSim.Gameplay.Actions
 			DurationTicks = durationTicks;
 			SkillLevel = skillLevel;
 			EquipmentIds = new ReadOnlyCollection<string>(DefinitionValidation.CopyIds(equipmentIds, nameof(equipmentIds)));
+			PurchaseRequest = purchaseRequest;
 		}
 
 		public FoodActionKind Kind { get; }
@@ -76,6 +99,8 @@ namespace LifeSim.Gameplay.Actions
 		public int SkillLevel { get; }
 
 		public IReadOnlyList<string> EquipmentIds { get; }
+
+		public FoodPurchaseRequest PurchaseRequest { get; }
 
 		public FoodActionPlanSnapshot CaptureSnapshot()
 		{

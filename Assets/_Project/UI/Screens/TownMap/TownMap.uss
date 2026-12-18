@@ -89,6 +89,17 @@
     flex-wrap: wrap;
 }
 
+.map-search {
+    align-self: stretch;
+    margin-top: 4px;
+}
+
+.map-search .unity-base-field__input {
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 14px;
+}
+
 .lifesim-ui .map-filters .map-filter {
     flex-direction: row;
     align-items: center;

@@ -12,7 +12,7 @@ using LifeSim.Presentation.UI.Interaction;
 using LifeSim.Presentation.UI.Notifications;
 using UnityEngine;
 using UnityEngine.UIElements;
-using VContainer;
+using RD.DependencyInjection;
 
 namespace LifeSim.Presentation.UI.HUD
 {
@@ -36,9 +36,9 @@ namespace LifeSim.Presentation.UI.HUD
 		private const string ZoomInKey = "hud.zoom_in";
 		private const string ZoomOutKey = "hud.zoom_out";
 		private const string NightClass = "time-panel--night";
-		private const string Speed1Symbol = "×1";
-		private const string Speed3Symbol = "×3";
-		private const string Speed10Symbol = "×10";
+		private const string Speed1Symbol = "1";
+		private const string Speed3Symbol = "2";
+		private const string Speed10Symbol = "3";
 		private const string DayKey = "hud.day";
 		private const string TimeKey = "hud.time";
 		private const string MoneyKey = "hud.money";

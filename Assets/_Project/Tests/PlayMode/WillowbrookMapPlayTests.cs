@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using LifeSim.Application.Session;
 using LifeSim.Application.Text;
@@ -17,7 +18,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
-using VContainer;
+using RD.DependencyInjection;
 
 namespace LifeSim.PlayModeTests
 {
@@ -43,6 +44,106 @@ namespace LifeSim.PlayModeTests
 			_visits = _scope.Container.Resolve<TownVisits>();
 			_rig = Object.FindAnyObjectByType<PrototypeCameraController>();
 			_rig.SmoothMotion = false;
+		}
+
+		[UnityTest]
+		public IEnumerator MapSearchFiltersLocalizedPlacesAndKnownResidents()
+		{
+			Click("map-open");
+			yield return null;
+			yield return null;
+
+			TextField search = _root.Q<TextField>("map-search");
+			Assert.IsNotNull(search);
+
+			search.value = _scope.Container.Resolve<TextService>().Get("map.place.park");
+			yield return null;
+
+			Assert.IsFalse(_root.Q("lot-park").ClassListContains("hidden"));
+			Assert.IsTrue(_root.Q("lot-cafe").ClassListContains("hidden"));
+
+			search.value = _scope.Container.Resolve<TextService>().Get("hud.player");
+			yield return null;
+
+			Assert.IsFalse(_root.Q("lot-h01").ClassListContains("hidden"));
+			Assert.IsTrue(_root.Q("lot-h02").ClassListContains("hidden"));
+
+			search.value = "unlisted resident";
+			yield return null;
+
+			Assert.IsTrue(_root.Q("lot-h01").ClassListContains("hidden"));
+			Assert.IsTrue(_root.Q("lot-h02").ClassListContains("hidden"));
+		}
+
+		[UnityTest]
+		public IEnumerator MapPinsStayOnscreenAndDoNotOverlapWithLongLabels()
+		{
+			TextService text = _scope.Container.Resolve<TextService>();
+			string previousLanguage = text.Language;
+
+			try
+			{
+				text.SetLanguage("en");
+				_rig.GetComponentInChildren<Camera>().aspect = 21f / 9f;
+				Click("map-open");
+				yield return null;
+				yield return null;
+
+				VisualElement map = _root.Q("map-overview");
+				VisualElement markerRoot = _root.Q("map-markers");
+				string[] markerIds = markerRoot.Children().OfType<Button>().Select(pin => pin.name).ToArray();
+				string[] englishLabels = markerRoot.Children().OfType<Button>().Select(pin => pin.Q<Label>().text).ToArray();
+				text.SetLanguage("de");
+				yield return null;
+				yield return null;
+
+				List<Button> pins = markerRoot.Children().OfType<Button>()
+					.Where(pin => !pin.ClassListContains("hidden")).ToList();
+				Rect mapBounds = map.worldBound;
+
+				Assert.AreEqual(17, pins.Count);
+				CollectionAssert.AreEqual(markerIds, markerRoot.Children().OfType<Button>().Select(pin => pin.name).ToArray());
+				CollectionAssert.AreNotEqual(englishLabels, markerRoot.Children().OfType<Button>().Select(pin => pin.Q<Label>().text).ToArray());
+
+				for (int index = 0; index < pins.Count; index++)
+				{
+					Rect pinBounds = pins[index].worldBound;
+					Assert.GreaterOrEqual(pinBounds.xMin, mapBounds.xMin, pins[index].name);
+					Assert.LessOrEqual(pinBounds.xMax, mapBounds.xMax, pins[index].name);
+					Assert.GreaterOrEqual(pinBounds.yMin, mapBounds.yMin, pins[index].name);
+					Assert.LessOrEqual(pinBounds.yMax, mapBounds.yMax, pins[index].name);
+
+					for (int otherIndex = index + 1; otherIndex < pins.Count; otherIndex++)
+					{
+						Assert.IsFalse(pinBounds.Overlaps(pins[otherIndex].worldBound),
+							pins[index].name + " overlaps " + pins[otherIndex].name);
+					}
+				}
+
+				Click("lot-h01");
+				yield return null;
+				yield return null;
+
+				Rect headingBounds = _root.Q("map-heading").worldBound;
+				Rect timePanelBounds = _root.Q("time-panel").worldBound;
+				Rect detailBounds = _root.Q("map-lot").worldBound;
+
+				Assert.IsFalse(_root.Q("map-lot").ClassListContains("hidden"));
+
+				foreach (Button pin in pins)
+				{
+					Rect pinBounds = pin.worldBound;
+					Assert.IsFalse(pinBounds.Overlaps(headingBounds), pin.name + " overlaps map heading");
+					Assert.IsFalse(pinBounds.Overlaps(timePanelBounds), pin.name + " overlaps time panel");
+					Assert.IsFalse(pinBounds.Overlaps(detailBounds), pin.name + " overlaps selected lot detail");
+				}
+			}
+			finally
+			{
+				text.SetLanguage(previousLanguage);
+			}
+
+			yield return null;
 		}
 
 		[UnityTest]

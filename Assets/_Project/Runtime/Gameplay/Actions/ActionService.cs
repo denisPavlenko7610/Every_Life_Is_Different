@@ -97,6 +97,7 @@ namespace LifeSim.Gameplay.Actions
 		private readonly int _approachTimeoutTicks;
 		private readonly Func<ActionCommand, decimal?> _foodValueOf;
 		private readonly FoodActionHandler _foodActionHandler;
+		private readonly HouseholdActionHandler _householdActionHandler;
 		private readonly Ledger _ledger;
 		private readonly ITravelRouteProvider _travelRouteProvider;
 		private readonly SlotReservations _reservations = new SlotReservations();
@@ -138,6 +139,7 @@ namespace LifeSim.Gameplay.Actions
 			_approachTimeoutTicks = approachTimeoutTicks;
 			_foodValueOf = foodValueOf;
 			_foodActionHandler = foodActionHandler;
+			_householdActionHandler = new HouseholdActionHandler(_catalog, _objects);
 			_ledger = ledger;
 			_travelRouteProvider = travelRouteProvider;
 			_objects.Removed += OnObjectRemoved;
@@ -325,6 +327,7 @@ namespace LifeSim.Gameplay.Actions
 				}
 
 				if (!ActionExecution.TryRestoreSnapshot(saved.Execution, definition, validationReservations, out ActionExecution execution)
+					|| !HouseholdActionTargetIsValid(execution.Command, definition)
 					|| saved.Run.RunId != execution.ExecutionId
 					|| saved.Run.DurationTicks != execution.DurationTicks
 					|| saved.Run.PerformedTicks != execution.PerformedTicks
@@ -734,6 +737,13 @@ namespace LifeSim.Gameplay.Actions
 				}
 			}
 
+			if (_householdActionHandler.Handles(command.ActionId))
+			{
+				return _householdActionHandler.TryCreateEffects(command, definition, out effects)
+					? ActionFailure.None
+					: ActionFailure.Unavailable;
+			}
+
 			if (_foodActionHandler != null && FoodActionHandler.IsFoodActionId(command.ActionId))
 			{
 				if (activeFoodPlan == null)
@@ -769,6 +779,12 @@ namespace LifeSim.Gameplay.Actions
 			return ActionFailure.None;
 		}
 
+		private bool HouseholdActionTargetIsValid(ActionCommand command, ActionDefinition definition)
+		{
+			return !_householdActionHandler.Handles(command.ActionId)
+				|| _householdActionHandler.TryCreateEffects(command, definition, out IReadOnlyList<ActionEffect> _);
+		}
+
 		private SubmitResult RejectSubmission(ActionCommand command, ActionFailure failure)
 		{
 #if UNITY_EDITOR
@@ -802,8 +818,17 @@ namespace LifeSim.Gameplay.Actions
 				return false;
 			}
 
-			return _foodActionHandler != null && FoodActionHandler.IsFoodActionId(definition.Id)
-				|| definition.Minutes > 0 && ActionEffectParser.IsSupported(definition.EffectHint);
+			if (_foodActionHandler != null && FoodActionHandler.IsFoodActionId(definition.Id))
+			{
+				return true;
+			}
+
+			if (definition.Id == FoodActionHandler.StoreFoodActionId || definition.Id == FoodActionHandler.WashDishesActionId)
+			{
+				return false;
+			}
+
+			return definition.Minutes > 0 && ActionEffectParser.IsSupported(definition.EffectHint);
 		}
 
 		private void AdvanceRun(ActiveAction active)

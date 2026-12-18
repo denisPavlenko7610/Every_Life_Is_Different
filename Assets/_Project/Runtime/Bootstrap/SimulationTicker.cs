@@ -1,6 +1,6 @@
 using LifeSim.Application.Simulation;
 using UnityEngine;
-using VContainer.Unity;
+using RD.DependencyInjection;
 
 namespace LifeSim.Bootstrap
 {

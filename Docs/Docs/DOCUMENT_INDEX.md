@@ -34,10 +34,16 @@ TASK/LD/UI: [OutOfPlan_TasksConsolidation_Report.md](OutOfPlan_TasksConsolidatio
 
 Отчёт LD-005 о карте Willowbrook и визитах ([TaskLD-005_Report.md](TaskLD-005_Report.md)).
 
+Отчёт LD-006 о модульном world kit (PARTIAL; generated assets/manifest обновлены, full EditMode 696/696 PASS, PlayMode и визуальная приёмка NOT RUN) ([TaskLD-006_Report.md](TaskLD-006_Report.md)).
+
 Отчёт UI-04 об очереди действий ([TaskUI-04_Report.md](TaskUI-04_Report.md)).
 Отчёт UI-05 о контекстном меню и отклике мира ([TaskUI-05_Report.md](TaskUI-05_Report.md)).
 Отчёт UI-06 об уведомлениях и ошибках ([TaskUI-06_Report.md](TaskUI-06_Report.md)).
 Отчёт UI-07 о настройках, локализации и доступности ([TaskUI-07_Report.md](TaskUI-07_Report.md)).
+Отчёт UI-08 об интерактивной карте Willowbrook (PASS, PlayMode 5/5; native 21:9 capture NOT RUN) ([TaskUI-08_Report.md](TaskUI-08_Report.md)).
+
+Отчёт Task 087 об аудиосистеме (acceptance PASS; аудиоконтент ждёт выбора владельца) ([Task087_Report.md](Task087_Report.md)).
+Отчёт Task 089 о presentation VFX (PlayMode suite PASS 124/124; ручная visual/camera оценка NOT RUN) ([Task089_Report.md](Task089_Report.md)).
 
 ## Карта документов
 

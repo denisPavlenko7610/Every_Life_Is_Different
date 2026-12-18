@@ -6,7 +6,7 @@ using LifeSim.Presentation.UI.Settings;
 using RD.Menus;
 using UnityEngine;
 using UnityEngine.UIElements;
-using VContainer;
+using RD.DependencyInjection;
 
 namespace LifeSim.Presentation.UI.MainMenu
 {

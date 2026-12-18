@@ -26,6 +26,8 @@ namespace LifeSim.Presentation.Characters
 		private NavMeshTravelRouteProvider _routeProvider;
 		private InteractionPointRegistry _interactionPointRegistry;
 		private InteractionPoint _interactionPoint;
+		private Renderer[] _actorRenderers;
+		private bool[] _actorRendererEnabled;
 		private string _poseLoopKey;
 		private string _poseExitKey;
 		private string _visualExitExecutionId;
@@ -69,6 +71,14 @@ namespace LifeSim.Presentation.Characters
 			_character = character;
 			_mover = mover;
 			_clips = clips;
+			_actorRenderers = GetComponentsInChildren<Renderer>(true);
+			_actorRendererEnabled = new bool[_actorRenderers.Length];
+
+			for (int index = 0; index < _actorRenderers.Length; index++)
+			{
+				_actorRendererEnabled[index] = _actorRenderers[index] != null && _actorRenderers[index].enabled;
+			}
+
 			gameObject.name = character.Id;
 		}
 
@@ -220,6 +230,7 @@ namespace LifeSim.Presentation.Characters
 			}
 
 			_mover.Suspend();
+			SetActorHidden(HidesActor(_interactionPoint, execution.Command.ActionId));
 			transform.SetPositionAndRotation(_interactionPoint.AnchorPosition, _interactionPoint.AnchorRotation);
 			string poseKey = PoseKeyOf(_interactionPoint, execution.Command.ActionId);
 			_poseLoopKey = ResolveLoopKey(poseKey);
@@ -297,6 +308,8 @@ namespace LifeSim.Presentation.Characters
 
 		private void CompleteVisualExit()
 		{
+			SetActorHidden(false);
+
 			if (_visualExitExecutionId != null)
 			{
 				_actions?.CompleteVisualExit(_visualExitExecutionId);
@@ -304,6 +317,22 @@ namespace LifeSim.Presentation.Characters
 
 			_visualExitExecutionId = null;
 			_isExitingPose = false;
+		}
+
+		private void SetActorHidden(bool hidden)
+		{
+			if (_actorRenderers == null || _actorRendererEnabled == null)
+			{
+				return;
+			}
+
+			for (int index = 0; index < _actorRenderers.Length; index++)
+			{
+				if (_actorRenderers[index] != null)
+				{
+					_actorRenderers[index].enabled = !hidden && _actorRendererEnabled[index];
+				}
+			}
 		}
 
 		private string ResolveLoopKey(string poseKey)
@@ -320,15 +349,30 @@ namespace LifeSim.Presentation.Characters
 
 		private static string PoseKeyOf(InteractionPoint point, string actionId)
 		{
+			return ActionOf(point, actionId)?.PoseKey ?? CharacterClipPlayer.IdleKey;
+		}
+
+		private static bool HidesActor(InteractionPoint point, string actionId)
+		{
+			return ActionOf(point, actionId)?.HideActorWhilePerforming ?? false;
+		}
+
+		private static ActionDefinitionAsset ActionOf(InteractionPoint point, string actionId)
+		{
+			if (point == null || point.Actions == null)
+			{
+				return null;
+			}
+
 			foreach (ActionDefinitionAsset action in point.Actions)
 			{
-				if (action.Id == actionId)
+				if (action != null && action.Id == actionId)
 				{
-					return action.PoseKey;
+					return action;
 				}
 			}
 
-			return CharacterClipPlayer.IdleKey;
+			return null;
 		}
 
 		private static WorldPosition ToWorldPosition(Vector3 position)

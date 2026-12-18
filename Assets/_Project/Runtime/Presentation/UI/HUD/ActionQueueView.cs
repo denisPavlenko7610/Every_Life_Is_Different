@@ -7,7 +7,7 @@ using LifeSim.Gameplay.Actions;
 using LifeSim.Presentation.UI.Interaction;
 using UnityEngine;
 using UnityEngine.UIElements;
-using VContainer.Unity;
+using RD.DependencyInjection;
 
 namespace LifeSim.Presentation.UI.HUD
 {

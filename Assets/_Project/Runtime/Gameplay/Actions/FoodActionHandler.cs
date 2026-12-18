@@ -11,18 +11,29 @@ namespace LifeSim.Gameplay.Actions
 {
 	public sealed class FoodActionHandler
 	{
+		public const string BuyFoodActionId = FoodPurchaseRequest.ActionId;
 		public const string TakeFoodActionId = "take_food";
 		public const string EatActionId = "eat";
 		public const string CookActionId = "cook";
 		public const string PrepareFoodActionId = "prepare_food";
+		public const string StoreFoodActionId = "store_food";
+		public const string WashDishesActionId = "wash_dishes";
+		public const int BuyFoodDurationTicks = 1;
 
 		private readonly GameDataCatalog _catalog;
 		private readonly KitchenService _kitchen;
 		private readonly CharacterRegistry _characters;
 		private readonly WorldObjectRegistry _objects;
 		private readonly GameEdition _edition;
+		private readonly Func<long> _gameTick;
 
-		public FoodActionHandler(GameDataCatalog catalog, KitchenService kitchen, CharacterRegistry characters, WorldObjectRegistry objects, GameEdition edition)
+		public FoodActionHandler(
+			GameDataCatalog catalog,
+			KitchenService kitchen,
+			CharacterRegistry characters,
+			WorldObjectRegistry objects,
+			GameEdition edition,
+			Func<long> gameTick)
 		{
 			_catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
 			_kitchen = kitchen ?? throw new ArgumentNullException(nameof(kitchen));
@@ -30,11 +41,28 @@ namespace LifeSim.Gameplay.Actions
 			_objects = objects ?? throw new ArgumentNullException(nameof(objects));
 			DefinitionValidation.RequireGameEdition(edition, nameof(edition));
 			_edition = edition;
+			_gameTick = gameTick ?? throw new ArgumentNullException(nameof(gameTick));
 		}
 
 		public static bool IsFoodActionId(string actionId)
 		{
-			return actionId == TakeFoodActionId || actionId == EatActionId || IsRecipePreparationActionId(actionId);
+			return actionId == BuyFoodActionId || actionId == TakeFoodActionId || actionId == EatActionId
+				|| actionId == StoreFoodActionId || actionId == WashDishesActionId || IsRecipePreparationActionId(actionId);
+		}
+
+		public static ActionDefinition CreateBuyFoodActionDefinition()
+		{
+			return new ActionDefinition(
+				BuyFoodActionId,
+				BuyFoodDurationTicks,
+				"none",
+				string.Empty,
+				string.Empty,
+				"none",
+				"pantry",
+				"interact",
+				EditionAvailability.AllEditions,
+				ContentStatus.Implemented);
 		}
 
 		public static bool IsRecipePreparationActionId(string actionId)
@@ -55,6 +83,16 @@ namespace LifeSim.Gameplay.Actions
 				return false;
 			}
 
+			if (command.PurchaseRequest != null && command.ActionId != BuyFoodActionId)
+			{
+				return false;
+			}
+
+			if (command.ActionId == BuyFoodActionId)
+			{
+				return TryCreateBuyFoodPlan(command, action, actor, out plan);
+			}
+
 			if (command.ActionId == TakeFoodActionId)
 			{
 				return TryCreateTakeFoodPlan(command, action, out plan);
@@ -63,6 +101,16 @@ namespace LifeSim.Gameplay.Actions
 			if (command.ActionId == EatActionId)
 			{
 				return TryCreateEatPlan(command, action, out plan);
+			}
+
+			if (command.ActionId == StoreFoodActionId)
+			{
+				return TryCreateStoreFoodPlan(command, action, target, out plan);
+			}
+
+			if (command.ActionId == WashDishesActionId)
+			{
+				return TryCreateWashDishesPlan(command, action, target, out plan);
 			}
 
 			if (IsRecipePreparationActionId(command.ActionId))
@@ -166,7 +214,10 @@ namespace LifeSim.Gameplay.Actions
 			return TryCreatePlan(command, out FoodActionPlan currentPlan)
 				&& currentPlan.Kind == plan.Kind
 				&& currentPlan.FoodId == plan.FoodId
-				&& currentPlan.DurationTicks == plan.DurationTicks;
+				&& currentPlan.RecipeId == plan.RecipeId
+				&& currentPlan.StorageId == plan.StorageId
+				&& currentPlan.DurationTicks == plan.DurationTicks
+				&& (plan.PurchaseRequest == null || plan.PurchaseRequest.Matches(currentPlan.PurchaseRequest));
 		}
 
 		public bool CanCommit(FoodActionPlan plan, ActionCommand command, string executionId, int performedTicks)
@@ -202,9 +253,33 @@ namespace LifeSim.Gameplay.Actions
 				case FoodActionKind.PrepareRecipe:
 					return _kitchen.TryGetActiveRun(executionId, out CookingRun run)
 						&& _kitchen.CommitCook(run, performedTicks) == CookCommitStatus.Committed;
+				case FoodActionKind.BuyFood:
+					return CommitBuyFood(plan, command, executionId);
+				case FoodActionKind.StoreFood:
+					return _kitchen.PutBackCarried(command.ActorId, plan.StorageId) == PutBackStatus.PutBack;
+				case FoodActionKind.WashDishes:
+					return _kitchen.WashDishes();
 				default:
 					return false;
 			}
+		}
+
+		private bool CommitBuyFood(FoodActionPlan plan, ActionCommand command, string executionId)
+		{
+			FoodPurchaseRequest request = plan.PurchaseRequest;
+			long gameTick = _gameTick();
+
+			return request != null
+				&& gameTick >= 0
+				&& _kitchen.Buy(
+					executionId,
+					_characters.Get(command.ActorId).AccountId,
+					request.SellerId,
+					request.StorageId,
+					request.FoodId,
+					request.Quantity,
+					gameTick,
+					_edition) == BuyStatus.Bought;
 		}
 
 		public void Cancel(FoodActionPlan plan, string executionId)
@@ -241,7 +316,8 @@ namespace LifeSim.Gameplay.Actions
 					snapshot.StorageId,
 					snapshot.DurationTicks,
 					snapshot.SkillLevel,
-					snapshot.EquipmentIds);
+					snapshot.EquipmentIds,
+					command.PurchaseRequest);
 
 				if (restored.Kind == FoodActionKind.PrepareRecipe)
 				{
@@ -311,6 +387,32 @@ namespace LifeSim.Gameplay.Actions
 			return action.Minutes > 0;
 		}
 
+		private bool TryCreateBuyFoodPlan(ActionCommand command, ActionDefinition action, Character actor, out FoodActionPlan plan)
+		{
+			plan = null;
+			FoodPurchaseRequest request = command.PurchaseRequest;
+
+			if (action.Minutes <= 0 || request == null || request.StorageId != command.TargetId
+				|| !_kitchen.Pantry.Contains(request.StorageId)
+				|| _kitchen.CanBuy(actor.AccountId, request.StorageId, request.FoodId, request.Quantity, _edition) != BuyStatus.Bought)
+			{
+				return false;
+			}
+
+			plan = new FoodActionPlan(
+				FoodActionKind.BuyFood,
+				action.Id,
+				request.FoodId,
+				string.Empty,
+				request.StorageId,
+				action.Minutes,
+				0,
+				new string[0],
+				request);
+
+			return true;
+		}
+
 		private bool TryCreateEatPlan(ActionCommand command, ActionDefinition action, out FoodActionPlan plan)
 		{
 			plan = null;
@@ -326,14 +428,40 @@ namespace LifeSim.Gameplay.Actions
 			return true;
 		}
 
-		private bool TryCreateRecipePlan(ActionCommand command, ActionDefinition action, Character actor, WorldObject target, out FoodActionPlan plan)
+		private bool TryCreateStoreFoodPlan(ActionCommand command, ActionDefinition action, WorldObject target, out FoodActionPlan plan)
 		{
 			plan = null;
+			string foodId = _kitchen.CarriedFoodOf(command.ActorId);
 
-			if (!_catalog.TryGetItem(target.DefinitionId, out ItemDefinition _))
+			if (action.Minutes <= 0 || foodId == null || !_catalog.TryGetItem(target.DefinitionId, out ItemDefinition item)
+				|| !Contains(item.ActionIds, action.Id) || !_kitchen.CanPutBackCarried(command.ActorId, command.TargetId))
 			{
 				return false;
 			}
+
+			plan = new FoodActionPlan(FoodActionKind.StoreFood, action.Id, foodId, string.Empty, command.TargetId, action.Minutes, 0, new string[0]);
+
+			return true;
+		}
+
+		private bool TryCreateWashDishesPlan(ActionCommand command, ActionDefinition action, WorldObject target, out FoodActionPlan plan)
+		{
+			plan = null;
+
+			if (action.Minutes <= 0 || !_kitchen.DishesDirty || !_catalog.TryGetItem(target.DefinitionId, out ItemDefinition item)
+				|| !Contains(item.ActionIds, action.Id))
+			{
+				return false;
+			}
+
+			plan = new FoodActionPlan(FoodActionKind.WashDishes, action.Id, string.Empty, string.Empty, string.Empty, action.Minutes, 0, new string[0]);
+
+			return true;
+		}
+
+		private bool TryCreateRecipePlan(ActionCommand command, ActionDefinition action, Character actor, WorldObject target, out FoodActionPlan plan)
+		{
+			plan = null;
 
 			List<string> equipmentIds = new List<string>();
 
@@ -419,6 +547,11 @@ namespace LifeSim.Gameplay.Actions
 
 		private decimal PotentialHunger(FoodActionPlan plan)
 		{
+			if (plan.Kind == FoodActionKind.StoreFood || plan.Kind == FoodActionKind.WashDishes)
+			{
+				return 0m;
+			}
+
 			if (plan.Kind == FoodActionKind.PrepareRecipe)
 			{
 				return _catalog.TryGetRecipe(plan.RecipeId, out RecipeDefinition recipe) ? OutputHunger(recipe) : 0m;
@@ -457,8 +590,11 @@ namespace LifeSim.Gameplay.Actions
 
 		private static bool MatchesKind(FoodActionKind kind, string actionId)
 		{
-			return kind == FoodActionKind.TakeFood && actionId == TakeFoodActionId
+			return kind == FoodActionKind.BuyFood && actionId == BuyFoodActionId
+				|| kind == FoodActionKind.TakeFood && actionId == TakeFoodActionId
 				|| kind == FoodActionKind.Eat && actionId == EatActionId
+				|| kind == FoodActionKind.StoreFood && actionId == StoreFoodActionId
+				|| kind == FoodActionKind.WashDishes && actionId == WashDishesActionId
 				|| kind == FoodActionKind.PrepareRecipe && IsRecipePreparationActionId(actionId);
 		}
 	}

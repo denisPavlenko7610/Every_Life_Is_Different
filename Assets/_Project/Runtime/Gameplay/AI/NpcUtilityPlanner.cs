@@ -404,6 +404,11 @@ namespace LifeSim.Gameplay.AI
 
 		private UtilityCandidateRejection CheckCandidate(Character actor, WorldObject worldObject, ActionDefinition definition, ActionCommand command)
 		{
+			if (definition.Id == FoodActionHandler.StoreFoodActionId || definition.Id == FoodActionHandler.WashDishesActionId)
+			{
+				return UtilityCandidateRejection.ActionUnavailable;
+			}
+
 			if (!worldObject.IsAccessible)
 			{
 				return UtilityCandidateRejection.Inaccessible;

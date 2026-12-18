@@ -171,6 +171,7 @@ namespace LifeSim.Gameplay.Actions
 				SlotId = Command.SlotId,
 				Reservations = CaptureReservations(Command),
 				ActionId = Command.ActionId,
+				PurchaseRequest = Command.PurchaseRequest?.CaptureSnapshot(),
 				DurationTicks = DurationTicks,
 				ApproachTimeoutTicks = ApproachTimeoutTicks,
 				HasTravelRoute = _travelRoute != null,
@@ -267,9 +268,14 @@ namespace LifeSim.Gameplay.Actions
 
 			try
 			{
+				if (!FoodPurchaseRequest.TryRestoreSnapshot(snapshot.PurchaseRequest, out FoodPurchaseRequest purchaseRequest))
+				{
+					return false;
+				}
+
 				if (snapshot.Reservations == null)
 				{
-					command = new ActionCommand(snapshot.ActorId, snapshot.TargetId, snapshot.SlotId, snapshot.ActionId);
+					command = new ActionCommand(snapshot.ActorId, snapshot.TargetId, snapshot.SlotId, snapshot.ActionId, purchaseRequest);
 
 					return true;
 				}
@@ -293,7 +299,7 @@ namespace LifeSim.Gameplay.Actions
 					reservations[index] = new ActionReservation(saved.TargetId, saved.SlotId);
 				}
 
-				command = new ActionCommand(snapshot.ActorId, reservations, snapshot.ActionId);
+				command = new ActionCommand(snapshot.ActorId, reservations, snapshot.ActionId, purchaseRequest);
 
 				return command.TargetId == snapshot.TargetId && command.SlotId == snapshot.SlotId;
 			}
@@ -452,6 +458,7 @@ namespace LifeSim.Gameplay.Actions
 		public string SlotId;
 		public ActionReservationSnapshot[] Reservations;
 		public string ActionId;
+		public FoodPurchaseRequestSnapshot PurchaseRequest;
 		public int DurationTicks;
 		public int ApproachTimeoutTicks;
 		public bool HasTravelRoute;

@@ -13,8 +13,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
-using VContainer;
-using VContainer.Unity;
+using RD.DependencyInjection;
 
 namespace LifeSim.PlayModeTests
 {
@@ -276,21 +275,10 @@ namespace LifeSim.PlayModeTests
 
 		private void SetMenuSceneName(string sceneName)
 		{
-			IEnumerable<IStartable> startables = _scope.Container.Resolve<IEnumerable<IStartable>>();
-
-			foreach (IStartable startable in startables)
-			{
-				if (startable is UiShellView shell)
-				{
-					FieldInfo field = typeof(UiShellView).GetField("_menuSceneName", BindingFlags.Instance | BindingFlags.NonPublic);
-					Assert.IsNotNull(field);
-					field.SetValue(shell, sceneName);
-
-					return;
-				}
-			}
-
-			Assert.Fail("UiShellView is not registered as an entry point.");
+			UiShellView shell = _scope.Container.Resolve<UiShellView>();
+			FieldInfo field = typeof(UiShellView).GetField("_menuSceneName", BindingFlags.Instance | BindingFlags.NonPublic);
+			Assert.IsNotNull(field);
+			field.SetValue(shell, sceneName);
 		}
 
 		private string ReadAll(string locale)

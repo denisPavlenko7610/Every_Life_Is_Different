@@ -36,6 +36,34 @@
                                 <ui:Label name="audio.master-volume-value" class="settings-row__value" />
                             </ui:VisualElement>
                         </ui:VisualElement>
+                        <ui:VisualElement class="settings-row">
+                            <ui:Label name="label-audio.music-volume" class="settings-row__label" />
+                            <ui:VisualElement class="settings-row__control settings-row__slider">
+                                <ui:Slider name="audio.music-volume" class="settings-row__slider-input" />
+                                <ui:Label name="audio.music-volume-value" class="settings-row__value" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="settings-row">
+                            <ui:Label name="label-audio.ambience-volume" class="settings-row__label" />
+                            <ui:VisualElement class="settings-row__control settings-row__slider">
+                                <ui:Slider name="audio.ambience-volume" class="settings-row__slider-input" />
+                                <ui:Label name="audio.ambience-volume-value" class="settings-row__value" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="settings-row">
+                            <ui:Label name="label-audio.sfx-volume" class="settings-row__label" />
+                            <ui:VisualElement class="settings-row__control settings-row__slider">
+                                <ui:Slider name="audio.sfx-volume" class="settings-row__slider-input" />
+                                <ui:Label name="audio.sfx-volume-value" class="settings-row__value" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="settings-row">
+                            <ui:Label name="label-audio.ui-volume" class="settings-row__label" />
+                            <ui:VisualElement class="settings-row__control settings-row__slider">
+                                <ui:Slider name="audio.ui-volume" class="settings-row__slider-input" />
+                                <ui:Label name="audio.ui-volume-value" class="settings-row__value" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement name="settings-group-interface" class="settings-group">
                         <ui:VisualElement class="settings-row">

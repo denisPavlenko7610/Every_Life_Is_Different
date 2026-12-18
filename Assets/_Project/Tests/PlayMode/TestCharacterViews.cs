@@ -5,7 +5,7 @@ using LifeSim.Presentation.Interaction;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
-using VContainer;
+using RD.DependencyInjection;
 
 namespace LifeSim.PlayModeTests
 {

@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using LifeSim.Application.Text;
+using LifeSim.Presentation.Audio;
 using RD.Foundation;
 using RD.Menus;
 using UnityEngine;
+using UnityEngine.Audio;
 
 namespace LifeSim.Presentation.UI.Settings
 {
@@ -18,6 +20,10 @@ namespace LifeSim.Presentation.UI.Settings
 		public const string VSyncId = "display.vsync";
 		public const string FrameRateId = "display.frame-rate";
 		public const string MasterVolumeId = "audio.master-volume";
+		public const string MusicVolumeId = "audio.music-volume";
+		public const string AmbienceVolumeId = "audio.ambience-volume";
+		public const string SfxVolumeId = "audio.sfx-volume";
+		public const string UiVolumeId = "audio.ui-volume";
 		public const string LanguageId = "interface.language";
 		public const string UiScaleId = "interface.ui-scale";
 		public const string ReducedMotionId = "interface.reduced-motion";
@@ -41,6 +47,7 @@ namespace LifeSim.Presentation.UI.Settings
 
 		private readonly TextService _text;
 		private readonly SettingsPage _page;
+		private readonly AudioMixer _audioMixer;
 		private readonly ChoiceRow _displayMode;
 		private readonly ChoiceRow _resolution;
 		private string _confirmedMode;
@@ -49,11 +56,18 @@ namespace LifeSim.Presentation.UI.Settings
 		private bool _confirmationRequested;
 		private bool _reducedMotion;
 		private bool _successNotices = true;
+		private bool _audioSettingsReady;
+		private float _masterVolume = 1f;
+		private float _musicVolume = 1f;
+		private float _ambienceVolume = 1f;
+		private float _sfxVolume = 1f;
+		private float _uiVolume = 1f;
 		private int _uiScalePercent = DefaultUiScalePercent;
 
-		public GameSettings(IKeyValueStore store, TextService text)
+		public GameSettings(IKeyValueStore store, TextService text, AudioMixer audioMixer)
 		{
 			_text = text ?? throw new ArgumentNullException(nameof(text));
+			_audioMixer = audioMixer ?? throw new ArgumentNullException(nameof(audioMixer));
 			_page = new SettingsPage(store ?? throw new ArgumentNullException(nameof(store)));
 
 			SettingsSection display = _page.AddSection(DisplaySection, "settings.graphics");
@@ -63,7 +77,16 @@ namespace LifeSim.Presentation.UI.Settings
 			display.AddChoice(FrameRateId, "settings.fps_limit", FrameRateOptions(), UnlimitedId, ApplyFrameRate);
 
 			SettingsSection audio = _page.AddSection(AudioSection, "settings.audio");
-			audio.AddSlider(MasterVolumeId, "settings.master", 0f, 1f, 1f, 0.05f, SliderFormat.Percent, value => AudioListener.volume = value);
+			audio.AddSlider(MasterVolumeId, "settings.master", 0f, 1f, 1f, 0.05f, SliderFormat.Percent,
+				value => SetAudioVolume(ref _masterVolume, value, AudioMixerBuses.MasterVolumeParameter));
+			audio.AddSlider(MusicVolumeId, "settings.music", 0f, 1f, 1f, 0.05f, SliderFormat.Percent,
+				value => SetAudioVolume(ref _musicVolume, value, AudioMixerBuses.MusicVolumeParameter));
+			audio.AddSlider(AmbienceVolumeId, "settings.ambience", 0f, 1f, 1f, 0.05f, SliderFormat.Percent,
+				value => SetAudioVolume(ref _ambienceVolume, value, AudioMixerBuses.AmbienceVolumeParameter));
+			audio.AddSlider(SfxVolumeId, "settings.sfx", 0f, 1f, 1f, 0.05f, SliderFormat.Percent,
+				value => SetAudioVolume(ref _sfxVolume, value, AudioMixerBuses.SfxVolumeParameter));
+			audio.AddSlider(UiVolumeId, "settings.ui_volume", 0f, 1f, 1f, 0.05f, SliderFormat.Percent,
+				value => SetAudioVolume(ref _uiVolume, value, AudioMixerBuses.UiVolumeParameter));
 
 			SettingsSection ui = _page.AddSection(InterfaceSection, "settings.interface");
 			ui.AddChoice(LanguageId, "settings.language", LanguageOptions(), _text.Language, ApplyLanguage);
@@ -90,6 +113,16 @@ namespace LifeSim.Presentation.UI.Settings
 		public bool SuccessNotices => _successNotices;
 
 		public bool IsDisplayConfirmationPending => _displayMode.Committed != _confirmedMode || _resolution.Committed != _confirmedResolution;
+
+		public void ApplyAudioSettings()
+		{
+			_audioSettingsReady = true;
+			AudioMixerBuses.SetVolume(_audioMixer, AudioMixerBuses.MasterVolumeParameter, _masterVolume);
+			AudioMixerBuses.SetVolume(_audioMixer, AudioMixerBuses.MusicVolumeParameter, _musicVolume);
+			AudioMixerBuses.SetVolume(_audioMixer, AudioMixerBuses.AmbienceVolumeParameter, _ambienceVolume);
+			AudioMixerBuses.SetVolume(_audioMixer, AudioMixerBuses.SfxVolumeParameter, _sfxVolume);
+			AudioMixerBuses.SetVolume(_audioMixer, AudioMixerBuses.UiVolumeParameter, _uiVolume);
+		}
 
 		public void ConfirmDisplay()
 		{
@@ -175,6 +208,16 @@ namespace LifeSim.Presentation.UI.Settings
 
 			field = value;
 			PreferencesChanged?.Invoke();
+		}
+
+		private void SetAudioVolume(ref float field, float value, string parameter)
+		{
+			field = Mathf.Clamp01(value);
+
+			if (_audioSettingsReady)
+			{
+				AudioMixerBuses.SetVolume(_audioMixer, parameter, field);
+			}
 		}
 
 		private static List<ChoiceOption> DisplayModes()

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using LifeSim.Gameplay.Content;
 
 namespace LifeSim.Gameplay.Actions
 {
@@ -9,11 +10,21 @@ namespace LifeSim.Gameplay.Actions
 		private readonly ReadOnlyCollection<ActionReservation> _reservations;
 
 		public ActionCommand(string actorId, string targetId, string slotId, string actionId)
-			: this(actorId, new[] { new ActionReservation(targetId, slotId) }, actionId)
+			: this(actorId, new[] { new ActionReservation(targetId, slotId) }, actionId, null)
+		{
+		}
+
+		public ActionCommand(string actorId, string targetId, string slotId, string actionId, FoodPurchaseRequest purchaseRequest)
+			: this(actorId, new[] { new ActionReservation(targetId, slotId) }, actionId, purchaseRequest)
 		{
 		}
 
 		public ActionCommand(string actorId, IEnumerable<ActionReservation> reservations, string actionId)
+			: this(actorId, reservations, actionId, null)
+		{
+		}
+
+		public ActionCommand(string actorId, IEnumerable<ActionReservation> reservations, string actionId, FoodPurchaseRequest purchaseRequest)
 		{
 			if (string.IsNullOrWhiteSpace(actorId))
 			{
@@ -23,6 +34,11 @@ namespace LifeSim.Gameplay.Actions
 			if (string.IsNullOrWhiteSpace(actionId))
 			{
 				throw new ArgumentException("Action id must not be empty.", nameof(actionId));
+			}
+
+			if (purchaseRequest != null && actionId != FoodPurchaseRequest.ActionId)
+			{
+				throw new ArgumentException("Food purchase requests require the buy_food action.", nameof(purchaseRequest));
 			}
 
 			if (reservations == null)
@@ -58,6 +74,7 @@ namespace LifeSim.Gameplay.Actions
 			TargetId = _reservations[0].TargetId;
 			SlotId = _reservations[0].SlotId;
 			ActionId = actionId;
+			PurchaseRequest = purchaseRequest;
 		}
 
 		public string ActorId { get; }
@@ -69,6 +86,83 @@ namespace LifeSim.Gameplay.Actions
 		public string ActionId { get; }
 
 		public IReadOnlyList<ActionReservation> Reservations => _reservations;
+
+		public FoodPurchaseRequest PurchaseRequest { get; }
+	}
+
+	public sealed class FoodPurchaseRequest
+	{
+		public const string ActionId = "buy_food";
+
+		public FoodPurchaseRequest(string sellerId, string storageId, string foodId, int quantity)
+		{
+			DefinitionValidation.RequireId(sellerId, nameof(sellerId));
+			DefinitionValidation.RequireId(storageId, nameof(storageId));
+			DefinitionValidation.RequireId(foodId, nameof(foodId));
+
+			if (quantity <= 0)
+			{
+				throw new ArgumentOutOfRangeException(nameof(quantity), "Quantity must be positive.");
+			}
+
+			SellerId = sellerId;
+			StorageId = storageId;
+			FoodId = foodId;
+			Quantity = quantity;
+		}
+
+		public string SellerId { get; }
+
+		public string StorageId { get; }
+
+		public string FoodId { get; }
+
+		public int Quantity { get; }
+
+		public FoodPurchaseRequestSnapshot CaptureSnapshot()
+		{
+			return new FoodPurchaseRequestSnapshot
+			{
+				SellerId = SellerId,
+				StorageId = StorageId,
+				FoodId = FoodId,
+				Quantity = Quantity
+			};
+		}
+
+		public bool Matches(FoodPurchaseRequest other)
+		{
+			return other != null
+				&& SellerId == other.SellerId
+				&& StorageId == other.StorageId
+				&& FoodId == other.FoodId
+				&& Quantity == other.Quantity;
+		}
+
+		public static bool TryRestoreSnapshot(FoodPurchaseRequestSnapshot snapshot, out FoodPurchaseRequest request)
+		{
+			request = null;
+
+			if (snapshot == null
+				|| string.IsNullOrEmpty(snapshot.SellerId)
+					&& string.IsNullOrEmpty(snapshot.StorageId)
+					&& string.IsNullOrEmpty(snapshot.FoodId)
+					&& snapshot.Quantity == 0)
+			{
+				return true;
+			}
+
+			try
+			{
+				request = new FoodPurchaseRequest(snapshot.SellerId, snapshot.StorageId, snapshot.FoodId, snapshot.Quantity);
+
+				return true;
+			}
+			catch (ArgumentException)
+			{
+				return false;
+			}
+		}
 	}
 
 	public readonly struct ActionReservation
@@ -99,5 +193,14 @@ namespace LifeSim.Gameplay.Actions
 	{
 		public string TargetId;
 		public string SlotId;
+	}
+
+	[Serializable]
+	public sealed class FoodPurchaseRequestSnapshot
+	{
+		public string SellerId;
+		public string StorageId;
+		public string FoodId;
+		public int Quantity;
 	}
 }

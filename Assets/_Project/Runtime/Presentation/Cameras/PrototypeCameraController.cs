@@ -1,7 +1,7 @@
 ﻿using LifeSim.Presentation.Input;
 using UnityEngine;
 using LifeSim.Presentation.UI.Common;
-using VContainer;
+using RD.DependencyInjection;
 
 namespace LifeSim.Presentation.Cameras
 {

@@ -35,6 +35,39 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void ProjectSourcesProvideCompleteThirteenLocaleTextForTask019Labels()
+		{
+			string[] requiredKeys =
+			{
+				"action.sleep.name", "action.sit.name", "action.take_food.name", "action.nap.name", "action.relax.name",
+				"action.store_food.name", "action.wash_dishes.name", "action.shower.name", "action.use_toilet.name",
+				"action.wash_hands.name", "action.play_game.name", "action.watch_tv.name", "action.read.name", "action.eat.name",
+				"action.prepare_food.name", "item.armchair_basic.name", "item.chair_office.name", "item.chair_padded.name",
+				"item.counter_basic.name", "item.sink_kitchen.name", "item.sink_bath.name", "item.shower_basic.name",
+				"item.toilet_basic.name", "item.computer_basic.name", "item.tv_basic.name", "item.bookshelf_basic.name"
+			};
+			GameDataLocalizationImportPlan plan = GameDataLocalizationImporter.CreatePlanForRequiredKeys(requiredKeys);
+
+			Assert.IsTrue(plan.CanApply, plan.ToText());
+
+			foreach (string key in requiredKeys)
+			{
+				GameDataLocalizationEntry entry = FindEntry(plan, key);
+				Assert.AreEqual(LocaleCodes.Length, entry.Values.Count, key);
+				CollectionAssert.AreEquivalent(
+					new[] { "en", "ru", "uk", "zh-CN", "es", "pt-BR", "de", "fr", "ja", "pl", "ko", "tr", "zh-TW" },
+					entry.Values.Select(value => value.LocaleCode),
+					key);
+
+				foreach (GameDataLocalizationValue value in entry.Values)
+				{
+					Assert.IsFalse(string.IsNullOrWhiteSpace(value.LocaleCode), key);
+					Assert.IsFalse(string.IsNullOrWhiteSpace(value.Value), key + " [" + value.LocaleCode + "]");
+				}
+			}
+		}
+
+		[Test]
 		public void DuplicateKeysAndEmptyTranslationsBlockPlan()
 		{
 			Dictionary<string, string> source = CreateSource(emptyRussianTranslation: true, duplicateUiKey: true);

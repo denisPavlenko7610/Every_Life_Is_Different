@@ -1,6 +1,6 @@
 # Система действий (реализовано)
 
-Обновлено 10.12.2026. Описывает фактический код в `Assets/_Project/Runtime/Gameplay/Actions` и `Gameplay/AI`; целевые функции помечены «не реализовано». Перемещение существующей мебели не поддержано. Игровые правила — [INTERACTIONS](INTERACTIONS.md), [SIMULATION](SIMULATION.md), [SAVE_PERSISTENCE](SAVE_PERSISTENCE.md).
+Обновлено 16.12.2026. Описывает фактический код в `Assets/_Project/Runtime/Gameplay/Actions` и `Gameplay/AI`; целевые функции помечены «не реализовано». Перемещение существующей мебели не поддержано. Игровые правила — [INTERACTIONS](INTERACTIONS.md), [SIMULATION](SIMULATION.md), [SAVE_PERSISTENCE](SAVE_PERSISTENCE.md).
 
 ## 1. Единственный путь исполнения
 
@@ -8,7 +8,7 @@
 |---|---|---|
 | Definition | `Gameplay/Content/ActionDefinition` из каталога GameData (`GameDataDefinitionLoader`) | id, `Minutes`, `EffectHint`, edition, `RequiredFundsMinorUnits`, preferred trait. Для рецепта длительность берётся из `RecipeDefinition` |
 | Presentation-данные | `ActionDefinitionAsset` (Presentation) | только `id`, ключ позы, цена и флаг подтверждения; длительность и эффекты не хранит |
-| Command | `ActionCommand(actorId, targetId, slotId, actionId)` | одна команда для игрока и автономии; immutable список reservation-пар, первые `TargetId`/`SlotId` остаются primary target; универсальный action payload не вводился |
+| Command | `ActionCommand(actorId, targetId, slotId, actionId)` | одна команда для игрока и автономии; immutable список reservation-пар, первые `TargetId`/`SlotId` остаются primary target; единственный специализированный payload `FoodPurchaseRequest` разрешён только для `buy_food` |
 | Персонажи | `CharacterRegistry` / `Character` | явная регистрация; чтение неизвестного id не создаёт состояние (`TryGet`/`Contains`/`Get` бросает) |
 | Исполнение | `ActionService` + `ActionExecution` | lifecycle, резервы, эффекты, `ExecutionChanged` |
 | Очередь | `ActionQueueService` | порядок player/autonomy, bounded wait для занятых слотов, однократный replan автономии и пропуск недоступной команды |
@@ -106,16 +106,16 @@ Live HUD читает `PlayerActionQueue`. Перестановка, удале�
 
 | Что | Где |
 |---|---|
-| definition | `Food.csv`, `Items.csv`, `Recipes.csv` → `FoodDefinition`, `ItemDefinition`, `RecipeDefinition` |
+| definition | `InteractionPrototypeScope` добавляет реализованное действие `buy_food`; `Food.csv`, `Items.csv`, `Recipes.csv` дают `FoodDefinition`, `ItemDefinition`, `RecipeDefinition` |
 | state | `Ledger` (счета, транзакции), `Pantry` / `FoodStock` (запас), `CookingRun` |
-| command | покупка — `KitchenService.Buy`; `prepare_food`, `take_food`, `eat` — обычный `ActionCommand` |
-| handler | `FoodActionHandler` планирует recipe через `KitchenService`, резервирует ингредиенты, commit-ит результат только на terminal action commit и освобождает резерв при отмене |
+| command | `buy_food` — `ActionCommand` с `FoodPurchaseRequest(sellerId, storageId, foodId, quantity)`; `prepare_food`, `take_food`, `eat` — обычный `ActionCommand` |
+| handler | `FoodActionHandler` проверяет покупку через `KitchenService.CanBuy`, а на terminal commit вызывает `KitchenService.Buy` с `ExecutionId` и игровым тиком; для recipe резервирует ингредиенты и commit-ит результат только на terminal action commit |
 | query | `FoodStock.CountOf`, `Ledger.BalanceOf`, `Ledger.FindTransaction` (без побочных эффектов) |
 | visual binding | `InteractionPrototype` регистрирует холодильник с `StartingStock.Standard`; `take_food` использует существующий клип `interact` |
-| локализация | ключи еды `item.<id>.name`; отказ исполнителя `Unavailable` использует `error.action_unavailable` |
+| локализация | `buy_food` использует существующий ключ `common.buy` во всех 13 локалях; ключи еды `item.<id>.name`; отказ `Unavailable` использует `error.action_unavailable` |
 | тест | `KitchenTests`, `LedgerTests` |
 
-Покупка: неизвестный склад, переполнение, нехватка денег, повтор id с другими параметрами — typed-отказ без частичной выдачи и списания. Готовка резервирует ингредиенты на `CookingRun`; отмена возвращает резерв, ранний commit и чужой run отклоняются. Цепочка `prepare_food → take_food → eat` подключена к lifecycle и NPC replan. В прототипе доступность `take_food` в меню проверяется через `ActionService.Validate`. Для покупки, выбора рецепта и потребления блюда отдельного сценового интерфейса пока нет.
+Покупка: target команды должен совпадать со складом в request; неизвестный склад/товар, переполнение, нехватка денег и повтор transaction ID с другими параметрами дают typed-отказ без частичной выдачи и списания. Списание и выдача выполняются только на commit; отмена до него не меняет ledger или pantry. `buy_food` использует `ExecutionId` как id транзакции и `GameClock.Tick` как время, поэтому запрос сохраняется в active/queued snapshots и не зависит от frame time. Готовка резервирует ингредиенты на `CookingRun`; отмена возвращает резерв, ранний commit и чужой run отклоняются. Цепочка `prepare_food → take_food → eat` подключена к lifecycle и NPC replan. В `InteractionPrototype` действие покупки зарегистрировано, но интерфейса выбора продавца, товара и количества, выбора рецепта или отдельного потребления блюда пока нет.
 
 ### 6.3. Будущее социальное действие (проектное расширение, не реализовано)
 
@@ -123,7 +123,7 @@ Live HUD читает `PlayerActionQueue`. Перестановка, удале�
 
 ### 6.4. Сохранение и восстановление
 
-`ActionService.CaptureSnapshot` сохраняет счётчик `exec.N`, текущие исполнения и `ActionEffectLedger`; `ActionExecutionSnapshot` хранит команду, reservation-пары, стадию, прошедшие тики и активную polyline маршрута с базовой скоростью, `ActionEffectRunSnapshot` — типизированный payload эффектов, уже доставленные целые единицы и комфорт. `CharacterState` сохраняет логическую позицию. При загрузке незавершённое действие продолжается по D22: вся группа слотов и progress маршрута восстанавливаются для того же `ExecutionId`, применённая часть эффекта не повторяется, будущая часть остаётся к выполнению. Отсутствующее поле reservations читается как legacy-команда с одним `TargetId`/`SlotId`; queued snapshot сохраняет те же пары и `SlotWaitStartedAtTick` (legacy-значение по умолчанию — 0).
+`ActionService.CaptureSnapshot` сохраняет счётчик `exec.N`, текущие исполнения и `ActionEffectLedger`; `ActionExecutionSnapshot` хранит команду, включая типизированный `FoodPurchaseRequestSnapshot`, reservation-пары, стадию, прошедшие тики и активную polyline маршрута с базовой скоростью, `ActionEffectRunSnapshot` — типизированный payload эффектов, уже доставленные целые единицы и комфорт. `ActionQueueSnapshot` также сохраняет purchase request в ожидающей команде. `CharacterState` сохраняет логическую позицию. При загрузке незавершённое действие продолжается по D22: вся группа слотов и progress маршрута восстанавливаются для того же `ExecutionId`, применённая часть эффекта не повторяется, будущая часть остаётся к выполнению. Отсутствующее поле reservations читается как legacy-команда с одним `TargetId`/`SlotId`; пустой legacy purchase payload считается отсутствующим; queued snapshot сохраняет те же пары и `SlotWaitStartedAtTick` (legacy-значение по умолчанию — 0).
 
 При входе в визуальную позу представление запрашивает удержание всей группы слотов по ExecutionId. Эффекты и терминальный исход фиксируются при логическом завершении, а резерв остаётся до окончания выхода. Пауза задерживает выход и освобождение; замена может зарезервировать другой слот, но прибытие и тики подхода ждут завершения предыдущего выхода. Повторный callback по старому ExecutionId не освобождает чужой слот. В headless слот освобождается в момент завершения действия. Резерв визуального выхода после логического завершения существует только в живой сессии.
 
@@ -135,5 +135,5 @@ Live HUD читает `PlayerActionQueue`. Перестановка, удале�
 - Перемещение существующей мебели не интегрировано с `WorldObjectRegistry`: текущая `RoomFurnitureLayout` поддерживает только создание/проверку/добавление placement, поэтому согласованность активных резервов при move пока не определена.
 - В сцене прототипа отсутствуют NPC roster/weights, поэтому автономный подбор действий NPC там не включён.
 - Списание цены действия (`ActionDefinitionAsset.Cost`) не реализовано, цена только отображается.
-- `RequiredFundsMinorUnits` — только eligibility threshold; транзакционное списание по этому требованию не реализовано. Travel-time рассчитывается только в сессиях с `ITravelRouteProvider`; без него route отсутствует, а travel component нейтрален. Goals и social/emotion/knowledge factors пока нейтральны.
+- `RequiredFundsMinorUnits` остаётся общим eligibility threshold; универсальное списание action-cost не реализовано. Отдельный `buy_food` transaction проходит через `KitchenService`, как описано в §6.2. Travel-time рассчитывается только в сессиях с `ITravelRouteProvider`; без него route отсутствует, а travel component нейтрален. Goals и social/emotion/knowledge factors пока нейтральны.
 - Удаление через `WorldObjectRegistry.Remove` автоматически отменяет активные действия по событию реестра; уничтожение `GameObject` само по себе не удаляет объект из реестра — вызывающая сторона по-прежнему должна вызвать `Remove`.

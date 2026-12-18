@@ -223,7 +223,7 @@ namespace LifeSim.Application.Session
 			KitchenService kitchen = new KitchenService(catalog, ledger, pantry);
 			WorldObjectRegistry objects = new WorldObjectRegistry(catalog);
 			NpcRandomStreams randomStreams = new NpcRandomStreams(settings.Seed, settings.NpcActorIds);
-			FoodActionHandler foodActionHandler = new FoodActionHandler(catalog, kitchen, characters, objects, settings.Edition);
+			FoodActionHandler foodActionHandler = new FoodActionHandler(catalog, kitchen, characters, objects, settings.Edition, () => clock.Tick);
 			Func<ActionCommand, decimal?> foodValueOf = foodActionHandler.EffectValueOf;
 			ActionService actions = new ActionService(
 				catalog,
@@ -482,7 +482,7 @@ namespace LifeSim.Application.Session
 					return false;
 				}
 
-				FoodActionHandler foodActionHandler = new FoodActionHandler(catalog, kitchen, characters, objects, header.edition);
+				FoodActionHandler foodActionHandler = new FoodActionHandler(catalog, kitchen, characters, objects, header.edition, () => clock.Tick);
 				Func<ActionCommand, decimal?> foodValueOf = foodActionHandler.EffectValueOf;
 				ActionService actions = new ActionService(
 					catalog,

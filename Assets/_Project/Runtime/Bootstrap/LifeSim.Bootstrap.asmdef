@@ -2,12 +2,13 @@
     "name": "LifeSim.Bootstrap",
     "rootNamespace": "LifeSim.Bootstrap",
     "references": [
+        "RD.Audio",
         "RD.Foundation",
         "LifeSim.Application",
         "LifeSim.Gameplay",
         "LifeSim.Infrastructure",
         "LifeSim.Presentation",
-        "VContainer"
+        "RD.DependencyInjection"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

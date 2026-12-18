@@ -8,7 +8,7 @@
         <ui:VisualElement name="map-overview" class="ui-layer hidden" picking-mode="Ignore">
             <ui:VisualElement name="map-vignette" class="ui-layer map-vignette" picking-mode="Ignore" />
             <ui:VisualElement name="map-markers" class="ui-layer" picking-mode="Ignore" />
-            <ui:VisualElement class="panel map-heading">
+            <ui:VisualElement name="map-heading" class="panel map-heading">
                 <ui:VisualElement class="map-heading__row">
                     <ui:VisualElement class="map-heading__titles">
                         <ui:Label name="map-city" class="map-city" />
@@ -30,6 +30,7 @@
                         <ui:Label name="map-public-label" class="map-filter__label" picking-mode="Ignore" />
                     </ui:Button>
                 </ui:VisualElement>
+                <ui:TextField name="map-search" class="ui-field map-search" />
             </ui:VisualElement>
             <ui:VisualElement name="map-lot" class="panel map-lot hidden">
                 <ui:VisualElement name="map-lot-banner" class="map-lot__banner">

@@ -225,6 +225,8 @@ MonoBehaviour:
   autoRun: 1
   autoInjectGameObjects:
   - {fileID: 725990629}
+  _audioMixer: {fileID: 24100000, guid: 079e4d3dc3f8ad545bd7f3fbebc30c9e, type: 2}
+  _audioDefinitions: []
 --- !u!4 &1094366454
 Transform:
   m_ObjectHideFlags: 0

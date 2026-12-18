@@ -3,11 +3,12 @@
     "rootNamespace": "LifeSim.Presentation",
     "references": [
         "RD.Foundation",
+        "RD.Audio",
         "LifeSim.Application",
         "LifeSim.Gameplay",
         "RD.Menus",
         "Unity.InputSystem",
-        "VContainer"
+        "RD.DependencyInjection"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -2,6 +2,7 @@
     "name": "LifeSim.PlayModeTests",
     "rootNamespace": "LifeSim.PlayModeTests",
     "references": [
+        "RD.Audio",
         "RD.Menus",
         "RD.Foundation",
         "LifeSim.Application",
@@ -9,7 +10,7 @@
         "LifeSim.Infrastructure",
         "LifeSim.Presentation",
         "LifeSim.Bootstrap",
-        "VContainer",
+        "RD.DependencyInjection",
         "UnityEngine.TestRunner",
         "Unity.InputSystem"
     ],

@@ -15,7 +15,7 @@
 - [Level Design: LD-006–LD-019](#level-design-tasks) · пространственный
   контракт: [LEVEL_DESIGN](Docs/Docs/LEVEL_DESIGN.md), архитектура: [ARCHITECTURE](Docs/Docs/ARCHITECTURE.md), аудит
   ресурсов: [WORLD_ASSET_AUDIT](Docs/Docs/WORLD_ASSET_AUDIT.md).
-- [UI/UX: UI-08–UI-21](#ui-ux-tasks) · визуальный контракт: [UI_DESIGN](Docs/Docs/UI_DESIGN.md),
+- [UI/UX: UI-09–UI-21](#ui-ux-tasks) · визуальный контракт: [UI_DESIGN](Docs/Docs/UI_DESIGN.md),
   UI-конвенции: [UI_UX](Docs/Docs/UI_UX.md), тестирование: [TESTING](Docs/Docs/TESTING.md).
 - [Карта документации](Docs/Docs/DOCUMENT_INDEX.md) · фактические статусы и
   проверки: [PROJECT_STATUS](Docs/Docs/PROJECT_STATUS.md).
@@ -156,7 +156,7 @@
   предусловие, отмена, ключ локализации; остальные — вне демо.
 - **Приёмка:** не меньше 15 действий в демо-редакции, у каждого тест (успех, отказ, отмена/повтор); никаких ложных
   анимаций.
-- **Статус (09.12.2026):** пропущена владельцем в пользу Task 020; не реализована, остаётся в списке.
+- **Статус (17.12.2026):** возобновлена по запросу владельца после прежнего пропуска. Владелец разрешил использовать и при необходимости переписывать GameData v0.5 для прототипа Task 019; эти данные не считаются утверждённым production balance. Реализация и приёмка ещё не начаты.
 
 ### 021 · Gate: игровой день без застреваний
 
@@ -169,6 +169,13 @@
 - **Статус (10.12.2026):** БЛОКИРОВАНА, Gate не пройдена: сборка `StandaloneWindows64+Instrumented` падает с 49 ошибками
   компиляции в `com.unity.pipeline@1.0.1`; игровой день, сценарий A, замеры и Q06 — NOT RUN. По прямому указанию
   владельца Task 021 пропущена для выполнения следующей задачи; это не означает PASS Gate. См.
+  `Docs/Docs/Task021_Report.md`.
+- **Статус (16.12.2026):** владелец разрешил повторную проверку на Unity `7000.0.0b1` и Pipeline `1.1.0`. Точная
+  Instrumented-сборка и игровой день после обновления не запускались; Gate остаётся NOT PASS, Task 021 не переоткрыта.
+- **Статус (17.12.2026):** Editor compile PASS (0 ошибок), но `StandaloneWindows64` Development + Instrumented build
+  FAIL: runtime compile errors в Pipeline `1.1.0` (`UnityPipeline`/`System.Reflection.Metadata`); Addressables failure
+  downstream, Player не создан. Настройки восстановлены; игровой день, сценарий A, метрики и Q06 — NOT RUN; Gate остаётся
+  заблокированной. Task 019 остаётся не реализованной объявленной зависимостью; waiver не применялся. См.
   `Docs/Docs/Task021_Report.md`.
 
 ---
@@ -760,15 +767,6 @@
 
 ## 14. Этап 7 — Полировка и публичное демо (ROADMAP 009)
 
-### 087 · Аудиосистема
-
-`M` · Зависит: 015 · Прочитать: `AUDIO_VFX §1,3`, `Core/Audio`
-
-- **Сделать:** AudioMixer Master → Music / Ambience / SFX / UI; `MusicController` (плейлист, кроссфейд, состояния
-  меню/утро/день/вечер/ночь/Build Mode); SFX по сигналам презентации, не по каждому тику; зоны ambience;
-  `AudioClipDefinition`; ограничение звуков на ×10; поведение паузы; нет игровой логики в аудио-коде.
-- **Приёмка:** отмена действия останавливает цикл звука; загрузка не повторяет jingles; mute Master работает всегда.
-
 ### 088 · Аудио-контент
 
 `M` · Зависит: 087 · Прочитать: `AUDIO_VFX §2`, `SUPPORT_ASSETS`
@@ -778,15 +776,6 @@
   проверка клиппинга, тишины в начале, щелчков в петле.
 - **Приёмка:** у каждого файла автор, источник, лицензия; без записи — файл не уходит в релиз.
 - **Владелец:** выбор музыки и звуковых паков.
-
-### 089 · VFX
-
-`S` · Зависит: 010 · Прочитать: `AUDIO_VFX §4`
-
-- **Сделать:** Particle System: пар (еда, душ), пыль, вода, выделение объекта, иконка эмоции при известном событии,
-  мягкий акцент достижения; только презентация, освобождение при отмене/загрузке; уважает reduced motion; эффект не
-  единственный способ сообщить об ошибке.
-- **Приёмка:** нет лишних источников после отмены.
 
 ### 090 · Анимационный полиш
 
@@ -1036,7 +1025,7 @@
 
 <a id="ui-ux-tasks"></a>
 
-## 20. UI/UX — UI-08–UI-21
+## 20. UI/UX — UI-09–UI-21
 
 Визуальные правила и спецификации описаны в [UI_DESIGN.md](Docs/Docs/UI_DESIGN.md) и [UI_UX.md](Docs/Docs/UI_UX.md);
 UI-задачи, зависимости и критерии ведутся только здесь. Общие
@@ -1046,7 +1035,6 @@ backend не готов, задача остаётся BLOCKED/preview-only; moc
 
 | ID    | Задача                                  | Зависимости                         | Основная приёмка                                                                                                           |
 |-------|-----------------------------------------|-------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
-| UI-08 | Camera и интерактивная карта            | [завершённый HUD](Docs/TaskUI-03_Report.md) + LevelDesign              | Одна 3D-карта, real lot IDs, focus не перемещает героя; visit/access выполняются через настоящие use cases.                |
 | UI-09 | Main menu, pause и saves                | [UI-07](Docs/TaskUI-07_Report.md) + GameFlow/save | Continue/Load/save/recovery отображают реальные slots и ошибки; переход выполняется GameFlow.                              |
 | UI-10 | New Life wizard                         | UI-09 + generator/character setup   | Стабильный draft, edition/city restrictions, generation только после valid confirmation, cancel очищает preview.           |
 | UI-11 | Inventory, food, shop, recipe picker    | UI-05 + kitchen/ledger              | Read model и typed commands; atomic payment/stock/cook; full/expired/stale conditions показываются честно.                 |
@@ -1095,16 +1083,7 @@ implemented/verified/preview-only/blocked/not run.
 
 ### Ближайшие небольшие задачи после TASK-000
 
-Порядок и зависимости; каждая задача назначается отдельно и не расширяет Demo сама по себе.
-
-| № | Задача                               | Зависит от | Критерий готовности                                                                                                           |
-|---|--------------------------------------|------------|-------------------------------------------------------------------------------------------------------------------------------|
-| 1 | Сессия                               | TASK-000   | Независимые GameSession, повторный вход без старых часов, ссылок и подписок.                                                  |
-| 2 | Object identity/slots                | 1          | Stable IDs, независимые экземпляры и слоты; slot освобождается после визуального выхода (A07/T22 PASS). |
-| 3 | Content availability                 | —          | Draft/unknown handler/edition не запускаются из UI, очереди или прямой команды.                                               |
-| 4 | HUD по контролируемому персонажу     | 1          | Два NPC и игрок: HUD следует только за controlled actor, отключение view не останавливает мир.                                |
-| 5 | Navigation regression                | —          | Partial path/Warp failure дают явный отказ; далее проверить pause во время позы.                                              |
-| 6 | Подключить кухню к действиям и сцене | 2          | Покупка, готовка и еда проходят через общий ActionService.                                                                    |
+Открытых небольших задач нет. Пункт 6 закрыт 16.12.2026; результат зафиксирован в `Docs/Docs/PROJECT_STATUS.md` и `Docs/Docs/ACTION_SYSTEM.md`.
 
 Коммерческая проверка релиза: оценивать интерес по реальным показателям и тестам, не по произвольному единственному
 порогу продаж; перед публикацией сверять актуальные STEAM_PAGE/RELEASE_CHECKLIST. Tasks.md остаётся единственным списком
@@ -1347,7 +1326,7 @@ pause/speed, один clock; 17 map показывает known facts; 18 furnitu
 reuse без gameplay copies; 28 license audit. Для отсутствующих систем — Blocked/Not run с причиной, тестовая заглушка не
 доказывает интеграцию.
 
-## 23. Расширенные критерии UI/UX — UI-08–UI-21
+## 23. Расширенные критерии UI/UX — UI-09–UI-21
 
 Полные UI-критерии и регрессионная матрица находятся здесь; исходная очередь сведена в этот раздел. UI — UI Toolkit,
 один источник Gameplay state, общий action/session/input/localization contract; UI не создаёт игровые данные и не
@@ -1355,16 +1334,6 @@ reuse без gameplay copies; 28 license audit. Для отсутствующи�
 Использовать реальные assets и API текущего проекта, не удалять/переименовывать по старому dump; сохранять `.meta`/GUID.
 Все UI-проверки/кадры описывать как implemented/verified/preview-only/blocked/not run. Обновлять только затронутую
 документацию; не создавать вторую task list.
-
-### UI-08 — Camera & Interactive Town Map
-
-Зависит от LEVEL_DESIGN camera/lot manifest/navigation; второй CameraController запрещён. Toolbar map/focus/walls/floor
-только если поддержаны; map mode fit-to-bounds из CityDefinition, сохраняет/восстанавливает ракурс без изменения player
-position. Lot labels/filters/search/detail используют реальный manifest IDs, не hardcoded ids/positions; один UXML для
-Willowbrook/Cedar Hills. World→screen markers с safe clamping/overlap; pointer blockers только на control area. Focus
-camera, Visit ActionRequest, Contact если доступен, Go home. Closed/no permission показывает reason; неизвестные
-жители/events скрыты. **Приёмка:** открыть map/focus/Back, герой не перемещается; Visit проходит по пути, чужой интерьер
-закрыт, labels сохраняют ID при locale, long labels/ultrawide не закрывают HUD; реальный screenshot.
 
 ### UI-09 — Main Menu, Pause & Saves
 

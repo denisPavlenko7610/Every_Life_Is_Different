@@ -1,6 +1,6 @@
 ﻿# Тестирование
 
-Обновлено 11.12.2026 (Task 023 A02/T01 PASS; Task 024 PASS; Task 026 PARTIAL; Task 027 целевые acceptance checks PASS после Warp; Task 028 PASS: 604/604 EditMode, CLI 30 дней x10; Task 029 PASS: 606/606 EditMode; Task 044 PASS: 612/612; Task 046 PARTIAL: S02 PASS, vacancy criterion NOT RUN, 617/617 EditMode). Проверкой считается только то, что реально запускалось; остальное — `NOT RUN`.
+Обновлено 16.12.2026 (Task 023 A02/T01 PASS; Task 024 PASS; Task 026 PARTIAL; Task 027 целевые acceptance checks PASS после Warp; Task 028 PASS: 604/604 EditMode, CLI 30 дней x10; Task 029 PASS: 606/606 EditMode; Task 044 PASS: 612/612; Task 046 PARTIAL: S02 PASS, vacancy criterion NOT RUN, 617/617 EditMode; UI-08 PASS: 5/5 PlayMode; Task 087 audio acceptance PASS; mini item 6 kitchen ActionService flow PASS). Проверкой считается только то, что реально запускалось; остальное — `NOT RUN`.
 
 ## Команды
 
@@ -47,6 +47,14 @@ Live HUD проверяют `LiveHudPlayTests` в InteractionPrototype и `GameS
 Уведомления проверяют `NoticeQueueTests` и `NotificationPlayTests`: лимит видимых, группировка, один показ на факт, реальное время на паузе и очистка при смене персонажа. Подробности в [отчёте UI-06](TaskUI-06_Report.md).
 
 Настройки проверяют `SettingsStorageTests` и `SettingsPlayTests`: хранение языка, маршрут паузы и Esc, смена языка без перезагрузки и после неё, откат дисплея по реальному времени, масштаб UI, уменьшение анимации и фильтр уведомлений. Подробности в [отчёте UI-07](TaskUI-07_Report.md).
+
+Audio presentation (Task 087) проверяют `AudioPresentationTests` (Mixer groups, mute/dB mapping, music daypart и cooldown ×1/×3/×10), `AudioPresentationPlayTests` (playlist crossfade, loop owner/pause) и audio lifecycle checks в `InteractionPrototypePlayTests` (cancel, restore loop without jingle); `SettingsPlayTests.AudioSlidersSetIndependentMixerGroupsAndMasterCanMute` проверяет независимые шины. Целевые результаты: EditMode 20/20, PlayMode 6/6; полный PlayMode 124/124. Полный EditMode 690/693 с тремя failures в `SharedModularWorldKitTests` (metric, Sushi registry, prefab overwrite guard), не в аудио. Ручное прослушивание и standalone build — NOT RUN до выбора контента Task 088.
+
+Presentation VFX (Task 089) проверяют `ActionVfxPresenterTests` (9 action→cue mappings), menu highlight/material/close и PlayMode cancel/reduced-motion/disable cleanup в `InteractionPrototypePlayTests`; полный PlayMode 124/124. Полный EditMode 690/693 имеет три failures в `SharedModularWorldKitTests`, не в VFX. Ручная оценка кадра/камеры и standalone build — NOT RUN.
+
+Карту Willowbrook проверяют пять `WillowbrookMapPlayTests`: 17 реальных lot IDs, фильтры, поиск по локализованным местам и известным жильцам, стабильность ID при `en → de`, screen-safe bounds и отсутствие пересечений между маркерами/заголовком/панелью времени/карточкой выбранного участка. Широкая проекция проверяется с `Camera.aspect = 21:9` при текущем Game View layout; capture `2560×1440` и ограничение проверки нативного aspect описаны в [отчёте UI-08](TaskUI-08_Report.md).
+
+Покупку, готовку и еду через общий `ActionService` (mini item 6) проверяют `KitchenTests` (29/29: отмена без списания, покупка на commit, cooking/take/eat, JSON active/queue snapshot и stale arrival), `ActionTravelTests` (3/3), `SavePersistenceTests` (20/20), NPC cooking save/load test (1/1) и `InteractionPrototypePlayTests.PurchaseAction_IsRegisteredAndValidatesThroughThePrototypeSession` (1/1). Полный EditMode: 693/696; три отказа `SharedModularWorldKitTests` про metric scale, Sushi registry и generated prefab guard. Финальный полный PlayMode: 125/125. Три Console error entries вызваны негативными сценариями тестов: два перехода на намеренно отсутствующую сцену (`LeaveToMenuPlayTests`, сообщения игнорируются тестом) и ожидаемый отказ возврата на NavMesh (`NavigationFailurePlayTests`, `LogAssert.Expect`); `compilationFailed=false`. Ручная покупка через UI, выбор товара/количества и standalone build — NOT RUN.
 
 ## Соответствие сценариям TASK-000 §15
 

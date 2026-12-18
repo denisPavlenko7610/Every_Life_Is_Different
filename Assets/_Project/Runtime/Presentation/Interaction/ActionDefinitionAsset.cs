@@ -10,6 +10,7 @@ namespace LifeSim.Presentation.Interaction
 		[SerializeField] private string _poseKey;
 		[SerializeField, Min(0)] private long _costMinorUnits;
 		[SerializeField] private bool _requiresConfirmation;
+		[SerializeField] private bool _hideActorWhilePerforming;
 
 		public string Id => _id;
 
@@ -20,5 +21,7 @@ namespace LifeSim.Presentation.Interaction
 		public Money Cost => Money.FromMinorUnits(_costMinorUnits);
 
 		public bool RequiresConfirmation => _requiresConfirmation;
+
+		public bool HideActorWhilePerforming => _hideActorWhilePerforming;
 	}
 }

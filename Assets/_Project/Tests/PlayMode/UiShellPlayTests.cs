@@ -15,7 +15,7 @@ using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
-using VContainer;
+using RD.DependencyInjection;
 
 namespace LifeSim.PlayModeTests
 {
@@ -70,7 +70,7 @@ namespace LifeSim.PlayModeTests
 		public IEnumerator HudClickAndDragReleaseDoNotMoveButAWorldClickDoes()
 		{
 			Vector3 initial = _actor.transform.position;
-			Vector2 world = Camera.main.WorldToScreenPoint(new Vector3(-1.5f, 0f, -2f));
+			Vector2 world = Camera.main.WorldToScreenPoint(new Vector3(0f, 0f, -0.5f));
 			Vector2 ui = ToScreen(_root, _root.Q<Button>("speed-1").worldBound.center);
 			Assert.IsTrue(_blocker.IsPointerOverUi(ui.x, ui.y));
 			Assert.IsFalse(_blocker.IsPointerOverUi(world.x, world.y));

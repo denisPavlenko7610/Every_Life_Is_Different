@@ -6,7 +6,7 @@ using LifeSim.Gameplay.Characters;
 using LifeSim.Presentation.Cameras;
 using UnityEngine;
 using UnityEngine.UIElements;
-using VContainer.Unity;
+using RD.DependencyInjection;
 
 namespace LifeSim.Presentation.UI.HUD
 {

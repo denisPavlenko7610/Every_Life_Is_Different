@@ -6,7 +6,7 @@ using LifeSim.Presentation.Cameras;
 using LifeSim.Presentation.Characters;
 using LifeSim.Presentation.UI.Interaction;
 using UnityEngine;
-using VContainer.Unity;
+using RD.DependencyInjection;
 
 namespace LifeSim.Bootstrap
 {
@@ -21,7 +21,7 @@ namespace LifeSim.Bootstrap
 		private CharacterView _view;
 
 		public WillowbrookPlayerSpawner(CharacterViewFactory factory, GameSession session, TownVisits visits,
-			PrototypeCameraController cameraRig, InteractionHudView hud, GameObject prefab)
+			PrototypeCameraController cameraRig, InteractionHudView hud, [InjectKey("playerPrefab")] GameObject prefab)
 		{
 			_factory = factory;
 			_session = session;

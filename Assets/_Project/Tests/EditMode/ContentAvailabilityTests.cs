@@ -77,9 +77,10 @@ namespace LifeSim.Tests
 				Action("sit", "comfort:+2", EditionAvailability.AllEditions, ContentStatus.Implemented),
 				Action("flirt", "comfort:+2", EditionAvailability.AllEditions, ContentStatus.Draft),
 				Action("greet", "social_command", EditionAvailability.AllEditions, ContentStatus.Implemented),
+				Action("store_food", "none", EditionAvailability.AllEditions, ContentStatus.Implemented),
 				Action("clean", "comfort:+2", EditionAvailability.FullOnly, ContentStatus.Implemented));
 
-			foreach (string actionId in new[] { "flirt", "greet", "clean", "ghost" })
+			foreach (string actionId in new[] { "flirt", "greet", "store_food", "clean", "ghost" })
 			{
 				ActionFailure expected = actionId == "ghost" ? ActionFailure.UnknownAction : ActionFailure.Unavailable;
 				SubmitResult result = service.Submit(new ActionCommand(ActorA, BedTarget, BedSlot, actionId));
@@ -94,6 +95,32 @@ namespace LifeSim.Tests
 
 			Assert.That(service.IsContentAvailable("sit"), Is.True);
 			Assert.That(service.Submit(new ActionCommand(ActorA, BedTarget, BedSlot, "sit")).Started, Is.True);
+		}
+
+		[Test]
+		public void Service_RejectsHouseholdActionWhenTargetDoesNotOfferIt()
+		{
+			ActionDefinition nap = Action("nap", "energy:+12", EditionAvailability.AllEditions, ContentStatus.Implemented);
+			ActionDefinition sit = Action("sit", "comfort:+2", EditionAvailability.AllEditions, ContentStatus.Implemented);
+			ItemDefinition sofa = new ItemDefinition("sofa_basic", "seat", 0, 1, 0, 1m, 1m, "floor", new[] { "sit" }, EditionAvailability.AllEditions);
+			GameDataCatalog catalog = new GameDataCatalog(
+				new[] { sofa },
+				new FoodDefinition[0],
+				new RecipeDefinition[0],
+				new[] { nap, sit },
+				new ParameterDefinition[0]);
+			CharacterRegistry characters = ActionTestWorld.Characters(ActorA);
+			WorldObjectRegistry objects = new WorldObjectRegistry(catalog);
+			const string targetId = "sofa.1";
+			const string slotId = "sofa.1.slot";
+			objects.Register(targetId, sofa.Id, new[] { slotId });
+			ActionService service = new ActionService(catalog, characters, objects, GameEdition.Demo);
+
+			SubmitResult result = service.Submit(new ActionCommand(ActorA, targetId, slotId, "nap"));
+
+			Assert.That(result.Failure, Is.EqualTo(ActionFailure.Unavailable));
+			Assert.That(service.SlotOwnerOf(slotId), Is.Null);
+			Assert.That(service.CurrentOf(ActorA), Is.Null);
 		}
 
 		[Test]
@@ -183,7 +210,7 @@ namespace LifeSim.Tests
 				}
 
 				Assert.That(PlayableIds(catalog, "sleep", "sit", "take_food"), Is.EqualTo(new[] { "sleep", "sit", "take_food" }));
-				Assert.That(PlayableIds(catalog, "nap", "flirt", "play_game", "clean"), Is.Empty);
+				Assert.That(PlayableIds(catalog, "nap", "flirt", "play_game", "clean"), Is.EqualTo(new[] { "nap", "play_game" }));
 				Assert.That(implemented, Is.GreaterThan(0));
 				Assert.That(drafts, Is.GreaterThan(implemented));
 				Assert.That(catalog.TryGetRecipe("make_salad", out RecipeDefinition salad) && salad.IsPlayableIn(GameEdition.Demo), Is.True);
@@ -207,10 +234,36 @@ namespace LifeSim.Tests
 			ActionService service = new ActionService(catalog, characters, objects, GameEdition.Demo);
 
 			Assert.That(service.IsContentAvailable("sleep"), Is.True);
-			Assert.That(service.IsContentAvailable("nap"), Is.False);
-			Assert.That(service.Submit(new ActionCommand(ActorB, BedTarget, BedSlot, "nap")).Failure, Is.EqualTo(ActionFailure.Unavailable));
+			Assert.That(service.IsContentAvailable("nap"), Is.True);
+			SubmitResult nap = service.Submit(new ActionCommand(ActorB, BedTarget, BedSlot, "nap"));
+			Assert.That(nap.Started, Is.True);
+			Assert.That(service.Cancel(ActorB), Is.True);
 			Assert.That(service.SlotOwnerOf(BedSlot), Is.Null);
 			Assert.That(service.Submit(new ActionCommand(ActorA, BedTarget, BedSlot, "sleep")).Started, Is.True);
+		}
+
+		[Test]
+		public void RealCatalog_ActivatesFifteenHouseholdActionsInTheDemo()
+		{
+			GameDataDefinitionsAsset imported = AssetDatabase.LoadAssetAtPath<GameDataDefinitionsAsset>(GameDataDefinitionImporter.AssetPath);
+			Assert.That(imported, Is.Not.Null);
+
+			GameDataCatalog catalog = GameDataDefinitionLoader.Load(imported);
+			string[] actionIds =
+			{
+				"sleep", "sit", "eat", "take_food", "prepare_food",
+				"nap", "relax", "store_food", "shower", "use_toilet", "wash_hands", "play_game", "watch_tv", "read", "wash_dishes"
+			};
+			int available = 0;
+
+			foreach (string actionId in actionIds)
+			{
+				bool isAvailable = catalog.TryGetAction(actionId, out ActionDefinition action) && action.IsPlayableIn(GameEdition.Demo);
+				Assert.That(isAvailable, Is.True, actionId);
+				available += isAvailable ? 1 : 0;
+			}
+
+			Assert.That(available, Is.EqualTo(15));
 		}
 
 		[Test]

@@ -8,6 +8,7 @@ using LifeSim.Bootstrap;
 using LifeSim.Infrastructure.Localization;
 using LifeSim.Infrastructure.Settings;
 using LifeSim.Presentation.Cameras;
+using LifeSim.Presentation.Audio;
 using LifeSim.Presentation.Interaction;
 using LifeSim.Presentation.UI.Common;
 using LifeSim.Presentation.UI.HUD;
@@ -17,14 +18,16 @@ using LifeSim.Presentation.UI.Notifications;
 using LifeSim.Presentation.UI.Settings;
 using NUnit.Framework;
 using RD.Menus;
+using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
-using VContainer;
+using RD.DependencyInjection;
 
 namespace LifeSim.PlayModeTests
 {
@@ -34,7 +37,9 @@ namespace LifeSim.PlayModeTests
 		private static readonly string[] SettingKeys =
 		{
 			GameSettings.DisplayModeId, GameSettings.ResolutionId, GameSettings.VSyncId, GameSettings.FrameRateId,
-			GameSettings.MasterVolumeId, GameSettings.UiScaleId, GameSettings.ReducedMotionId, GameSettings.SuccessNoticesId
+			GameSettings.MasterVolumeId, GameSettings.MusicVolumeId, GameSettings.AmbienceVolumeId, GameSettings.SfxVolumeId,
+			GameSettings.UiVolumeId,
+			GameSettings.UiScaleId, GameSettings.ReducedMotionId, GameSettings.SuccessNoticesId
 		};
 
 		private bool _hadLanguage;
@@ -107,6 +112,57 @@ namespace LifeSim.PlayModeTests
 			yield return Escape();
 
 			Assert.AreEqual(UiRoute.Live, _router.Current);
+		}
+
+		[UnityTest]
+		public IEnumerator AudioSlidersSetIndependentMixerGroupsAndMasterCanMute()
+		{
+			yield return OpenSettings();
+			Assert.IsTrue(_settings.Page.TryGetRow(GameSettings.MasterVolumeId, out SliderRow master));
+			Assert.IsTrue(_settings.Page.TryGetRow(GameSettings.MusicVolumeId, out SliderRow music));
+			Assert.IsTrue(_settings.Page.TryGetRow(GameSettings.AmbienceVolumeId, out SliderRow ambience));
+			Assert.IsTrue(_settings.Page.TryGetRow(GameSettings.SfxVolumeId, out SliderRow sfx));
+			Assert.IsTrue(_settings.Page.TryGetRow(GameSettings.UiVolumeId, out SliderRow ui));
+			AudioMixer mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>("Assets/_Project/Settings/Audio/GameAudio.mixer");
+			Assert.IsNotNull(mixer);
+			float oldMaster = master.Value;
+			float oldMusic = music.Value;
+			float oldAmbience = ambience.Value;
+			float oldSfx = sfx.Value;
+			float oldUi = ui.Value;
+
+			try
+			{
+				master.Value = 0f;
+				music.Value = 0.5f;
+				ambience.Value = 0.25f;
+				sfx.Value = 0.75f;
+				ui.Value = 0.35f;
+				Click(Settings.Q<Button>("settings-apply"));
+				yield return null;
+
+				Assert.IsTrue(mixer.GetFloat(AudioMixerBuses.MasterVolumeParameter, out float masterDecibels));
+				Assert.IsTrue(mixer.GetFloat(AudioMixerBuses.MusicVolumeParameter, out float musicDecibels));
+				Assert.IsTrue(mixer.GetFloat(AudioMixerBuses.AmbienceVolumeParameter, out float ambienceDecibels));
+				Assert.IsTrue(mixer.GetFloat(AudioMixerBuses.SfxVolumeParameter, out float sfxDecibels));
+				Assert.IsTrue(mixer.GetFloat(AudioMixerBuses.UiVolumeParameter, out float uiDecibels));
+				Assert.AreEqual(-80f, masterDecibels, 0.001f);
+				Assert.AreEqual(AudioMixerBuses.DecibelsFor(0.5f), musicDecibels, 0.001f);
+				Assert.AreEqual(AudioMixerBuses.DecibelsFor(0.25f), ambienceDecibels, 0.001f);
+				Assert.AreEqual(AudioMixerBuses.DecibelsFor(0.75f), sfxDecibels, 0.001f);
+				Assert.AreEqual(AudioMixerBuses.DecibelsFor(0.35f), uiDecibels, 0.001f);
+			}
+			finally
+			{
+				master.Value = oldMaster;
+				music.Value = oldMusic;
+				ambience.Value = oldAmbience;
+				sfx.Value = oldSfx;
+				ui.Value = oldUi;
+				Click(Settings.Q<Button>("settings-apply"));
+			}
+
+			yield return null;
 		}
 
 		[UnityTest]
@@ -299,17 +355,17 @@ namespace LifeSim.PlayModeTests
 
 		private IEnumerator Escape()
 		{
-			InputSystem.QueueStateEvent(_keyboard, new KeyboardState(Key.Escape));
+			Keyboard keyboard = Keyboard.current ?? _keyboard;
+			Assert.IsNotNull(keyboard);
+			InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.Escape));
 			yield return null;
-			yield return null;
-			InputSystem.QueueStateEvent(_keyboard, new KeyboardState());
+			InputSystem.QueueStateEvent(keyboard, new KeyboardState());
 			yield return null;
 		}
 
 		private void SetDeadline(double deadline)
 		{
-			object shell = Object.FindAnyObjectByType<InteractionPrototypeScope>().Container.Resolve<IEnumerable<VContainer.Unity.IStartable>>()
-				.First(startable => startable is UiShellView);
+			object shell = Object.FindAnyObjectByType<InteractionPrototypeScope>().Container.Resolve<UiShellView>();
 			object view = typeof(UiShellView).GetField("_settingsView", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(shell);
 			typeof(SettingsScreenView).GetField("_confirmDeadline", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(view, deadline);
 		}

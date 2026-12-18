@@ -16,8 +16,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
-using VContainer;
-using VContainer.Unity;
+using RD.DependencyInjection;
 
 namespace LifeSim.PlayModeTests
 {
@@ -28,7 +27,7 @@ namespace LifeSim.PlayModeTests
 		private const string ExtraBedId = "object.bed.extra";
 		private const string ExtraBedSlot = "object.bed.extra.slot0";
 		private const string ExtraActorId = "actor.extra";
-		private const string DraftActionId = "nap";
+		private const string DraftActionId = "flirt";
 
 		private GameSession _session;
 		private InteractionPoint[] _points;

@@ -115,6 +115,21 @@ namespace LifeSim.Editor.Content.Localization
 			return BuildPlan(sourceTexts, requiredRuntimeKeys, new List<GameDataLocalizationIssue>());
 		}
 
+		public static GameDataLocalizationImportPlan CreatePlanForRequiredKeys(IEnumerable<string> requiredRuntimeKeys)
+		{
+			if (requiredRuntimeKeys == null)
+			{
+				throw new ArgumentNullException(nameof(requiredRuntimeKeys));
+			}
+
+			string projectRoot = Directory.GetParent(UnityEngine.Application.dataPath).FullName;
+			string sourceDirectory = Path.GetFullPath(Path.Combine(projectRoot, GameDataDefinitionImporter.DefaultDirectory));
+			List<GameDataLocalizationIssue> issues = new List<GameDataLocalizationIssue>();
+			Dictionary<string, string> sourceTexts = ReadSourceTexts(sourceDirectory, issues);
+
+			return BuildPlan(sourceTexts, requiredRuntimeKeys, issues);
+		}
+
 		public static bool IsGeneratedTableUnmodified(string generatedFingerprint, string currentFingerprint)
 		{
 			return !string.IsNullOrEmpty(generatedFingerprint)

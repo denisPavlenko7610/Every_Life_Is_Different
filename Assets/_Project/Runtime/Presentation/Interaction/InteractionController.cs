@@ -9,8 +9,9 @@ using LifeSim.Gameplay.World;
 using LifeSim.Presentation.Animation;
 using LifeSim.Presentation.Navigation;
 using LifeSim.Presentation.UI.Interaction;
+using LifeSim.Presentation.Vfx;
 using UnityEngine;
-using VContainer;
+using RD.DependencyInjection;
 
 namespace LifeSim.Presentation.Interaction
 {
@@ -38,6 +39,9 @@ namespace LifeSim.Presentation.Interaction
 		private CharacterRegistry _characters;
 		private NavMeshTravelRouteProvider _travelRouteProvider;
 		private InteractionPointRegistry _interactionPointRegistry;
+		private ActionVfxPresenter _vfx;
+		private Renderer[] _actorRenderers;
+		private bool[] _actorRendererEnabled;
 		private bool _initialized;
 		private VisualState _visualState = VisualState.Standing;
 		private InteractionPoint _trackedPoint;
@@ -75,7 +79,8 @@ namespace LifeSim.Presentation.Interaction
 		}
 
 		[Inject]
-		public void Construct(GameSession session, NavMeshTravelRouteProvider travelRouteProvider, InteractionPointRegistry interactionPointRegistry, PlayerActionQueue playerActions)
+		public void Construct(GameSession session, NavMeshTravelRouteProvider travelRouteProvider, InteractionPointRegistry interactionPointRegistry,
+			PlayerActionQueue playerActions, ActionVfxPresenter vfx)
 		{
 			if (_service != null)
 			{
@@ -95,7 +100,19 @@ namespace LifeSim.Presentation.Interaction
 			_characters = session.Characters;
 			_travelRouteProvider = travelRouteProvider;
 			_interactionPointRegistry = interactionPointRegistry;
+			_vfx = vfx;
 			_service.ExecutionChanged += OnExecutionChanged;
+		}
+
+		private void Awake()
+		{
+			_actorRenderers = _clips == null ? new Renderer[0] : _clips.GetComponentsInChildren<Renderer>(true);
+			_actorRendererEnabled = new bool[_actorRenderers.Length];
+
+			for (int index = 0; index < _actorRenderers.Length; index++)
+			{
+				_actorRendererEnabled[index] = _actorRenderers[index] != null && _actorRenderers[index].enabled;
+			}
 		}
 
 		private void Start()
@@ -130,12 +147,14 @@ namespace LifeSim.Presentation.Interaction
 			}
 
 			_initialized = true;
+			_vfx?.Refresh();
 			RestoreCurrentExecution();
 		}
 
 		private void OnEnable()
 		{
 			_hud.ActionChosen += OnActionChosen;
+			_hud.MenuClosed += OnMenuClosed;
 
 			if (_initialized)
 			{
@@ -146,6 +165,9 @@ namespace LifeSim.Presentation.Interaction
 		private void OnDisable()
 		{
 			_hud.ActionChosen -= OnActionChosen;
+			_hud.MenuClosed -= OnMenuClosed;
+			_vfx?.ClearHighlight();
+			SetActorHidden(false);
 		}
 
 		private void OnDestroy()
@@ -156,6 +178,8 @@ namespace LifeSim.Presentation.Interaction
 			{
 				_hud.UnbindActor(transform);
 			}
+
+			_vfx?.ClearHighlight();
 
 			if (_service != null)
 			{
@@ -207,7 +231,7 @@ namespace LifeSim.Presentation.Interaction
 			bool isSlotFree = _service.IsSlotFreeFor(point.SlotId, _actorId);
 
 			ActionAvailability availability = ActionAvailability.Evaluate(_service.IsContentAvailable(action.Id), isSlotFree, _mover.CanReach(point.ApproachPosition), action.Cost, _ledger.BalanceOf(_characters.Get(_actorId).AccountId));
-			ActionCommand command = new ActionCommand(_actorId, point.TargetId, point.SlotId, action.Id);
+			ActionCommand command = CreateCommand(point, action);
 
 			if (availability.IsAvailable && _service.Validate(command) != ActionFailure.None)
 			{
@@ -225,6 +249,16 @@ namespace LifeSim.Presentation.Interaction
 			}
 
 			_hud.ShowMenu(point, screenPosition, AvailabilityOf);
+
+			if (_hud.IsMenuOpen)
+			{
+				_vfx?.ShowHighlight(point);
+			}
+		}
+
+		private void OnMenuClosed()
+		{
+			_vfx?.ClearHighlight();
 		}
 
 		public void RequestAction(InteractionPoint point, ActionDefinitionAsset action)
@@ -234,7 +268,7 @@ namespace LifeSim.Presentation.Interaction
 				return;
 			}
 
-			ActionCommand command = new ActionCommand(_actorId, point.TargetId, point.SlotId, action.Id);
+			ActionCommand command = CreateCommand(point, action);
 			SubmitResult result = _queue.ReplaceCurrent(command);
 
 			if (!result.Started)
@@ -255,12 +289,28 @@ namespace LifeSim.Presentation.Interaction
 				return;
 			}
 
-			EnqueueResult result = _playerActions.Enqueue(new ActionCommand(_actorId, point.TargetId, point.SlotId, action.Id));
+			EnqueueResult result = _playerActions.Enqueue(CreateCommand(point, action));
 
 			if (!result.Accepted)
 			{
 				_hud.ShowFailure(result.Failure);
 			}
+		}
+
+		private ActionCommand CreateCommand(InteractionPoint point, ActionDefinitionAsset action)
+		{
+			InteractionPoint[] additional = point.AdditionalReservations;
+			int additionalCount = additional == null ? 0 : additional.Length;
+			ActionReservation[] reservations = new ActionReservation[additionalCount + 1];
+			reservations[0] = new ActionReservation(point.TargetId, point.SlotId);
+
+			for (int index = 0; index < additionalCount; index++)
+			{
+				InteractionPoint reservation = additional[index];
+				reservations[index + 1] = new ActionReservation(reservation.TargetId, reservation.SlotId);
+			}
+
+			return new ActionCommand(_actorId, reservations, action.Id);
 		}
 
 		private void OnExecutionChanged(ActionExecution execution)
@@ -363,6 +413,7 @@ namespace LifeSim.Presentation.Interaction
 			}
 
 			_posePoint = _trackedPoint;
+			SetActorHidden(HidesActor(_posePoint, execution.Command.ActionId));
 			_mover.Suspend();
 			string poseKey = PoseKeyOf(_posePoint, execution.Command.ActionId);
 			string enterKey = poseKey + EnterSuffix;
@@ -391,6 +442,7 @@ namespace LifeSim.Presentation.Interaction
 			}
 
 			_posePoint = _trackedPoint;
+			SetActorHidden(HidesActor(_posePoint, execution.Command.ActionId));
 			_mover.Suspend();
 			string poseKey = PoseKeyOf(_posePoint, execution.Command.ActionId);
 			_poseLoopKey = ResolveLoopKey(poseKey);
@@ -474,6 +526,8 @@ namespace LifeSim.Presentation.Interaction
 
 		private void CompleteVisualExit()
 		{
+			SetActorHidden(false);
+
 			if (_visualExitExecutionId == null)
 			{
 				return;
@@ -481,6 +535,22 @@ namespace LifeSim.Presentation.Interaction
 
 			_service?.CompleteVisualExit(_visualExitExecutionId);
 			_visualExitExecutionId = null;
+		}
+
+		private void SetActorHidden(bool hidden)
+		{
+			if (_actorRenderers == null || _actorRendererEnabled == null)
+			{
+				return;
+			}
+
+			for (int index = 0; index < _actorRenderers.Length; index++)
+			{
+				if (_actorRenderers[index] != null)
+				{
+					_actorRenderers[index].enabled = !hidden && _actorRendererEnabled[index];
+				}
+			}
 		}
 
 		private void UpdateLocomotionClip()
@@ -517,15 +587,30 @@ namespace LifeSim.Presentation.Interaction
 
 		private static string PoseKeyOf(InteractionPoint point, string actionId)
 		{
+			return ActionOf(point, actionId)?.PoseKey ?? CharacterClipPlayer.IdleKey;
+		}
+
+		private static bool HidesActor(InteractionPoint point, string actionId)
+		{
+			return ActionOf(point, actionId)?.HideActorWhilePerforming ?? false;
+		}
+
+		private static ActionDefinitionAsset ActionOf(InteractionPoint point, string actionId)
+		{
+			if (point == null || point.Actions == null)
+			{
+				return null;
+			}
+
 			foreach (ActionDefinitionAsset action in point.Actions)
 			{
-				if (action.Id == actionId)
+				if (action != null && action.Id == actionId)
 				{
-					return action.PoseKey;
+					return action;
 				}
 			}
 
-			return CharacterClipPlayer.IdleKey;
+			return null;
 		}
 
 		private InteractionPoint FindPoint(string targetId)

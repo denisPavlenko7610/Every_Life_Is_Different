@@ -12,7 +12,7 @@ using LifeSim.Presentation.UI.Interaction;
 using LifeSim.Presentation.UI.Notifications;
 using UnityEngine;
 using UnityEngine.UIElements;
-using VContainer.Unity;
+using RD.DependencyInjection;
 
 namespace LifeSim.Presentation.UI.Map
 {
@@ -28,6 +28,8 @@ namespace LifeSim.Presentation.UI.Map
 		private const float NominalOrthographicSize = 140f;
 		private const float MinPinScale = 0.8f;
 		private const float MaxPinScale = 1.15f;
+		private const float MarkerMargin = 24f;
+		private const float MarkerGap = 8f;
 		private readonly UIDocument _document;
 		private readonly VisualTreeAsset _layout;
 		private readonly TownVisits _visits;
@@ -37,22 +39,28 @@ namespace LifeSim.Presentation.UI.Map
 		private readonly PrototypeCameraController _rig;
 		private readonly Transform _locations;
 		private readonly List<Pin> _pins = new List<Pin>();
+		private readonly List<Rect> _placedPinBounds = new List<Rect>();
+		private readonly List<Rect> _reservedPinBounds = new List<Rect>();
 		private Camera _camera;
 		private VisualElement _root;
 		private VisualElement _hudRoot;
 		private VisualElement _overview;
+		private VisualElement _heading;
 		private VisualElement _card;
+		private VisualElement _timePanel;
 		private Button _open;
 		private Button _all;
 		private Button _homes;
 		private Button _public;
 		private Button _visit;
+		private TextField _search;
 		private Pin _selected;
 		private TownEntrance _destination;
 		private int _filter;
 
-		public TownMapView(UIDocument document, VisualTreeAsset layout, TownVisits visits, UiRouter router,
-			WorldInputContext input, TextService text, PrototypeCameraController rig, Transform locations)
+		public TownMapView(UIDocument document, [InjectKey("townMapLayout")] VisualTreeAsset layout, TownVisits visits,
+			UiRouter router, WorldInputContext input, TextService text, PrototypeCameraController rig,
+			[InjectKey("townLocations")] Transform locations)
 		{
 			_document = document;
 			_layout = layout;
@@ -73,12 +81,16 @@ namespace LifeSim.Presentation.UI.Map
 			_hudRoot = _document.rootVisualElement.Q("hud-root");
 			_hudRoot.Q("panel-layer").Add(_root);
 			_overview = _root.Q("map-overview");
+			_heading = _root.Q("map-heading");
 			_card = _root.Q("map-lot");
+			_timePanel = _hudRoot.Q("time-panel");
 			_open = Wire("map-open", ToggleOverview);
 			Wire("map-close", ToggleOverview);
 			_all = Wire("map-all", () => SetFilter(0));
 			_homes = Wire("map-home-filter", () => SetFilter(1));
 			_public = Wire("map-public-filter", () => SetFilter(2));
+			_search = _root.Q<TextField>("map-search");
+			_search.RegisterValueChangedCallback(OnSearchChanged);
 			Wire("map-focus", Focus);
 			_visit = Wire("map-visit", Visit);
 			VisualElement markers = _root.Q("map-markers");
@@ -113,6 +125,20 @@ namespace LifeSim.Presentation.UI.Map
 			}
 
 			bool showingMap = _router.Current == UiRoute.Map && _root.panel != null;
+			_placedPinBounds.Clear();
+			_reservedPinBounds.Clear();
+
+			if (showingMap)
+			{
+				AddReservedBounds(_heading);
+
+				if (!_card.ClassListContains(Hidden))
+				{
+					AddReservedBounds(_card);
+				}
+
+				AddReservedBounds(_timePanel);
+			}
 
 			foreach (Pin pin in _pins)
 			{
@@ -128,26 +154,29 @@ namespace LifeSim.Presentation.UI.Map
 					}
 				}
 
-				if (!showingMap || pin.Removed || !PassesFilter(pin.Lot))
+				if (!showingMap || pin.Removed || !PassesFilter(pin.Lot) || !pin.SearchMatch)
 				{
+					pin.Button.EnableInClassList(Hidden, true);
+
 					continue;
 				}
 
 				Vector3 point = pin.Center;
 				Vector3 viewport = _camera.WorldToViewportPoint(point);
-				bool visible = viewport.z > 0f && viewport.x >= 0.02f && viewport.x <= 0.98f
-					&& viewport.y >= 0.04f && viewport.y <= 0.96f;
-				pin.Button.EnableInClassList(Hidden, !visible);
 
-				if (visible)
+				if (viewport.z <= 0f)
 				{
-					Vector2 position = RuntimePanelUtils.CameraTransformWorldToPanel(_root.panel, point, _camera);
-					Vector2 local = _root.WorldToLocal(position);
-					pin.Button.style.left = local.x;
-					pin.Button.style.top = local.y;
-					pin.Button.style.scale = new Scale(Vector2.one * Mathf.Clamp(NominalOrthographicSize / _rig.Current.OrthographicSize,
-						MinPinScale, MaxPinScale));
+					pin.Button.EnableInClassList(Hidden, true);
+
+					continue;
 				}
+
+				pin.Button.EnableInClassList(Hidden, false);
+				Vector2 position = RuntimePanelUtils.CameraTransformWorldToPanel(_root.panel, point, _camera);
+				Vector2 local = _root.WorldToLocal(position);
+				float scale = Mathf.Clamp(NominalOrthographicSize / _rig.Current.OrthographicSize, MinPinScale, MaxPinScale);
+				pin.Button.style.scale = new Scale(Vector2.one * scale);
+				PositionPin(pin, local, _root.contentRect, scale);
 			}
 
 			if (_selected != null && _visits.DestinationFor(_selected.Lot) != _destination)
@@ -160,12 +189,139 @@ namespace LifeSim.Presentation.UI.Map
 		{
 			_router.Changed -= RefreshRoute;
 			_text.LanguageChanged -= RefreshText;
+			_search?.UnregisterValueChangedCallback(OnSearchChanged);
 			_root?.RemoveFromHierarchy();
 			_hudRoot?.RemoveFromClassList(MapMode);
 			_pins.Clear();
 			_selected = null;
 			_destination = null;
 			_root = null;
+		}
+
+		private void OnSearchChanged(ChangeEvent<string> changeEvent)
+		{
+			foreach (Pin pin in _pins)
+			{
+				pin.SearchMatch = MatchesSearch(pin.Lot);
+				pin.Button.EnableInClassList(Hidden, pin.Removed || !PassesFilter(pin.Lot) || !pin.SearchMatch);
+			}
+
+			if (_selected != null && !_selected.SearchMatch)
+			{
+				Select(null);
+			}
+		}
+
+		private void AddReservedBounds(VisualElement element)
+		{
+			if (element == null || element.resolvedStyle.display == DisplayStyle.None)
+			{
+				return;
+			}
+
+			Rect bounds = LocalBounds(element);
+
+			if (bounds.width <= 0f || bounds.height <= 0f)
+			{
+				return;
+			}
+
+			_reservedPinBounds.Add(bounds);
+		}
+
+		private Rect LocalBounds(VisualElement element)
+		{
+			Rect worldBounds = element.worldBound;
+			Vector2 min = _root.WorldToLocal(worldBounds.min);
+			Vector2 max = _root.WorldToLocal(worldBounds.max);
+
+			return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+		}
+
+		private void PositionPin(Pin pin, Vector2 desired, Rect area, float scale)
+		{
+			Rect currentBounds = LocalBounds(pin.Button);
+			float width = Mathf.Max(Mathf.Max(pin.Button.layout.width * scale, currentBounds.width), 120f * scale)
+				+ MarkerGap * 2f;
+			float height = Mathf.Max(Mathf.Max(pin.Button.layout.height * scale, currentBounds.height), 48f * scale)
+				+ MarkerGap * 2f;
+			Vector2 position = ClampMarker(desired, width, height, area);
+			Rect bounds = MarkerBounds(position, width, height);
+
+			for (int attempt = 0; attempt < _pins.Count * 8 && OverlapsMarker(bounds); attempt++)
+			{
+				position = ClampMarker(desired + MarkerOffset(attempt, width, height), width, height, area);
+				bounds = MarkerBounds(position, width, height);
+			}
+
+			pin.Button.style.left = position.x;
+			pin.Button.style.top = position.y;
+			_placedPinBounds.Add(bounds);
+		}
+
+		private bool OverlapsMarker(Rect bounds)
+		{
+			foreach (Rect reserved in _reservedPinBounds)
+			{
+				if (bounds.Overlaps(reserved))
+				{
+					return true;
+				}
+			}
+
+			foreach (Rect placed in _placedPinBounds)
+			{
+				if (bounds.Overlaps(placed))
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		private static Vector2 ClampMarker(Vector2 position, float width, float height, Rect area)
+		{
+			float minX = area.xMin + MarkerMargin + width * 0.5f;
+			float maxX = area.xMax - MarkerMargin - width * 0.5f;
+			float minY = area.yMin + MarkerMargin + height;
+			float maxY = area.yMax - MarkerMargin;
+
+			return new Vector2(
+				Mathf.Clamp(position.x, minX, Mathf.Max(minX, maxX)),
+				Mathf.Clamp(position.y, minY, Mathf.Max(minY, maxY)));
+		}
+
+		private static Rect MarkerBounds(Vector2 position, float width, float height)
+		{
+			return new Rect(position.x - width * 0.5f, position.y - height, width, height);
+		}
+
+		private static Vector2 MarkerOffset(int attempt, float width, float height)
+		{
+			int ring = attempt / 8 + 1;
+			float horizontal = (width + MarkerGap) * ring;
+			float vertical = (height + MarkerGap) * ring;
+
+			switch (attempt % 8)
+			{
+				case 0:
+					return new Vector2(horizontal, 0f);
+				case 1:
+					return new Vector2(-horizontal, 0f);
+				case 2:
+					return new Vector2(0f, -vertical);
+				case 3:
+					return new Vector2(0f, vertical);
+				case 4:
+					return new Vector2(horizontal, -vertical);
+				case 5:
+					return new Vector2(-horizontal, -vertical);
+				case 6:
+					return new Vector2(horizontal, vertical);
+				default:
+					return new Vector2(-horizontal, vertical);
+			}
 		}
 
 		private Button CreatePinButton(Pin pin)
@@ -262,10 +418,11 @@ namespace LifeSim.Presentation.UI.Map
 
 			foreach (Pin pin in _pins)
 			{
-				pin.Button.EnableInClassList(Hidden, !PassesFilter(pin.Lot));
+				pin.SearchMatch = MatchesSearch(pin.Lot);
+				pin.Button.EnableInClassList(Hidden, pin.Removed || !PassesFilter(pin.Lot) || !pin.SearchMatch);
 			}
 
-			if (_selected != null && !PassesFilter(_selected.Lot))
+			if (_selected != null && (!PassesFilter(_selected.Lot) || !_selected.SearchMatch))
 			{
 				Select(null);
 			}
@@ -276,9 +433,44 @@ namespace LifeSim.Presentation.UI.Map
 			return _filter == 0 || (_filter == 2) == (lot.PlaceId != null);
 		}
 
+		private bool MatchesSearch(LotDefinition lot)
+		{
+			string query = _search.value.Trim();
+
+			if (string.IsNullOrEmpty(query))
+			{
+				return true;
+			}
+
+			if (ContainsSearchText(LotName(lot), query) || ContainsSearchText(lot.AddressCode, query)
+				|| ContainsSearchText(lot.Id, query))
+			{
+				return true;
+			}
+
+			IReadOnlyList<Character> knownResidents = _visits.KnownResidentsOf(lot);
+
+			foreach (Character resident in knownResidents)
+			{
+				string name = resident.Id == resident.Name ? _text.Get("hud.player") : resident.Name;
+
+				if (ContainsSearchText(name, query))
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		private static bool ContainsSearchText(string value, string query)
+		{
+			return !string.IsNullOrEmpty(value) && value.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+		}
+
 		private void Select(Pin pin)
 		{
-			if (pin != null && (_router.Current != UiRoute.Map || pin.Site == null || !PassesFilter(pin.Lot)))
+			if (pin != null && (_router.Current != UiRoute.Map || pin.Site == null || !PassesFilter(pin.Lot) || !pin.SearchMatch))
 			{
 				return;
 			}
@@ -337,6 +529,7 @@ namespace LifeSim.Presentation.UI.Map
 			_root.Q<Label>("map-all-label").text = _text.Get("common.all");
 			_root.Q<Label>("map-home-label").text = _text.Get(Residential);
 			_root.Q<Label>("map-public-label").text = _text.Get(Public);
+			_search.label = _text.Get("common.search");
 			_root.Q<Button>("map-focus").text = _text.Get("map.focus");
 
 			foreach (Pin pin in _pins)
@@ -424,6 +617,7 @@ namespace LifeSim.Presentation.UI.Map
 			public Button Button { get; set; }
 			public Label Label { get; set; }
 			public bool Removed { get; set; }
+			public bool SearchMatch { get; set; } = true;
 		}
 	}
 }

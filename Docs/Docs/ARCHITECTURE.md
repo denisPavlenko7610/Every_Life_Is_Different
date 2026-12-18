@@ -10,7 +10,7 @@
 | Application | `LifeSim.Application` | `SimulationRunner`, `GameClockDriver`, `TextService`. Без Unity | Gameplay |
 | Infrastructure | `LifeSim.Infrastructure` | загрузка каталога GameData, чтение Unity String Table | Application, Gameplay |
 | Presentation | `LifeSim.Presentation` | MonoBehaviour: камера, ввод, навигация, анимация, UI Toolkit | Application, Gameplay |
-| Bootstrap | `LifeSim.Bootstrap` | `LifetimeScope` (VContainer), `SimulationTicker`; единственное место, где видны конкретные реализации | все слои |
+| Bootstrap | `LifeSim.Bootstrap` | RD.DependencyInjection lifetime scopes, `SimulationTicker`; единственное место, где видны конкретные реализации | все слои |
 
 - **Владение состоянием.** Состояние мира создаёт composition root и передаёт его конструкторами: `GameClock`, `CharacterRegistry` (персонажи и их потребности), `WorldObjectRegistry` (экземпляры объектов и слоты), `Ledger`, `ActionService`, `ActionQueueService`, `KitchenService`. Сцены и представления состояния не владеют, только читают его и отправляют команды.
 - **Время.** Единственный `SimulationRunner` на сессию, его продвигает `SimulationTicker`; порядок шага — [SIMULATION](SIMULATION.md). Контракт действий — [ACTION_SYSTEM](ACTION_SYSTEM.md).
@@ -22,7 +22,7 @@
 
 ## Технологические решения
 
-Unity URP, версия из `ProjectSettings/ProjectVersion.txt`, при новом проекте выбрать установленный стабильный релиз. PC Windows. Input System, AI Navigation, Cinemachine, Animation Rigging, Unity Test Framework — использовать только если уже установлены либо отдельно утверждены. UI Toolkit для игрового HUD и панелей, USS variables для темы. VContainer и R3 — кандидаты при наличии в проекте, не обязательны. Существующие Pause/Input/Tutorial/Localization/Tween/SceneFlow можно переиспользовать после инспекции кода, не переписывать и не предполагать их наличие. Addressables, Jobs/Burst/ECS, облачные сервисы — не на MVP без профилирования/основания. Простой C# runtime на десятках NPC достаточен как стартовая гипотеза.
+Unity URP, версия из `ProjectSettings/ProjectVersion.txt`, при новом проекте выбрать установленный стабильный релиз. PC Windows. Input System, AI Navigation, Cinemachine, Animation Rigging, Unity Test Framework — использовать только если уже установлены либо отдельно утверждены. UI Toolkit для игрового HUD и панелей, USS variables для темы. `RD.DependencyInjection` — используемый runtime DI контейнер, подключённый из sibling checkout; R3 остаётся необязательным кандидатом. Существующие Pause/Input/Tutorial/Localization/Tween/SceneFlow можно переиспользовать после инспекции кода, не переписывать и не предполагать их наличие. Addressables, Jobs/Burst/ECS, облачные сервисы — не на MVP без профилирования/основания. Простой C# runtime на десятках NPC достаточен как стартовая гипотеза.
 
 ## Структура
 

@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
 using LifeSim.Application.Session;
 using LifeSim.Application.Simulation;
 using LifeSim.Application.Text;
@@ -14,22 +16,29 @@ using LifeSim.Gameplay.Needs;
 using LifeSim.Gameplay.Simulation;
 using LifeSim.Gameplay.Simulation.Clock;
 using LifeSim.Gameplay.World;
+using LifeSim.Infrastructure.Settings;
 using LifeSim.Presentation.Animation;
 using LifeSim.Presentation.Characters;
 using LifeSim.Presentation.Input;
 using LifeSim.Presentation.Interaction;
+using LifeSim.Presentation.Audio;
 using LifeSim.Presentation.Navigation;
+using LifeSim.Presentation.UI.Common;
 using LifeSim.Presentation.UI.Interaction;
+using LifeSim.Presentation.UI.Settings;
+using LifeSim.Presentation.Vfx;
 using NUnit.Framework;
+using RD.Audio;
+using RD.Menus;
 using UnityEditor.SceneManagement;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
-using VContainer;
-using VContainer.Unity;
+using RD.DependencyInjection;
 
 namespace LifeSim.PlayModeTests
 {
@@ -43,6 +52,8 @@ namespace LifeSim.PlayModeTests
 		private const string BedTargetId = "bed_basic";
 		private const string FridgeTargetId = "fridge_basic";
 		private const string SofaTargetId = "sofa_basic";
+		private const string ShowerTargetId = "shower_basic";
+		private const string ToiletTargetId = "toilet_basic";
 		private const float TestTimeScale = 8f;
 		private const float ArriveDistance = 0.35f;
 		private const float WaitLimitRealSeconds = 40f;
@@ -54,6 +65,11 @@ namespace LifeSim.PlayModeTests
 		private CharacterClipPlayer _clips;
 		private InteractionHudView _hud;
 		private GameSession _session;
+		private AudioService _audioService;
+		private AudioLoopRegistry _audioLoops;
+		private ActionVfxPresenter _vfx;
+		private GameSettings _settings;
+		private SettingsScreenView _settingsScreen;
 		private ActionService _service;
 		private CharacterRegistry _characters;
 		private GameClock _clock;
@@ -63,6 +79,8 @@ namespace LifeSim.PlayModeTests
 		private InteractionPoint _bed;
 		private InteractionPoint _fridge;
 		private InteractionPoint _sofa;
+		private InteractionPoint _shower;
+		private InteractionPoint _toilet;
 		private float _previousTimeScale;
 
 		[UnitySetUp]
@@ -83,6 +101,13 @@ namespace LifeSim.PlayModeTests
 			_mover = _controller.GetComponent<CharacterMover>();
 			_clips = _controller.GetComponentInChildren<CharacterClipPlayer>();
 			_session = scope.Container.Resolve(typeof(GameSession), null) as GameSession;
+			_audioService = scope.Container.Resolve(typeof(AudioService), null) as AudioService;
+			_audioLoops = scope.Container.Resolve(typeof(AudioLoopRegistry), null) as AudioLoopRegistry;
+			_vfx = scope.Container.Resolve(typeof(ActionVfxPresenter), null) as ActionVfxPresenter;
+			_settings = scope.Container.Resolve(typeof(GameSettings), null) as GameSettings;
+			UiShellView shell = scope.Container.Resolve<UiShellView>();
+			FieldInfo settingsViewField = typeof(UiShellView).GetField("_settingsView", BindingFlags.Instance | BindingFlags.NonPublic);
+			_settingsScreen = settingsViewField.GetValue(shell) as SettingsScreenView;
 			_service = scope.Container.Resolve(typeof(ActionService), null) as ActionService;
 			_characters = scope.Container.Resolve(typeof(CharacterRegistry), null) as CharacterRegistry;
 			_characters.Register(ActorB, CharacterControl.Npc, "account." + ActorB);
@@ -106,13 +131,27 @@ namespace LifeSim.PlayModeTests
 				{
 					_sofa = point;
 				}
+				else if (point.TargetId == ShowerTargetId)
+				{
+					_shower = point;
+				}
+				else if (point.TargetId == ToiletTargetId)
+				{
+					_toilet = point;
+				}
 			}
 
 			Assert.IsNotNull(_characters);
 			Assert.IsNotNull(_bed);
 			Assert.IsNotNull(_fridge);
 			Assert.IsNotNull(_sofa);
+			Assert.IsNotNull(_shower);
+			Assert.IsNotNull(_toilet);
 			Assert.IsNotNull(_session);
+			Assert.IsNotNull(_audioService);
+			Assert.IsNotNull(_audioLoops);
+			Assert.IsNotNull(_vfx);
+			Assert.IsNotNull(_settings);
 			yield return new WaitUntil(() => _session.Objects.Contains(FridgeTargetId));
 			ActionCommand takeFood = new ActionCommand(_controller.ActorId, _fridge.TargetId, _fridge.SlotId, _fridge.Actions[0].Id);
 			Assert.AreEqual(ActionFailure.None, _service.Validate(takeFood));
@@ -124,6 +163,80 @@ namespace LifeSim.PlayModeTests
 		{
 			_service.ExecutionChanged -= SpeedUpWhenPerformingSleep;
 			Time.timeScale = _previousTimeScale;
+		}
+
+		[UnityTest]
+		public IEnumerator SceneContainsFifteenHouseholdActionsWithOnlySupportedPoses()
+		{
+			HashSet<string> actionIds = new HashSet<string>(StringComparer.Ordinal);
+			string[] supportedPoseKeys = { "lie", "sit", "interact" };
+
+			foreach (InteractionPoint point in UnityEngine.Object.FindObjectsByType<InteractionPoint>())
+			{
+				foreach (ActionDefinitionAsset action in point.Actions)
+				{
+					Assert.IsNotNull(action);
+					Assert.IsTrue(_session.Catalog.TryGetAction(action.Id, out ActionDefinition definition), action.Id);
+					Assert.IsTrue(definition.IsPlayableIn(_session.Settings.Edition), action.Id + ": " + definition.Status + ", " + definition.Edition + ", " + _session.Settings.Edition);
+					Assert.IsTrue(_service.IsContentAvailable(action.Id), action.Id + ": food handler " + FoodActionHandler.IsFoodActionId(action.Id));
+					actionIds.Add(action.Id);
+
+					if (action.HideActorWhilePerforming)
+					{
+						Assert.IsEmpty(action.PoseKey, action.Id);
+					}
+					else
+					{
+						CollectionAssert.Contains(supportedPoseKeys, action.PoseKey, action.Id);
+						bool hasRequestedClip = _clips.Has(action.PoseKey + "_loop") || _clips.Has(action.PoseKey);
+						bool hasNeutralFallback = _clips.Has(CharacterClipPlayer.IdleKey + "_loop") || _clips.Has(CharacterClipPlayer.IdleKey);
+						Assert.IsTrue(hasRequestedClip || hasNeutralFallback, action.Id);
+					}
+				}
+			}
+
+			CollectionAssert.AreEquivalent(new[]
+			{
+				"sleep", "sit", "take_food", "nap", "relax", "store_food", "wash_dishes", "shower", "use_toilet",
+				"wash_hands", "play_game", "watch_tv", "read", "eat", "prepare_food"
+			}, actionIds);
+			yield return null;
+		}
+
+		[UnityTest, Timeout(60000)]
+		public IEnumerator PrivateHouseholdActionsHideAndRestoreTheCharacter()
+		{
+			Renderer[] renderers = _clips.GetComponentsInChildren<Renderer>(true);
+			bool[] initialEnabled = renderers.Select(renderer => renderer.enabled).ToArray();
+			Assert.IsNotEmpty(renderers);
+
+			_controller.RequestAction(_shower, _shower.Actions[0]);
+			ActionExecution shower = _service.CurrentOf(_controller.ActorId);
+			Assert.IsNotNull(shower);
+			yield return WaitUntil(() => shower.Stage == ActionStage.Perform && _controller.IsPosed);
+			Assert.IsTrue(renderers.All(renderer => !renderer.enabled));
+
+			_controller.CancelCurrent();
+			yield return WaitUntil(() => _controller.VisualStateName == "Standing");
+			Assert.AreEqual(ActionOutcome.Cancelled, shower.Outcome);
+			AssertRendererStates(renderers, initialEnabled);
+
+			_controller.RequestAction(_toilet, _toilet.Actions[0]);
+			ActionExecution toilet = _service.CurrentOf(_controller.ActorId);
+			Assert.IsNotNull(toilet);
+			yield return WaitUntil(() => toilet.Stage == ActionStage.Perform && _controller.IsPosed);
+			Assert.IsTrue(renderers.All(renderer => !renderer.enabled));
+			_service.Advance(toilet.DurationTicks);
+			yield return WaitUntil(() => toilet.Outcome == ActionOutcome.Completed && _controller.VisualStateName == "Standing");
+			AssertRendererStates(renderers, initialEnabled);
+		}
+
+		private static void AssertRendererStates(Renderer[] renderers, bool[] initialEnabled)
+		{
+			for (int index = 0; index < renderers.Length; index++)
+			{
+				Assert.AreEqual(initialEnabled[index], renderers[index].enabled, renderers[index].name);
+			}
 		}
 
 		[UnityTest]
@@ -147,6 +260,29 @@ namespace LifeSim.PlayModeTests
 
 			Assert.AreEqual(_text.Get(ActionAvailability.UnavailableReasonKey), _hud.ToastTextValue);
 			Assert.IsNull(_service.CurrentOf(_controller.ActorId));
+			yield return null;
+		}
+
+		[UnityTest]
+		public IEnumerator PurchaseAction_IsRegisteredAndValidatesThroughThePrototypeSession()
+		{
+			Assert.IsTrue(_service.IsContentAvailable(FoodActionHandler.BuyFoodActionId));
+			Character actor = _characters.Get(_controller.ActorId);
+			FoodDefinition food = _session.Catalog.AllFood.FirstOrDefault(candidate => candidate.Hunger > 0m
+				&& _session.Kitchen.CanBuy(actor.AccountId, FridgeTargetId, candidate.Id, 1, _session.Settings.Edition) == BuyStatus.Bought);
+
+			Assert.IsNotNull(food);
+			int initialQuantity = _session.Kitchen.Pantry.StockOf(FridgeTargetId).QuantityOf(food.Id);
+			Money initialBalance = _session.Ledger.BalanceOf(actor.AccountId);
+			ActionCommand command = new ActionCommand(
+				_controller.ActorId,
+				FridgeTargetId,
+				_fridge.SlotId,
+				FoodActionHandler.BuyFoodActionId,
+				new FoodPurchaseRequest("external.prototype_shop", FridgeTargetId, food.Id, 1));
+			Assert.AreEqual(ActionFailure.None, _service.Validate(command));
+			Assert.AreEqual(initialQuantity, _session.Kitchen.Pantry.StockOf(FridgeTargetId).QuantityOf(food.Id));
+			Assert.AreEqual(initialBalance, _session.Ledger.BalanceOf(actor.AccountId));
 			yield return null;
 		}
 
@@ -644,6 +780,124 @@ namespace LifeSim.PlayModeTests
 		}
 
 		[UnityTest, Timeout(60000)]
+		public IEnumerator ActionLoopStopsWhenItsExecutionIsCanceled()
+		{
+			AudioMixer mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>("Assets/_Project/Settings/Audio/GameAudio.mixer");
+			Assert.IsNotNull(mixer);
+			AudioClip clip = AudioClip.Create("AudioLoopRegistryTest", 4800, 1, 48000, false);
+			AudioCue cue = CreateTestLoopCue(AudioMixerBuses.FindGroup(mixer, AudioBus.WorldSfx), clip);
+			AudioClipDefinition definition = CreateTestActionDefinition(
+				"test.action.started.loop", cue, _fridge.Actions[0].Id, AudioCueSignal.ActionStarted);
+			AudioActionSignalBridge bridge = new AudioActionSignalBridge(_session, _audioService,
+				new AudioCueCatalog(new[] { definition }), _audioLoops);
+
+			try
+			{
+				bridge.Start();
+				_controller.RequestAction(_fridge, _fridge.Actions[0]);
+				yield return WaitUntil(() => _service.CurrentOf(_controller.ActorId)?.Stage == ActionStage.Perform);
+
+				ActionExecution execution = _service.CurrentOf(_controller.ActorId);
+
+				Assert.AreEqual(1, _audioLoops.ActiveCount);
+				Assert.AreEqual(1, _audioService.ActiveVoiceCount);
+
+				_controller.CancelCurrent();
+				yield return WaitUntil(() => _audioLoops.ActiveCount == 0 && _audioService.ActiveVoiceCount == 0);
+				yield return WaitUntil(() => _controller.VisualStateName == "Standing");
+
+				Assert.IsFalse(_audioLoops.IsPlaying(execution.ExecutionId));
+				Assert.IsFalse(_audioLoops.Stop(execution.ExecutionId));
+			}
+			finally
+			{
+				bridge.Dispose();
+				UnityEngine.Object.Destroy(definition);
+				UnityEngine.Object.Destroy(cue);
+				UnityEngine.Object.Destroy(clip);
+			}
+		}
+
+		[UnityTest, Timeout(60000)]
+		public IEnumerator AudioBridgeRestoresOnlyAnActiveLoopWithoutRepeatingStartJingles()
+		{
+			AudioMixer mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>("Assets/_Project/Settings/Audio/GameAudio.mixer");
+			AudioClip loopClip = AudioClip.Create("AudioRestoreLoopTest", 4800, 1, 48000, false);
+			AudioClip completeClip = AudioClip.Create("AudioRestoreJingleTest", 4800, 1, 48000, false);
+			AudioCue loopCue = CreateTestLoopCue(AudioMixerBuses.FindGroup(mixer, AudioBus.WorldSfx), loopClip);
+			AudioCue completeCue = CreateTestOneShotCue(AudioMixerBuses.FindGroup(mixer, AudioBus.WorldSfx), completeClip);
+			AudioClipDefinition startDefinition = CreateTestActionDefinition(
+				"test.action.started.loop", loopCue, _fridge.Actions[0].Id, AudioCueSignal.ActionStarted);
+			AudioClipDefinition completeDefinition = CreateTestActionDefinition(
+				"test.action.completed.jingle", completeCue, _fridge.Actions[0].Id, AudioCueSignal.ActionCompleted);
+			AudioActionSignalBridge restoredBridge = new AudioActionSignalBridge(_session, _audioService,
+				new AudioCueCatalog(new[] { startDefinition, completeDefinition }), _audioLoops);
+
+			try
+			{
+				_controller.RequestAction(_fridge, _fridge.Actions[0]);
+				yield return WaitUntil(() => _service.CurrentOf(_controller.ActorId)?.Stage == ActionStage.Perform);
+
+				restoredBridge.Start();
+				Assert.AreEqual(1, _audioLoops.ActiveCount);
+				Assert.AreEqual(1, _audioService.ActiveVoiceCount);
+
+				_controller.CancelCurrent();
+				yield return WaitUntil(() => _audioLoops.ActiveCount == 0 && _audioService.ActiveVoiceCount == 0);
+				yield return WaitUntil(() => _controller.VisualStateName == "Standing");
+			}
+			finally
+			{
+				restoredBridge.Dispose();
+				UnityEngine.Object.Destroy(startDefinition);
+				UnityEngine.Object.Destroy(completeDefinition);
+				UnityEngine.Object.Destroy(loopCue);
+				UnityEngine.Object.Destroy(completeCue);
+				UnityEngine.Object.Destroy(loopClip);
+				UnityEngine.Object.Destroy(completeClip);
+			}
+		}
+
+		[UnityTest, Timeout(60000)]
+		public IEnumerator AudioBridgeCreatedAfterCompletionDoesNotReplayTheJingle()
+		{
+			_controller.RequestAction(_fridge, _fridge.Actions[0]);
+			yield return WaitUntil(() => _service.CurrentOf(_controller.ActorId)?.Stage == ActionStage.Perform);
+			ActionExecution completedExecution = _service.CurrentOf(_controller.ActorId);
+			yield return WaitUntil(() => completedExecution.Stage == ActionStage.Finished && _controller.VisualStateName == "Standing");
+
+			AudioClip clip = AudioClip.Create("AudioLoadJingleTest", 4800, 1, 48000, false);
+			AudioCue cue = CreateTestOneShotCue(AudioMixerBuses.FindGroup(
+				AssetDatabase.LoadAssetAtPath<AudioMixer>("Assets/_Project/Settings/Audio/GameAudio.mixer"), AudioBus.WorldSfx), clip);
+			AudioClipDefinition definition = ScriptableObject.CreateInstance<AudioClipDefinition>();
+			SerializedObject serializedDefinition = new SerializedObject(definition);
+			serializedDefinition.FindProperty("_key").stringValue = "test.action.completed";
+			serializedDefinition.FindProperty("_cue").objectReferenceValue = cue;
+			serializedDefinition.FindProperty("_bus").enumValueIndex = (int)AudioBus.WorldSfx;
+			serializedDefinition.FindProperty("_actionId").stringValue = completedExecution.Command.ActionId;
+			serializedDefinition.FindProperty("_signal").enumValueIndex = (int)AudioCueSignal.ActionCompleted;
+			serializedDefinition.ApplyModifiedPropertiesWithoutUndo();
+			AudioActionSignalBridge loadedBridge = new AudioActionSignalBridge(_session, _audioService,
+				new AudioCueCatalog(new[] { definition }), _audioLoops);
+
+			try
+			{
+				loadedBridge.Start();
+				yield return null;
+
+				Assert.AreEqual(0, _audioService.ActiveVoiceCount);
+				Assert.AreEqual(0, _audioLoops.ActiveCount);
+			}
+			finally
+			{
+				loadedBridge.Dispose();
+				UnityEngine.Object.Destroy(definition);
+				UnityEngine.Object.Destroy(cue);
+				UnityEngine.Object.Destroy(clip);
+			}
+		}
+
+		[UnityTest, Timeout(60000)]
 		public IEnumerator Menu_BlocksWorldPointerOnlyWhereItIsDrawn()
 		{
 			_controller.OpenMenu(_bed, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
@@ -660,6 +914,17 @@ namespace LifeSim.PlayModeTests
 			Vector2 emptyCorner = new Vector2(5f, Screen.height - 5f);
 
 			Assert.IsTrue(_hud.IsMenuOpen);
+			Assert.AreEqual(_settings.ReducedMotion ? 0 : 1, _vfx.ActiveParticleSystemCount);
+
+			if (!_settings.ReducedMotion)
+			{
+				ParticleSystem highlight = _vfx.CurrentHighlight;
+				Assert.IsNotNull(highlight);
+				Assert.AreEqual("VFX.TargetHighlight", highlight.gameObject.name);
+				Assert.IsNotNull(highlight.GetComponent<ParticleSystemRenderer>().sharedMaterial);
+				Assert.Less(Vector3.Distance(highlight.transform.position, _bed.transform.position), 0.1f);
+			}
+
 			Assert.IsTrue(_blocker.IsPointerOverUi(insideMenu.x, insideMenu.y));
 			Assert.IsFalse(_blocker.IsPointerOverUi(emptyCorner.x, emptyCorner.y));
 
@@ -669,11 +934,157 @@ namespace LifeSim.PlayModeTests
 
 			Assert.IsFalse(_hud.IsMenuOpen);
 			Assert.IsFalse(_blocker.IsPointerOverUi(insideMenu.x, insideMenu.y));
+			yield return null;
+			Assert.IsNull(_vfx.CurrentHighlight);
+		}
+
+		[UnityTest, Timeout(60000)]
+		public IEnumerator ActionVfxStopsOnCancelAndReducedMotionSuppressesEffects()
+		{
+			_settingsScreen.Open();
+			yield return null;
+			Toggle reducedMotion = _settingsScreen.Root.Q<Toggle>(GameSettings.ReducedMotionId);
+			Assert.IsNotNull(reducedMotion);
+			bool previousReducedMotion = _settings.ReducedMotion;
+			const string pauseOwnerId = "test.action.vfx.pause";
+			bool pauseAcquired = false;
+			string reducedMotionKey = SettingsKeyValueStore.Prefix + GameSettings.ReducedMotionId;
+			bool hadReducedMotionPreference = PlayerPrefs.HasKey(reducedMotionKey);
+			string previousReducedMotionPreference = PlayerPrefs.GetString(reducedMotionKey, string.Empty);
+
+			try
+			{
+				reducedMotion.value = false;
+				ClickUiButton(_settingsScreen.Root.Q<Button>("settings-apply"));
+				yield return null;
+				_controller.RequestAction(_fridge, _fridge.Actions[0]);
+				yield return WaitUntil(() => _service.CurrentOf(_controller.ActorId)?.Stage == ActionStage.Perform);
+				ActionExecution execution = _service.CurrentOf(_controller.ActorId);
+				Assert.IsTrue(_vfx.StartLoop(execution.ExecutionId, ActionVfxCue.Steam | ActionVfxCue.Dust, _fridge.transform.position));
+				Assert.AreEqual(1, _vfx.ActiveActionEffectCount);
+				Assert.AreEqual(2, _vfx.ActiveParticleSystemCount);
+				ParticleSystemRenderer[] renderers = _vfx.GetComponentsInChildren<ParticleSystemRenderer>(true);
+				Assert.AreEqual(2, renderers.Length);
+
+				foreach (ParticleSystemRenderer renderer in renderers)
+				{
+					Assert.IsNotNull(renderer.sharedMaterial);
+				}
+
+				pauseAcquired = _session.Clock.RequestPause(pauseOwnerId);
+				Assert.IsTrue(pauseAcquired);
+				yield return WaitUntil(() => _session.Clock.IsPaused && _vfx.ActiveParticleSystemCount == 0);
+				yield return WaitUntil(() => _vfx.GetComponentsInChildren<ParticleSystem>(true).Length == 0);
+				Assert.IsTrue(_session.Clock.ReleasePause(pauseOwnerId));
+				pauseAcquired = false;
+				yield return WaitUntil(() => !_session.Clock.IsPaused);
+				Assert.IsTrue(_vfx.StartLoop(execution.ExecutionId, ActionVfxCue.Steam | ActionVfxCue.Dust, _bed.transform.position));
+
+				_controller.CancelCurrent();
+				yield return WaitUntil(() => _vfx.ActiveActionEffectCount == 0);
+				yield return WaitUntil(() => _vfx.GetComponentsInChildren<ParticleSystem>(true).Length == 0);
+				yield return WaitUntil(() => _controller.VisualStateName == "Standing");
+
+				reducedMotion.value = true;
+				ClickUiButton(_settingsScreen.Root.Q<Button>("settings-apply"));
+				yield return null;
+				Assert.IsTrue(_settings.ReducedMotion);
+				Assert.IsFalse(_vfx.StartLoop("reduced-motion-test", ActionVfxCue.Steam, _bed.transform.position));
+				_vfx.ShowHighlight(_bed);
+				Assert.AreEqual(0, _vfx.ActiveParticleSystemCount);
+
+				reducedMotion.value = false;
+				ClickUiButton(_settingsScreen.Root.Q<Button>("settings-apply"));
+				yield return null;
+				Assert.IsTrue(_vfx.StartLoop("disable-cleanup-test", ActionVfxCue.Dust, _bed.transform.position));
+				_vfx.enabled = false;
+				yield return WaitUntil(() => _vfx.GetComponentsInChildren<ParticleSystem>(true).Length == 0);
+				_vfx.enabled = true;
+				yield return null;
+				Assert.AreEqual(0, _vfx.ActiveParticleSystemCount);
+			}
+			finally
+			{
+				if (pauseAcquired)
+				{
+					_session.Clock.ReleasePause(pauseOwnerId);
+				}
+
+				reducedMotion.value = previousReducedMotion;
+				ClickUiButton(_settingsScreen.Root.Q<Button>("settings-apply"));
+
+				if (hadReducedMotionPreference)
+				{
+					PlayerPrefs.SetString(reducedMotionKey, previousReducedMotionPreference);
+				}
+				else
+				{
+					PlayerPrefs.DeleteKey(reducedMotionKey);
+				}
+
+				_settingsScreen.Close();
+			}
 		}
 
 		private static float FlatDistance(Vector3 a, Vector3 b)
 		{
 			return Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
+		}
+
+		private static void ClickUiButton(Button button)
+		{
+			Assert.IsNotNull(button);
+
+			using (NavigationSubmitEvent submit = NavigationSubmitEvent.GetPooled())
+			{
+				submit.target = button;
+				button.SendEvent(submit);
+			}
+		}
+
+		private static AudioCue CreateTestLoopCue(AudioMixerGroup output, AudioClip clip)
+		{
+			return CreateTestCue(output, clip, true);
+		}
+
+		private static AudioCue CreateTestOneShotCue(AudioMixerGroup output, AudioClip clip)
+		{
+			return CreateTestCue(output, clip, false);
+		}
+
+		private static AudioCue CreateTestCue(AudioMixerGroup output, AudioClip clip, bool loop)
+		{
+			AudioCue cue = ScriptableObject.CreateInstance<AudioCue>();
+			SerializedObject serializedCue = new SerializedObject(cue);
+			SerializedProperty clips = serializedCue.FindProperty("_clips");
+			clips.arraySize = 1;
+			SerializedProperty clipEntry = clips.GetArrayElementAtIndex(0);
+			clipEntry.FindPropertyRelative("_clip").objectReferenceValue = clip;
+			clipEntry.FindPropertyRelative("_weight").floatValue = 1f;
+			serializedCue.FindProperty("_output").objectReferenceValue = output;
+			serializedCue.FindProperty("_loop").boolValue = loop;
+			serializedCue.FindProperty("_spatialBlend").floatValue = 1f;
+			serializedCue.FindProperty("_minDistance").floatValue = 0.1f;
+			serializedCue.FindProperty("_maxDistance").floatValue = 20f;
+			serializedCue.FindProperty("_fadeInSeconds").floatValue = loop ? 0.02f : 0f;
+			serializedCue.FindProperty("_fadeOutSeconds").floatValue = loop ? 0.02f : 0f;
+			serializedCue.ApplyModifiedPropertiesWithoutUndo();
+
+			return cue;
+		}
+
+		private static AudioClipDefinition CreateTestActionDefinition(string key, AudioCue cue, string actionId, AudioCueSignal signal)
+		{
+			AudioClipDefinition definition = ScriptableObject.CreateInstance<AudioClipDefinition>();
+			SerializedObject serializedDefinition = new SerializedObject(definition);
+			serializedDefinition.FindProperty("_key").stringValue = key;
+			serializedDefinition.FindProperty("_cue").objectReferenceValue = cue;
+			serializedDefinition.FindProperty("_bus").enumValueIndex = (int)AudioBus.WorldSfx;
+			serializedDefinition.FindProperty("_actionId").stringValue = actionId;
+			serializedDefinition.FindProperty("_signal").enumValueIndex = (int)signal;
+			serializedDefinition.ApplyModifiedPropertiesWithoutUndo();
+
+			return definition;
 		}
 
 		private IEnumerator WaitUntil(Func<bool> condition)

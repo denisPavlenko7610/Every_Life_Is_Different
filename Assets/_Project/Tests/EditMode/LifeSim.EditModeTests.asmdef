@@ -2,12 +2,15 @@
     "name": "LifeSim.EditModeTests",
     "rootNamespace": "LifeSim.Tests",
     "references": [
+        "RD.Audio",
         "RD.Foundation",
         "LifeSim.Presentation",
         "LifeSim.Application",
         "LifeSim.Editor",
         "LifeSim.Infrastructure",
         "LifeSim.Gameplay",
+        "Unity.Localization",
+        "Unity.Localization.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

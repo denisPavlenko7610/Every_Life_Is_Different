@@ -2,7 +2,7 @@
 using LifeSim.Presentation.UI.Common;
 using LifeSim.Presentation.UI.Interaction;
 using UnityEngine;
-using VContainer;
+using RD.DependencyInjection;
 
 namespace LifeSim.Presentation.Input
 {

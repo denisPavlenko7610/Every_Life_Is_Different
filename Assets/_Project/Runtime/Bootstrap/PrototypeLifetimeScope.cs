@@ -1,9 +1,8 @@
-using VContainer;
-using VContainer.Unity;
+using RD.DependencyInjection;
 
 public class PrototypeLifetimeScope : LifetimeScope
 {
-    protected override void Configure(IContainerBuilder builder)
-    {
-    }
+	protected override void Configure(ContainerBuilder builder)
+	{
+	}
 }

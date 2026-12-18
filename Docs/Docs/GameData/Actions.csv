@@ -1,38 +1,38 @@
 ﻿id,minutes,effects,skill,target,animation_hint,edition,implementation_status,design_notes_ru
 sleep,480,energy:+85,none,bed,lie down; sleep; get up,demo,implemented,Исходное определение сохранено. Реализация и доступность анимации не проверены.
-nap,60,energy:+12,none,bed,sleep,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
+nap,60,energy:+12,none,bed,lie,demo,implemented,"Task 019: короткий сон на bed_basic; используется проверенная поза lie."
 sit,10,comfort:+2,none,seat,sit down; sit,demo,implemented,Исходное определение сохранено. Реализация и доступность анимации не проверены.
-relax,45,fun:+15;energy:+5,none,seat,sit idle,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
+relax,45,fun:+15;energy:+5,none,seat,sit,demo,implemented,"Task 019: отдых на предметах категории seat; используется проверенная поза sit."
 eat,25,hunger:food_value,none,meal,eat seated,demo,implemented,Логика симуляции и save/load проверены Task 024; сценовая анимация и UI отдельно не проверены.
 place_food,2,none,none,surface,place object,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 place_object,2,none,none,surface,place object,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 store,3,none,none,storage,reach,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 take_item,3,none,none,storage,reach,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
-store_food,3,none,none,fridge,reach,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
+store_food,3,none,none,fridge,interact,demo,implemented,"Task 019: возвращает переносимую порцию в холодильник; отмена сохраняет порцию."
 take_food,3,none,none,fridge,reach,demo,implemented,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 prepare_food,10,none,cooking,counter,prepare food,demo,implemented,Логика симуляции и отмены рецепта проверена Task 024; сценовая анимация и UI отдельно не проверены.
 cook,0,recipe_defined,cooking,stove_or_counter,cook,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
-wash_dishes,10,cleanliness:+10,none,sink,wash,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
+wash_dishes,10,none,none,sink,interact,demo,implemented,"Task 019: состояние грязной посуды меняется только при завершении; использует проверенную позу interact."
 reheat,5,meal_ready,none,microwave,reach,full,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 make_drink,5,recipe_defined,cooking,appliance,pour,full,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
-shower,15,hygiene:+65,none,shower,wash or privacy fade,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
+shower,15,hygiene:+65,none,shower,privacy fade,demo,implemented,"Task 019: восстанавливает hygiene; персонаж скрыт вместо неподтверждённой анимации."
 bath,40,hygiene:+80;fun:+12,none,bath,bath or privacy fade,full,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
-use_toilet,5,hygiene:+5,none,toilet,privacy fade,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
-wash_hands,5,hygiene:+15,none,sink,wash,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
+use_toilet,5,hygiene:+5,none,toilet,privacy fade,demo,implemented,"Task 019: восстанавливает hygiene; персонаж скрыт вместо неподтверждённой анимации."
+wash_hands,5,hygiene:+15,none,sink,interact,demo,implemented,"Task 019: восстанавливает hygiene у мойки с существующей позой interact."
 change_clothes,5,outfit_change,none,wardrobe_or_mirror,change clothes or fade,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 work_remote,60,project_progress,computers,computer,typing,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
-play_game,45,fun:+30,none,computer,typing seated,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
+play_game,45,fun:+30,none,computer,sit,demo,implemented,"Task 019: восстанавливает fun за компьютером; без неподтверждённой имитации печати."
 study,60,xp:+20,selected,computer_or_book,read; typing,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 job_search,10,open_job_board,none,phone_or_computer,phone or typing,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 publish_project,10,publish_command,none,computer,typing,full,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
-watch_tv,45,fun:+25,none,tv_and_seat,sit,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
+watch_tv,45,fun:+25,none,tv_and_seat,sit,demo,implemented,"Task 019: требует телевизор и место на диване; используется проверенная поза sit."
 read_news,5,known_public_facts,none,phone,phone,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 send_message,5,message_command,none,phone,phone,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 create_content,60,project_progress,creativity,equipment,typing or camera,full,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 toggle_light,1,light_state,none,lamp,reach,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 water_plant,5,plant_care,none,plant,reach,full,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 clean,20,cleanliness:+30,handiness,room,clean,full,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
-read,45,fun:+20,logic,book_or_shelf,read,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
+read,45,fun:+20,none,book_or_shelf,sit,demo,implemented,"Task 019: требует книжный шкаф и место для сидения; без неподтверждённой имитации чтения."
 exercise,45,fun:+10;energy:-8;hygiene:-10,fitness,mat_or_park,exercise,full,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 chat,20,social:+15,communication,character,talk;listen,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 order_food,5,purchase_command,none,cafe,talk,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
