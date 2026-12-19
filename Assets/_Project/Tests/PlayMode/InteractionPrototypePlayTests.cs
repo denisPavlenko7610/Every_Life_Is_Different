@@ -572,10 +572,10 @@ namespace LifeSim.PlayModeTests
 			yield return new WaitForSeconds(1f);
 
 			_controller.RequestMove(_bed.ApproachPosition);
-
-			yield return WaitUntil(() => _service.CurrentOf(_controller.ActorId) == null);
-
 			decimal energy = needs.PointsOf(NeedKind.Energy);
+
+			yield return WaitUntil(() => _service.CurrentOf(_controller.ActorId) == null && _controller.VisualStateName == "Standing");
+
 			Assert.Greater(energy, atPose);
 			Assert.Less(energy, 95m);
 			Assert.AreEqual(committedBefore, _service.CommittedEffectCount);

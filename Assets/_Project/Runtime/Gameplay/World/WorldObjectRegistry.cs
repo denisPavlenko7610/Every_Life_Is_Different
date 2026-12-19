@@ -141,6 +141,37 @@ namespace LifeSim.Gameplay.World
 			return slotId != null && _bySlot.TryGetValue(slotId, out worldObject);
 		}
 
+		internal bool TryUpdateApproachPosition(string instanceId, WorldPosition approachPosition)
+		{
+			if (!TryGet(instanceId, out WorldObject current))
+			{
+				return false;
+			}
+
+			int index = _ordered.IndexOf(current);
+
+			if (index < 0)
+			{
+				return false;
+			}
+
+			WorldObject updated = new WorldObject(
+				current.InstanceId,
+				current.DefinitionId,
+				new List<string>(current.SlotIds),
+				current.Access,
+				approachPosition);
+			_byInstance[instanceId] = updated;
+			_ordered[index] = updated;
+
+			foreach (string slotId in updated.SlotIds)
+			{
+				_bySlot[slotId] = updated;
+			}
+
+			return true;
+		}
+
 		public WorldObjectRegistrySnapshot CaptureSnapshot()
 		{
 			List<WorldObjectSnapshot> objects = new List<WorldObjectSnapshot>();

@@ -6,7 +6,8 @@ GDD — канонический источник обещания игроку,
 
 Отчёт внепланового прототипа размещения
 мебели: [OutOfPlan_BuildPlacement_Report.md](OutOfPlan_BuildPlacement_Report.md).
-Отчёт Task 026 (PARTIAL, move blocker): [Task026_Report.md](Task026_Report.md).
+Отчёт Task 026 (PASS в scope логического move-контракта; scene/UI Build & Buy и полная layout persistence не входят в
+приёмку): [Task026_Report.md](Task026_Report.md).
 Отчёт Task 027 (PASS по целевым автоматическим проверкам; ручной visual smoke-check NOT
 RUN): [Task027_Report.md](Task027_Report.md).
 Отчёт Task 028 (PASS по headless regression suite и CLI 30-day run; visual verification NOT

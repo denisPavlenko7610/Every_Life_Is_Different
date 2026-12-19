@@ -5,7 +5,7 @@ namespace LifeSim.Gameplay.Housing
 {
 	public sealed class FurniturePlacement
 	{
-		internal FurniturePlacement(ItemDefinition definition, int cellX, int cellZ, int quarterTurns, decimal gridCellSizeMeters)
+		internal FurniturePlacement(string instanceId, ItemDefinition definition, int cellX, int cellZ, int quarterTurns, decimal gridCellSizeMeters)
 		{
 			if (definition == null)
 			{
@@ -27,6 +27,7 @@ namespace LifeSim.Gameplay.Housing
 				throw new ArgumentOutOfRangeException(nameof(quarterTurns), "Rotation must use quarter-turn increments.");
 			}
 
+			InstanceId = instanceId;
 			ItemDefinitionId = definition.Id;
 			CellX = cellX;
 			CellZ = cellZ;
@@ -37,6 +38,8 @@ namespace LifeSim.Gameplay.Housing
 		}
 
 		public string ItemDefinitionId { get; }
+
+		public string InstanceId { get; }
 
 		public int CellX { get; }
 

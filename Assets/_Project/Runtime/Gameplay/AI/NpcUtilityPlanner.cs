@@ -7,6 +7,7 @@ using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Economy;
 using LifeSim.Gameplay.Needs;
 using LifeSim.Gameplay.Simulation;
+using LifeSim.Gameplay.Simulation.Clock;
 using LifeSim.Gameplay.World;
 
 namespace LifeSim.Gameplay.AI
@@ -432,8 +433,16 @@ namespace LifeSim.Gameplay.AI
 		private void Score(Character actor, PendingCandidate candidate, long currentTick, int minimumMinutes, int maximumMinutes, decimal totalWeight)
 		{
 			candidate.NeedFit = ScoreNeeds(actor.Needs, candidate.Effects);
-			candidate.SchedulePressure = ScoreSchedule(actor.State, candidate.TotalDurationTicks, currentTick);
+			decimal obligationPressure = ScoreSchedule(actor.State, candidate.TotalDurationTicks, currentTick);
+			decimal routinePressure = NpcRoutineSchedule.Score(actor, candidate.Definition.Id, candidate.Effects, currentTick);
+			candidate.SchedulePressure = CombineSchedulePressure(actor.State.HasNextObligation, obligationPressure, routinePressure);
 			candidate.TraitBias = HasTrait(actor, candidate.Definition.PreferredTraitId) ? 1m : 0m;
+
+			if (routinePressure > 0m && HasTrait(actor, NpcRoutineSchedule.ReliableTraitId))
+			{
+				candidate.TraitBias = Math.Max(candidate.TraitBias, NpcRoutineSchedule.ReliableTraitBias);
+			}
+
 			candidate.TimeCost = maximumMinutes == minimumMinutes
 				? 0m
 				: (decimal)(candidate.TotalDurationTicks - minimumMinutes) / (maximumMinutes - minimumMinutes);
@@ -471,6 +480,21 @@ namespace LifeSim.Gameplay.AI
 			}
 
 			return Math.Max(-1m, Math.Min(1m, score));
+		}
+
+		private static decimal CombineSchedulePressure(bool hasObligation, decimal obligationPressure, decimal routinePressure)
+		{
+			if (routinePressure == 0m)
+			{
+				return obligationPressure;
+			}
+
+			if (!hasObligation)
+			{
+				return routinePressure;
+			}
+
+			return (obligationPressure + routinePressure) / 2m;
 		}
 
 		private static decimal ScoreSchedule(CharacterState state, int durationTicks, long currentTick)

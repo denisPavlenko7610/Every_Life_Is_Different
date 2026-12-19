@@ -1,6 +1,6 @@
 # Система действий (реализовано)
 
-Обновлено 16.12.2026. Описывает фактический код в `Assets/_Project/Runtime/Gameplay/Actions` и `Gameplay/AI`; целевые функции помечены «не реализовано». Перемещение существующей мебели не поддержано. Игровые правила — [INTERACTIONS](INTERACTIONS.md), [SIMULATION](SIMULATION.md), [SAVE_PERSISTENCE](SAVE_PERSISTENCE.md).
+Обновлено 19.12.2026. Описывает фактический код в `Assets/_Project/Runtime/Gameplay/Actions` и `Gameplay/AI`; целевые функции помечены «не реализовано». Логическое перемещение размещённой мебели поддержано; UI и scene-transform интеграции нет. Игровые правила — [INTERACTIONS](INTERACTIONS.md), [SIMULATION](SIMULATION.md), [SAVE_PERSISTENCE](SAVE_PERSISTENCE.md).
 
 ## 1. Единственный путь исполнения
 
@@ -11,8 +11,8 @@
 | Command | `ActionCommand(actorId, targetId, slotId, actionId)` | одна команда для игрока и автономии; immutable список reservation-пар, первые `TargetId`/`SlotId` остаются primary target; единственный специализированный payload `FoodPurchaseRequest` разрешён только для `buy_food` |
 | Персонажи | `CharacterRegistry` / `Character` | явная регистрация; чтение неизвестного id не создаёт состояние (`TryGet`/`Contains`/`Get` бросает) |
 | Исполнение | `ActionService` + `ActionExecution` | lifecycle, резервы, эффекты, `ExecutionChanged` |
-| Очередь | `ActionQueueService` | порядок player/autonomy, bounded wait для занятых слотов, однократный replan автономии и пропуск недоступной команды |
-| Utility AI | `Gameplay/AI/NpcUtilityPlanner` | кандидаты, hard filters, score breakdown и причина Idle; возвращает обычный `ActionCommand` |
+| Очередь | `ActionQueueService` | порядок player/autonomy, bounded wait для занятых слотов, однократный replan, пропуск недоступной команды и критическое прерывание необязательной автономии |
+| Utility AI | `Gameplay/AI/NpcUtilityPlanner` + `NpcRoutineSchedule` | кандидаты, routine/obligation/trait scoring, hard filters и причина Idle; возвращает обычный `ActionCommand` |
 | Шаг мира | `SimulationStepper` (1 тик = 1 игровая минута) | потребности → `ActionService.Advance(1)` → `ActionQueueService.Advance(1)` |
 
 Параллельных обходных путей нет: HUD и контроллер не применяют эффекты и не продвигают время. Меню игрока ставит действие через `PlayerActionQueue.Enqueue`. Кнопка «Выполнить сейчас» явно заменяет текущее действие, а отмена проверяет `ExecutionId`. Состояние исполнения обновляется через `ExecutionChanged`. Элементы очереди запускает шаг мира.
@@ -31,6 +31,7 @@
 
 - `Register` проверяет всё до изменения состояния: пустой или недопустимый id, неизвестное определение, повтор экземпляра, повтор слота (в том же списке или у другого объекта) бросают исключение (ошибка авторских данных), реестр при этом не меняется. Чтение неизвестного id не создаёт объект (`Contains`, `TryGet`, `Get` бросает).
 - `ActionCommand.TargetId` — это `InstanceId`. `Prepare` возвращает `UnknownTarget` для незарегистрированного экземпляра и `UnknownSlot`, если слот не принадлежит этому экземпляру; оба отказа технические (текста для игрока нет, как у `UnknownActor`). Очередь отклоняет их при постановке (`Enqueue`, `Replace`), а элемент, чей объект удалён позже, пропускает с `QueueSkipReason.TargetUnavailable`.
+- `FurniturePlacement` хранит `InstanceId`; `RoomFurnitureLayout.TryReplace` отклоняет пропавшее размещение, конфликт геометрии и смену идентичности. `FurnitureMoveService` блокирует move при любом активном или визуально удерживаемом slot reservation, затем атомарно заменяет placement и approach point в `WorldObjectRegistry`; queue items остаются стабильными и при старте используют актуальную точку.
 - `WorldObjectRegistry.Remove` отменяет все активные исполнения, у которых любая reservation-пара ссылается на этот объект (`ActionService.CancelTargeting`), и освобождает всю группу слотов; остальные исполнения не затрагиваются.
 - Сцена: `InteractionPoint` хранит `_targetId` (экземпляр), `_definitionId` (тип) и `_slotId`; `InteractionController.Start` регистрирует точки в `GameSession.Objects`, повтор id в сцене даёт исключение при старте. Подпись меню берётся из определения (`item.<definitionId>.name`).
 
@@ -72,11 +73,11 @@ Approach  --таймаут / NotifyUnreachable-->  Finished(Failed: ApproachTime
 - Занятый слот при постановке допустим и перепроверяется при старте. При конфликте элемент остаётся в очереди до освобождения слота или таймаута подхода `ActionService`, измеряемого игровыми тиками; после таймаута он пропускается с `QueueSkipReason.SlotOccupied`, затем очередь продолжает обработку.
 - При первом конфликте автономная команда один раз запрашивает альтернативу через `AutonomousActionChooser`. Если альтернативный слот тоже занят, новая команда сохраняется с исходным deadline; повторного replan каждый тик нет. Порядок запуска актёров стабилен по ID, без межактёрского преимущества игрока.
 - Недоступная цель пропускается с `QueueSkipReason.TargetUnavailable`; устаревшие target/slot пары проверяются до запуска.
-- Команда игрока прерывает автономное действие (`PlayerPriority`); `ReplaceCurrent` и `InterruptForCriticalNeed` — явные операции.
+- Команда игрока прерывает автономное действие (`PlayerPriority`). `InterruptForCriticalNeed` также вызывается автоматически при критической потребности во время автономного действия, если у игрока нет ожидающих команд; действие игрока не прерывается. Замена обновляет `ExecutionId`, публикует queue changes и не перезапускает ту же команду.
 - Для NPC, перечисленных в `GameSessionSettings.NpcActorIds`, `AutonomyMode.BasicNeeds` использует `NpcUtilityPlanner`; его результат проходит ту же очередь и `ActionService`, что и команда игрока. Сессии с NPC требуют явных seed и `NpcUtilityWeights`.
 - Кандидаты строятся из зарегистрированных объектов и доступных item actions. До scoring проверяются статус/edition/handler, access, reservation slots и `RequiredFundsMinorUnits`; rejection codes и breakdown всех кандидатов сохраняются в последнем решении и save snapshot.
-- Score нормализован суммой весов: need effect, ближайшая obligation, preferred trait, длительность вместе с travel ticks и repetition; goal/social/emotion/knowledge/risk без источника нейтральны. Tie noise выбирает только среди close candidates, hysteresis и cooldown не дают переключать полезный текущий выбор при малом улучшении.
-- Плановый пересчёт выполняется после terminal action event или cooldown, не каждый кадр; конфликт занятого слота вызывает только описанный выше однократный replan. Прототипная сцена NPC roster и utility profile не задаёт; панель диагностики NPC в игровом HUD отсутствует.
+- Score нормализован суммой весов: need effect, ближайшая obligation, общие prototype routine windows, preferred trait, длительность вместе с travel ticks и repetition; goal/social/emotion/knowledge/risk без источника нейтральны. Tie noise выбирает только среди close candidates, hysteresis и cooldown не дают переключать полезный текущий выбор при малом улучшении.
+- Обычный плановый пересчёт выполняется после terminal action event или cooldown, не каждый кадр; активная автономия проверяет критические потребности каждый игровой тик. Конфликт занятого слота вызывает только описанный выше однократный replan. Prototype routines не сериализованы как персональные templates; Task 025 не включает социальные promises. Prototype-сцена NPC roster и utility profile не задаёт; панель диагностики NPC в игровом HUD отсутствует.
 - Очередь продвигается только `SimulationStepper`; пауза часов не запускает действий (T09).
 
 Live HUD читает `PlayerActionQueue`. Перестановка, удаление и запуск команды используют `QueueItemId`, отмена текущего исполнения использует `ExecutionId`. Игровая пауза оставляет перестановку и отмену доступными. [Отчёт UI-04](TaskUI-04_Report.md).
@@ -132,7 +133,7 @@ Live HUD читает `PlayerActionQueue`. Перестановка, удале�
 ## 7. Известные ограничения
 
 - Объекты регистрируются в `WorldObjectRegistry` сценой при старте контроллера; автоматического удаления при уничтожении `GameObject` нет, `Remove` вызывают явно.
-- Перемещение существующей мебели не интегрировано с `WorldObjectRegistry`: текущая `RoomFurnitureLayout` поддерживает только создание/проверку/добавление placement, поэтому согласованность активных резервов при move пока не определена.
+- `FurnitureMoveService` обеспечивает логическую транзакцию placement + approach point и отказ при активном reservation; queued action проходит повторную валидацию и идёт к новой точке. Перемещение GameObject, UI Build & Buy, NavMesh-валидатор approach point и загрузка layout из сцены остаются вне реализации.
 - В сцене прототипа отсутствуют NPC roster/weights, поэтому автономный подбор действий NPC там не включён.
 - Списание цены действия (`ActionDefinitionAsset.Cost`) не реализовано, цена только отображается.
 - `RequiredFundsMinorUnits` остаётся общим eligibility threshold; универсальное списание action-cost не реализовано. Отдельный `buy_food` transaction проходит через `KitchenService`, как описано в §6.2. Travel-time рассчитывается только в сессиях с `ITravelRouteProvider`; без него route отсутствует, а travel component нейтрален. Goals и social/emotion/knowledge factors пока нейтральны.

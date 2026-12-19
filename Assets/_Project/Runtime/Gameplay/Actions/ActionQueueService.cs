@@ -408,6 +408,18 @@ namespace LifeSim.Gameplay.Actions
 
 				if (hasCommand)
 				{
+					if (command.ActorId != actorId)
+					{
+						continue;
+					}
+
+					ActionExecution current = _service.CurrentOf(actorId);
+
+					if (current != null && SameCommand(current.Command, command))
+					{
+						return false;
+					}
+
 					bool wasRunning = _service.CurrentOf(actorId) != null;
 					SubmitResult result = _service.Submit(command);
 
@@ -415,13 +427,17 @@ namespace LifeSim.Gameplay.Actions
 					{
 						ActorQueue actor = Actor(actorId);
 						actor.CurrentSource = QueueSource.Autonomy;
+						actor.CurrentItemId = 0;
+						actor.CurrentExecutionId = result.Execution.ExecutionId;
 						_characters.Get(actorId).State.RecordAutonomyAction(command.ActionId, command.TargetId, command.SlotId, gameTick);
 						_characters.Get(actorId).State.RecordAutonomyEvaluation(_time);
 
 						if (wasRunning)
 						{
-							Publish(QueueChangeKind.CurrentInterrupted, actorId, 0, QueueSource.Player, QueueInterruptReason.CriticalNeed, suggestion);
+							Publish(QueueChangeKind.CurrentInterrupted, actorId, 0, QueueSource.Autonomy, QueueInterruptReason.CriticalNeed, suggestion);
 						}
+
+						Publish(QueueChangeKind.Started, actorId, 0, QueueSource.Autonomy);
 
 						return true;
 					}
@@ -465,8 +481,18 @@ namespace LifeSim.Gameplay.Actions
 				}
 			}
 
-			if (actor.Mode != AutonomyMode.BasicNeeds || actor.PlayerCount > 0 || actor.Items.Count > 0 || _service.CurrentOf(actorId) != null)
+			if (actor.Mode != AutonomyMode.BasicNeeds || actor.PlayerCount > 0 || actor.Items.Count > 0)
 			{
+				return;
+			}
+
+			if (_service.CurrentOf(actorId) != null)
+			{
+				if (actor.CurrentSource == QueueSource.Autonomy && suggestions.Count > 0)
+				{
+					InterruptForCriticalNeed(actorId);
+				}
+
 				return;
 			}
 

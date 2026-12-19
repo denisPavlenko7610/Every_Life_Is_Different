@@ -484,6 +484,55 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void CriticalNeedAutomaticallyInterruptsOptionalAutonomy()
+		{
+			_queue.SetMode(ActorA, AutonomyMode.BasicNeeds);
+			Assert.That(_queue.Enqueue(SitCommand(ActorA), QueueSource.Autonomy).Accepted, Is.True);
+			_queue.Advance(1);
+			Assert.That(_service.CurrentOf(ActorA).Command.ActionId, Is.EqualTo("sit"));
+
+			NeedsOf(ActorA).SetPoints(NeedKind.Energy, 5m);
+			_queue.Advance(1);
+
+			ActionExecution current = _service.CurrentOf(ActorA);
+
+			Assert.That(current.Command.ActionId, Is.EqualTo("sleep"));
+			Assert.That(_queue.CurrentSourceOf(ActorA), Is.EqualTo(QueueSource.Autonomy));
+			Assert.That(_queue.CurrentItemIdOf(ActorA, current.ExecutionId), Is.EqualTo(0));
+			Assert.That(_changes.Any(change => change.Kind == QueueChangeKind.Started && change.Source == QueueSource.Autonomy && change.ItemId == 0), Is.True);
+			Assert.That(_changes.Single(change => change.Kind == QueueChangeKind.CurrentInterrupted).InterruptReason, Is.EqualTo(QueueInterruptReason.CriticalNeed));
+		}
+
+		[Test]
+		public void CriticalNeedDoesNotAutomaticallyInterruptPlayerActions()
+		{
+			_queue.SetMode(ActorA, AutonomyMode.BasicNeeds);
+			_queue.Enqueue(SitCommand(ActorA));
+			_queue.Advance(1);
+			Assert.That(_service.CurrentOf(ActorA).Command.ActionId, Is.EqualTo("sit"));
+
+			NeedsOf(ActorA).SetPoints(NeedKind.Energy, 5m);
+			_queue.Advance(1);
+
+			Assert.That(_service.CurrentOf(ActorA).Command.ActionId, Is.EqualTo("sit"));
+			Assert.That(_changes.Any(change => change.Kind == QueueChangeKind.CurrentInterrupted), Is.False);
+		}
+
+		[Test]
+		public void CriticalNeedDoesNotRestartTheSameAutonomousAction()
+		{
+			_queue.SetMode(ActorA, AutonomyMode.BasicNeeds);
+			NeedsOf(ActorA).SetPoints(NeedKind.Energy, 5m);
+			_queue.Advance(1);
+			ActionExecution firstExecution = _service.CurrentOf(ActorA);
+
+			_queue.Advance(1);
+
+			Assert.That(_service.CurrentOf(ActorA).ExecutionId, Is.EqualTo(firstExecution.ExecutionId));
+			Assert.That(_changes.Any(change => change.Kind == QueueChangeKind.CurrentInterrupted), Is.False);
+		}
+
+		[Test]
 		public void ReplaceCurrent_IsExplicitAndKeepsTheQueue()
 		{
 			_queue.Enqueue(SitCommand(ActorA));

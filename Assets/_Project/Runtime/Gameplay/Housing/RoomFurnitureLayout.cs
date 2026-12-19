@@ -12,7 +12,10 @@ namespace LifeSim.Gameplay.Housing
 			None,
 			OutsideRoom,
 			OverlapsFurniture,
-			GridSizeMismatch
+			GridSizeMismatch,
+			PlacementNotFound,
+			DuplicateInstance,
+			InstanceMismatch
 		}
 
 		private readonly List<FurniturePlacement> _placements;
@@ -52,7 +55,17 @@ namespace LifeSim.Gameplay.Housing
 
 		public FurniturePlacement CreatePlacement(ItemDefinition definition, int cellX, int cellZ, int quarterTurns)
 		{
-			return new FurniturePlacement(definition, cellX, cellZ, quarterTurns, GridCellSizeMeters);
+			return new FurniturePlacement(null, definition, cellX, cellZ, quarterTurns, GridCellSizeMeters);
+		}
+
+		public FurniturePlacement CreatePlacement(string instanceId, ItemDefinition definition, int cellX, int cellZ, int quarterTurns)
+		{
+			if (string.IsNullOrWhiteSpace(instanceId))
+			{
+				throw new ArgumentException("Furniture instance id must not be empty.", nameof(instanceId));
+			}
+
+			return new FurniturePlacement(instanceId, definition, cellX, cellZ, quarterTurns, GridCellSizeMeters);
 		}
 
 		public PlacementRejectionReason CheckPlacement(FurniturePlacement placement)
@@ -76,6 +89,11 @@ namespace LifeSim.Gameplay.Housing
 
 			foreach (FurniturePlacement existing in _placements)
 			{
+				if (placement.InstanceId != null && string.Equals(placement.InstanceId, existing.InstanceId, StringComparison.Ordinal))
+				{
+					return PlacementRejectionReason.DuplicateInstance;
+				}
+
 				if (Overlaps(placement, existing))
 				{
 					return PlacementRejectionReason.OverlapsFurniture;
@@ -97,6 +115,49 @@ namespace LifeSim.Gameplay.Housing
 			_placements.Add(placement);
 
 			return PlacementRejectionReason.None;
+		}
+
+		public bool TryReplace(FurniturePlacement currentPlacement, FurniturePlacement replacement, out PlacementRejectionReason rejectionReason)
+		{
+			if (currentPlacement == null)
+			{
+				throw new ArgumentNullException(nameof(currentPlacement));
+			}
+
+			if (replacement == null)
+			{
+				throw new ArgumentNullException(nameof(replacement));
+			}
+
+			if (!string.Equals(currentPlacement.InstanceId, replacement.InstanceId, StringComparison.Ordinal))
+			{
+				rejectionReason = PlacementRejectionReason.InstanceMismatch;
+
+				return false;
+			}
+
+			int currentIndex = _placements.IndexOf(currentPlacement);
+
+			if (currentIndex < 0)
+			{
+				rejectionReason = PlacementRejectionReason.PlacementNotFound;
+
+				return false;
+			}
+
+			_placements.RemoveAt(currentIndex);
+			rejectionReason = CheckPlacement(replacement);
+
+			if (rejectionReason != PlacementRejectionReason.None)
+			{
+				_placements.Insert(currentIndex, currentPlacement);
+
+				return false;
+			}
+
+			_placements.Insert(currentIndex, replacement);
+
+			return true;
 		}
 
 		private static bool Overlaps(FurniturePlacement first, FurniturePlacement second)
