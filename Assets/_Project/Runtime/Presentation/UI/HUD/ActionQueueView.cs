@@ -4,6 +4,7 @@ using LifeSim.Application.Actions;
 using LifeSim.Application.Session;
 using LifeSim.Application.Text;
 using LifeSim.Gameplay.Actions;
+using LifeSim.Presentation.UI.Common;
 using LifeSim.Presentation.UI.Interaction;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -192,8 +193,17 @@ namespace LifeSim.Presentation.UI.HUD
 			name.AddToClassList("queue-tile__name");
 			Label state = new Label { pickingMode = PickingMode.Ignore };
 			state.AddToClassList("queue-tile__state");
-			row.Add(name);
-			row.Add(state);
+			VisualElement iconHost = new VisualElement { pickingMode = PickingMode.Ignore };
+			iconHost.AddToClassList("queue-tile__icon");
+			VisualElement icon = ActionIcon.Create();
+			ActionIcon.Show(icon, entry.ActionId);
+			iconHost.Add(icon);
+			VisualElement caption = new VisualElement { pickingMode = PickingMode.Ignore };
+			caption.AddToClassList("queue-tile__caption");
+			caption.Add(name);
+			caption.Add(state);
+			row.Add(iconHost);
+			row.Add(caption);
 
 			return row;
 		}
@@ -491,7 +501,6 @@ namespace LifeSim.Presentation.UI.HUD
 
 		private void OnLanguageChanged(string language)
 		{
-			_panel.Q<Label>("queue-title").text = _text.Get("hud.actions");
 			_panel.Q<Label>("queue-confirm-title").text = _text.Get("hud.queue_clear_confirm");
 			_panel.Q<Button>("queue-clear").tooltip = _text.Get("hud.clear_queue");
 			_panel.Q<Button>("queue-clear-confirm").text = _text.Get("common.confirm");

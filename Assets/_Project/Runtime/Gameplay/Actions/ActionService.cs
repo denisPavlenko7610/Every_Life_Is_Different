@@ -100,6 +100,7 @@ namespace LifeSim.Gameplay.Actions
 		private readonly HouseholdActionHandler _householdActionHandler;
 		private readonly Ledger _ledger;
 		private readonly ITravelRouteProvider _travelRouteProvider;
+		private readonly SocialActionHandler _socialActionHandler;
 		private readonly SlotReservations _reservations = new SlotReservations();
 		private readonly ActionEffectLedger _effectLedger = new ActionEffectLedger();
 		private readonly SortedDictionary<string, ActiveAction> _byActor = new SortedDictionary<string, ActiveAction>(StringComparer.Ordinal);
@@ -123,7 +124,8 @@ namespace LifeSim.Gameplay.Actions
 			Func<ActionCommand, decimal?> foodValueOf = null,
 			FoodActionHandler foodActionHandler = null,
 			Ledger ledger = null,
-			ITravelRouteProvider travelRouteProvider = null)
+			ITravelRouteProvider travelRouteProvider = null,
+			SocialActionHandler socialActionHandler = null)
 		{
 			DefinitionValidation.RequireGameEdition(edition, nameof(edition));
 
@@ -142,10 +144,13 @@ namespace LifeSim.Gameplay.Actions
 			_householdActionHandler = new HouseholdActionHandler(_catalog, _objects);
 			_ledger = ledger;
 			_travelRouteProvider = travelRouteProvider;
+			_socialActionHandler = socialActionHandler;
 			_objects.Removed += OnObjectRemoved;
 		}
 
 		public event Action<ActionExecution> ExecutionChanged;
+
+		public event Action<SocialActionResult> SocialActionResolved;
 
 		public int ActiveCount => _byActor.Count;
 
@@ -251,9 +256,54 @@ namespace LifeSim.Gameplay.Actions
 			return _catalog.TryGetAction(actionId, out ActionDefinition definition) && IsPlayable(definition);
 		}
 
+		public IReadOnlyList<ActionCommand> GetAutonomousSocialCandidates(string actorId)
+		{
+			return _socialActionHandler == null
+				? Array.Empty<ActionCommand>()
+				: _socialActionHandler.CreateAutonomousCandidates(actorId);
+		}
+
+		public decimal SocialFitOf(ActionCommand command)
+		{
+			return _socialActionHandler == null ? 0m : _socialActionHandler.SocialFitOf(command);
+		}
+
+		public bool TryGetSocialEffects(ActionCommand command, out IReadOnlyList<ActionEffect> effects)
+		{
+			effects = null;
+
+			return _socialActionHandler != null
+				&& _catalog.TryGetAction(command.ActionId, out ActionDefinition definition)
+				&& _socialActionHandler.TryCreateEffects(definition, out effects);
+		}
+
+		public bool TryGetTravelTicks(ActionCommand command, out int travelTicks)
+		{
+			travelTicks = 0;
+
+			if (_travelRouteProvider == null)
+			{
+				return true;
+			}
+
+			if (!TryCreateTravelRoute(command, out TravelRoute route))
+			{
+				return false;
+			}
+
+			travelTicks = route.DurationTicks;
+
+			return true;
+		}
+
 		public ActionFailure Validate(ActionCommand command)
 		{
-			ActionFailure failure = Prepare(command, out ActionDefinition _, out IReadOnlyList<ActionEffect> _, out FoodActionPlan _);
+			ActionFailure failure = Prepare(
+				command,
+				out ActionDefinition _,
+				out IReadOnlyList<ActionEffect> _,
+				out FoodActionPlan _,
+				out SocialActionPlan _);
 
 			if (failure != ActionFailure.None)
 			{
@@ -316,7 +366,6 @@ namespace LifeSim.Gameplay.Actions
 			{
 				if (saved == null || saved.Execution == null || saved.Run == null
 					|| !_characters.Contains(saved.Execution.ActorId)
-					|| !HasRegisteredReservations(saved.Execution)
 					|| !_catalog.TryGetAction(saved.Execution.ActionId, out ActionDefinition definition)
 					|| !IsPlayable(definition)
 					|| !actorIds.Add(saved.Execution.ActorId)
@@ -327,6 +376,7 @@ namespace LifeSim.Gameplay.Actions
 				}
 
 				if (!ActionExecution.TryRestoreSnapshot(saved.Execution, definition, validationReservations, out ActionExecution execution)
+					|| !HasRegisteredReservations(execution.Command)
 					|| !HouseholdActionTargetIsValid(execution.Command, definition)
 					|| saved.Run.RunId != execution.ExecutionId
 					|| saved.Run.DurationTicks != execution.DurationTicks
@@ -374,7 +424,7 @@ namespace LifeSim.Gameplay.Actions
 					return false;
 				}
 
-				ActiveAction active = new ActiveAction(execution, run, foodPlans[index]);
+				ActiveAction active = new ActiveAction(execution, run, foodPlans[index], null);
 				_byActor.Add(execution.Command.ActorId, active);
 				_byExecution.Add(execution.ExecutionId, active);
 			}
@@ -386,7 +436,12 @@ namespace LifeSim.Gameplay.Actions
 
 		public SubmitResult Submit(ActionCommand command)
 		{
-			ActionFailure failure = Prepare(command, out ActionDefinition definition, out IReadOnlyList<ActionEffect> effects, out FoodActionPlan foodPlan);
+			ActionFailure failure = Prepare(
+				command,
+				out ActionDefinition definition,
+				out IReadOnlyList<ActionEffect> effects,
+				out FoodActionPlan foodPlan,
+				out SocialActionPlan socialPlan);
 
 			if (failure != ActionFailure.None)
 			{
@@ -403,12 +458,7 @@ namespace LifeSim.Gameplay.Actions
 
 			if (_travelRouteProvider != null)
 			{
-				Character routeActor = _characters.Get(command.ActorId);
-
-				if (!routeActor.State.HasPosition || !_objects.TryGet(command.TargetId, out WorldObject target)
-					|| !target.HasApproachPosition
-					|| !_travelRouteProvider.TryCreateRoute(command.ActorId, routeActor.State.Position, target.ApproachPosition, out travelRoute)
-					|| travelRoute == null || travelRoute.DurationTicks == int.MaxValue)
+				if (!TryCreateTravelRoute(command, out travelRoute))
 				{
 					return RejectSubmission(command, ActionFailure.Unreachable);
 				}
@@ -454,7 +504,7 @@ namespace LifeSim.Gameplay.Actions
 				run.Start();
 			}
 
-			ActiveAction active = new ActiveAction(execution, run, foodPlan);
+			ActiveAction active = new ActiveAction(execution, run, foodPlan, socialPlan);
 			_byActor[command.ActorId] = active;
 			_byExecution[executionId] = active;
 			ExecutionChanged?.Invoke(execution);
@@ -593,6 +643,7 @@ namespace LifeSim.Gameplay.Actions
 						out ActionDefinition _,
 						out IReadOnlyList<ActionEffect> _,
 						out FoodActionPlan _,
+						out SocialActionPlan socialPlan,
 						active.Execution.ExecutionId,
 						active.FoodPlan);
 
@@ -602,6 +653,7 @@ namespace LifeSim.Gameplay.Actions
 					}
 					else
 					{
+						active.SocialPlan = socialPlan;
 						AdvanceRun(active);
 
 						if (active.FoodPlan != null && !_foodActionHandler.Commit(active.FoodPlan, active.Execution.Command, active.Execution.ExecutionId, active.Execution.PerformedTicks))
@@ -638,6 +690,7 @@ namespace LifeSim.Gameplay.Actions
 							out ActionDefinition _,
 							out IReadOnlyList<ActionEffect> _,
 							out FoodActionPlan _,
+							out SocialActionPlan socialPlan,
 							active.Execution.ExecutionId,
 							active.FoodPlan);
 
@@ -647,6 +700,7 @@ namespace LifeSim.Gameplay.Actions
 						}
 						else
 						{
+							active.SocialPlan = socialPlan;
 							active.Execution.Advance(1);
 							AdvanceRun(active);
 
@@ -681,12 +735,14 @@ namespace LifeSim.Gameplay.Actions
 			out ActionDefinition definition,
 			out IReadOnlyList<ActionEffect> effects,
 			out FoodActionPlan foodPlan,
+			out SocialActionPlan socialPlan,
 			string executionId = null,
 			FoodActionPlan activeFoodPlan = null)
 		{
 			definition = null;
 			effects = null;
 			foodPlan = null;
+			socialPlan = null;
 
 			if (!_characters.Contains(command.ActorId))
 			{
@@ -712,6 +768,48 @@ namespace LifeSim.Gameplay.Actions
 				return ActionFailure.Unavailable;
 			}
 
+			bool isSocialAction = SocialActionHandler.IsSocialActionId(command.ActionId);
+
+			if (_socialActionHandler != null
+				&& !IsSlotFreeFor(SocialActionHandler.ConversationSlotId(command.ActorId), command.ActorId))
+			{
+				return ActionFailure.SlotOccupied;
+			}
+
+			if (isSocialAction)
+			{
+				int remainingDurationTicks = RemainingDurationTicks(executionId, definition.Minutes);
+
+				if (_socialActionHandler == null
+					|| !_socialActionHandler.TryPrepare(command, definition, out effects, out socialPlan, remainingDurationTicks))
+				{
+					return ActionFailure.Unavailable;
+				}
+
+				if (SocialActionHandler.IsConversationActionId(command.ActionId))
+				{
+					foreach (ActionReservation reservation in command.Reservations)
+					{
+						if (!_characters.Contains(reservation.TargetId))
+						{
+							return ActionFailure.UnknownTarget;
+						}
+
+						if (reservation.TargetId != command.ActorId && CurrentOf(reservation.TargetId) != null)
+						{
+							return ActionFailure.Unavailable;
+						}
+
+						if (!IsSlotFreeFor(reservation.SlotId, command.ActorId))
+						{
+							return ActionFailure.SlotOccupied;
+						}
+					}
+
+					return ActionFailure.None;
+				}
+			}
+
 			for (int index = 0; index < command.Reservations.Count; index++)
 			{
 				ActionReservation reservation = command.Reservations[index];
@@ -735,6 +833,11 @@ namespace LifeSim.Gameplay.Actions
 				{
 					return ActionFailure.SlotOccupied;
 				}
+			}
+
+			if (isSocialAction)
+			{
+				return ActionFailure.None;
 			}
 
 			if (_householdActionHandler.Handles(command.ActionId))
@@ -777,6 +880,52 @@ namespace LifeSim.Gameplay.Actions
 			}
 
 			return ActionFailure.None;
+		}
+
+		private int RemainingDurationTicks(string executionId, int defaultDurationTicks)
+		{
+			if (executionId == null || !_byExecution.TryGetValue(executionId, out ActiveAction active))
+			{
+				return defaultDurationTicks;
+			}
+
+			return Math.Max(1, active.Execution.DurationTicks - active.Execution.PerformedTicks);
+		}
+
+		private bool TryCreateTravelRoute(ActionCommand command, out TravelRoute travelRoute)
+		{
+			travelRoute = null;
+
+			if (_travelRouteProvider == null)
+			{
+				return true;
+			}
+
+			if (!_characters.TryGet(command.ActorId, out Character actor) || !actor.State.HasPosition)
+			{
+				return false;
+			}
+
+			WorldPosition targetPosition;
+
+			if (SocialActionHandler.IsConversationActionId(command.ActionId))
+			{
+				if (_socialActionHandler == null || !_socialActionHandler.TryGetConversationTargetPosition(command, out targetPosition))
+				{
+					return false;
+				}
+			}
+			else if (!_objects.TryGet(command.TargetId, out WorldObject target) || !target.HasApproachPosition)
+			{
+				return false;
+			}
+			else
+			{
+				targetPosition = target.ApproachPosition;
+			}
+
+			return _travelRouteProvider.TryCreateRoute(command.ActorId, actor.State.Position, targetPosition, out travelRoute)
+				&& travelRoute != null && travelRoute.DurationTicks != int.MaxValue;
 		}
 
 		private bool HouseholdActionTargetIsValid(ActionCommand command, ActionDefinition definition)
@@ -823,6 +972,12 @@ namespace LifeSim.Gameplay.Actions
 				return true;
 			}
 
+			if (SocialActionHandler.IsSocialActionId(definition.Id))
+			{
+				return _socialActionHandler != null && definition.Minutes > 0
+					&& SocialActionHandler.SupportsDefinition(definition.Id, definition.EffectHint);
+			}
+
 			if (definition.Id == FoodActionHandler.StoreFoodActionId || definition.Id == FoodActionHandler.WashDishesActionId)
 			{
 				return false;
@@ -837,27 +992,65 @@ namespace LifeSim.Gameplay.Actions
 			_foodActionHandler?.Advance(active.FoodPlan, active.Execution.ExecutionId, active.Execution.PerformedTicks);
 		}
 
-		private bool HasRegisteredReservations(ActionExecutionSnapshot snapshot)
+		private bool HasRegisteredReservations(ActionCommand command)
 		{
-			if (snapshot.Reservations == null)
+			if (SocialActionHandler.IsSocialActionId(command.ActionId))
 			{
-				return _objects.TryGet(snapshot.TargetId, out WorldObject target) && target.HasSlot(snapshot.SlotId);
+				if (command.SocialRequest == null)
+				{
+					return false;
+				}
+
+				if (SocialActionHandler.IsConversationActionId(command.ActionId))
+				{
+					if (_socialActionHandler == null
+						|| command.Reservations.Count != command.SocialRequest.TargetActorIds.Count + 1)
+					{
+						return false;
+					}
+
+					foreach (string targetActorId in command.SocialRequest.TargetActorIds)
+					{
+						if (!_characters.Contains(targetActorId)
+							|| !HasRegisteredCharacterReservation(command, targetActorId))
+						{
+							return false;
+						}
+					}
+
+					return HasRegisteredCharacterReservation(command, command.ActorId);
+				}
 			}
 
-			if (snapshot.Reservations.Length == 0)
+			if (command.Reservations.Count == 0)
 			{
 				return false;
 			}
 
-			foreach (ActionReservationSnapshot reservation in snapshot.Reservations)
+			foreach (ActionReservation reservation in command.Reservations)
 			{
-				if (reservation == null || !_objects.TryGet(reservation.TargetId, out WorldObject target) || !target.HasSlot(reservation.SlotId))
+				if (!_objects.TryGet(reservation.TargetId, out WorldObject target) || !target.HasSlot(reservation.SlotId))
 				{
 					return false;
 				}
 			}
 
 			return true;
+		}
+
+		private bool HasRegisteredCharacterReservation(ActionCommand command, string actorId)
+		{
+			string slotId = SocialActionHandler.ConversationSlotId(actorId);
+
+			foreach (ActionReservation reservation in command.Reservations)
+			{
+				if (reservation.TargetId == actorId && reservation.SlotId == slotId)
+				{
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		private static bool HasReservationTarget(ActionCommand command, string targetId)
@@ -936,6 +1129,16 @@ namespace LifeSim.Gameplay.Actions
 			{
 				active.Run.AdvanceTo(execution.PerformedTicks);
 				active.Run.Complete();
+
+				if (active.SocialPlan != null)
+				{
+					SocialActionResult result = _socialActionHandler.Commit(active.SocialPlan, execution.ExecutionId);
+
+					if (result != null)
+					{
+						SocialActionResolved?.Invoke(result);
+					}
+				}
 			}
 			else
 			{
@@ -958,11 +1161,12 @@ namespace LifeSim.Gameplay.Actions
 
 		private sealed class ActiveAction
 		{
-			public ActiveAction(ActionExecution execution, ActionEffectRun run, FoodActionPlan foodPlan)
+			public ActiveAction(ActionExecution execution, ActionEffectRun run, FoodActionPlan foodPlan, SocialActionPlan socialPlan)
 			{
 				Execution = execution;
 				Run = run;
 				FoodPlan = foodPlan;
+				SocialPlan = socialPlan;
 			}
 
 			public ActionExecution Execution { get; }
@@ -970,6 +1174,8 @@ namespace LifeSim.Gameplay.Actions
 			public ActionEffectRun Run { get; }
 
 			public FoodActionPlan FoodPlan { get; }
+
+			public SocialActionPlan SocialPlan { get; set; }
 		}
 	}
 

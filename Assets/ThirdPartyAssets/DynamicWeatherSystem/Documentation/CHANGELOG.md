@@ -1,5 +1,17 @@
 # Changelog — URP Dynamic Weather System
 
+## 1.3.0
+
+### New
+- **Weather Events** (`WeatherEvents`, *Add Component > Dynamic Weather System > Weather Events*): UnityEvents
+  for "state becomes / ends" per weather state, rain started / stopped, snow started / stopped, strong wind
+  started / stopped (with hysteresis, so they don't flicker during transitions) and lightning flashes.
+- **Save / load the weather**: `WeatherManager.GetSaveData()` and `LoadSaveData(data, candidates)` with
+  `WeatherSaveData.ToJson()` / `FromJson()`; `FindState(name, candidates)` looks a state up by asset name.
+
+### Changed
+- `storm-wind-loop.wav` is now a seamless 40 s loop (was 129 s at 24-bit): the package is about 27 MB smaller.
+
 ## 1.2.1
 
 ### Fixed

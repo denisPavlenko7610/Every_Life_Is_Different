@@ -1,30 +1,31 @@
 .lifesim-ui {
-    --color-panel: #F8FAF5;
+    --color-panel: #FFFFFF;
     --color-surface: #FFFFFF;
-    --color-text: #243B42;
-    --color-text-secondary: #52636A;
-    --color-accent: #327F78;
-    --color-accent-hover: #286A65;
-    --color-accent-pressed: #225852;
-    --color-border: #CAD8D5;
-    --color-negative: #A83642;
-    --color-warning: #98610C;
-    --color-positive: #287547;
+    --color-text: #3B2168;
+    --color-text-secondary: #66508C;
+    --color-accent: #8A4BE0;
+    --color-accent-hover: #7438C8;
+    --color-accent-pressed: #572399;
+    --color-border: #D9CBF2;
+    --color-negative: #C42A55;
+    --color-warning: #885308;
+    --color-positive: #147241;
     --space-1: 4px;
     --space-2: 8px;
     --space-3: 12px;
     --space-4: 16px;
     --space-5: 24px;
     --space-6: 32px;
-    --radius: 8px;
-    --radius-panel: 12px;
-    --radius-dialog: 16px;
-    --color-muted: #E8EFEC;
-    --color-accent-soft: #D9EFE8;
-    --color-focus: #315EA8;
-    --color-money: #276A54;
-    --color-scrim: rgba(25, 44, 52, 0.48);
+    --radius: 18px;
+    --radius-panel: 20px;
+    --radius-dialog: 26px;
+    --color-muted: #F4EEFD;
+    --color-accent-soft: #EADCFF;
+    --color-focus: #1F0D42;
+    --color-money: #157A50;
+    --color-scrim: rgba(43, 20, 82, 0.5);
     --font-size-base: 18px;
+    --font-strong: url("project://database/Assets/_Project/Art/Fonts/Noto_Sans,Nunito,Nunito_Sans/Nunito/static/Nunito-ExtraBold.ttf");
     -unity-font-definition: url("project://database/Assets/_Project/Art/Fonts/Noto_Sans,Nunito,Nunito_Sans/Nunito/static/Nunito-Regular.ttf");
     font-size: var(--font-size-base);
     color: var(--color-text);
@@ -32,18 +33,22 @@
 
 .lifesim-ui.lang-ja {
     -unity-font-definition: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansJP-Regular.otf");
+    --font-strong: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansJP-Regular.otf");
 }
 
 .lifesim-ui.lang-ko {
     -unity-font-definition: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansKR-Regular.otf");
+    --font-strong: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansKR-Regular.otf");
 }
 
 .lifesim-ui.lang-zh_cn {
     -unity-font-definition: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansSC-Regular.otf");
+    --font-strong: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansSC-Regular.otf");
 }
 
 .lifesim-ui.lang-zh_tw {
     -unity-font-definition: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansTC-Regular.otf");
+    --font-strong: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansTC-Regular.otf");
 }
 
 .hidden {
@@ -59,6 +64,8 @@
 }
 
 .lifesim-ui .button {
+    transition-property: background-color, border-color;
+    transition-duration: 110ms;
     min-height: 44px;
     margin: 0 0 var(--space-1) 0;
     padding: var(--space-2) var(--space-4);
@@ -157,7 +164,7 @@
 .ui-state--error { border-left-width: 3px; border-left-color: var(--color-negative); }
 
 .lifesim-ui .button--danger { background-color: var(--color-negative); border-color: var(--color-negative); }
-.lifesim-ui .button--danger:hover { background-color: #832838; border-color: #832838; }
+.lifesim-ui .button--danger:hover { background-color: #9C1F43; border-color: #9C1F43; }
 .lifesim-ui .button--secondary:active { background-color: var(--color-border); }
 .lifesim-ui .button--secondary:focus, .lifesim-ui .button--danger:focus { border-color: var(--color-focus); }
 .lifesim-ui .button--secondary:disabled, .lifesim-ui .button--danger:disabled {
@@ -166,6 +173,8 @@
     border-color: var(--color-border);
 }
 
+.lifesim-ui.reduced-motion .button,
+.reduced-motion .lifesim-ui .button,
 .reduced-motion * {
     transition-duration: 0s;
 }

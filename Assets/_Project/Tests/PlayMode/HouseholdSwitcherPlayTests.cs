@@ -102,7 +102,7 @@ namespace LifeSim.PlayModeTests
 			Assert.AreEqual(SecondActorId, _session.ControlledActorId);
 			Assert.IsFalse(first.ClassListContains(HouseholdSwitcherView.SelectedClass));
 			Assert.IsTrue(second.ClassListContains(HouseholdSwitcherView.SelectedClass));
-			Assert.AreEqual(_text.Format("hud.money", new TextArguments().Money("amount", Money.FromUnits(SecondCash))), _root.Q<Label>("money-label").text);
+			Assert.AreEqual(_text.FormatValue("amount", new TextArguments().Money("amount", Money.FromUnits(SecondCash))), _root.Q<Label>("money-label").text);
 
 			Click(first);
 			yield return Settle();

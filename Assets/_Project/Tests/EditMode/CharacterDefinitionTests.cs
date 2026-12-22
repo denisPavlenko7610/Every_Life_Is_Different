@@ -45,6 +45,26 @@ namespace LifeSim.Tests
 			Assert.That(restored.TryRestoreSnapshot(snapshot), Is.True);
 			Assert.That(restored.Get("actor.a").Definition.Name, Is.EqualTo("Alex"));
 			Assert.That(restored.Get("actor.a").Definition.Traits, Is.EqualTo(new[] { "creative" }));
+			Assert.That(restored.Get("actor.a").Definition.AgeGroup, Is.EqualTo(CharacterAgeGroup.Unknown));
+		}
+
+		[Test]
+		public void DefinitionSnapshot_PreservesMinorAgeGroup()
+		{
+			CharacterDefinition definition = new CharacterDefinition(
+				"actor.a",
+				"Alex",
+				"appearance.men.casual",
+				new string[0],
+				new string[0],
+				new string[0],
+				CharacterAgeGroup.Minor);
+			CharacterRegistry registry = new CharacterRegistry(ActionTestWorld.Rules());
+			registry.Register(definition, CharacterControl.Player, "account.actor.a");
+			CharacterRegistry restored = new CharacterRegistry(ActionTestWorld.Rules());
+
+			Assert.That(restored.TryRestoreSnapshot(registry.CaptureSnapshot()), Is.True);
+			Assert.That(restored.Get("actor.a").Definition.AgeGroup, Is.EqualTo(CharacterAgeGroup.Minor));
 		}
 	}
 }

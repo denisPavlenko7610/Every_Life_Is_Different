@@ -45,6 +45,7 @@ namespace LifeSim.PlayModeTests
 		private bool _hadLanguage;
 		private string _language;
 		private Keyboard _keyboard;
+		private GameViewInputScope _input;
 		private UiRouter _router;
 		private GameSession _session;
 		private GameSettings _settings;
@@ -70,6 +71,7 @@ namespace LifeSim.PlayModeTests
 			_text = scope.Container.Resolve<TextService>();
 			_document = Object.FindAnyObjectByType<LiveHudView>().GetComponent<UIDocument>();
 			_root = _document.rootVisualElement;
+			_input = new GameViewInputScope();
 			_keyboard = InputSystem.AddDevice<Keyboard>();
 		}
 
@@ -77,6 +79,7 @@ namespace LifeSim.PlayModeTests
 		public IEnumerator CleanUp()
 		{
 			InputSystem.RemoveDevice(_keyboard);
+			_input?.Dispose();
 			Time.timeScale = 1f;
 			yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
 			DeleteSettingKeys();

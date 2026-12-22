@@ -225,7 +225,7 @@ namespace LifeSim.PlayModeTests
 
 			yield return Frames(SettleFrames);
 
-			Assert.AreEqual(_text.Format("hud.time", new TextArguments().Time("time", _session.Clock.Now)), _root.Q<Label>("time-label").text);
+			Assert.AreEqual(_text.FormatValue("time", new TextArguments().Time("time", _session.Clock.Now)), _root.Q<Label>("time-label").text);
 		}
 
 		private void Register(string actorId, CharacterControl control, decimal cash)
@@ -244,7 +244,7 @@ namespace LifeSim.PlayModeTests
 		{
 			Money balance = _session.Ledger.BalanceOf(_session.Characters.Get(actorId).AccountId);
 
-			return _text.Format("hud.money", new TextArguments().Money("amount", balance));
+			return _text.FormatValue("amount", new TextArguments().Money("amount", balance));
 		}
 
 		private VisualElement RowOf(NeedKind need)

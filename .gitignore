@@ -167,6 +167,8 @@ Docs/Screenshots
 # Keep Unity package manifests versioned (the NuGet-style pattern above ignores Packages/*)
 !/Packages/manifest.json
 !/Packages/packages-lock.json
+!/Packages/com.unity.pipeline/
+!/Packages/com.unity.pipeline/**
 
 # Local/secret files from GIT_WORKFLOW example
 *.pidb
@@ -195,3 +197,8 @@ Docs/Docs/Evidence
 /Assets/RD/DependencyInjection/Runtime/
 /Assets/RD/DependencyInjection/Foundation/
 /Assets/RD/DependencyInjection/Editor/
+
+# Android signing
+/Keystore/
+*.keystore
+*.jks

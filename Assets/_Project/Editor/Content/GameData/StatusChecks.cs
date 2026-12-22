@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Actions.Effects;
 using LifeSim.Infrastructure.Content;
 
@@ -49,7 +50,11 @@ namespace LifeSim.Editor.Content
 					continue;
 				}
 
-				if (catalog == ActionsCatalog && status == GameDataDefinitionLoader.ImplementedStatus && !ActionEffectParser.IsSupported(row.Get(EffectsColumn)))
+				string effectHint = row.Get(EffectsColumn);
+
+				if (catalog == ActionsCatalog && status == GameDataDefinitionLoader.ImplementedStatus
+					&& !ActionEffectParser.IsSupported(effectHint)
+					&& !SocialActionHandler.SupportsDefinition(row.Get("id"), effectHint))
 				{
 					report.Add(
 						ValidationSeverity.Error,
@@ -57,7 +62,7 @@ namespace LifeSim.Editor.Content
 						table.Name,
 						row.Line,
 						EffectsColumn,
-						"'" + row.Get("id") + "' is implemented but its effects '" + row.Get(EffectsColumn) + "' have no handler",
+						"'" + row.Get("id") + "' is implemented but its effects '" + effectHint + "' have no handler",
 						"Implement the effect handler first or keep the row a draft");
 				}
 			}

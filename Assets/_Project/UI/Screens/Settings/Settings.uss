@@ -19,12 +19,12 @@
     border-bottom-left-radius: 24px;
     border-bottom-right-radius: 24px;
     border-bottom-width: 6px;
-    border-bottom-color: #B9CDC7;
+    border-bottom-color: var(--color-border);
 }
 
 .settings-card__title {
     font-size: 26px;
-    color: #1F3540;
+    color: var(--color-text);
     margin-bottom: 16px;
 }
 
@@ -55,12 +55,12 @@
     border-right-width: 0;
     border-top-width: 0;
     border-bottom-width: 0;
-    background-color: rgba(31, 53, 64, 0.06);
-    color: #1F3540;
+    background-color: rgba(59, 33, 104, 0.06);
+    color: var(--color-text);
 }
 
 .settings-tab:hover {
-    background-color: rgba(31, 53, 64, 0.12);
+    background-color: rgba(59, 33, 104, 0.12);
 }
 
 .settings-tab:focus {
@@ -75,13 +75,13 @@
 }
 
 .settings-tab--selected {
-    background-color: #1F3540;
+    background-color: var(--color-text);
     color: #FFFFFF;
     -unity-font-style: bold;
 }
 
 .settings-tab--selected:hover {
-    background-color: #1F3540;
+    background-color: var(--color-text);
 }
 
 .settings-scroll {
@@ -99,7 +99,7 @@
     border-top-right-radius: 14px;
     border-bottom-left-radius: 14px;
     border-bottom-right-radius: 14px;
-    background-color: rgba(62, 156, 143, 0.07);
+    background-color: rgba(138, 75, 224, 0.07);
 }
 
 .settings-row__label {
@@ -107,7 +107,7 @@
     flex-shrink: 1;
     flex-basis: 0;
     white-space: normal;
-    color: #1F3540;
+    color: var(--color-text);
     margin-right: 12px;
 }
 
@@ -134,7 +134,7 @@
 .settings-row__value {
     width: 56px;
     -unity-text-align: middle-right;
-    color: #1F3540;
+    color: var(--color-text);
 }
 
 .settings-card__status {
@@ -183,7 +183,7 @@
 .settings-confirm__countdown {
     margin: 8px 0 16px 0;
     white-space: normal;
-    color: #1F3540;
+    color: var(--color-text);
 }
 
 .settings-confirm__actions {
@@ -207,23 +207,23 @@
     border-right-width: 1px;
     border-top-width: 1px;
     border-bottom-width: 1px;
-    border-left-color: #B9CDC7;
-    border-right-color: #B9CDC7;
-    border-top-color: #B9CDC7;
-    border-bottom-color: #B9CDC7;
+    border-left-color: var(--color-border);
+    border-right-color: var(--color-border);
+    border-top-color: var(--color-border);
+    border-bottom-color: var(--color-border);
     background-color: #FFFFFF;
-    color: #1F3540;
+    color: var(--color-text);
 }
 
 .settings-row__control .unity-base-popup-field__input:hover {
-    border-left-color: #3E9C8F;
-    border-right-color: #3E9C8F;
-    border-top-color: #3E9C8F;
-    border-bottom-color: #3E9C8F;
+    border-left-color: var(--color-accent);
+    border-right-color: var(--color-accent);
+    border-top-color: var(--color-accent);
+    border-bottom-color: var(--color-accent);
 }
 
 .settings-row__control .unity-base-popup-field__arrow {
-    -unity-background-image-tint-color: #3E9C8F;
+    -unity-background-image-tint-color: var(--color-accent);
 }
 
 .settings-row__toggle .unity-toggle__checkmark {
@@ -233,19 +233,19 @@
     border-top-right-radius: 7px;
     border-bottom-left-radius: 7px;
     border-bottom-right-radius: 7px;
-    border-left-color: #B9CDC7;
-    border-right-color: #B9CDC7;
-    border-top-color: #B9CDC7;
-    border-bottom-color: #B9CDC7;
+    border-left-color: var(--color-border);
+    border-right-color: var(--color-border);
+    border-top-color: var(--color-border);
+    border-bottom-color: var(--color-border);
     background-color: #FFFFFF;
 }
 
 .settings-row__toggle:checked .unity-toggle__checkmark {
-    background-color: #3E9C8F;
-    border-left-color: #3E9C8F;
-    border-right-color: #3E9C8F;
-    border-top-color: #3E9C8F;
-    border-bottom-color: #3E9C8F;
+    background-color: var(--color-accent);
+    border-left-color: var(--color-accent);
+    border-right-color: var(--color-accent);
+    border-top-color: var(--color-accent);
+    border-bottom-color: var(--color-accent);
     -unity-background-image-tint-color: #FFFFFF;
 }
 
@@ -256,7 +256,7 @@
     border-top-right-radius: 3px;
     border-bottom-left-radius: 3px;
     border-bottom-right-radius: 3px;
-    background-color: #D5E3DF;
+    background-color: var(--color-border);
     border-left-width: 0;
     border-right-width: 0;
     border-top-width: 0;
@@ -271,7 +271,7 @@
     border-top-right-radius: 10px;
     border-bottom-left-radius: 10px;
     border-bottom-right-radius: 10px;
-    background-color: #3E9C8F;
+    background-color: var(--color-accent);
     border-left-color: #FFFFFF;
     border-right-color: #FFFFFF;
     border-top-color: #FFFFFF;

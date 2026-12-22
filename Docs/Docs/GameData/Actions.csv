@@ -27,25 +27,25 @@ job_search,10,open_job_board,none,phone_or_computer,phone or typing,demo,existin
 publish_project,10,publish_command,none,computer,typing,full,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 watch_tv,45,fun:+25,none,tv_and_seat,sit,demo,implemented,"Task 019: требует телевизор и место на диване; используется проверенная поза sit."
 read_news,5,known_public_facts,none,phone,phone,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
-send_message,5,message_command,none,phone,phone,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
+send_message,5,message_command,none,phone,phone,demo,implemented,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 create_content,60,project_progress,creativity,equipment,typing or camera,full,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 toggle_light,1,light_state,none,lamp,reach,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 water_plant,5,plant_care,none,plant,reach,full,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 clean,20,cleanliness:+30,handiness,room,clean,full,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 read,45,fun:+20,none,book_or_shelf,sit,demo,implemented,"Task 019: требует книжный шкаф и место для сидения; без неподтверждённой имитации чтения."
 exercise,45,fun:+10;energy:-8;hygiene:-10,fitness,mat_or_park,exercise,full,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
-chat,20,social:+15,communication,character,talk;listen,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
+chat,20,social:+15,communication,character,talk;listen,demo,implemented,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 order_food,5,purchase_command,none,cafe,talk,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 work_shift,0,employment_defined,role_skill,workplace,work idle,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 shop,10,purchase_command,none,shop,reach,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 walk,0,navigation_defined,none,position,walk,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
-greet,3,social:+2,communication,character,wave,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
-introduce,10,new_contact_if_accepted,communication,two_characters,talk,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
-invite,5,invitation_command,communication,character,talk,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
+greet,3,social:+2,communication,character,wave,demo,implemented,Исходное определение сохранено. Реализация и доступность анимации не проверены.
+introduce,10,new_contact_if_accepted,communication,two_characters,talk,demo,implemented,Исходное определение сохранено. Реализация и доступность анимации не проверены.
+invite,5,invitation_command,communication,character,talk,demo,implemented,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 recommend,5,recommendation_command,communication,employer,talk,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
-help,5,agreement_command,communication,character,talk,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
-apologize,5,social_command,communication,character,talk,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
-flirt,10,consent_gated_social,communication,character,talk,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
+help,5,agreement_command,communication,character,talk,demo,implemented,Исходное определение сохранено. Реализация и доступность анимации не проверены.
+apologize,5,social_command,communication,character,talk,demo,implemented,Исходное определение сохранено. Реализация и доступность анимации не проверены.
+flirt,10,consent_gated_social,communication,character,talk,demo,implemented,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 repair,45,condition_restore,handiness,object,repair,full,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 make_bed,5,cleanliness:+5,none,bed,reach; adjust bedding,full,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.
 wash_face,5,hygiene:+20,none,sink,wash,full,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.

@@ -121,6 +121,7 @@ namespace LifeSim.Gameplay.Actions
 						Reservations = reservations,
 						ActionId = item.Command.ActionId,
 						PurchaseRequest = item.Command.PurchaseRequest?.CaptureSnapshot(),
+						SocialRequest = item.Command.SocialRequest?.CaptureSnapshot(),
 						Source = item.Source,
 						SlotWaitStartedAtTick = item.SlotWaitStartedAtTick
 					});
@@ -736,9 +737,14 @@ namespace LifeSim.Gameplay.Actions
 					return false;
 				}
 
+				if (!SocialActionRequest.TryRestoreSnapshot(snapshot.SocialRequest, out SocialActionRequest socialRequest))
+				{
+					return false;
+				}
+
 				if (snapshot.Reservations == null)
 				{
-					command = new ActionCommand(snapshot.ActorId, snapshot.TargetId, snapshot.SlotId, snapshot.ActionId, purchaseRequest);
+					command = new ActionCommand(snapshot.ActorId, new[] { new ActionReservation(snapshot.TargetId, snapshot.SlotId) }, snapshot.ActionId, purchaseRequest, socialRequest);
 
 					return true;
 				}
@@ -762,7 +768,7 @@ namespace LifeSim.Gameplay.Actions
 					reservations[index] = new ActionReservation(saved.TargetId, saved.SlotId);
 				}
 
-				command = new ActionCommand(snapshot.ActorId, reservations, snapshot.ActionId, purchaseRequest);
+				command = new ActionCommand(snapshot.ActorId, reservations, snapshot.ActionId, purchaseRequest, socialRequest);
 
 				return command.TargetId == snapshot.TargetId && command.SlotId == snapshot.SlotId;
 			}
@@ -871,6 +877,7 @@ namespace LifeSim.Gameplay.Actions
 		public ActionReservationSnapshot[] Reservations;
 		public string ActionId;
 		public FoodPurchaseRequestSnapshot PurchaseRequest;
+		public SocialActionRequestSnapshot SocialRequest;
 		public QueueSource Source;
 		public long SlotWaitStartedAtTick;
 	}

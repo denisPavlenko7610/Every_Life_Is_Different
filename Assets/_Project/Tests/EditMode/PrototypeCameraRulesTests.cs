@@ -6,6 +6,7 @@ namespace LifeSim.Tests
 {
 	public sealed class PrototypeCameraRulesTests
 	{
+		private const float FieldOfView = 30f;
 		private const float MinSize = 2.5f;
 		private const float MaxSize = 18f;
 		private const float Tolerance = 0.0001f;
@@ -109,9 +110,9 @@ namespace LifeSim.Tests
 		public void FitSizeUsesBothProjectedAxes()
 		{
 			Bounds bounds = new Bounds(Vector3.zero, new Vector3(200f, 0f, 100f));
-			Assert.AreEqual(50f, PrototypeCameraRules.FitSize(bounds, 0f, 90f, 2f, 1f), Tolerance);
-			Assert.AreEqual(200f, PrototypeCameraRules.FitSize(bounds, 0f, 90f, 0.5f, 1f), Tolerance);
-			Assert.AreEqual(100f, PrototypeCameraRules.FitSize(bounds, 90f, 90f, 2f, 1f), Tolerance);
+			Assert.AreEqual(50f, PrototypeCameraRules.FitSize(bounds, 0f, 90f, FieldOfView, 2f, 1f), Tolerance);
+			Assert.AreEqual(200f, PrototypeCameraRules.FitSize(bounds, 0f, 90f, FieldOfView, 0.5f, 1f), Tolerance);
+			Assert.AreEqual(100f, PrototypeCameraRules.FitSize(bounds, 90f, 90f, FieldOfView, 2f, 1f), Tolerance);
 		}
 
 		[Test]
@@ -120,7 +121,7 @@ namespace LifeSim.Tests
 			Bounds bounds = new Bounds(Vector3.zero, new Vector3(232f, 0f, 232f));
 			CameraPose pose = new CameraPose(new Vector3(112f, 0f, -102f), 45f, 60f, 8f);
 			Vector3 near = PrototypeCameraRules.ClampTownPivot(pose, bounds, 1.77f);
-			pose.OrthographicSize = 185f;
+			pose.ViewSize = 185f;
 			Vector3 far = PrototypeCameraRules.ClampTownPivot(pose, bounds, 1.77f);
 			Assert.Greater(near.sqrMagnitude, far.sqrMagnitude);
 			Assert.AreEqual(Vector3.zero, far);
@@ -134,7 +135,7 @@ namespace LifeSim.Tests
 
 			Assert.AreEqual(70f, rotated.Yaw, Tolerance);
 			Assert.AreEqual(55f, rotated.Pitch, Tolerance);
-			Assert.AreEqual(pose.OrthographicSize, rotated.OrthographicSize, Tolerance);
+			Assert.AreEqual(pose.ViewSize, rotated.ViewSize, Tolerance);
 		}
 
 		[Test]
@@ -157,9 +158,37 @@ namespace LifeSim.Tests
 				current = PrototypeCameraRules.Smooth(current, target, 0.08f, 0.016f);
 			}
 
-			Assert.AreEqual(8f, current.OrthographicSize, 0.01f);
+			Assert.AreEqual(8f, current.ViewSize, 0.01f);
 			Assert.AreEqual(5f, current.Pivot.x, 0.01f);
 			Assert.AreEqual(0f, Mathf.DeltaAngle(current.Yaw, target.Yaw), 0.01f);
+		}
+
+		[TestCase(-1f, -1f)]
+		[TestCase(1f, 1f)]
+		[TestCase(0.36f, -0.38f)]
+		public void GroundOffset_MatchesThePerspectiveCamera(float x, float y)
+		{
+			GameObject cameraObject = new GameObject("Camera", typeof(Camera));
+
+			try
+			{
+				CameraPose pose = new CameraPose(new Vector3(3f, 0f, -2f), 30f, 45f, 6f);
+				Camera view = cameraObject.GetComponent<Camera>();
+				view.fieldOfView = FieldOfView;
+				view.aspect = 1.6f;
+				Quaternion rotation = Quaternion.Euler(pose.Pitch, pose.Yaw, 0f);
+				view.transform.SetPositionAndRotation(
+					pose.Pivot - rotation * Vector3.forward * PrototypeCameraRules.Distance(pose.ViewSize, FieldOfView), rotation);
+				Vector3 ground = pose.Pivot + PrototypeCameraRules.GroundOffset(pose, FieldOfView, view.aspect, new Vector2(x, y));
+				Vector3 viewport = view.WorldToViewportPoint(ground);
+
+				Assert.AreEqual((x + 1f) * 0.5f, viewport.x, Tolerance);
+				Assert.AreEqual((y + 1f) * 0.5f, viewport.y, Tolerance);
+			}
+			finally
+			{
+				Object.DestroyImmediate(cameraObject);
+			}
 		}
 
 		[Test]
@@ -178,7 +207,7 @@ namespace LifeSim.Tests
 
 			Assert.AreEqual(settings.HomeYaw, home.Yaw, Tolerance);
 			Assert.AreEqual(settings.HomePitch, home.Pitch, Tolerance);
-			Assert.AreEqual(settings.HomeOrthographicSize, home.OrthographicSize, Tolerance);
+			Assert.AreEqual(settings.HomeViewSize, home.ViewSize, Tolerance);
 			Assert.AreEqual(settings.HomePivot, home.Pivot);
 		}
 
@@ -205,8 +234,10 @@ namespace LifeSim.Tests
 
 				Assert.AreEqual(home, controller.Current);
 				Assert.AreEqual(home, controller.Target);
-				Assert.IsTrue(cameraObject.GetComponent<Camera>().orthographic);
-				Assert.AreEqual(home.OrthographicSize, cameraObject.GetComponent<Camera>().orthographicSize, Tolerance);
+				Camera view = cameraObject.GetComponent<Camera>();
+				Assert.IsFalse(view.orthographic);
+				Assert.AreEqual(controller.Settings.FieldOfView, view.fieldOfView, Tolerance);
+				Assert.AreEqual(PrototypeCameraRules.Distance(home.ViewSize, view.fieldOfView), -view.transform.localPosition.z, Tolerance);
 			}
 			finally
 			{
@@ -227,11 +258,11 @@ namespace LifeSim.Tests
 				controller.ResetToHome(true);
 				controller.ZoomByNotches(1000f);
 
-				Assert.AreEqual(controller.Settings.MinOrthographicSize, controller.Target.OrthographicSize, Tolerance);
+				Assert.AreEqual(controller.Settings.MinViewSize, controller.Target.ViewSize, Tolerance);
 
 				controller.ZoomByNotches(-1000f);
 
-				Assert.AreEqual(controller.Settings.MaxOrthographicSize, controller.Target.OrthographicSize, Tolerance);
+				Assert.AreEqual(controller.Settings.MaxViewSize, controller.Target.ViewSize, Tolerance);
 
 				for (int i = 0; i < 1000; i++)
 				{

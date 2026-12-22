@@ -20,6 +20,7 @@ namespace LifeSim.PlayModeTests
 
 			PrototypeCameraController rig = Object.FindAnyObjectByType<PrototypeCameraController>();
 			Assert.IsNotNull(rig);
+			Assert.AreEqual(1.8f, rig.Settings.MinViewSize, 0.0001f);
 			Assert.AreEqual(1, Object.FindObjectsByType<Camera>().Length);
 			rig.SmoothMotion = false;
 			Camera camera = rig.GetComponentInChildren<Camera>();
@@ -49,7 +50,7 @@ namespace LifeSim.PlayModeTests
 			rig.ToggleTownOverview();
 			Assert.IsFalse(rig.IsTownOverview);
 			Assert.AreEqual(home.Pivot, rig.Target.Pivot);
-			Assert.AreEqual(home.OrthographicSize, rig.Target.OrthographicSize);
+			Assert.AreEqual(home.ViewSize, rig.Target.ViewSize);
 			Assert.AreEqual(home.Yaw, rig.Target.Yaw);
 		}
 
@@ -81,7 +82,10 @@ namespace LifeSim.PlayModeTests
 				Ray endRay = camera.ViewportPointToRay(cursor);
 				Assert.IsTrue(ground.Raycast(endRay, out float endDistance));
 				Assert.Less(Vector3.Distance(startRay.GetPoint(startDistance), endRay.GetPoint(endDistance)), 0.02f);
-				Assert.Less(rig.Current.OrthographicSize, rig.Settings.HomeOrthographicSize);
+				Assert.Less(rig.Current.ViewSize, rig.Settings.HomeViewSize);
+				rig.FocusCharacter(actor.transform.position);
+				Assert.AreEqual(actor.transform.position + Vector3.up * 0.9f, rig.Target.Pivot);
+				Assert.AreEqual(rig.Settings.HomeViewSize, rig.Target.ViewSize, 0.0001f);
 				rig.FocusLot(new Bounds(new Vector3(-20f, 0f, -20f), new Vector3(20f, 6f, 30f)));
 				Assert.AreEqual(-20f, rig.Target.Pivot.x, 0.01f);
 				rig.PanBy(Vector2.one, 100f);

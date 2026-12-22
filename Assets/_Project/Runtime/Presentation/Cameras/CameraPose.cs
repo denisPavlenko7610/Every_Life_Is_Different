@@ -9,14 +9,14 @@ namespace LifeSim.Presentation.Cameras
 		public Vector3 Pivot;
 		public float Yaw;
 		public float Pitch;
-		public float OrthographicSize;
+		public float ViewSize;
 
-		public CameraPose(Vector3 pivot, float yaw, float pitch, float orthographicSize)
+		public CameraPose(Vector3 pivot, float yaw, float pitch, float viewSize)
 		{
 			Pivot = pivot;
 			Yaw = yaw;
 			Pitch = pitch;
-			OrthographicSize = orthographicSize;
+			ViewSize = viewSize;
 		}
 	}
 }

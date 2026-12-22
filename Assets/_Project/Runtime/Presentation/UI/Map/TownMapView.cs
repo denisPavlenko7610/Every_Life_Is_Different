@@ -25,7 +25,7 @@ namespace LifeSim.Presentation.UI.Map
 		private const string Public = "map.public";
 		private const string Address = "map.address";
 		private const string Selected = "map-pin--selected";
-		private const float NominalOrthographicSize = 140f;
+		private const float NominalViewSize = 140f;
 		private const float MinPinScale = 0.8f;
 		private const float MaxPinScale = 1.15f;
 		private const float MarkerMargin = 24f;
@@ -174,7 +174,7 @@ namespace LifeSim.Presentation.UI.Map
 				pin.Button.EnableInClassList(Hidden, false);
 				Vector2 position = RuntimePanelUtils.CameraTransformWorldToPanel(_root.panel, point, _camera);
 				Vector2 local = _root.WorldToLocal(position);
-				float scale = Mathf.Clamp(NominalOrthographicSize / _rig.Current.OrthographicSize, MinPinScale, MaxPinScale);
+				float scale = Mathf.Clamp(NominalViewSize / _rig.Current.ViewSize, MinPinScale, MaxPinScale);
 				pin.Button.style.scale = new Scale(Vector2.one * scale);
 				PositionPin(pin, local, _root.contentRect, scale);
 			}

@@ -2,6 +2,7 @@
 using LifeSim.Application.Simulation;
 using LifeSim.Application.Text;
 using LifeSim.Gameplay.Characters;
+using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Economy;
 using LifeSim.Gameplay.Needs;
 using LifeSim.Gameplay.Simulation;
@@ -28,7 +29,6 @@ namespace LifeSim.Presentation.UI.HUD
 		private const string CriticalClass = "need--critical";
 		private const string WarningMarker = "!";
 		private const string CriticalMarker = "!!";
-		private const string PauseSymbol = "Ⅱ";
 		private const string NeedsKey = "hud.needs";
 		private const string PlayerKey = "hud.player";
 		private const string FocusActorKey = "hud.focus_actor";
@@ -36,12 +36,7 @@ namespace LifeSim.Presentation.UI.HUD
 		private const string ZoomInKey = "hud.zoom_in";
 		private const string ZoomOutKey = "hud.zoom_out";
 		private const string NightClass = "time-panel--night";
-		private const string Speed1Symbol = "1";
-		private const string Speed3Symbol = "2";
-		private const string Speed10Symbol = "3";
 		private const string DayKey = "hud.day";
-		private const string TimeKey = "hud.time";
-		private const string MoneyKey = "hud.money";
 		private const string PauseKey = "hud.pause";
 		private const string Speed1Key = "hud.speed1";
 		private const string Speed3Key = "hud.speed3";
@@ -50,6 +45,9 @@ namespace LifeSim.Presentation.UI.HUD
 		private const string WeekdayKeyPrefix = "time.weekday.";
 		private const string PhaseKeyPrefix = "time.phase.";
 		private const string NeedKeyPrefix = "need.";
+		private const string NeedClassPrefix = "need--";
+		private const string ActionTextGroup = "action";
+		private const float FullNeedPoints = 100f;
 		private const string DayArgument = "day";
 		private const string TimeArgument = "time";
 		private const string AmountArgument = "amount";
@@ -68,6 +66,9 @@ namespace LifeSim.Presentation.UI.HUD
 		private VisualElement _root;
 		private VisualElement _timePanel;
 		private Label _actorName;
+		private Label _actorStatus;
+		private ActorPortrait _actorPortrait;
+		private Label _needsToggleLabel;
 		private Label _dayLabel;
 		private Label _weekdayLabel;
 		private Label _timeLabel;
@@ -92,6 +93,8 @@ namespace LifeSim.Presentation.UI.HUD
 		private bool _shownPaused;
 		private bool _hasShownControls;
 		private bool _needsOpen = true;
+		private string _shownActionId;
+		private bool _hasShownStatus;
 
 		[Inject]
 		public void Construct(TextService text, GameSession session, LiveTimeControls timeControls)
@@ -123,6 +126,8 @@ namespace LifeSim.Presentation.UI.HUD
 			_root = _document.rootVisualElement.Q("hud-root");
 			_timePanel = _root.Q("time-panel");
 			_actorName = _root.Q<Label>("actor-name");
+			_actorStatus = _root.Q<Label>("actor-status");
+			_actorPortrait = new ActorPortrait(_root.Q("actor-image"), _root.Q("actor-silhouette"));
 			_dayLabel = _root.Q<Label>("day-label");
 			_weekdayLabel = _root.Q<Label>("weekday-label");
 			_timeLabel = _root.Q<Label>("time-label");
@@ -131,6 +136,7 @@ namespace LifeSim.Presentation.UI.HUD
 			_pausedLabel = _root.Q<Label>("paused-label");
 			_needsList = _root.Q<VisualElement>("needs-list");
 			_needsToggle = _root.Q<Button>("needs-toggle");
+			_needsToggleLabel = _root.Q<Label>("needs-toggle-label");
 			_needsChevron = _root.Q("needs-chevron");
 			_cameraHome = _root.Q<Button>("camera-home");
 			_zoomIn = _root.Q<Button>("camera-zoom-in");
@@ -164,6 +170,9 @@ namespace LifeSim.Presentation.UI.HUD
 
 		private void OnDisable()
 		{
+			_actorPortrait?.Dispose();
+			_actorPortrait = null;
+
 			if (_pauseButton == null)
 			{
 				return;
@@ -197,6 +206,8 @@ namespace LifeSim.Presentation.UI.HUD
 
 			Character actor = _characters.Get(_session.ControlledActorId);
 			RefreshActor(actor);
+			RefreshStatus(actor.Id);
+			RefreshPortrait();
 			RefreshClock();
 			RefreshControls();
 			RefreshMoney(actor);
@@ -212,25 +223,27 @@ namespace LifeSim.Presentation.UI.HUD
 			{
 				VisualElement row = new VisualElement();
 				row.AddToClassList("need");
-				Label name = new Label();
-				name.AddToClassList("need__name");
-				VisualElement track = new VisualElement { pickingMode = PickingMode.Ignore };
-				track.AddToClassList("need__track");
-				track.AddToClassList("progress-track");
-				VisualElement fill = new VisualElement { pickingMode = PickingMode.Ignore };
-				fill.AddToClassList("need__fill");
-				fill.AddToClassList("progress-fill");
-				track.Add(fill);
-				Label value = new Label();
-				value.AddToClassList("need__value");
-				Label marker = new Label();
+				row.AddToClassList(NeedClassPrefix + NeedKinds.ParameterName((NeedKind)index));
+				NeedRing ring = new NeedRing { pickingMode = PickingMode.Ignore };
+				ring.AddToClassList("need__ring");
+				VisualElement glyph = new VisualElement { pickingMode = PickingMode.Ignore };
+				glyph.AddToClassList("need__glyph");
+				ring.Add(glyph);
+				Label marker = new Label { pickingMode = PickingMode.Ignore };
 				marker.AddToClassList("need__marker");
-				row.Add(name);
-				row.Add(track);
-				row.Add(value);
+				VisualElement tag = new VisualElement { pickingMode = PickingMode.Ignore };
+				tag.AddToClassList("need__tag");
+				Label name = new Label { pickingMode = PickingMode.Ignore };
+				name.AddToClassList("need__name");
+				Label value = new Label { pickingMode = PickingMode.Ignore };
+				value.AddToClassList("need__value");
+				tag.Add(name);
+				tag.Add(value);
+				row.Add(ring);
 				row.Add(marker);
+				row.Add(tag);
 				_needsList.Add(row);
-				_rows[index] = new NeedRow(row, name, fill, value, marker);
+				_rows[index] = new NeedRow(row, name, ring, value, marker);
 			}
 		}
 
@@ -252,6 +265,27 @@ namespace LifeSim.Presentation.UI.HUD
 			}
 		}
 
+		private void RefreshStatus(string actorId)
+		{
+			string actionId = _session.Actions.CurrentOf(actorId)?.Command.ActionId;
+
+			if (_hasShownStatus && actionId == _shownActionId)
+			{
+				return;
+			}
+
+			_hasShownStatus = true;
+			_shownActionId = actionId;
+			_actorStatus.text = actionId == null ? string.Empty : _text.Get(ContentTextKeys.Name(ActionTextGroup, actionId));
+			_actorStatus.EnableInClassList(HiddenClass, actionId == null);
+		}
+
+		private void RefreshPortrait()
+		{
+			_actorPortrait.Show(_toasts != null ? _toasts.ControlledActorView : null);
+			_actorPortrait.Tick(Time.unscaledTime);
+		}
+
 		private void RefreshName(Character actor)
 		{
 			_actorName.text = actor.Id == actor.Name && actor.Control == CharacterControl.Player
@@ -265,6 +299,7 @@ namespace LifeSim.Presentation.UI.HUD
 			_shownTick = -1;
 			_shownBalance = long.MinValue;
 			_hasShownControls = false;
+			_hasShownStatus = false;
 		}
 
 		private void ApplyStaticTexts()
@@ -275,18 +310,15 @@ namespace LifeSim.Presentation.UI.HUD
 			}
 
 			RefreshName(_characters.Get(_session.ControlledActorId));
-			_needsToggle.text = _text.Get(NeedsKey);
+			_needsToggleLabel.text = _text.Get(NeedsKey);
+			_needsToggle.tooltip = _needsToggleLabel.text;
 			_portrait.tooltip = _text.Get(FocusActorKey);
 			_cameraHome.tooltip = _text.Get(CameraHomeKey);
 			_zoomIn.tooltip = _text.Get(ZoomInKey);
 			_zoomOut.tooltip = _text.Get(ZoomOutKey);
-			_pauseButton.text = PauseSymbol;
 			_pauseButton.tooltip = _text.Get(PauseKey);
-			_speed1Button.text = Speed1Symbol;
 			_speed1Button.tooltip = _text.Get(Speed1Key);
-			_speed3Button.text = Speed3Symbol;
 			_speed3Button.tooltip = _text.Get(Speed3Key);
-			_speed10Button.text = Speed10Symbol;
 			_speed10Button.tooltip = _text.Get(Speed10Key);
 			_pausedLabel.text = _text.Get(PauseKey);
 			UiLocaleStyle.Apply(_root, _text.Language);
@@ -297,9 +329,7 @@ namespace LifeSim.Presentation.UI.HUD
 				_rows[index].LevelApplied = false;
 			}
 
-			_shownTick = -1;
-			_shownBalance = long.MinValue;
-			_hasShownControls = false;
+			ResetShownState();
 		}
 
 		private void OnLanguageChanged(string language)
@@ -318,7 +348,7 @@ namespace LifeSim.Presentation.UI.HUD
 			GameDateTime now = _clock.Now;
 			_dayLabel.text = _text.Format(DayKey, new TextArguments().Integer(DayArgument, now.Day + 1));
 			_weekdayLabel.text = _text.Get(WeekdayKeyPrefix + now.DayOfWeek.ToString().ToLowerInvariant());
-			_timeLabel.text = _text.Format(TimeKey, new TextArguments().Time(TimeArgument, now));
+			_timeLabel.text = _text.FormatValue(TimeArgument, new TextArguments().Time(TimeArgument, now));
 			_phaseLabel.text = _text.Get(PhaseKeyPrefix + now.Phase.ToString().ToLowerInvariant());
 			_timePanel.EnableInClassList(NightClass, now.Phase == DayPhase.Night);
 		}
@@ -350,7 +380,7 @@ namespace LifeSim.Presentation.UI.HUD
 			}
 
 			_shownBalance = balance.MinorUnits;
-			_moneyLabel.text = _text.Format(MoneyKey, new TextArguments().Money(AmountArgument, balance));
+			_moneyLabel.text = _text.FormatValue(AmountArgument, new TextArguments().Money(AmountArgument, balance));
 		}
 
 		private void RefreshNeeds(NeedsState needs)
@@ -366,7 +396,7 @@ namespace LifeSim.Presentation.UI.HUD
 				if (rounded != row.ShownPoints)
 				{
 					row.ShownPoints = rounded;
-					row.Fill.style.width = Length.Percent((float)points);
+					row.Ring.Share = (float)points / FullNeedPoints;
 					row.Value.text = rounded.ToString(System.Globalization.CultureInfo.InvariantCulture);
 				}
 
@@ -417,7 +447,7 @@ namespace LifeSim.Presentation.UI.HUD
 			if (actor.HasPosition)
 			{
 				WorldPosition position = actor.Position;
-				_camera.FocusOn(new Vector3(position.X, position.Y, position.Z));
+				_camera.FocusCharacter(new Vector3(position.X, position.Y, position.Z));
 			}
 		}
 
@@ -463,11 +493,11 @@ namespace LifeSim.Presentation.UI.HUD
 
 		private sealed class NeedRow
 		{
-			public NeedRow(VisualElement root, Label name, VisualElement fill, Label value, Label marker)
+			public NeedRow(VisualElement root, Label name, NeedRing ring, Label value, Label marker)
 			{
 				Root = root;
 				Name = name;
-				Fill = fill;
+				Ring = ring;
 				Value = value;
 				Marker = marker;
 				ShownPoints = -1;
@@ -477,7 +507,7 @@ namespace LifeSim.Presentation.UI.HUD
 
 			public Label Name { get; }
 
-			public VisualElement Fill { get; }
+			public NeedRing Ring { get; }
 
 			public Label Value { get; }
 

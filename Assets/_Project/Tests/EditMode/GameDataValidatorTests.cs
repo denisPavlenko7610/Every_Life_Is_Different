@@ -358,6 +358,23 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void ImplementedSocialCommandWithMatchingHandler_IsAllowed()
+		{
+			ValidationReport report = ValidateWith(
+				"Actions",
+				Csv(
+					"id,minutes,effects,edition,implementation_status",
+					"introduce,10,new_contact_if_accepted,demo,implemented",
+					"invite,5,invitation_command,demo,implemented",
+					"help,5,agreement_command,demo,implemented",
+					"apologize,5,social_command,demo,implemented",
+					"flirt,10,consent_gated_social,demo,implemented",
+					"send_message,5,message_command,demo,implemented"));
+
+			Assert.AreEqual(0, report.CountOf("GD051"));
+		}
+
+		[Test]
 		public void UnknownImplementationStatus_IsWarningAndKeepsTheRowDraft()
 		{
 			ValidationReport report = ValidateWith("Recipes", Csv("id,ingredients,output,skill_min,minutes,edition,implementation_status", "make_salad,tomato:1,salad:1,0,15,demo,implmented", "make_soup,tomato:1,salad:1,0,15,demo,draft_requires_implementation"));

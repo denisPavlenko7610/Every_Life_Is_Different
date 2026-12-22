@@ -7,6 +7,7 @@ namespace LifeSim.Presentation.Cameras
 		public const float FullCircleDegrees = 360f;
 		public const float NormalizedScrollThresholdShare = 0.25f;
 		private const float TownEdgeMargin = 12f;
+		private const float NearClipDistanceShare = 0.05f;
 
 		public static float ScrollToNotches(float rawScroll, float rawUnitsPerNotch)
 		{
@@ -35,7 +36,7 @@ namespace LifeSim.Presentation.Cameras
 			return Mathf.Repeat(yaw, FullCircleDegrees);
 		}
 
-		public static Vector3 PanDelta(float yaw, Vector2 input, float speed, float orthographicSize, float deltaTime)
+		public static Vector3 PanDelta(float yaw, Vector2 input, float speed, float viewSize, float deltaTime)
 		{
 			if (input.sqrMagnitude > 1f)
 			{
@@ -44,7 +45,7 @@ namespace LifeSim.Presentation.Cameras
 
 			Vector3 direction = Quaternion.Euler(0f, yaw, 0f) * new Vector3(input.x, 0f, input.y);
 
-			return direction * (speed * orthographicSize * deltaTime);
+			return direction * (speed * viewSize * deltaTime);
 		}
 
 		public static Vector3 ClampPivot(Vector3 pivot, Bounds limits)
@@ -63,34 +64,67 @@ namespace LifeSim.Presentation.Cameras
 			return pose;
 		}
 
-		public static Vector3 GroundOffset(CameraPose pose, float aspect, Vector2 centeredViewport)
+		public static float Distance(float viewSize, float fieldOfView)
 		{
-			Quaternion yaw = Quaternion.Euler(0f, pose.Yaw, 0f);
-			float depth = pose.OrthographicSize / Mathf.Sin(pose.Pitch * Mathf.Deg2Rad);
-			return yaw * new Vector3(centeredViewport.x * pose.OrthographicSize * aspect, 0f, centeredViewport.y * depth);
+			return viewSize / HalfAngleTangent(fieldOfView);
 		}
 
-		public static float FitSize(Bounds bounds, float yaw, float pitch, float aspect, float padding)
+		public static float NearClip(float distance, float minimumNearClip)
 		{
-			Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
-			Vector3 right = rotation * Vector3.right;
-			Vector3 up = rotation * Vector3.up;
-			return Mathf.Max(ProjectionExtent(bounds.extents, up), ProjectionExtent(bounds.extents, right) / aspect) * padding;
+			return Mathf.Max(minimumNearClip, distance * NearClipDistanceShare);
+		}
+
+		public static Vector3 GroundOffset(CameraPose pose, float fieldOfView, float aspect, Vector2 centeredViewport)
+		{
+			float tangent = HalfAngleTangent(fieldOfView);
+			float distance = Distance(pose.ViewSize, fieldOfView);
+			float sine = Mathf.Sin(pose.Pitch * Mathf.Deg2Rad);
+			float cosine = Mathf.Cos(pose.Pitch * Mathf.Deg2Rad);
+			float vertical = centeredViewport.y * tangent;
+			float rayLength = distance * sine / (sine - vertical * cosine);
+			float side = rayLength * centeredViewport.x * tangent * aspect;
+			float forward = rayLength * (cosine + vertical * sine) - distance * cosine;
+
+			return Quaternion.Euler(0f, pose.Yaw, 0f) * new Vector3(side, 0f, forward);
+		}
+
+		public static float FitSize(Bounds bounds, float yaw, float pitch, float fieldOfView, float aspect, float padding)
+		{
+			Quaternion inverse = Quaternion.Inverse(Quaternion.Euler(pitch, yaw, 0f));
+			float tangent = HalfAngleTangent(fieldOfView);
+			Vector3 extents = bounds.extents;
+			float size = 0f;
+
+			for (int corner = 0; corner < 8; corner++)
+			{
+				Vector3 offset = inverse * new Vector3(
+					(corner & 1) == 0 ? -extents.x : extents.x,
+					(corner & 2) == 0 ? -extents.y : extents.y,
+					(corner & 4) == 0 ? -extents.z : extents.z);
+				float required = Mathf.Max(Mathf.Abs(offset.y), Mathf.Abs(offset.x) / aspect) - offset.z * tangent;
+				size = Mathf.Max(size, required);
+			}
+
+			return size * padding;
 		}
 
 		public static Vector3 ClampTownPivot(CameraPose pose, Bounds bounds, float aspect)
 		{
-			Vector3 first = GroundOffset(pose, aspect, Vector2.one);
-			Vector3 second = GroundOffset(pose, aspect, new Vector2(1f, -1f));
+			float side = pose.ViewSize * aspect;
+			float forward = pose.ViewSize / Mathf.Sin(pose.Pitch * Mathf.Deg2Rad);
+			float sine = Mathf.Abs(Mathf.Sin(pose.Yaw * Mathf.Deg2Rad));
+			float cosine = Mathf.Abs(Mathf.Cos(pose.Yaw * Mathf.Deg2Rad));
+			Vector3 reach = new Vector3(side * cosine + forward * sine, 0f, side * sine + forward * cosine);
 			Vector3 extent = bounds.extents;
-			extent.x = Mathf.Clamp(extent.x - Mathf.Max(Mathf.Abs(first.x), Mathf.Abs(second.x)) + TownEdgeMargin, 0f, extent.x);
-			extent.z = Mathf.Clamp(extent.z - Mathf.Max(Mathf.Abs(first.z), Mathf.Abs(second.z)) + TownEdgeMargin, 0f, extent.z);
+			extent.x = Mathf.Clamp(extent.x - reach.x + TownEdgeMargin, 0f, extent.x);
+			extent.z = Mathf.Clamp(extent.z - reach.z + TownEdgeMargin, 0f, extent.z);
+
 			return ClampPivot(pose.Pivot, new Bounds(bounds.center, extent * 2f));
 		}
 
-		private static float ProjectionExtent(Vector3 extent, Vector3 axis)
+		private static float HalfAngleTangent(float fieldOfView)
 		{
-			return Mathf.Abs(axis.x) * extent.x + Mathf.Abs(axis.y) * extent.y + Mathf.Abs(axis.z) * extent.z;
+			return Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad);
 		}
 
 		public static CameraPose Smooth(CameraPose current, CameraPose target, float smoothTime, float deltaTime)
@@ -106,7 +140,7 @@ namespace LifeSim.Presentation.Cameras
 				Vector3.Lerp(current.Pivot, target.Pivot, share),
 				Mathf.LerpAngle(current.Yaw, target.Yaw, share),
 				Mathf.Lerp(current.Pitch, target.Pitch, share),
-				Mathf.Lerp(current.OrthographicSize, target.OrthographicSize, share)
+				Mathf.Lerp(current.ViewSize, target.ViewSize, share)
 			);
 		}
 	}

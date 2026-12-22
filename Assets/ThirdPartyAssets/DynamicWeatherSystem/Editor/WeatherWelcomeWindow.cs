@@ -16,7 +16,7 @@ namespace DynamicWeatherSystem.Editor
         // ------------------------------------------------------------------
         // Package info and links. Update these before each release.
         // ------------------------------------------------------------------
-        public const string Version = "1.2.1";
+        public const string Version = "1.3.0";
 
         private const string ReviewUrl =
             "https://assetstore.unity.com/packages/tools/particles-effects/urp-dynamic-weather-system-370650#reviews";

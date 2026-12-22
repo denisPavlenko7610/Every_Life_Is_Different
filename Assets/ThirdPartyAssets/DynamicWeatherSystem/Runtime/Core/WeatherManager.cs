@@ -117,6 +117,49 @@ namespace DynamicWeatherSystem
 
         // --- Public Methods ---
 
+        /// <summary>The current weather as save data (see <see cref="WeatherSaveData"/>).</summary>
+        public WeatherSaveData GetSaveData() => FillSaveData(new WeatherSaveData());
+
+        /// <summary>Fills a save object (or a subclass, such as the Pro one) with the current weather.</summary>
+        public T FillSaveData<T>(T data) where T : WeatherSaveData
+        {
+            data.state = _currentState != null ? _currentState.name : string.Empty;
+            return data;
+        }
+
+        /// <summary>
+        /// Restores saved weather immediately (no transition). The state is found by asset name among
+        /// <paramref name="candidates"/>, the initial state, the current state and every weather state already
+        /// loaded (for example the ones referenced by a Weather Cycle or your scripts).
+        /// Returns false if the state can't be found.
+        /// </summary>
+        public bool LoadSaveData(WeatherSaveData data, params WeatherStateData[] candidates)
+        {
+            if (data == null || string.IsNullOrEmpty(data.state)) return false;
+            var state = FindState(data.state, candidates);
+            if (state == null)
+            {
+                Debug.LogWarning($"[WeatherManager] Saved weather state '{data.state}' not found. " +
+                                 "Pass it to LoadSaveData as a candidate.", this);
+                return false;
+            }
+            SetWeather(state, 0f);
+            return true;
+        }
+
+        /// <summary>Finds a weather state by asset name (see <see cref="LoadSaveData"/>).</summary>
+        public WeatherStateData FindState(string assetName, params WeatherStateData[] candidates)
+        {
+            if (candidates != null)
+                foreach (var c in candidates)
+                    if (c != null && c.name == assetName) return c;
+            if (initialState != null && initialState.name == assetName) return initialState;
+            if (_currentState != null && _currentState.name == assetName) return _currentState;
+            foreach (var s in Resources.FindObjectsOfTypeAll<WeatherStateData>())
+                if (s != null && s.name == assetName && s.name != "_Snapshot") return s;
+            return null;
+        }
+
         /// <summary>
         /// Re-scans child GameObjects for modules. Call this after adding or removing
         /// modules at runtime. The current state is re-applied to the new set of modules.

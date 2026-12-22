@@ -79,8 +79,8 @@ namespace LifeSim.PlayModeTests
 			Assert.AreEqual(_text.Format("hud.day", new TextArguments().Integer("day", 1)), _root.Q<Label>("day-label").text);
 			Assert.AreEqual(_text.Get("time.weekday.monday"), _root.Q<Label>("weekday-label").text);
 			Assert.AreEqual(_text.Get("time.phase.morning"), _root.Q<Label>("phase-label").text);
-			Assert.AreEqual(_text.Format("hud.time", new TextArguments().Time("time", _clock.Now)), _root.Q<Label>("time-label").text);
-			Assert.AreEqual(_text.Format("hud.money", new TextArguments().Money("amount", _ledger.BalanceOf(_session.Characters.Get(_session.PlayerActorId).AccountId))), _root.Q<Label>("money-label").text);
+			Assert.AreEqual(_text.FormatValue("time", new TextArguments().Time("time", _clock.Now)), _root.Q<Label>("time-label").text);
+			Assert.AreEqual(_text.FormatValue("amount", new TextArguments().Money("amount", _ledger.BalanceOf(_session.Characters.Get(_session.PlayerActorId).AccountId))), _root.Q<Label>("money-label").text);
 			Assert.AreEqual(NeedKinds.Count, _root.Query<VisualElement>(className: "need").ToList().Count);
 
 			foreach (Label name in _root.Query<Label>(className: "need__name").ToList())
@@ -100,7 +100,7 @@ namespace LifeSim.PlayModeTests
 
 			Assert.Greater(_clock.Tick, tickBefore);
 			Assert.Less(_characters.Get(_session.PlayerActorId).Needs.PointsOf(NeedKind.Hunger), hungerBefore);
-			Assert.AreEqual(_text.Format("hud.time", new TextArguments().Time("time", _clock.Now)), _root.Q<Label>("time-label").text);
+			Assert.AreEqual(_text.FormatValue("time", new TextArguments().Time("time", _clock.Now)), _root.Q<Label>("time-label").text);
 		}
 
 		[UnityTest]
@@ -326,7 +326,7 @@ namespace LifeSim.PlayModeTests
 
 				Assert.IsTrue(_clock.IsPausedBy(LiveHudView.PauseOwnerId));
 				Assert.AreEqual(DisplayStyle.None, list.resolvedStyle.display);
-				Assert.AreEqual(_text.Get("hud.needs"), _root.Q<Button>("needs-toggle").text);
+				Assert.AreEqual(_text.Get("hud.needs"), _root.Q<Label>("needs-toggle-label").text);
 
 				Click("needs-toggle");
 				Click("speed-3");
@@ -374,7 +374,7 @@ namespace LifeSim.PlayModeTests
 
 			Assert.AreEqual(player.Name, name.text);
 			Assert.AreEqual("19", hunger.Q<Label>(className: "need__value").text);
-			Assert.AreEqual(_text.Format("hud.money", new TextArguments().Money("amount", balance)), _root.Q<Label>("money-label").text);
+			Assert.AreEqual(_text.FormatValue("amount", new TextArguments().Money("amount", balance)), _root.Q<Label>("money-label").text);
 		}
 
 		[UnityTest]
@@ -383,20 +383,20 @@ namespace LifeSim.PlayModeTests
 			PrototypeCameraController rig = Object.FindAnyObjectByType<PrototypeCameraController>();
 			Assert.IsNotNull(rig);
 			rig.ResetToHome(true);
-			float homeSize = rig.Target.OrthographicSize;
+			float homeSize = rig.Target.ViewSize;
 			CharacterState actor = _characters.Get(_session.PlayerActorId).State;
 			WorldPosition position = actor.Position;
 
 			Click("camera-zoom-in");
-			Assert.Less(rig.Target.OrthographicSize, homeSize);
+			Assert.Less(rig.Target.ViewSize, homeSize);
 			Click("camera-zoom-out");
 			Click("camera-home");
 
 			yield return null;
 
-			Assert.AreEqual(homeSize, rig.Target.OrthographicSize);
+			Assert.AreEqual(homeSize, rig.Target.ViewSize);
 			Click("actor-portrait");
-			Vector3 focus = new Vector3(position.X, position.Y, position.Z);
+			Vector3 focus = new Vector3(position.X, position.Y + 0.9f, position.Z);
 			Assert.AreEqual(focus, rig.Target.Pivot);
 			Assert.AreEqual(position, actor.Position);
 			Assert.AreEqual(_text.Get("hud.camera_home"), _root.Q<Button>("camera-home").tooltip);

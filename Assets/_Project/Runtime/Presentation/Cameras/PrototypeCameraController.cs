@@ -16,6 +16,7 @@ namespace LifeSim.Presentation.Cameras
 		private const float TownPitch = 72f;
 		private const float TownPadding = 1.08f;
 		private const float LotMinimumSize = 12f;
+		private const float CharacterFocusHeight = 0.9f;
 		private CameraPose _preOverview;
 		private float _lastAspect;
 		private bool _overview;
@@ -165,6 +166,11 @@ namespace LifeSim.Presentation.Cameras
 			ConstrainTarget();
 		}
 
+		public void FocusCharacter(Vector3 feet)
+		{
+			FocusOn(feet + Vector3.up * CharacterFocusHeight);
+		}
+
 		public void FocusLot(Bounds lot)
 		{
 			if (!Initialize())
@@ -175,8 +181,8 @@ namespace LifeSim.Presentation.Cameras
 			EndOverview();
 			_target.Pitch = _settings.HomePitch;
 			_target.Pivot = lot.center;
-			_target.OrthographicSize = Mathf.Max(LotMinimumSize,
-				PrototypeCameraRules.FitSize(lot, _target.Yaw, _target.Pitch, _camera.aspect, TownPadding));
+			_target.ViewSize = Mathf.Max(LotMinimumSize,
+				PrototypeCameraRules.FitSize(lot, _target.Yaw, _target.Pitch, _settings.FieldOfView, _camera.aspect, TownPadding));
 			ConstrainTarget();
 		}
 
@@ -225,8 +231,8 @@ namespace LifeSim.Presentation.Cameras
 		private void FitTown()
 		{
 			_target.Pivot = _settings.PanLimits.center;
-			_target.OrthographicSize = PrototypeCameraRules.FitSize(_settings.PanLimits, _target.Yaw, _target.Pitch,
-				_camera.aspect, TownPadding);
+			_target.ViewSize = PrototypeCameraRules.FitSize(_settings.PanLimits, _target.Yaw, _target.Pitch,
+				_settings.FieldOfView, _camera.aspect, TownPadding);
 		}
 
 		public void ZoomByNotches(float notches)
@@ -246,13 +252,13 @@ namespace LifeSim.Presentation.Cameras
 				return;
 			}
 
-			Vector3 before = _settings.IsTownRig ? PrototypeCameraRules.GroundOffset(_target, _camera.aspect, centeredViewport) : Vector3.zero;
-			_target.OrthographicSize = PrototypeCameraRules.ZoomBy(_target.OrthographicSize, notches,
-				_settings.ZoomSensitivity, _settings.MinOrthographicSize, MaxSize());
+			Vector3 before = _settings.IsTownRig ? PrototypeCameraRules.GroundOffset(_target, _settings.FieldOfView, _camera.aspect, centeredViewport) : Vector3.zero;
+			_target.ViewSize = PrototypeCameraRules.ZoomBy(_target.ViewSize, notches,
+				_settings.ZoomSensitivity, _settings.MinViewSize, MaxSize());
 
 			if (_settings.IsTownRig)
 			{
-				_target.Pivot += before - PrototypeCameraRules.GroundOffset(_target, _camera.aspect, centeredViewport);
+				_target.Pivot += before - PrototypeCameraRules.GroundOffset(_target, _settings.FieldOfView, _camera.aspect, centeredViewport);
 				ConstrainTarget();
 			}
 		}
@@ -266,7 +272,7 @@ namespace LifeSim.Presentation.Cameras
 
 			if (!_overview)
 			{
-				_target.Pivot += PrototypeCameraRules.PanDelta(_target.Yaw, input, _settings.PanSpeed, _target.OrthographicSize, deltaTime);
+				_target.Pivot += PrototypeCameraRules.PanDelta(_target.Yaw, input, _settings.PanSpeed, _target.ViewSize, deltaTime);
 				ConstrainTarget();
 			}
 		}
@@ -314,9 +320,8 @@ namespace LifeSim.Presentation.Cameras
 				return false;
 			}
 
-			_camera.orthographic = true;
-			_camera.nearClipPlane = _settings.NearClipPlane;
-			_camera.farClipPlane = _settings.FarClipPlane;
+			_camera.orthographic = false;
+			_camera.fieldOfView = _settings.FieldOfView;
 			_target = _settings.HomePose;
 			_lastAspect = _camera.aspect;
 			ConstrainTarget();
@@ -378,7 +383,7 @@ namespace LifeSim.Presentation.Cameras
 			{
 				Vector2 pixelSize = _camera.pixelRect.size;
 				Vector2 delta = new Vector2(_input.Delta.x / pixelSize.x, _input.Delta.y / pixelSize.y) * 2f;
-				_target.Pivot -= PrototypeCameraRules.GroundOffset(_target, _camera.aspect, delta);
+				_target.Pivot -= PrototypeCameraRules.GroundOffset(_target, _settings.FieldOfView, _camera.aspect, delta);
 				ConstrainTarget();
 			}
 
@@ -410,13 +415,13 @@ namespace LifeSim.Presentation.Cameras
 
 		private float MaxSize()
 		{
-			return !_settings.IsTownRig ? _settings.MaxOrthographicSize : Mathf.Max(_settings.MaxOrthographicSize,
-				PrototypeCameraRules.FitSize(_settings.PanLimits, _target.Yaw, _target.Pitch, _camera.aspect, TownPadding));
+			return !_settings.IsTownRig ? _settings.MaxViewSize : Mathf.Max(_settings.MaxViewSize,
+				PrototypeCameraRules.FitSize(_settings.PanLimits, _target.Yaw, _target.Pitch, _settings.FieldOfView, _camera.aspect, TownPadding));
 		}
 
 		private void ConstrainTarget()
 		{
-			_target.OrthographicSize = Mathf.Clamp(_target.OrthographicSize, _settings.MinOrthographicSize, MaxSize());
+			_target.ViewSize = Mathf.Clamp(_target.ViewSize, _settings.MinViewSize, MaxSize());
 			_target.Pivot = _settings.IsTownRig
 				? PrototypeCameraRules.ClampTownPivot(_target, _settings.PanLimits, _camera.aspect)
 				: PrototypeCameraRules.ClampPivot(_target.Pivot, _settings.PanLimits);
@@ -425,11 +430,10 @@ namespace LifeSim.Presentation.Cameras
 		private void ApplyCurrent()
 		{
 			transform.SetPositionAndRotation(_current.Pivot, Quaternion.Euler(_current.Pitch, _current.Yaw, 0f));
-			float distance = _settings.IsTownRig
-				? Mathf.Min(_settings.CameraDistance, Mathf.Max(30f, _current.OrthographicSize * 2.4f))
-				: _settings.CameraDistance;
+			float distance = PrototypeCameraRules.Distance(_current.ViewSize, _settings.FieldOfView);
 			_camera.transform.SetLocalPositionAndRotation(Vector3.back * distance, Quaternion.identity);
-			_camera.orthographicSize = _current.OrthographicSize;
+			_camera.nearClipPlane = PrototypeCameraRules.NearClip(distance, _settings.NearClipPlane);
+			_camera.farClipPlane = distance + _settings.FarClipMargin;
 		}
 	}
 }

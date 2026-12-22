@@ -6616,9 +6616,10 @@ MonoBehaviour:
     <HomePivot>k__BackingField: {x: 0, y: 0.8, z: 0}
     <HomeYaw>k__BackingField: 45
     <HomePitch>k__BackingField: 45
-    <HomeOrthographicSize>k__BackingField: 5.2
-    <MinOrthographicSize>k__BackingField: 2.5
-    <MaxOrthographicSize>k__BackingField: 18
+    <HomeViewSize>k__BackingField: 5.2
+    <FieldOfView>k__BackingField: 30
+    <MinViewSize>k__BackingField: 1.5
+    <MaxViewSize>k__BackingField: 18
     <MinPitch>k__BackingField: 40
     <MaxPitch>k__BackingField: 55
     <PanLimits>k__BackingField:
@@ -6629,9 +6630,11 @@ MonoBehaviour:
     <RawScrollUnitsPerNotch>k__BackingField: 120
     <OrbitDegreesPerPixel>k__BackingField: 0.25
     <SmoothTime>k__BackingField: 0.08
-    <CameraDistance>k__BackingField: 30
     <NearClipPlane>k__BackingField: 0.3
-    <FarClipPlane>k__BackingField: 120
+    <FarClipMargin>k__BackingField: 120
+    <IsTownRig>k__BackingField: 0
+  _homeTarget: {fileID: 0}
+  _smoothMotion: 1
 --- !u!4 &1437020781
 Transform:
   m_ObjectHideFlags: 0

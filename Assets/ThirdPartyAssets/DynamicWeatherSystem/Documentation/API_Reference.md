@@ -329,7 +329,28 @@ Buttons for presets that are not assigned (`null`) are hidden automatically.
 | `Play()`, `Pause()`, `Resume()`, `Next()` | Control from code. |
 | `bool IsRunning`, `float TimeUntilNextChange` | Status. |
 
+## WeatherManager — Save / Load *(1.3)*
+
+| Member | Description |
+|---|---|
+| `WeatherSaveData GetSaveData()` | The current weather as serializable data (`state` = asset name). |
+| `T FillSaveData<T>(T data)` | Fills a derived save class (used by Pro's `WeatherProSaveData`). |
+| `bool LoadSaveData(WeatherSaveData data, params WeatherStateData[] candidates)` | Applies saved data instantly. Returns false if the state isn't found among the candidates. |
+| `WeatherStateData FindState(string assetName, params WeatherStateData[] candidates)` | Looks a state up by asset name: candidates first, then the initial and current state, then any loaded state. |
+| `WeatherSaveData.ToJson(bool pretty)` / `FromJson<T>(json)` | JSON helpers (JsonUtility). |
+
+## WeatherEvents *(1.3)*
+
+| Member | Description |
+|---|---|
+| `OnRainStarted`, `OnRainStopped` | Rain intensity crosses the threshold (with hysteresis). |
+| `OnSnowStarted`, `OnSnowStopped` | Same for snow. |
+| `OnStrongWindStarted`, `OnStrongWindStopped` | Wind strength crosses the strong-wind threshold. |
+| `OnLightning` | Every lightning flash. |
+| `States` (`List<StateEvent>`) | Per state: `onBecomes`, `onEnds`. |
+| `IsRaining`, `IsSnowing`, `IsWindy` | Current values. |
+
 ---
 
-*URP Dynamic Weather System v1.1.0*
+*URP Dynamic Weather System v1.3.0*
 

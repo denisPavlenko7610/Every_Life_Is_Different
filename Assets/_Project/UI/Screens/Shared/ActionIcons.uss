@@ -1,0 +1,250 @@
+.action-icon {
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: #7A6A99;
+}
+
+.action-icon__glyph {
+    width: 58%;
+    height: 58%;
+    -unity-background-scale-mode: scale-to-fit;
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/action.png");
+}
+
+.action-icon--eat,
+.action-icon--take_food,
+.action-icon--store_food,
+.action-icon--prepare_food,
+.action-icon--cook,
+.action-icon--reheat,
+.action-icon--make_drink,
+.action-icon--order_food,
+.action-icon--shop,
+.action-icon--take_item,
+.action-icon--store,
+.action-icon--sort_storage,
+.action-icon--place_food { background-color: #F0623A; }
+
+.action-icon--sleep,
+.action-icon--nap,
+.action-icon--sit,
+.action-icon--relax,
+.action-icon--make_bed { background-color: #8A4BE0; }
+
+.action-icon--shower,
+.action-icon--bath,
+.action-icon--use_toilet,
+.action-icon--wash_hands,
+.action-icon--wash_face,
+.action-icon--brush_teeth,
+.action-icon--wash_dishes,
+.action-icon--clean,
+.action-icon--vacuum,
+.action-icon--wipe_surface,
+.action-icon--wash_laundry,
+.action-icon--fold_laundry,
+.action-icon--change_clothes,
+.action-icon--style_hair { background-color: #1B95CC; }
+
+.action-icon--chat,
+.action-icon--greet,
+.action-icon--introduce,
+.action-icon--invite,
+.action-icon--recommend,
+.action-icon--help,
+.action-icon--apologize,
+.action-icon--flirt,
+.action-icon--call_friend,
+.action-icon--send_message { background-color: #E8386B; }
+
+.action-icon--play_game,
+.action-icon--watch_tv,
+.action-icon--read,
+.action-icon--listen_music,
+.action-icon--play_music,
+.action-icon--paint,
+.action-icon--sketch,
+.action-icon--play_board_game,
+.action-icon--play_chess,
+.action-icon--do_puzzle,
+.action-icon--write_journal,
+.action-icon--take_photo,
+.action-icon--browse_photos,
+.action-icon--exercise,
+.action-icon--stretch { background-color: #E08A00; }
+
+.action-icon--work_remote,
+.action-icon--work_shift,
+.action-icon--study,
+.action-icon--job_search,
+.action-icon--publish_project,
+.action-icon--create_content,
+.action-icon--read_news,
+.action-icon--repair,
+.action-icon--toggle_light,
+.action-icon--water_plant,
+.action-icon--walk,
+.action-icon--visit_entrance { background-color: #1F9A63; }
+
+.action-icon--eat .action-icon__glyph,
+.action-icon--take_food .action-icon__glyph,
+.action-icon--order_food .action-icon__glyph,
+.action-icon--place_food .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/hunger.png");
+}
+
+.action-icon--store_food .action-icon__glyph,
+.action-icon--shop .action-icon__glyph,
+.action-icon--take_item .action-icon__glyph,
+.action-icon--store .action-icon__glyph,
+.action-icon--sort_storage .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/basket.png");
+}
+
+.action-icon--prepare_food .action-icon__glyph,
+.action-icon--cook .action-icon__glyph,
+.action-icon--reheat .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/cook.png");
+}
+
+.action-icon--make_drink .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/drink.png");
+}
+
+.action-icon--sleep .action-icon__glyph,
+.action-icon--nap .action-icon__glyph,
+.action-icon--make_bed .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/sleep.png");
+}
+
+.action-icon--sit .action-icon__glyph,
+.action-icon--relax .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/sofa.png");
+}
+
+.action-icon--shower .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/shower.png");
+}
+
+.action-icon--bath .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/hygiene.png");
+}
+
+.action-icon--use_toilet .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/toilet.png");
+}
+
+.action-icon--wash_hands .action-icon__glyph,
+.action-icon--wash_face .action-icon__glyph,
+.action-icon--brush_teeth .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/hands.png");
+}
+
+.action-icon--wash_dishes .action-icon__glyph,
+.action-icon--clean .action-icon__glyph,
+.action-icon--vacuum .action-icon__glyph,
+.action-icon--wipe_surface .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/clean.png");
+}
+
+.action-icon--wash_laundry .action-icon__glyph,
+.action-icon--fold_laundry .action-icon__glyph,
+.action-icon--change_clothes .action-icon__glyph,
+.action-icon--style_hair .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/clothes.png");
+}
+
+.action-icon--chat .action-icon__glyph,
+.action-icon--greet .action-icon__glyph,
+.action-icon--invite .action-icon__glyph,
+.action-icon--recommend .action-icon__glyph,
+.action-icon--apologize .action-icon__glyph,
+.action-icon--send_message .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/chat.png");
+}
+
+.action-icon--introduce .action-icon__glyph,
+.action-icon--help .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/social.png");
+}
+
+.action-icon--flirt .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/heart.png");
+}
+
+.action-icon--call_friend .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/phone.png");
+}
+
+.action-icon--play_game .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/fun.png");
+}
+
+.action-icon--watch_tv .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/tv.png");
+}
+
+.action-icon--read .action-icon__glyph,
+.action-icon--write_journal .action-icon__glyph,
+.action-icon--study .action-icon__glyph,
+.action-icon--read_news .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/read.png");
+}
+
+.action-icon--listen_music .action-icon__glyph,
+.action-icon--play_music .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/music.png");
+}
+
+.action-icon--paint .action-icon__glyph,
+.action-icon--sketch .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/art.png");
+}
+
+.action-icon--play_board_game .action-icon__glyph,
+.action-icon--play_chess .action-icon__glyph,
+.action-icon--do_puzzle .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/puzzle.png");
+}
+
+.action-icon--take_photo .action-icon__glyph,
+.action-icon--browse_photos .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/camera.png");
+}
+
+.action-icon--exercise .action-icon__glyph,
+.action-icon--stretch .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/exercise.png");
+}
+
+.action-icon--work_remote .action-icon__glyph,
+.action-icon--publish_project .action-icon__glyph,
+.action-icon--create_content .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/laptop.png");
+}
+
+.action-icon--work_shift .action-icon__glyph,
+.action-icon--job_search .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/work.png");
+}
+
+.action-icon--repair .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/repair.png");
+}
+
+.action-icon--toggle_light .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/light.png");
+}
+
+.action-icon--water_plant .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/plant.png");
+}
+
+.action-icon--walk .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/walk.png");
+}
+
+.action-icon--visit_entrance .action-icon__glyph {
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/door.png");
+}

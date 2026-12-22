@@ -166,7 +166,7 @@ namespace LifeSim.PlayModeTests
 
 			Assert.AreSame(play, play.focusController.focusedElement);
 			Color32 focus = play.resolvedStyle.borderTopColor;
-			Assert.AreEqual(new Color32(49, 94, 168, 255), focus);
+			Assert.AreEqual(new Color32(31, 13, 66, 255), focus);
 
 			play.text = string.Join(" ", System.Linq.Enumerable.Repeat("Änderungen übernehmen und zur Auswahl zurückkehren", 8));
 			yield return null;

@@ -62,11 +62,12 @@ namespace LifeSim.Editor.World
 			rig.transform.SetPositionAndRotation(settings.HomePivot, Quaternion.Euler(settings.HomePitch, settings.HomeYaw, 0f));
 			Undo.SetTransformParent(camera.transform, rig.transform, "Attach Willowbrook camera");
 			Undo.RecordObject(camera, "Set Willowbrook camera");
-			camera.transform.SetLocalPositionAndRotation(Vector3.back * 30f, Quaternion.identity);
-			camera.orthographic = true;
-			camera.orthographicSize = settings.HomeOrthographicSize;
-			camera.nearClipPlane = settings.NearClipPlane;
-			camera.farClipPlane = settings.FarClipPlane;
+			float distance = PrototypeCameraRules.Distance(settings.HomeViewSize, settings.FieldOfView);
+			camera.transform.SetLocalPositionAndRotation(Vector3.back * distance, Quaternion.identity);
+			camera.orthographic = false;
+			camera.fieldOfView = settings.FieldOfView;
+			camera.nearClipPlane = PrototypeCameraRules.NearClip(distance, settings.NearClipPlane);
+			camera.farClipPlane = distance + settings.FarClipMargin;
 			PrototypeCameraController controller = Undo.AddComponent<PrototypeCameraController>(rig);
 			controller.Configure(camera, settings, home);
 			EditorUtility.SetDirty(controller);

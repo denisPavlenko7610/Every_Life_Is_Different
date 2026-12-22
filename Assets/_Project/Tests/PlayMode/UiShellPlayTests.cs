@@ -24,6 +24,7 @@ namespace LifeSim.PlayModeTests
 		private const string ScenePath = "Assets/_Project/Scenes/Prototypes/InteractionPrototype.unity";
 		private Mouse _mouse;
 		private Keyboard _keyboard;
+		private GameViewInputScope _input;
 		private UiRouter _router;
 		private GameSession _session;
 		private VisualElement _root;
@@ -47,6 +48,7 @@ namespace LifeSim.PlayModeTests
 			_root = Object.FindAnyObjectByType<LiveHudView>().GetComponent<UIDocument>().rootVisualElement;
 			_cameraRig = Object.FindAnyObjectByType<PrototypeCameraController>();
 			_actor = Object.FindAnyObjectByType<InteractionController>();
+			_input = new GameViewInputScope();
 			_mouse = InputSystem.AddDevice<Mouse>();
 			_keyboard = InputSystem.AddDevice<Keyboard>();
 		}
@@ -63,6 +65,7 @@ namespace LifeSim.PlayModeTests
 
 			InputSystem.RemoveDevice(_mouse);
 			InputSystem.RemoveDevice(_keyboard);
+			_input?.Dispose();
 			yield return null;
 		}
 
@@ -95,6 +98,46 @@ namespace LifeSim.PlayModeTests
 		}
 
 		[UnityTest]
+		public IEnumerator WorldObjectClickOpensItsContextMenu()
+		{
+			InteractionPoint bed = Object.FindObjectsByType<InteractionPoint>().Single(point => point.TargetId == "bed_basic");
+			Camera camera = _cameraRig.GetComponentInChildren<Camera>();
+			Vector3 screenPosition = camera.WorldToScreenPoint(bed.transform.position);
+			Ray ray = camera.ScreenPointToRay(screenPosition);
+
+			Assert.Greater(screenPosition.z, camera.nearClipPlane);
+			Assert.IsTrue(Physics.Raycast(ray, out RaycastHit hit));
+			Assert.AreSame(bed, hit.collider.GetComponentInParent<InteractionPoint>());
+			Assert.IsFalse(_blocker.IsPointerOverUi(screenPosition.x, screenPosition.y));
+
+			yield return SendMouse(screenPosition, true);
+			yield return SendMouse(screenPosition, false);
+
+			Assert.AreEqual(UiRoute.Context, _router.Current);
+			LifeSim.Presentation.UI.Interaction.InteractionHudView interactionHud =
+				Object.FindAnyObjectByType<LifeSim.Presentation.UI.Interaction.InteractionHudView>();
+			Assert.IsTrue(interactionHud.IsMenuOpen);
+		}
+
+		[UnityTest]
+		public IEnumerator CaptureInteractionPrototypeFocusFrame()
+		{
+			_cameraRig.SmoothMotion = false;
+			_cameraRig.FocusCharacter(_actor.transform.position);
+			_cameraRig.ZoomByNotches(1000f);
+			Assert.IsFalse(_cameraRig.IsTownOverview);
+			Assert.AreEqual(_actor.transform.position + Vector3.up * 0.9f, _cameraRig.Target.Pivot);
+			Assert.AreEqual(_cameraRig.Settings.MinViewSize, _cameraRig.Target.ViewSize, 0.0001f);
+			yield return null;
+			yield return new WaitForEndOfFrame();
+			Assert.AreEqual(_cameraRig.Target.Pivot, _cameraRig.Current.Pivot);
+			Assert.AreEqual(_cameraRig.Target.ViewSize, _cameraRig.Current.ViewSize, 0.0001f);
+			ScreenCapture.CaptureScreenshot(System.IO.Path.GetFullPath(
+				System.IO.Path.Combine(UnityEngine.Application.dataPath, "..", "Builds", "VIS-01-InteractionPrototype-Near.png")));
+			yield return new WaitForEndOfFrame();
+		}
+
+		[UnityTest]
 		public IEnumerator EscapeReturnsFocusAndPreservesTheManualPause()
 		{
 			Button speed = _root.Q<Button>("speed-1");
@@ -117,9 +160,9 @@ namespace LifeSim.PlayModeTests
 			Assert.AreSame(speed, _root.focusController.focusedElement);
 			Assert.IsTrue(_session.Clock.IsPausedBy(LiveHudView.PauseOwnerId));
 
-			float zoom = _cameraRig.Target.OrthographicSize;
+			float zoom = _cameraRig.Target.ViewSize;
 			yield return SendMouse(new Vector2(8f, Screen.height / 2f), false, 120f);
-			Assert.Less(_cameraRig.Target.OrthographicSize, zoom);
+			Assert.Less(_cameraRig.Target.ViewSize, zoom);
 		}
 
 		[UnityTest]
@@ -153,12 +196,12 @@ namespace LifeSim.PlayModeTests
 			Vector2 transparent = new Vector2(Screen.width * 0.75f, Screen.height * 0.6f);
 			Assert.IsFalse(_blocker.IsPointerOverUi(transparent.x, transparent.y));
 
-			float zoom = _cameraRig.Target.OrthographicSize;
+			float zoom = _cameraRig.Target.ViewSize;
 			yield return SendMouse(overScroll, false, -120f);
-			Assert.AreEqual(zoom, _cameraRig.Target.OrthographicSize);
+			Assert.AreEqual(zoom, _cameraRig.Target.ViewSize);
 			Assert.Greater(scroll.scrollOffset.y, 0f);
 			yield return SendMouse(transparent, false, -120f);
-			Assert.Greater(_cameraRig.Target.OrthographicSize, zoom);
+			Assert.Greater(_cameraRig.Target.ViewSize, zoom);
 		}
 
 		[UnityTest]
@@ -219,6 +262,15 @@ namespace LifeSim.PlayModeTests
 			Assert.IsFalse(_session.Clock.IsPausedBy("ui.build"));
 			Assert.AreEqual(UiRoute.Live, scope.Container.Resolve<UiRouter>().Current);
 			Assert.AreEqual(1, Object.FindObjectsByType<LiveHudView>().Length);
+		}
+
+		[UnityTest]
+		public IEnumerator HidingActorCrystalAfterItsRenderersAreDestroyedDoesNotThrow()
+		{
+			LifeSim.Presentation.UI.HUD.ActorCrystal crystal = new LifeSim.Presentation.UI.HUD.ActorCrystal(new VisualElement());
+			crystal.Dispose();
+			yield return null;
+			Assert.DoesNotThrow(() => crystal.Hide());
 		}
 
 		private IEnumerator Escape()

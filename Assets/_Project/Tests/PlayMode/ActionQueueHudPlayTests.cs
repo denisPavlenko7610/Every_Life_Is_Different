@@ -246,9 +246,7 @@ namespace LifeSim.PlayModeTests
 
 		private IEnumerator Drag(VisualElement from, VisualElement to)
 		{
-			InputSettings settings = InputSystem.settings;
-			InputSettings.EditorInputBehaviorInPlayMode previousBehavior = settings.editorInputBehaviorInPlayMode;
-			settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+			GameViewInputScope input = new GameViewInputScope();
 			Mouse mouse = InputSystem.AddDevice<Mouse>();
 
 			try
@@ -263,7 +261,7 @@ namespace LifeSim.PlayModeTests
 			finally
 			{
 				InputSystem.RemoveDevice(mouse);
-				settings.editorInputBehaviorInPlayMode = previousBehavior;
+				input.Dispose();
 			}
 		}
 

@@ -4,6 +4,13 @@ using System.Collections.ObjectModel;
 
 namespace LifeSim.Gameplay.Characters
 {
+	public enum CharacterAgeGroup
+	{
+		Unknown,
+		Adult,
+		Minor
+	}
+
 	public sealed class CharacterDefinition
 	{
 		public const string UnassignedAppearanceId = "appearance.unassigned";
@@ -15,11 +22,24 @@ namespace LifeSim.Gameplay.Characters
 		private readonly ReadOnlyCollection<string> _readOnlyValues;
 		private readonly ReadOnlyCollection<string> _readOnlyInterests;
 
-		public CharacterDefinition(string id, string name, string appearanceId, IEnumerable<string> traits, IEnumerable<string> values, IEnumerable<string> interests)
+		public CharacterDefinition(
+			string id,
+			string name,
+			string appearanceId,
+			IEnumerable<string> traits,
+			IEnumerable<string> values,
+			IEnumerable<string> interests,
+			CharacterAgeGroup ageGroup = CharacterAgeGroup.Unknown)
 		{
+			if (!Enum.IsDefined(typeof(CharacterAgeGroup), ageGroup))
+			{
+				throw new ArgumentOutOfRangeException(nameof(ageGroup), "Unknown character age group.");
+			}
+
 			Id = RequireId(id, nameof(id));
 			Name = RequireId(name, nameof(name));
 			AppearanceId = RequireId(appearanceId, nameof(appearanceId));
+			AgeGroup = ageGroup;
 			_traits = CopyIds(traits, nameof(traits));
 			_values = CopyIds(values, nameof(values));
 			_interests = CopyIds(interests, nameof(interests));
@@ -34,6 +54,8 @@ namespace LifeSim.Gameplay.Characters
 
 		public string AppearanceId { get; }
 
+		public CharacterAgeGroup AgeGroup { get; }
+
 		public IReadOnlyList<string> Traits => _readOnlyTraits;
 
 		public IReadOnlyList<string> Values => _readOnlyValues;
@@ -47,6 +69,7 @@ namespace LifeSim.Gameplay.Characters
 				Id = Id,
 				Name = Name,
 				AppearanceId = AppearanceId,
+				AgeGroup = AgeGroup,
 				Traits = (string[])_traits.Clone(),
 				Values = (string[])_values.Clone(),
 				Interests = (string[])_interests.Clone()
@@ -64,7 +87,14 @@ namespace LifeSim.Gameplay.Characters
 
 			try
 			{
-				definition = new CharacterDefinition(snapshot.Id, snapshot.Name, snapshot.AppearanceId, snapshot.Traits, snapshot.Values, snapshot.Interests);
+				definition = new CharacterDefinition(
+					snapshot.Id,
+					snapshot.Name,
+					snapshot.AppearanceId,
+					snapshot.Traits,
+					snapshot.Values,
+					snapshot.Interests,
+					snapshot.AgeGroup);
 			}
 			catch (ArgumentException)
 			{
@@ -116,6 +146,7 @@ namespace LifeSim.Gameplay.Characters
 		public string Id;
 		public string Name;
 		public string AppearanceId;
+		public CharacterAgeGroup AgeGroup;
 		public string[] Traits;
 		public string[] Values;
 		public string[] Interests;

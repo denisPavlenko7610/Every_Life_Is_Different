@@ -37,6 +37,7 @@ namespace LifeSim.Application.Session
 			MemoryService memory,
 			WorldObjectRegistry objects,
 			ActionService actions,
+			SocialActionHandler socialActions,
 			ActionQueueService queue,
 			NpcRandomStreams randomStreams,
 			NpcUtilityPlanner utilityPlanner,
@@ -56,6 +57,7 @@ namespace LifeSim.Application.Session
 			Memory = memory;
 			Objects = objects;
 			Actions = actions;
+			SocialActions = socialActions;
 			Queue = queue;
 			RandomStreams = randomStreams;
 			UtilityPlanner = utilityPlanner;
@@ -95,6 +97,8 @@ namespace LifeSim.Application.Session
 		public WorldObjectRegistry Objects { get; }
 
 		public ActionService Actions { get; }
+
+		public SocialActionHandler SocialActions { get; }
 
 		public ActionQueueService Queue { get; }
 
@@ -223,6 +227,7 @@ namespace LifeSim.Application.Session
 			KitchenService kitchen = new KitchenService(catalog, ledger, pantry);
 			WorldObjectRegistry objects = new WorldObjectRegistry(catalog);
 			NpcRandomStreams randomStreams = new NpcRandomStreams(settings.Seed, settings.NpcActorIds);
+			SocialActionHandler socialActions = new SocialActionHandler(catalog, characters, objects, relationships, worldFacts, knowledge, settings.Edition, () => clock.Tick);
 			FoodActionHandler foodActionHandler = new FoodActionHandler(catalog, kitchen, characters, objects, settings.Edition, () => clock.Tick);
 			Func<ActionCommand, decimal?> foodValueOf = foodActionHandler.EffectValueOf;
 			ActionService actions = new ActionService(
@@ -234,7 +239,8 @@ namespace LifeSim.Application.Session
 				foodValueOf,
 				foodActionHandler,
 				ledger,
-				travelRouteProvider);
+				travelRouteProvider,
+				socialActions);
 			NpcUtilityPlanner utilityPlanner = null;
 			AutonomousActionChooser chooser = null;
 
@@ -253,7 +259,9 @@ namespace LifeSim.Application.Session
 			ActionQueueService queue = new ActionQueueService(
 				actions,
 				characters,
-				command => objects.Contains(command.TargetId),
+				command => SocialActionHandler.IsConversationActionId(command.ActionId)
+					? characters.Contains(command.TargetId)
+					: objects.Contains(command.TargetId),
 				settings.AutonomyCooldownTicks,
 				autonomousChooser: chooser);
 
@@ -264,7 +272,7 @@ namespace LifeSim.Application.Session
 
 			SimulationRunner runner = new SimulationRunner(new GameClockDriver(clock), new SimulationStepper(characters, actions, queue));
 
-			return new GameSession(settings, catalog, clock, ledger, pantry, kitchen, characters, relationships, worldFacts, knowledge, memory, objects, actions, queue, randomStreams, utilityPlanner, runner, travelRouteProvider);
+			return new GameSession(settings, catalog, clock, ledger, pantry, kitchen, characters, relationships, worldFacts, knowledge, memory, objects, actions, socialActions, queue, randomStreams, utilityPlanner, runner, travelRouteProvider);
 		}
 
 		public GameSessionSnapshot CaptureSnapshot(SaveMetadata metadata)
@@ -482,6 +490,7 @@ namespace LifeSim.Application.Session
 					return false;
 				}
 
+				SocialActionHandler socialActions = new SocialActionHandler(catalog, characters, objects, relationships, worldFacts, knowledge, header.edition, () => clock.Tick);
 				FoodActionHandler foodActionHandler = new FoodActionHandler(catalog, kitchen, characters, objects, header.edition, () => clock.Tick);
 				Func<ActionCommand, decimal?> foodValueOf = foodActionHandler.EffectValueOf;
 				ActionService actions = new ActionService(
@@ -493,7 +502,8 @@ namespace LifeSim.Application.Session
 					foodValueOf,
 					foodActionHandler,
 					ledger,
-					travelRouteProvider);
+					travelRouteProvider,
+					socialActions);
 
 				if (!actions.TryRestoreSnapshot(snapshot.Actions))
 				{
@@ -518,7 +528,9 @@ namespace LifeSim.Application.Session
 				ActionQueueService queue = new ActionQueueService(
 					actions,
 					characters,
-					command => objects.Contains(command.TargetId),
+					command => SocialActionHandler.IsConversationActionId(command.ActionId)
+						? characters.Contains(command.TargetId)
+						: objects.Contains(command.TargetId),
 					header.autonomyCooldownTicks,
 					autonomousChooser: chooser);
 
@@ -540,7 +552,7 @@ namespace LifeSim.Application.Session
 				}
 
 				SimulationRunner runner = new SimulationRunner(new GameClockDriver(clock), new SimulationStepper(characters, actions, queue));
-				session = new GameSession(settings, catalog, clock, ledger, pantry, kitchen, characters, relationships, worldFacts, knowledge, memory, objects, actions, queue, randomStreams, utilityPlanner, runner, travelRouteProvider)
+				session = new GameSession(settings, catalog, clock, ledger, pantry, kitchen, characters, relationships, worldFacts, knowledge, memory, objects, actions, socialActions, queue, randomStreams, utilityPlanner, runner, travelRouteProvider)
 				{
 					_controlledActorId = snapshot.ControlledActorId
 				};

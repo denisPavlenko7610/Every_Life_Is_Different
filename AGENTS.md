@@ -22,7 +22,7 @@ Name the documents and sections actually read in the task report. The package wa
 - Separate serialized definitions from mutable state. Do not mutate ScriptableObject assets during gameplay. Avoid hard-coded asset paths in gameplay logic. Keep third-party assets separate, record provenance and licenses. Do not fabricate model filenames, animation clips or asset counts.
 - User-visible text uses stable localization keys when gameplay UI is implemented. Keep code identifiers in English. Docs/report may be Russian. Maintain accessible UI and optional pause.
 - All authored text shown to players in the game—including UI, dialogue, news, notifications, tutorials, prompts, tooltips, accessibility text and content labels—must have complete, reviewed translations for every locale in `GameData/Texts/UIStrings.csv`: `en` (English), `ru` (Russian), `uk` (Ukrainian), `zh_cn` (Simplified Chinese), `es` (Spanish), `pt_br` (Brazilian Portuguese), `de` (German), `fr` (French), `ja` (Japanese), `pl` (Polish), `ko` (Korean), `tr` (Turkish), and `zh_tw` (Traditional Chinese). The owner accepts the translations already present in GameData as final and reviewed (2026-12-07), regardless of legacy `draft_*` metadata; do not schedule another review of that existing corpus based only on those labels. New or changed player-visible text must have complete, reviewed translations in all 13 locales. Do not ship missing translations or silently rely on another locale as fallback.
-- Design reference (owner update, 2026-12-13): The Sims 5 is the primary reference for visual quality and presentation. Use it to guide the readability, composition and polish of Live Mode, the city and the interface. Take structure and UX conventions, recombine them into our own layouts, naming, icons and palette; never copy their art, icons, fonts, logos, sounds or exact screen layouts (see `Docs/Docs/SUPPORT_ASSETS.md`). The 3D art family stays as set in `Docs/Docs/ART_ASSETS.md` unless the owner changes it.
+- Design reference (owner update, 2026-12-22, D40): The Sims 4 is the reference for the interface and character behaviour; inZOI is the reference for light and presentation of the world. The camera is perspective with a narrow field of view (D41). Take structure and UX conventions, recombine them into our own layouts, naming, icons and palette; never copy their art, icons, fonts, logos, sounds or exact screen layouts (see `Docs/Docs/SUPPORT_ASSETS.md`). The 3D art family stays as set in `Docs/Docs/ART_ASSETS.md` unless the owner changes it.
 - For editor tooling, make generation idempotent, validate inputs, never silently overwrite hand-edited assets/scenes. Prefer explicit editor menu invocation. Put editor-only APIs in Editor assemblies/folders. Save generated changes only inside approved project directories.
 - Test task-specific behaviors; run available Unity EditMode/PlayMode or build checks when possible. If Unity is unavailable, give exact manual steps and mark tests NOT RUN, not passed. Do not invent verification or screenshots.
 - End each task with changes, files, verification results, remaining blockers, decisions, manual steps and a narrow proposed next task. Update task status/decision log if necessary, not the entire GDD without approval.
@@ -127,3 +127,11 @@ Contracts to know before touching them: [ARCHITECTURE](Docs/Docs/ARCHITECTURE.md
 ## Tasks come from Tasks.md
 
 - Always take the next task from `Docs/Tasks.md` first. It is the single task list: keep new tasks there, not in other docs, and mark a task done there only after its acceptance criterion holds.
+
+## Partial types
+
+- Do not use `partial` types. Allow `partial` only when a framework or source generator requires it (for example attributes or Unity/source-generated code); otherwise keep each type in one file.
+
+## No side branches
+
+- Commit directly to `master`. Do not create feature or task branches unless the user asks for one.

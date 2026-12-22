@@ -136,7 +136,7 @@ namespace LifeSim.Application.Actions
 				targetKey = definition.NameKey;
 			}
 
-			return new ActionQueueEntry(command.ActorId, executionId, itemId, actionKey, command.TargetId, targetKey,
+			return new ActionQueueEntry(command.ActorId, executionId, itemId, command.ActionId, actionKey, command.TargetId, targetKey,
 				source, stage, outcome, failure, progress, allowed);
 		}
 
@@ -172,13 +172,14 @@ namespace LifeSim.Application.Actions
 
 	public readonly struct ActionQueueEntry
 	{
-		public ActionQueueEntry(string actorId, string executionId, int itemId, string actionKey, string targetId,
+		public ActionQueueEntry(string actorId, string executionId, int itemId, string actionId, string actionKey, string targetId,
 			string targetKey, QueueSource source, ActionStage? stage, ActionOutcome outcome, ActionFailure failure,
 			float progress, ActionQueueCommands allowed)
 		{
 			ActorId = actorId;
 			ExecutionId = executionId;
 			ItemId = itemId;
+			ActionId = actionId;
 			ActionKey = actionKey;
 			TargetId = targetId;
 			TargetKey = targetKey;
@@ -193,6 +194,7 @@ namespace LifeSim.Application.Actions
 		public string ActorId { get; }
 		public string ExecutionId { get; }
 		public int ItemId { get; }
+		public string ActionId { get; }
 		public string ActionKey { get; }
 		public string TargetId { get; }
 		public string TargetKey { get; }

@@ -1,6 +1,6 @@
 # URP Dynamic Weather System — Documentation
 
-**Version 1.2.1 | Unity 2022.3+ | Universal Render Pipeline only**
+**Version 1.3.0 | Unity 2022.3+ | Universal Render Pipeline only**
 
 > **Updating from 1.0.x?** See [CHANGELOG.md](CHANGELOG.md#upgrading-from-10x). Your scenes and weather states keep working as before.
 
@@ -203,7 +203,18 @@ weatherManager.WeatherChanged       += state => Debug.Log("Weather is now " + st
 
 // Get a module (new in 1.1)
 var lightning = weatherManager.GetModule<LightningModule>();
+
+// Save / load (new in 1.3)
+string json = weatherManager.GetSaveData().ToJson();
+weatherManager.LoadSaveData(WeatherSaveData.FromJson<WeatherSaveData>(json), allMyStates);   // found by asset name
 ```
+
+### Weather Events *(new in 1.3)*
+Add **Weather Events** (*Add Component > Dynamic Weather System > Weather Events*) to react to the weather without
+code: *On Rain Started / Stopped*, *On Snow Started / Stopped*, *On Strong Wind Started / Stopped*, *On Lightning*,
+and a list of states with *On Becomes* / *On Ends* (e.g. close the windows when *Storm* begins). Thresholds use a
+little hysteresis so events don't flicker during transitions. From code: `IsRaining`, `IsSnowing`, `IsWindy` and
+the same events (`OnRainStarted.AddListener(...)`).
 
 ---
 
@@ -344,4 +355,4 @@ A: The current transition is stopped and a runtime snapshot is created capturing
 
 ---
 
-*URP Dynamic Weather System v1.2.1 — © 2024 All rights reserved.*
+*URP Dynamic Weather System v1.3.0 — © 2024 All rights reserved.*

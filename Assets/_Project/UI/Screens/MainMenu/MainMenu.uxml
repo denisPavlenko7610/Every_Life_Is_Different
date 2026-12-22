@@ -4,6 +4,32 @@
     <Style src="../Shared/DesignSystem.uss" />
     <Style src="MainMenu.uss" />
     <ui:VisualElement name="menu-ui" class="ui-layer lifesim-ui lifesim-main-menu">
+        <ui:VisualElement class="ui-layer morning" picking-mode="Ignore">
+            <ui:VisualElement class="sun" picking-mode="Ignore" />
+            <ui:VisualElement class="cloud cloud--high" picking-mode="Ignore" />
+            <ui:VisualElement class="cloud cloud--low" picking-mode="Ignore" />
+            <ui:VisualElement class="hill hill--far" picking-mode="Ignore" />
+            <ui:VisualElement class="hill hill--near" picking-mode="Ignore" />
+            <ui:VisualElement class="tree tree--left" picking-mode="Ignore" />
+            <ui:VisualElement class="tree tree--right" picking-mode="Ignore" />
+            <ui:VisualElement class="cottage cottage--far" picking-mode="Ignore">
+                <ui:VisualElement class="chimney" picking-mode="Ignore" />
+                <ui:VisualElement class="roof" picking-mode="Ignore" />
+                <ui:VisualElement class="door" picking-mode="Ignore" />
+                <ui:VisualElement class="window window--left" picking-mode="Ignore" />
+                <ui:VisualElement class="window window--right" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="cottage cottage--near" picking-mode="Ignore">
+                <ui:VisualElement class="chimney" picking-mode="Ignore" />
+                <ui:VisualElement class="roof" picking-mode="Ignore" />
+                <ui:VisualElement class="door" picking-mode="Ignore" />
+                <ui:VisualElement class="window window--left" picking-mode="Ignore" />
+                <ui:VisualElement class="window window--right" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="hill hill--front" picking-mode="Ignore" />
+            <ui:VisualElement class="bush bush--left" picking-mode="Ignore" />
+            <ui:VisualElement class="bush bush--right" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:Instance template="menu-template" class="main-menu__template" />
         <ui:Instance template="settings-template" name="settings-host" class="ui-layer" picking-mode="Ignore" />
     </ui:VisualElement>

@@ -6,7 +6,9 @@ using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Economy;
 using LifeSim.Presentation.Interaction;
+using LifeSim.Presentation.Characters;
 using LifeSim.Presentation.UI.Common;
+using LifeSim.Presentation.UI.HUD;
 using LifeSim.Presentation.UI.Notifications;
 using LifeSim.Presentation.UI.Settings;
 using UnityEngine;
@@ -20,7 +22,12 @@ namespace LifeSim.Presentation.UI.Interaction
 	public sealed class InteractionHudView : MonoBehaviour
 	{
 		private const string HiddenClass = "hidden";
-		private const float MenuOffsetPixels = 12f;
+		private const string MenuLeftClass = "menu--left";
+		private const string ConfirmEntryClass = "menu__entry--confirm";
+		private const float MenuMarginPixels = 12f;
+		private const float MenuGapPixels = 88f;
+		private const float MinimumMenuWidth = 220f;
+		private const float MinimumMenuHeight = 80f;
 		private const string StatusApproachKey = "status.approach";
 		private const string ActionDoneKey = "notice.action_done";
 		private const string ActionArgumentName = "action";
@@ -38,7 +45,6 @@ namespace LifeSim.Presentation.UI.Interaction
 		private const string HoursArgument = "hours";
 		private const long RefreshMilliseconds = 250;
 		private const float TargetMarkerRadiusMeters = 0.9f;
-		private const float ActorRingRadiusMeters = 0.45f;
 
 		[SerializeField] private UIDocument _document;
 		[SerializeField, Min(0.5f)] private float _toastSeconds = 3f;
@@ -54,6 +60,7 @@ namespace LifeSim.Presentation.UI.Interaction
 		private Label _menuTitle;
 		private VisualElement _menuActions;
 		private VisualElement _status;
+		private VisualElement _statusIcon;
 		private Label _statusText;
 		private Label _statusTarget;
 		private Label _statusStage;
@@ -76,7 +83,8 @@ namespace LifeSim.Presentation.UI.Interaction
 		private bool _menuHasTarget;
 		private IVisualElementScheduledItem _menuRefresh;
 		private VisualElement _targetMarker;
-		private VisualElement _actorRing;
+		private ActorCrystal _actorCrystal;
+		private Transform _markerHead;
 		private Transform _ringActor;
 		private string _ringActorId;
 
@@ -93,6 +101,10 @@ namespace LifeSim.Presentation.UI.Interaction
 		public string ToastTextValue => _noticeView?.NewestText;
 
 		public NoticeQueue Notices => _notices;
+
+		public ActorCrystal ActorCrystal => _actorCrystal;
+
+		public Transform ControlledActorView => _ringActor != null && _session != null && _session.ControlledActorId == _ringActorId ? _ringActor : null;
 
 		private static double Now => Time.unscaledTimeAsDouble;
 
@@ -151,6 +163,10 @@ namespace LifeSim.Presentation.UI.Interaction
 			_menuActions = root.Q<VisualElement>("menu-actions");
 			_status = root.Q<VisualElement>("status");
 			_statusText = root.Q<Label>("status-text");
+			VisualElement statusIconHost = root.Q<VisualElement>("status-icon");
+			statusIconHost.Clear();
+			_statusIcon = ActionIcon.Create();
+			statusIconHost.Add(_statusIcon);
 			_statusTarget = root.Q<Label>("status-target");
 			_statusStage = root.Q<Label>("status-stage");
 			_statusFill = root.Q<VisualElement>("status-fill");
@@ -158,7 +174,7 @@ namespace LifeSim.Presentation.UI.Interaction
 			_noticeStack = root.Q<VisualElement>("notice-stack");
 			EnsureNoticeView();
 			_targetMarker = root.Q<VisualElement>("target-marker");
-			_actorRing = root.Q<VisualElement>("actor-ring");
+			_actorCrystal = new ActorCrystal(root.Q<VisualElement>("actor-crystal-style"));
 			ApplyStaticTexts();
 
 			if (_session != null)
@@ -173,6 +189,8 @@ namespace LifeSim.Presentation.UI.Interaction
 
 			_noticeView?.Dispose();
 			_noticeView = null;
+			_actorCrystal?.Dispose();
+			_actorCrystal = null;
 			HideMenu();
 		}
 
@@ -211,7 +229,7 @@ namespace LifeSim.Presentation.UI.Interaction
 
 		private void LateUpdate()
 		{
-			UpdateActorRing();
+			UpdateActorCrystal();
 
 			if (!IsMenuOpen || !_menuHasTarget)
 			{
@@ -259,6 +277,7 @@ namespace LifeSim.Presentation.UI.Interaction
 		{
 			_ringActorId = actorId;
 			_ringActor = actor;
+			_markerHead = actor != null ? CharacterBones.FindHead(actor) : null;
 		}
 
 		public void UnbindActor(Transform actor)
@@ -270,20 +289,42 @@ namespace LifeSim.Presentation.UI.Interaction
 
 			_ringActor = null;
 			_ringActorId = null;
-			_actorRing?.AddToClassList(HiddenClass);
+			_markerHead = null;
+			_actorCrystal?.Hide();
 		}
 
-		private void UpdateActorRing()
+		private void UpdateActorCrystal()
 		{
-			if (_actorRing == null)
+			if (_actorCrystal == null)
 			{
 				return;
 			}
 
-			bool visible = _ringActor != null && _camera != null && _session != null
-				&& _session.ControlledActorId == _ringActorId
-				&& PlaceMarker(_actorRing, _ringActor.position, ActorRingRadiusMeters);
-			_actorRing.EnableInClassList(HiddenClass, !visible);
+			if (_camera == null || _markerHead == null || ControlledActorView == null)
+			{
+				_actorCrystal.Hide();
+
+				return;
+			}
+
+			Vector3 head = _markerHead.position;
+			float panelHeight = _document.rootVisualElement.layout.height;
+
+			if (float.IsNaN(panelHeight) || panelHeight <= 0f)
+			{
+				return;
+			}
+
+			float depth = Mathf.Max(_camera.nearClipPlane, Vector3.Dot(head - _camera.transform.position, _camera.transform.forward));
+			float visibleHeight = _camera.orthographic
+				? _camera.orthographicSize * 2f
+				: 2f * depth * Mathf.Tan(_camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+			float radius = ActorMarkerRules.WorldRadius(visibleHeight / panelHeight);
+			float pitch = Mathf.Abs(Mathf.DeltaAngle(0f, _camera.transform.eulerAngles.x));
+			Vector3 position = head + Vector3.up * ActorMarkerRules.Lift(radius, pitch);
+			bool isAsleep = _session.Actions.IsPerforming(_ringActorId, ActionService.SleepActionId);
+			ActorMarkerState state = ActorMarkerRules.StateOf(_session.Characters.Get(_ringActorId).Needs, isAsleep);
+			_actorCrystal.Show(state, position, _camera.transform.rotation, radius, Time.unscaledTime, Time.unscaledDeltaTime, _settings != null && _settings.ReducedMotion);
 		}
 
 		private bool PlaceMarker(VisualElement marker, Vector3 world, float radiusMeters)
@@ -486,6 +527,20 @@ namespace LifeSim.Presentation.UI.Interaction
 				empty.AddToClassList("menu__meta");
 				_menuActions.Add(empty);
 			}
+
+			ArrangeFan();
+		}
+
+		private void ArrangeFan()
+		{
+			bool opensLeft = _menu.ClassListContains(MenuLeftClass);
+
+			for (int index = 0; index < _menuActions.childCount; index++)
+			{
+				float offset = ActionFanLayout.ArcOffset(index, _menuActions.childCount);
+				_menuActions[index].style.marginLeft = opensLeft ? 0f : offset;
+				_menuActions[index].style.marginRight = opensLeft ? offset : 0f;
+			}
 		}
 
 		private void RefreshAvailability()
@@ -526,9 +581,9 @@ namespace LifeSim.Presentation.UI.Interaction
 
 			if (reason == null)
 			{
-				reason = new Label();
+				reason = new Label { pickingMode = PickingMode.Ignore };
 				reason.AddToClassList("menu__reason");
-				entry.Add(reason);
+				entry.Q(className: "menu__texts").Add(reason);
 			}
 
 			reason.text = ActionMessages.Compose(_text, availability.ReasonKey, availability.HintKey);
@@ -540,11 +595,20 @@ namespace LifeSim.Presentation.UI.Interaction
 			entry.AddToClassList("menu__entry");
 			Button button = new Button(() => OnMenuActionClicked(point, action));
 			button.AddToClassList("button");
-			button.text = _text.Get(action.LabelKey);
-			entry.Add(button);
-			Label meta = new Label(MetaText(action));
+			button.AddToClassList("menu__pill");
+			VisualElement icon = ActionIcon.Create();
+			ActionIcon.Show(icon, action.Id);
+			button.Add(icon);
+			VisualElement texts = new VisualElement { pickingMode = PickingMode.Ignore };
+			texts.AddToClassList("menu__texts");
+			Label label = new Label(_text.Get(action.LabelKey)) { pickingMode = PickingMode.Ignore };
+			label.AddToClassList("menu__label");
+			texts.Add(label);
+			Label meta = new Label(MetaText(action)) { pickingMode = PickingMode.Ignore };
 			meta.AddToClassList("menu__meta");
-			entry.Add(meta);
+			texts.Add(meta);
+			button.Add(texts);
+			entry.Add(button);
 			ApplyAvailability(entry, availability);
 
 			return entry;
@@ -601,6 +665,7 @@ namespace LifeSim.Presentation.UI.Interaction
 			}
 
 			entry.Clear();
+			entry.AddToClassList(ConfirmEntryClass);
 			Label name = new Label(_text.Get(action.LabelKey));
 			name.AddToClassList("menu__prompt");
 			entry.Add(name);
@@ -640,12 +705,19 @@ namespace LifeSim.Presentation.UI.Interaction
 		private void PositionMenu()
 		{
 			VisualElement root = _document.rootVisualElement;
-			float width = Mathf.Max(_menu.resolvedStyle.width, 220f);
-			float height = Mathf.Max(_menu.resolvedStyle.height, 80f);
-			float left = Mathf.Clamp(_menuPanelPosition.x + MenuOffsetPixels, MenuOffsetPixels, Mathf.Max(MenuOffsetPixels, root.resolvedStyle.width - width - MenuOffsetPixels));
-			float top = Mathf.Clamp(_menuPanelPosition.y + MenuOffsetPixels, MenuOffsetPixels, Mathf.Max(MenuOffsetPixels, root.resolvedStyle.height - height - MenuOffsetPixels));
-			_menu.style.left = left;
-			_menu.style.top = top;
+			Vector2 panelSize = new Vector2(root.resolvedStyle.width, root.resolvedStyle.height);
+			Vector2 menuSize = new Vector2(Mathf.Max(_menu.resolvedStyle.width, MinimumMenuWidth), Mathf.Max(_menu.resolvedStyle.height, MinimumMenuHeight));
+			bool opensLeft = ActionFanLayout.OpensLeft(_menuPanelPosition.x, menuSize.x, MenuGapPixels, MenuMarginPixels, panelSize.x);
+
+			if (opensLeft != _menu.ClassListContains(MenuLeftClass))
+			{
+				_menu.EnableInClassList(MenuLeftClass, opensLeft);
+				ArrangeFan();
+			}
+
+			Vector2 position = ActionFanLayout.Place(_menuPanelPosition, menuSize, panelSize, MenuGapPixels, MenuMarginPixels);
+			_menu.style.left = position.x;
+			_menu.style.top = position.y;
 		}
 
 		private void OnMenuActionClicked(InteractionPoint point, ActionDefinitionAsset action)
@@ -788,6 +860,7 @@ namespace LifeSim.Presentation.UI.Interaction
 			_statusCancel.clicked += _cancelExecution;
 			_tracked = execution;
 			string label = _text.Get(entry.ActionKey);
+			ActionIcon.Show(_statusIcon, execution.Command.ActionId);
 			_statusText.text = execution.Stage == ActionStage.Approach ? _text.Format(StatusApproachKey, new TextArguments().Text(ActionArgumentName, label)) : label;
 			_statusTarget.text = entry.TargetKey == null ? string.Empty : _text.Get(entry.TargetKey);
 			_statusTarget.EnableInClassList(HiddenClass, entry.TargetKey == null);

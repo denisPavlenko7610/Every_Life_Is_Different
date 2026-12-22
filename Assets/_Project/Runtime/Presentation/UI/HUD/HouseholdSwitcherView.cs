@@ -119,7 +119,7 @@ namespace LifeSim.Presentation.UI.HUD
 
 			if (_camera != null && state.HasPosition)
 			{
-				_camera.FocusOn(new Vector3(state.Position.X, state.Position.Y, state.Position.Z));
+				_camera.FocusCharacter(new Vector3(state.Position.X, state.Position.Y, state.Position.Z));
 			}
 		}
 

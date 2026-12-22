@@ -13,7 +13,12 @@ using LifeSim.Presentation.UI.Interaction;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using LifeSim.Gameplay.Needs;
+using LifeSim.Presentation.Characters;
+using LifeSim.Presentation.UI.HUD;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -214,6 +219,45 @@ namespace LifeSim.PlayModeTests
 			Assert.IsNull(_service.CurrentOf(_controller.ActorId));
 			Assert.AreEqual(1, _session.Queue.QueueOf(_controller.ActorId).Count);
 			Assert.IsFalse(_hud.IsMenuOpen);
+		}
+
+		[UnityTest]
+		public IEnumerator ActionFanCanBeNavigatedAndSubmittedWithKeyboard()
+		{
+			GameViewInputScope input = new GameViewInputScope();
+			Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
+			const string pauseOwner = "test.keyboard-menu";
+			_session.Clock.RequestPause(pauseOwner);
+
+			try
+			{
+				OpenAtCenter();
+				yield return null;
+				yield return null;
+
+				Button[] entries = _menu.Query<Button>(className: "menu__pill").ToList().ToArray();
+				Assert.GreaterOrEqual(entries.Length, 2);
+				Assert.IsTrue(entries[0].canGrabFocus);
+				Assert.IsTrue(entries[1].canGrabFocus);
+
+				entries[0].Focus();
+				yield return null;
+				Assert.AreSame(entries[0], _root.focusController.focusedElement);
+
+				yield return PressKey(keyboard, Key.DownArrow);
+				Assert.AreSame(entries[1], _root.focusController.focusedElement);
+
+				yield return PressKey(keyboard, Key.Enter);
+				yield return null;
+
+				Assert.AreEqual(1, _session.Queue.QueueOf(_controller.ActorId).Count);
+				Assert.IsFalse(_hud.IsMenuOpen);
+			}
+			finally
+			{
+				InputSystem.RemoveDevice(keyboard);
+				input.Dispose();
+			}
 		}
 
 		[UnityTest]
@@ -474,21 +518,35 @@ namespace LifeSim.PlayModeTests
 		}
 
 		[UnityTest]
-		public IEnumerator PlayerRingSitsUnderTheControlledActorOnly()
+		public IEnumerator StateMarkerFloatsAboveTheControlledActorOnlyAndFollowsItsNeeds()
 		{
 			yield return null;
 			yield return null;
 
-			VisualElement ring = _root.Q("actor-ring");
+			ActorCrystal crystal = _hud.ActorCrystal;
+			Assert.IsTrue(crystal.IsVisible);
 			Camera view = Object.FindAnyObjectByType<PrototypeCameraController>().ViewCamera;
-			Vector3 screen = view.WorldToScreenPoint(_controller.transform.position);
-			float scale = _root.layout.width / Screen.width;
-			Vector2 expected = new Vector2(screen.x * scale, (Screen.height - screen.y) * scale);
+			Vector3 head = CharacterBones.FindHead(_controller.transform).position;
 
-			Assert.IsFalse(ring.ClassListContains("hidden"));
-			Assert.AreEqual(expected.x, ring.worldBound.center.x, 2f);
-			Assert.AreEqual(expected.y, ring.worldBound.center.y, 2f);
-			Assert.Greater(ring.worldBound.width, ring.worldBound.height);
+			Assert.Greater(view.WorldToScreenPoint(crystal.Position).y, view.WorldToScreenPoint(head).y);
+			Assert.Less(Vector2.Distance(new Vector2(crystal.Position.x, crystal.Position.z), new Vector2(head.x, head.z)), 0.1f);
+			Quaternion before = crystal.Rotation;
+
+			NeedsState needs = _session.Characters.Get(_controller.ActorId).Needs;
+			SetEveryNeed(needs, 90m);
+
+			yield return null;
+			yield return null;
+
+			Assert.AreEqual(ActorMarkerState.Happy, crystal.State);
+			Assert.Greater(Quaternion.Angle(before, crystal.Rotation), 0f);
+			needs.SetPoints(NeedKind.Fun, 5m);
+
+			yield return null;
+			yield return null;
+
+			Assert.AreEqual(ActorMarkerState.Critical, crystal.State);
+			SetEveryNeed(needs, 90m);
 
 			_session.Ledger.OpenAccount("account." + SecondPlayer, SecondPlayer, Money.Zero, _session.Clock.Tick);
 			_session.Characters.Register(SecondPlayer, CharacterControl.Player, "account." + SecondPlayer);
@@ -496,13 +554,21 @@ namespace LifeSim.PlayModeTests
 
 			yield return null;
 
-			Assert.IsTrue(ring.ClassListContains("hidden"));
+			Assert.IsFalse(crystal.IsVisible);
 
 			Assert.IsTrue(_session.TryControl(_controller.ActorId));
 
 			yield return null;
 
-			Assert.IsFalse(ring.ClassListContains("hidden"));
+			Assert.IsTrue(crystal.IsVisible);
+		}
+
+		private static void SetEveryNeed(NeedsState needs, decimal points)
+		{
+			for (int index = 0; index < NeedKinds.Count; index++)
+			{
+				needs.SetPoints((NeedKind)index, points);
+			}
 		}
 
 		private static ActionDefinitionAsset WithField(ActionDefinitionAsset original, string field, object value)
@@ -537,6 +603,14 @@ namespace LifeSim.PlayModeTests
 				submit.target = button;
 				button.SendEvent(submit);
 			}
+		}
+
+		private static IEnumerator PressKey(Keyboard keyboard, Key key)
+		{
+			InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
+			yield return null;
+			InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+			yield return null;
 		}
 	}
 }

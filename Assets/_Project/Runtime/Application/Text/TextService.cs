@@ -68,6 +68,11 @@ namespace LifeSim.Application.Text
 			return FormatTemplate(key, template, arguments);
 		}
 
+		public string FormatValue(string argumentName, TextArguments arguments)
+		{
+			return FormatTemplate(argumentName, "{" + argumentName + "}", arguments);
+		}
+
 		public string Plural(string key, long count, TextArguments arguments)
 		{
 			string category = PluralRules.Select(FormatLocale(), count);

@@ -10,21 +10,31 @@ namespace LifeSim.Gameplay.Actions
 		private readonly ReadOnlyCollection<ActionReservation> _reservations;
 
 		public ActionCommand(string actorId, string targetId, string slotId, string actionId)
-			: this(actorId, new[] { new ActionReservation(targetId, slotId) }, actionId, null)
+			: this(actorId, new[] { new ActionReservation(targetId, slotId) }, actionId, null, null)
 		{
 		}
 
 		public ActionCommand(string actorId, string targetId, string slotId, string actionId, FoodPurchaseRequest purchaseRequest)
-			: this(actorId, new[] { new ActionReservation(targetId, slotId) }, actionId, purchaseRequest)
+			: this(actorId, new[] { new ActionReservation(targetId, slotId) }, actionId, purchaseRequest, null)
 		{
 		}
 
 		public ActionCommand(string actorId, IEnumerable<ActionReservation> reservations, string actionId)
-			: this(actorId, reservations, actionId, null)
+			: this(actorId, reservations, actionId, null, null)
 		{
 		}
 
 		public ActionCommand(string actorId, IEnumerable<ActionReservation> reservations, string actionId, FoodPurchaseRequest purchaseRequest)
+			: this(actorId, reservations, actionId, purchaseRequest, null)
+		{
+		}
+
+		public ActionCommand(
+			string actorId,
+			IEnumerable<ActionReservation> reservations,
+			string actionId,
+			FoodPurchaseRequest purchaseRequest,
+			SocialActionRequest socialActionRequest)
 		{
 			if (string.IsNullOrWhiteSpace(actorId))
 			{
@@ -39,6 +49,16 @@ namespace LifeSim.Gameplay.Actions
 			if (purchaseRequest != null && actionId != FoodPurchaseRequest.ActionId)
 			{
 				throw new ArgumentException("Food purchase requests require the buy_food action.", nameof(purchaseRequest));
+			}
+
+			if (purchaseRequest != null && socialActionRequest != null)
+			{
+				throw new ArgumentException("An action cannot have both food and social requests.", nameof(socialActionRequest));
+			}
+
+			if (socialActionRequest != null && !SocialActionHandler.IsSocialActionId(actionId))
+			{
+				throw new ArgumentException("Social requests require a supported social action.", nameof(socialActionRequest));
 			}
 
 			if (reservations == null)
@@ -75,6 +95,21 @@ namespace LifeSim.Gameplay.Actions
 			SlotId = _reservations[0].SlotId;
 			ActionId = actionId;
 			PurchaseRequest = purchaseRequest;
+			SocialRequest = socialActionRequest;
+		}
+
+		public static ActionCommand CreateSocial(
+			string actorId,
+			IEnumerable<ActionReservation> reservations,
+			string actionId,
+			SocialActionRequest socialActionRequest)
+		{
+			if (socialActionRequest == null)
+			{
+				throw new ArgumentNullException(nameof(socialActionRequest));
+			}
+
+			return new ActionCommand(actorId, reservations, actionId, null, socialActionRequest);
 		}
 
 		public string ActorId { get; }
@@ -88,6 +123,8 @@ namespace LifeSim.Gameplay.Actions
 		public IReadOnlyList<ActionReservation> Reservations => _reservations;
 
 		public FoodPurchaseRequest PurchaseRequest { get; }
+
+		public SocialActionRequest SocialRequest { get; }
 	}
 
 	public sealed class FoodPurchaseRequest

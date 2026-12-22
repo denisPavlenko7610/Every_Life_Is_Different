@@ -190,6 +190,7 @@ namespace LifeSim.Gameplay.AI
 						TargetId = command.TargetId,
 						SlotId = command.SlotId,
 						ActionId = command.ActionId,
+						SocialRequest = command.SocialRequest?.CaptureSnapshot(),
 						IsEligible = candidate.IsEligible,
 						Rejection = candidate.Rejection,
 						NeedFit = NpcUtilitySnapshotValue.Encode(candidate.NeedFit),
@@ -267,7 +268,37 @@ namespace LifeSim.Gameplay.AI
 
 					try
 					{
-						command = new ActionCommand(saved.ActorId, candidate.TargetId, candidate.SlotId, candidate.ActionId);
+						if (!SocialActionRequest.TryRestoreSnapshot(candidate.SocialRequest, out SocialActionRequest socialRequest))
+						{
+							return false;
+						}
+
+						if (socialRequest == null)
+						{
+							if (SocialActionHandler.IsSocialActionId(candidate.ActionId))
+							{
+								return false;
+							}
+
+							command = new ActionCommand(saved.ActorId, candidate.TargetId, candidate.SlotId, candidate.ActionId);
+						}
+						else if (SocialActionHandler.IsConversationActionId(candidate.ActionId))
+						{
+							command = SocialActionHandler.CreateConversationCommand(saved.ActorId, candidate.ActionId, socialRequest);
+						}
+						else if (candidate.ActionId == SocialActionHandler.SendMessageActionId)
+						{
+							command = SocialActionHandler.CreateMessageCommand(saved.ActorId, candidate.SlotId, socialRequest);
+						}
+						else
+						{
+							return false;
+						}
+
+						if (command.TargetId != candidate.TargetId || command.SlotId != candidate.SlotId)
+						{
+							return false;
+						}
 					}
 					catch (ArgumentException)
 					{
@@ -338,6 +369,11 @@ namespace LifeSim.Gameplay.AI
 
 				foreach (ActionDefinition definition in orderedDefinitions)
 				{
+					if (SocialActionHandler.IsSocialActionId(definition.Id))
+					{
+						continue;
+					}
+
 					foreach (string slotId in slotIds)
 					{
 						ActionCommand command = new ActionCommand(actor.Id, worldObject.InstanceId, slotId, definition.Id);
@@ -400,7 +436,64 @@ namespace LifeSim.Gameplay.AI
 				}
 			}
 
+			foreach (ActionCommand command in _actions.GetAutonomousSocialCandidates(actor.Id))
+			{
+				if (!_catalog.TryGetAction(command.ActionId, out ActionDefinition definition))
+				{
+					continue;
+				}
+
+				UtilityCandidateRejection rejection = CheckSocialCandidate(actor, definition, command);
+				IReadOnlyList<ActionEffect> effects = null;
+
+				if (rejection == UtilityCandidateRejection.None)
+				{
+					effects = _utilityEffectsOf?.Invoke(command);
+
+					if (effects == null && !_actions.TryGetSocialEffects(command, out effects))
+					{
+						rejection = UtilityCandidateRejection.ActionUnavailable;
+					}
+				}
+
+				int travelTicks = 0;
+
+				if (rejection == UtilityCandidateRejection.None && !_actions.TryGetTravelTicks(command, out travelTicks))
+				{
+					rejection = UtilityCandidateRejection.ActionUnavailable;
+				}
+
+				int durationTicks = definition.Minutes;
+
+				if (rejection == UtilityCandidateRejection.None
+					&& (durationTicks <= 0 || durationTicks > int.MaxValue - travelTicks))
+				{
+					rejection = UtilityCandidateRejection.ActionUnavailable;
+				}
+
+				candidates.Add(new PendingCandidate(command, definition, effects, rejection, durationTicks, travelTicks));
+			}
+
 			return candidates;
+		}
+
+		private UtilityCandidateRejection CheckSocialCandidate(Character actor, ActionDefinition definition, ActionCommand command)
+		{
+			if (definition.RequiredFundsMinorUnits > 0
+				&& (!_ledger.HasAccount(actor.AccountId)
+					|| _ledger.BalanceOf(actor.AccountId).MinorUnits < definition.RequiredFundsMinorUnits))
+			{
+				return UtilityCandidateRejection.InsufficientFunds;
+			}
+
+			ActionFailure failure = _actions.Validate(command);
+
+			if (failure == ActionFailure.SlotOccupied || failure == ActionFailure.UnknownSlot || failure == ActionFailure.UnknownTarget)
+			{
+				return UtilityCandidateRejection.SlotUnavailable;
+			}
+
+			return failure == ActionFailure.None ? UtilityCandidateRejection.None : UtilityCandidateRejection.ActionUnavailable;
 		}
 
 		private UtilityCandidateRejection CheckCandidate(Character actor, WorldObject worldObject, ActionDefinition definition, ActionCommand command)
@@ -437,6 +530,7 @@ namespace LifeSim.Gameplay.AI
 			decimal routinePressure = NpcRoutineSchedule.Score(actor, candidate.Definition.Id, candidate.Effects, currentTick);
 			candidate.SchedulePressure = CombineSchedulePressure(actor.State.HasNextObligation, obligationPressure, routinePressure);
 			candidate.TraitBias = HasTrait(actor, candidate.Definition.PreferredTraitId) ? 1m : 0m;
+			candidate.SocialFit = _actions.SocialFitOf(candidate.Command);
 
 			if (routinePressure > 0m && HasTrait(actor, NpcRoutineSchedule.ReliableTraitId))
 			{
@@ -451,6 +545,7 @@ namespace LifeSim.Gameplay.AI
 				candidate.NeedFit * _weights.Need
 				+ candidate.SchedulePressure * _weights.Schedule
 				+ candidate.TraitBias * _weights.Trait
+				+ candidate.SocialFit * _weights.Social
 				- candidate.TimeCost * _weights.Time
 				- candidate.RepetitionPenalty * _weights.Repetition) / totalWeight;
 		}
@@ -628,7 +723,7 @@ namespace LifeSim.Gameplay.AI
 					0m,
 					candidate.SchedulePressure,
 					candidate.TraitBias,
-					0m,
+					candidate.SocialFit,
 					0m,
 					candidate.TimeCost,
 					candidate.RepetitionPenalty,
@@ -691,6 +786,8 @@ namespace LifeSim.Gameplay.AI
 			public decimal SchedulePressure { get; set; }
 
 			public decimal TraitBias { get; set; }
+
+			public decimal SocialFit { get; set; }
 
 			public decimal TimeCost { get; set; }
 

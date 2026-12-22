@@ -5,6 +5,7 @@ using System.Linq;
 using LifeSim.Editor.Interaction;
 using LifeSim.Infrastructure.Content;
 using Unity.AI.Navigation;
+using LifeSim.Presentation.Cameras;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -355,12 +356,11 @@ namespace LifeSim.Editor.World
 		{
 			Camera camera = Group(root, "Graybox Camera").gameObject.AddComponent<Camera>();
 			camera.tag = "MainCamera";
-			camera.orthographic = true;
-			camera.orthographicSize = 112f;
-			camera.farClipPlane = 950f;
+			camera.fieldOfView = PrototypeCameraSettings.DefaultFieldOfView;
+			camera.farClipPlane = 1200f;
 			camera.clearFlags = CameraClearFlags.SolidColor;
 			camera.backgroundColor = new Color32(185, 197, 198, 255);
-			camera.transform.position = new Vector3(-175f, 255f, -184f);
+			camera.transform.position = new Vector3(-265f, 386f, -279f);
 			camera.transform.LookAt(Vector3.zero);
 			Light sun = Group(root, "Sun").gameObject.AddComponent<Light>();
 			sun.type = LightType.Directional;
