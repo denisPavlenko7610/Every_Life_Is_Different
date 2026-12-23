@@ -202,3 +202,6 @@ Docs/Docs/Evidence
 /Keystore/
 *.keystore
 *.jks
+
+# Private clones of linked modules (Tools/Link-PrivateModules.ps1)
+/.modules/

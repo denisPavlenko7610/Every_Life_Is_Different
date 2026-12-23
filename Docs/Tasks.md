@@ -24,7 +24,7 @@
 
 Краткий порядок по текущим блокерам; критерии приёмки остаются в карточках ниже.
 
-0. **AUD-01–AUD-07 — репозиторий и тесты** (раздел «Этап A»). Затем остальные AUD вместе с близкими VIS.
+0. **AUD-03–AUD-07 — репозиторий и тесты** (раздел «Этап A»). Затем остальные AUD вместе с близкими VIS.
 1. **VIS-01–VIS-07 — визуальный срез** (раздел «Этап V», D43). Не ждёт Gate 021; выполнять по порядку и зависимостям.
 2. **021 — Gate игрового дня.** Пройти игровой день на обычной development-сборке, сценарий A, замеры и Q06. Сейчас
    Gate не пройдена; история попыток — в [`Task021_Report.md`](Docs/Task021_Report.md). Ошибка Instrumented-сборки —
@@ -65,9 +65,9 @@
 
 | Метка | Задачи |
 |---|---|
-| `Junie Lite / Luna` | AUD-31, JL-001–JL-098 |
-| `Sonnet / Sol` | VIS-03, VIS-07, AUD-01, AUD-02, AUD-03, AUD-04, AUD-06, AUD-07, AUD-09, AUD-10, AUD-12, AUD-13, AUD-14, AUD-15, AUD-16, AUD-17, AUD-18, AUD-19, AUD-21, AUD-24, AUD-25, AUD-26, AUD-27, AUD-28, AUD-32, 116, 117, 118, 119, 120, 121, 122, 102.2, 102.3, 102.4, 102.5, 103.2, 103.3, 103.4, 104.2, 104.3, 107.4, 108, 109, 110, 111, 124, 127, 128, 129, 130, 132, 135, 137, 138, 139, 141, 142 |
-| `Opus / Astra` | VIS-02, VIS-05, VIS-06, AUD-05, AUD-11, AUD-20, AUD-22, AUD-23, 021, 114, 030, AUD-33, 115, 101.1, 101.2, 101.3, 102.1, 103.1, 104.1, 105, 106.1, 106.2, 106.3, 106.4, 107.1, 107.2, 107.3, 112, 123, 125, 126, 131, 133, 134, 136, 140, 143 |
+| `Junie Lite / Luna` | AUD-31 |
+| `Sonnet / Sol` | VIS-03, VIS-07, AUD-03, AUD-04, AUD-06, AUD-07, AUD-09, AUD-10, AUD-12, AUD-13, AUD-14, AUD-15, AUD-16, AUD-17, AUD-18, AUD-19, AUD-21, AUD-24, AUD-25, AUD-26, AUD-27, AUD-28, AUD-32, JL-001, JL-002, JL-006, JL-030, JL-040, 116, 117, 118, 119, 120, 121, 122, 102.2, 102.3, 102.4, 102.5, 103.2, 103.3, 103.4, 104.2, 104.3, 107.4, 108, 109, 110, 111, 124, 127, 128, 129, 130, 132, 135, 137, 138, 139, 141, 142 |
+| `Opus / Astra` | VIS-05, VIS-06, VIS-08, AUD-05, AUD-11, AUD-20, AUD-22, AUD-23, 021, 114, 030, AUD-33, 115, 101.1, 101.2, 101.3, 102.1, 103.1, 104.1, 105, 106.1, 106.2, 106.3, 106.4, 107.1, 107.2, 107.3, 112, 123, 125, 126, 131, 133, 134, 136, 140, 143 |
 
 ## 1. Как пользоваться
 
@@ -198,14 +198,6 @@
 оформление, модели Quaternius. Каждая приёмка подтверждается кадрами из Unity; пункты, совпадающие с LD/UI/TASK,
 засчитываются там же и повторно не делаются.
 
-### VIS-02 · Эталонный дом в Willowbrook
-
-`L` · `Opus / Astra` · Зависит: VIS-01 · Прочитать: `LEVEL_DESIGN`, `ART_BIBLE`, `WORLD_ASSET_AUDIT`, критерии LD-007
-
-- **Сделать:** один дом из имеющихся модулей: окна, мебель с точками взаимодействия, двор, деревья, соседний фасад.
-- **Приёмка:** бытовые действия выполняются в доме без застреваний; кадры дома и улицы приняты.
-- **Решение (23.12.2026):** стиль принимает Opus по кадрам и `ART_BIBLE`; кадры показать в отчёте, тиражирование не ждёт ответа.
-
 ### VIS-03 · Свет по игровым часам
 
 `M` · `Sonnet / Sol` · Зависит: VIS-02 · Прочитать: `ART_BIBLE`, часть LD-016
@@ -213,6 +205,8 @@
 - **Сделать:** солнце и ambient по `GameClock`, тёплые лампы и окна вечером, небо, профиль постобработки для
   Willowbrook; второго clock нет.
 - **Приёмка:** кадры утра, дня, вечера и ночи без пересвета; герой и двери читаются ночью.
+- **Учесть (23.12.2026):** при повторном Play прямо из сцены города Editor отдаёт ambient-probe в π раз темнее. Кадры снимать после входа
+  через `MainMenu`; ambient, заданный из кода, обновлять после первого кадра (`TESTING`).
 
 ### VIS-05 · HUD в духе Sims
 
@@ -239,32 +233,26 @@
   взрослыми домохозяйства; `InteractionPrototype` остаётся тестовой сценой.
 - **Приёмка:** меню → новая жизнь → дом → меню → новая жизнь без старого состояния; PlayMode PASS.
 
+### VIS-08 · Мелочи на столешнице и столах
+
+`M` · `Opus / Astra` · Зависит: — · Прочитать: `ART_BIBLE «Сценарий визуальной приёмки»`, `HOUSING_BUILD §3.1`, `SAVE_PERSISTENCE`
+
+- **Сделать:** план дома ставит предметы только на пол. Дать мелким товарам место на поверхности мебели: они едут вместе с ней,
+  сохраняются и продаются. Чайник, чашка и полотенце на кухне h01; чашка есть в `Grab3D CC0 Food`, полотенце — в Ultimate House Interior
+  Pack, модели чайника в проекте нет.
+- **Приёмка:** кадр «Утро на кухне» по `ART_BIBLE`; рабочая зона готовки свободна; перенос, продажа и загрузка сохранения покрыты тестами;
+  названия во всех 13 локалях.
+
 ## Этап S — Свободное строительство (D45)
 
 Правила и модель — `HOUSING_BUILD` §3.1. Этапы идут по порядку; S1 сделан вместе с VIS-04 и AUD-08
-(`PROJECT_STATUS`); у VIS-02 осталась приёмка владельца.
+(`PROJECT_STATUS`); VIS-02 принята 23.12.2026.
 
 ## Этап A — Долги по аудиту 22.12.2026
 
 Добавлены по аудиту репозитория, сцен, тестов и документов. Порядок внутри группы — порядок выполнения. Задачи, пересекающиеся с VIS/UI/TASK, засчитываются там же и повторно не делаются.
 
 ### A1. Порядок в репозитории и тестах (первыми)
-
-#### AUD-01 · Зафиксировать накопленные изменения
-
-`S` · `Sonnet / Sol` · Зависит: — · Прочитать: `GIT_WORKFLOW`
-
-- **Сделать:** в рабочей копии около 1000 незакоммиченных файлов; разложить их на тематические коммиты в `master`, секреты и сборки не брать.
-- **Приёмка:** `git status` чист или оставшееся объяснено; проект открывается и компилируется.
-- **Владелец:** разрешение на коммиты и состав коммитов.
-
-#### AUD-02 · Встроенный com.unity.pipeline
-
-`S` · `Sonnet / Sol` · Зависит: — · Прочитать: `Task021_Report`, `Packages/manifest.json`
-
-- **Сделать:** в `Packages/com.unity.pipeline` лежит встроенная копия (сотни файлов в индексе), а manifest и статус говорят о registry 1.2.0; выбрать один вариант.
-- **Приёмка:** один источник пакета; компиляция и `unity status` PASS.
-- **Решение (23.12.2026):** источник — registry-версия из manifest. Копию удалить, если сравнение с пакетом не нашло своих правок; иначе сначала описать их.
 
 #### AUD-03 · Изменения в стороннем DynamicWeatherSystem
 
@@ -288,6 +276,9 @@
 
 - **Сделать:** по классам все тесты проходят (131/131), а общий прогон обрывается: во время тестов редактор перекомпилирует сборки (в логе `RD.Menus changed`), Player останавливается. Найти, кто меняет общие модули (открытые соседние проекты, `*.gen.csproj` в junction-папках).
 - **Приёмка:** полный PlayMode одним запуском проходит дважды подряд, с фокусом Editor и без.
+- **Причина (23.12.2026):** открытые редакторы Unity 7 (этот проект, Career_XP, RD_LearnEnglish) пишут `*.gen.csproj` со своим путём в одни и те же junction-папки `UnityTemplates` и `RD.DependencyInjection`; каждая запись запускает перекомпиляцию у остальных.
+- **Решение (23.12.2026):** у проекта свои клоны модулей в `.modules/` (`Tools/Link-PrivateModules.ps1`).
+- **Статус (23.12.2026):** PARTIAL. PASS — два полных прогона подряд без фокуса, 164/164 и 164/164, ещё на общих папках; скрипт проверен на пустом проекте. NOT RUN — переключение самого проекта (нужен закрытый Editor), прогоны после него, прогон с фокусом.
 
 #### AUD-06 · Предупреждения UAL0010/0013 о статиках
 
@@ -448,7 +439,7 @@
 
 #### AUD-27 · Сверить статусы с фактом
 
-`S` · `Sonnet / Sol` · Зависит: AUD-01 · Прочитать: `IMPLEMENTATION_STATUS`, `PROJECT_STATUS`
+`S` · `Sonnet / Sol` · Зависит: — · Прочитать: `IMPLEMENTATION_STATUS`, `PROJECT_STATUS`
 
 - **Сделать:** часть записей устарела (ортографическая камера, удалённый Pipeline, меню без выбора языка); обновить по коду и тестам.
 - **Приёмка:** каждый статус имеет проверяемое подтверждение.
@@ -489,321 +480,27 @@
 
 #### Список
 
-- [ ] `Junie Lite / Luna` **JL-001 — Тесты `NpcRandomStreams`.**
+- [ ] `Sonnet / Sol` **JL-001 — Тесты `NpcRandomStreams`.**
   Код: `Assets/_Project/Runtime/Gameplay/AI/NpcRandomStreams.cs`. Тесты: `NpcUtilityPlannerTests.cs`.
   Отказы: конструктор `NpcRandomStreams(long seed, IEnumerable<string> actorIds)`: `actorIds == null` → `ArgumentNullException`; `string.IsNullOrWhiteSpace(actorId) || _byActor.ContainsKey(actorId)` → `ArgumentException` ("Actor ids must be non-empty and unique."). `ForActor(string actorId)`: `actorId == null || !_byActor.TryGetValue(actorId, out NpcRandomStream stream)` → `KeyNotFoundException` ("NPC random stream for actor '").
-- [ ] `Junie Lite / Luna` **JL-002 — Тесты `NpcRandomStream`.**
+  - **Правка сделана, осталось (23.12.2026):** asset refresh, EditMode-тесты и Console check; установщик навыков Unity CLI не поддерживает клиент Junie.
+- [ ] `Sonnet / Sol` **JL-002 — Тесты `NpcRandomStream`.**
   Код: `Assets/_Project/Runtime/Gameplay/AI/NpcRandomStreams.cs`. Тесты: `NpcRandomStreamTests.cs` (создать).
   Отказы: конструктор `NpcRandomStream(long seed, string actorId)`: `string.IsNullOrWhiteSpace(actorId)` → `ArgumentException` ("Actor id must not be empty."). `NextIndex(int exclusiveMaximum)`: `exclusiveMaximum <= 0` → `ArgumentOutOfRangeException`.
   Ни один тест не вызывает: `NextIndex(int exclusiveMaximum)`, `TryRestoreState(long state)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-003 — Тесты `NpcRoutineSchedule`.**
-  Код: `Assets/_Project/Runtime/Gameplay/AI/NpcRoutineSchedule.cs`. Тесты: `NpcRoutineScheduleTests.cs`.
-  Отказы: `Score(Character actor, string actionId, IReadOnlyList<ActionEffect> effects, long currentTick)`: `actor == null` → `ArgumentNullException`; `string.IsNullOrWhiteSpace(actionId)` → `ArgumentException` ("Action id must not be empty."); `currentTick < 0` → `ArgumentOutOfRangeException`.
-- [ ] `Junie Lite / Luna` **JL-004 — Тесты `NpcUtilityPlanner`, часть 1.**
-  Код: `Assets/_Project/Runtime/Gameplay/AI/NpcUtilityPlanner.cs`. Тесты: `NpcUtilityPlannerTests.cs`.
-  Отказы: конструктор `NpcUtilityPlanner(catalog, characters, objects, actions, ledger, randomStreams, edition, weights, repetitionCooldownTicks, foodValueOf, utilityEffectsOf, durationOf, travelRouteProvider)`: `catalog == null` → `ArgumentNullException`; `characters == null` → `ArgumentNullException`; `objects == null` → `ArgumentNullException`; `actions == null` → `ArgumentNullException`; `ledger == null` → `ArgumentNullException`; `randomStreams == null` → `ArgumentNullException`; `!Enum.IsDefined(typeof(GameEdition), edition)` → `ArgumentOutOfRangeException`; `weights == null` → `ArgumentNullException`; `repetitionCooldownTicks < 0` → `ArgumentOutOfRangeException`.
-- [ ] `Junie Lite / Luna` **JL-005 — Тесты `NpcUtilityPlanner`, часть 2.**
-  Код: `Assets/_Project/Runtime/Gameplay/AI/NpcUtilityPlanner.cs`. Тесты: `NpcUtilityPlannerTests.cs`.
-  Отказы: `Choose(string actorId, long currentTick)`: `string.IsNullOrWhiteSpace(actorId)` → `ArgumentException` ("Actor id must not be empty."); `currentTick < 0` → `ArgumentOutOfRangeException`; `!_characters.TryGet(actorId, out Character actor)` → `KeyNotFoundException` ("Actor '").
-- [ ] `Junie Lite / Luna` **JL-006 — Тесты `NpcUtilitySnapshotValue`.**
+  - **Правка сделана, осталось (23.12.2026):** asset refresh, EditMode-тесты и Console check; Unity CLI не поддерживает клиента Junie для установки `unity-pipeline`.
+- [ ] `Sonnet / Sol` **JL-006 — Тесты `NpcUtilitySnapshotValue`.**
   Код: `Assets/_Project/Runtime/Gameplay/AI/NpcUtilityWeights.cs`. Тесты: `NpcUtilitySnapshotValueTests.cs` (создать).
   Ни один тест не вызывает: `Encode(decimal value)`, `Decode(long value)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-007 — Тесты `NpcUtilityWeights`.**
-  Код: `Assets/_Project/Runtime/Gameplay/AI/NpcUtilityWeights.cs`. Тесты: `NpcUtilityWeightsTests.cs` (создать).
-  Отказы: конструктор `NpcUtilityWeights(need, goal, schedule, trait, social, emotion, time, repetition, risk)`: `need + goal + schedule + trait + social + emotion + time + repetition + risk <= 0m` → `ArgumentException` ("At least one utility weight must be positive.").
-- [ ] `Junie Lite / Luna` **JL-008 — Тесты `ActionCommand`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Actions/ActionCommand.cs`. Тесты: `InteractionCoreTests.cs`.
-  Отказы: `CreateSocial(string actorId, IEnumerable<ActionReservation> reservations, string actionId, SocialActionRequest socialActionRequest)`: `socialActionRequest == null` → `ArgumentNullException`.
-  Ни один тест не вызывает: `CreateSocial(string actorId, IEnumerable<ActionReservation> reservations, string actionId, SocialActionRequest socialActionRequest)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-009 — Тесты `ActionReservation`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Actions/ActionCommand.cs`. Тесты: `InteractionCoreTests.cs`.
-  Отказы: конструктор `ActionReservation(string targetId, string slotId)`: `string.IsNullOrWhiteSpace(targetId)` → `ArgumentException` ("Target id must not be empty."); `string.IsNullOrWhiteSpace(slotId)` → `ArgumentException` ("Slot id must not be empty.").
-- [ ] `Junie Lite / Luna` **JL-010 — Тесты `ActionExecution`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Actions/ActionExecution.cs`. Тесты: `InteractionCoreTests.cs`.
-  Отказы: `Fail(ActionFailure failure, bool retainReservations)`: `failure == ActionFailure.None || !Enum.IsDefined(typeof(ActionFailure), failure)` → `ArgumentOutOfRangeException`.
-- [ ] `Junie Lite / Luna` **JL-011 — Тесты `ActionQueueService`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Actions/ActionQueueService.cs`. Тесты: `ActionQueueTests.cs`.
-  Ни один тест не вызывает: `RunPendingNow(string actorId, int itemId)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-012 — Тесты `ActionServiceDebugRecord`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Actions/ActionService.cs`. Тесты: `ActionServiceDebugRecordTests.cs` (создать).
-  Ни один тест не вызывает: `FromSubmissionFailure(ActionCommand command, ActionFailure failure)`, `FromExecution(ActionExecution execution)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-013 — Тесты `ActionService`, часть 1.**
-  Код: `Assets/_Project/Runtime/Gameplay/Actions/ActionService.cs`. Тесты: `InteractionCoreTests.cs`.
-  Ни один тест не вызывает: `ReleaseAllPresentationReservations()`, `GetAutonomousSocialCandidates(string actorId)`, `SocialFitOf(ActionCommand command)`, `TryGetSocialEffects(ActionCommand command, out IReadOnlyList<ActionEffect> effects)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-014 — Тесты `ActionService`, часть 2.**
-  Код: `Assets/_Project/Runtime/Gameplay/Actions/ActionService.cs`. Тесты: `InteractionCoreTests.cs`.
-  Ни один тест не вызывает: `TryGetTravelTicks(ActionCommand command, out int travelTicks)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-015 — Тесты `ActionEffectLedger`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Actions/Effects/ActionEffectLedger.cs`. Тесты: `ActionEffectsTests.cs`.
-  Ни один тест не вызывает: `IsCommitted(string runId)`, `TryCommit(string runId)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-016 — Тесты `ActionEffectParser`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Actions/Effects/ActionEffectParser.cs`. Тесты: `ActionEffectsTests.cs`.
-  Ни один тест не вызывает: `TryParse(string effectText, decimal? foodValue, out IReadOnlyList<ActionEffect> effects)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-017 — Тесты `ActionEffectRun`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Actions/Effects/ActionEffectRun.cs`. Тесты: `ActionEffectsTests.cs`.
-  Отказы: конструктор `ActionEffectRun(runId, effects, durationTicks, needs, ledger)`: `string.IsNullOrWhiteSpace(runId)` → `ArgumentException` ("Run id must not be empty."); `durationTicks <= 0` → `ArgumentOutOfRangeException`; `durationTicks <= 0) throw new ArgumentOutOfRangeException(nameof(durationTicks), "Duration must be positive."); } ` → `ArgumentNullException`; `durationTicks <= 0) throw new ArgumentOutOfRangeException(nameof(durationTicks), "Duration must be positive."); } _effects = effects ?? throw new …` → `ArgumentNullException`; `ledger.IsCommitted(runId)` → `InvalidOperationException` ("Run '").
-- [ ] `Junie Lite / Luna` **JL-018 — Тесты `FoodActionHandler`, часть 1.**
-  Код: `Assets/_Project/Runtime/Gameplay/Actions/FoodActionHandler.cs`. Тесты: `KitchenTests.cs`.
-  Отказы: конструктор `FoodActionHandler(catalog, kitchen, characters, objects, edition, gameTick)`: `catalog == null` → `ArgumentNullException`; `kitchen == null` → `ArgumentNullException`; `characters == null` → `ArgumentNullException`; `objects == null` → `ArgumentNullException`; `gameTick == null` → `ArgumentNullException`. `EffectsFor(FoodActionPlan plan)`: `plan == null` → `ArgumentNullException`.
-  Ни один тест не вызывает: `IsRecipePreparationActionId(string actionId)`, `TryCreatePlan(ActionCommand command, out FoodActionPlan plan)`, `EffectsFor(FoodActionPlan plan)`, `UtilityEffectsOf(ActionCommand command)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-019 — Тесты `FoodActionHandler`, часть 2.**
-  Код: `Assets/_Project/Runtime/Gameplay/Actions/FoodActionHandler.cs`. Тесты: `KitchenTests.cs`.
-  Ни один тест не вызывает: `DurationOf(ActionCommand command)`, `Begin(string executionId, ActionCommand command, FoodActionPlan plan)`, `ValidateActive(FoodActionPlan plan, ActionCommand command, string executionId, int performedTicks)`, `CanCommit(FoodActionPlan plan, ActionCommand command, string executionId, int performedTicks)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-020 — Тесты `FoodActionHandler`, часть 3.**
-  Код: `Assets/_Project/Runtime/Gameplay/Actions/FoodActionHandler.cs`. Тесты: `KitchenTests.cs`.
-  Ни один тест не вызывает: `TryRestorePlan(snapshot, command, executionId, performedTicks, plan)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-021 — Тесты `FoodActionPlan`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Actions/FoodActionPlan.cs`. Тесты: `FoodActionPlanTests.cs` (создать).
-  Отказы: конструктор `FoodActionPlan(kind, actionId, foodId, recipeId, storageId, durationTicks, skillLevel, equipmentIds, purchaseRequest)`: `!Enum.IsDefined(typeof(FoodActionKind), kind)` → `ArgumentOutOfRangeException`; `string.IsNullOrWhiteSpace(actionId) || durationTicks <= 0 || skillLevel < 0` → `ArgumentException` ("Food action plan values are invalid."); `kind != FoodActionKind.BuyFood && purchaseRequest != null` → `ArgumentException` ("Only food purchase plans can carry a purchase request."); `purchaseRequest == null` → `ArgumentNullException`.
-- [ ] `Junie Lite / Luna` **JL-022 — Тесты `HouseholdActionHandler`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Actions/HouseholdActionHandler.cs`. Тесты: `HouseholdActionHandlerTests.cs` (создать).
-  Отказы: конструктор `HouseholdActionHandler(GameDataCatalog catalog, WorldObjectRegistry objects)`: `catalog == null` → `ArgumentNullException`; `objects == null` → `ArgumentNullException`.
-  Ни один тест не вызывает: `Handles(string actionId)`, `TryCreateEffects(ActionCommand command, ActionDefinition action, out IReadOnlyList<ActionEffect> effects)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-023 — Тесты `QueuedAction`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Actions/QueuedAction.cs`. Тесты: `QueuedActionTests.cs` (создать).
-  Отказы: конструктор `QueuedAction(int id, ActionCommand command, QueueSource source, long slotWaitStartedAtTick)`: `id <= 0` → `ArgumentOutOfRangeException`; `slotWaitStartedAtTick < 0` → `ArgumentOutOfRangeException`.
-- [ ] `Junie Lite / Luna` **JL-024 — Тесты `SocialActionHandler`, часть 1.**
-  Код: `Assets/_Project/Runtime/Gameplay/Actions/SocialActionHandler.cs`. Тесты: `SocialActionTests.cs`.
-  Отказы: конструктор `SocialActionHandler(catalog, characters, objects, relationships, facts, knowledge, edition, currentTick)`: `catalog == null` → `ArgumentNullException`; `characters == null` → `ArgumentNullException`; `objects == null` → `ArgumentNullException`; `relationships == null` → `ArgumentNullException`; `facts == null` → `ArgumentNullException`; `knowledge == null` → `ArgumentNullException`; `currentTick == null` → `ArgumentNullException`; `!Enum.IsDefined(typeof(GameEdition), edition)` → `ArgumentOutOfRangeException`.
-- [ ] `Junie Lite / Luna` **JL-025 — Тесты `SocialActionHandler`, часть 2.**
-  Код: `Assets/_Project/Runtime/Gameplay/Actions/SocialActionHandler.cs`. Тесты: `SocialActionTests.cs`.
-  Отказы: `ConversationSlotId(string actorId)`: `string.IsNullOrWhiteSpace(actorId)` → `ArgumentException` ("Actor id must not be empty."). `CreateConversationCommand(string actorId, string actionId, SocialActionRequest request)`: `request == null` → `ArgumentNullException`; `!IsConversationActionId(actionId)` → `ArgumentException` ("A conversation command requires a social conversation action."). `CreateMessageCommand(string actorId, string slotId, SocialActionRequest request)`: `request == null` → `ArgumentNullException`; `request.PhoneInstanceId == null` → `ArgumentException` ("A message request requires a phone instance."). `Commit(SocialActionPlan plan, string executionId)`: `plan == null || string.IsNullOrWhiteSpace(executionId) || gameTick < 0` → `ArgumentException` ("A valid completed social action is required.").
-- [ ] `Junie Lite / Luna` **JL-026 — Тесты `SocialActionHandler`, часть 3.**
-  Код: `Assets/_Project/Runtime/Gameplay/Actions/SocialActionHandler.cs`. Тесты: `SocialActionTests.cs`.
-  Ни один тест не вызывает: `IsSocialActionId(string actionId)`, `IsConversationActionId(string actionId)`, `ConversationSlotId(string actorId)`, `SupportsDefinition(string actionId, string effectHint)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-027 — Тесты `SocialActionHandler`, часть 4.**
-  Код: `Assets/_Project/Runtime/Gameplay/Actions/SocialActionHandler.cs`. Тесты: `SocialActionTests.cs`.
-  Ни один тест не вызывает: `TryPrepare(command, definition, effects, plan, remainingDurationTicks)`, `TryCreateEffects(ActionDefinition definition, out IReadOnlyList<ActionEffect> effects)`, `TryGetConversationTargetPosition(ActionCommand command, out WorldPosition position)`, `SocialFitOf(ActionCommand command)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-028 — Тесты `SocialActionHandler`, часть 5.**
-  Код: `Assets/_Project/Runtime/Gameplay/Actions/SocialActionHandler.cs`. Тесты: `SocialActionTests.cs`.
-  Ни один тест не вызывает: `CreateAutonomousCandidates(string actorId)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-029 — Тесты `SocialActionRequest`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Actions/SocialActionRequest.cs`. Тесты: `SocialActionTests.cs`.
-  Отказы: конструктор `SocialActionRequest(targetActorIds, factId, consentFactId, phoneInstanceId, response, helpNeed, helpResourceId, invitationLocationId, invitationTick)`: `targetActorIds == null` → `ArgumentNullException`; `!Enum.IsDefined(typeof(SocialActionResponse), response)` → `ArgumentOutOfRangeException`; `helpNeed.HasValue && !Enum.IsDefined(typeof(NeedKind), helpNeed.Value)` → `ArgumentOutOfRangeException`; `invitationTick.HasValue && invitationTick.Value < 0` → `ArgumentOutOfRangeException`; `(invitationLocationId == null) != !invitationTick.HasValue` → `ArgumentException` ("Invitation location and time must be provided together."); `target == null || !uniqueTargets.Add(target)` → `ArgumentException` ("Target actor ids must be non-empty and unique."); `targets.Count == 0` → `ArgumentException` ("At least one target actor is required.").
-- [ ] `Junie Lite / Luna` **JL-030 — Тесты `Character`.**
+  - **Передано 23.12.2026:** после двух неудачных compile-проверок тесты удалены; первая нашла decimal в аргументах `[TestCase]`, вторая — отсутствие `LifeSim.Gameplay.AI` в `using`. EditMode-тесты не запускались.
+- [ ] `Sonnet / Sol` **JL-030 — Тесты `Character`.**
   Код: `Assets/_Project/Runtime/Gameplay/Characters/Character.cs`. Тесты: `CharacterTests.cs` (создать).
   Отказы: конструктор `Character(CharacterDefinition definition, CharacterControl control, CharacterState state)`: `definition == null` → `ArgumentNullException`; `state == null` → `ArgumentNullException`.
-- [ ] `Junie Lite / Luna` **JL-031 — Тесты `CharacterRegistry`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Characters/CharacterRegistry.cs`. Тесты: `InteractionCoreTests.cs`.
-  Отказы: конструктор `CharacterRegistry(NeedsRules needsRules)`: `needsRules == null` → `ArgumentNullException`.
-- [ ] `Junie Lite / Luna` **JL-032 — Тесты `CharacterState`, часть 1.**
-  Код: `Assets/_Project/Runtime/Gameplay/Characters/CharacterState.cs`. Тесты: `CharacterStateTests.cs` (создать).
-  Отказы: конструктор `CharacterState(string accountId, NeedsState needs)`: `string.IsNullOrWhiteSpace(accountId)` → `ArgumentException` ("Account id must not be empty."); `string.IsNullOrWhiteSpace(accountId)) throw new ArgumentException("Account id must not be empty.", nameof(accountId)); } AccountId = accountId;` → `ArgumentNullException`. `SetHome(string homeId)`: `homeId != null && string.IsNullOrWhiteSpace(homeId)` → `ArgumentException` ("Home id must be null or a non-empty id."). `SetNextObligation(long dueTick)`: `dueTick < 0` → `ArgumentOutOfRangeException`. `RecordAutonomyAction(string actionId, string targetId, string slotId, long tick)`: `string.IsNullOrWhiteSpace(actionId) || string.IsNullOrWhiteSpace(targetId) || string.IsNullOrWhiteSpace(slotId)` → `ArgumentException` ("Action, target and slot ids must not be empty."); `tick < 0` → `ArgumentOutOfRangeException`. `RecordAutonomyEvaluation(long tick)`: `tick < 0` → `ArgumentOutOfRangeException`.
-- [ ] `Junie Lite / Luna` **JL-033 — Тесты `CharacterState`, часть 2.**
-  Код: `Assets/_Project/Runtime/Gameplay/Characters/CharacterState.cs`. Тесты: `CharacterStateTests.cs`.
-  Ни один тест не вызывает: `RecordAutonomyAction(string actionId, string targetId, string slotId, long tick)`, `RecordAutonomyEvaluation(long tick)`, `ResetAutonomyEvaluation()`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-034 — Тесты `ActionDefinition`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Content/ActionDefinition.cs`. Тесты: `NpcUtilityPlannerTests.cs`.
-  Отказы: конструктор `ActionDefinition(id, minutes, effectHint, requirementHint, conditionHint, skillId, target, animationHint, edition, status, requiredFundsMinorUnits, preferredTraitId)`: `requiredFundsMinorUnits < 0` → `ArgumentOutOfRangeException`.
-- [ ] `Junie Lite / Luna` **JL-035 — Тесты `GameDataCatalog`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Content/GameDataCatalog.cs`. Тесты: `NpcUtilityPlannerTests.cs`.
-  Отказы: `GetAvailableActionsForItem(string itemId, GameEdition edition)`: `!_items.TryGetValue(itemId, out ItemDefinition item)` → `KeyNotFoundException` ("Item '").
-  Ни один тест не вызывает: `TryGetFood(string id, out FoodDefinition definition)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-036 — Тесты `ParameterDefinition`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Content/ParameterDefinition.cs`. Тесты: `SavePersistenceTests.cs`.
-  Отказы: конструктор `ParameterDefinition(system, key, value, unit, status, valueType, minimum, maximum, edition, integrationStatus)`: `minimum.HasValue && maximum.HasValue && minimum.Value > maximum.Value` → `ArgumentException` ("Minimum must not exceed maximum."); `minimum.HasValue && value < minimum.Value` → `ArgumentOutOfRangeException`; `maximum.HasValue && value > maximum.Value` → `ArgumentOutOfRangeException`.
-- [ ] `Junie Lite / Luna` **JL-037 — Тесты `ParameterSet`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Content/ParameterSet.cs`. Тесты: `ParameterSetTests.cs` (создать).
-  Отказы: конструктор `ParameterSet(IEnumerable<ParameterDefinition> parameters)`: `parameters == null` → `ArgumentNullException`; `parameter == null` → `ArgumentException` ("Parameters must not contain null values."); `indexed.ContainsKey(id)` → `ArgumentException` ("Duplicate parameter ID '").
-- [ ] `Junie Lite / Luna` **JL-038 — Тесты `RecipeDefinition`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Content/RecipeDefinition.cs`. Тесты: `KitchenTests.cs`.
-  Отказы: конструктор `RecipeDefinition(id, ingredients, outputs, minimumSkillLevel, minutes, equipmentIds, edition, status, actionId)`: `Outputs.Count == 0` → `ArgumentException` ("A recipe must produce at least one food definition.").
-- [ ] `Junie Lite / Luna` **JL-039 — Тесты `EconomyRules`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Economy/EconomyRules.cs`. Тесты: `LedgerTests.cs`.
-  Отказы: конструктор `EconomyRules(Money startingBalance)`: `startingBalance.IsNegative` → `ArgumentOutOfRangeException`.
-- [ ] `Junie Lite / Luna` **JL-040 — Тесты `FurnitureMoveService`.**
+  - **Передано 23.12.2026:** конструктор `internal`, EditMode assembly не имеет `InternalsVisibleTo`; прямой тест требует решения о reflection или изменении assembly visibility.
+- [ ] `Sonnet / Sol` **JL-040 — Тесты `FurnitureMoveService`.**
   Код: `Assets/_Project/Runtime/Gameplay/Housing/FurnitureMoveService.cs`. Тесты: `FurnitureMoveServiceTests.cs` (создать).
   Отказы: конструктор `FurnitureMoveService(RoomFurnitureLayout layout, WorldObjectRegistry objects, ActionService actions)`: `layout == null` → `ArgumentNullException`; `objects == null` → `ArgumentNullException`; `actions == null` → `ArgumentNullException`. `TryMove(instanceId, currentPlacement, replacement, approachPosition, failure)`: `currentPlacement == null` → `ArgumentNullException`; `replacement == null` → `ArgumentNullException`; `!_layout.TryReplace(replacement, currentPlacement, out RoomFurnitureLayout.PlacementRejectionReason _)` → `InvalidOperationException` ("Furniture move rollback failed.").
-- [ ] `Junie Lite / Luna` **JL-041 — Тесты `FurniturePlacement`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Housing/FurniturePlacement.cs`. Тесты: `FurniturePlacementTests.cs`.
-  Отказы: конструктор `FurniturePlacement(instanceId, definition, cellX, cellZ, quarterTurns, gridCellSizeMeters)`: `definition == null` → `ArgumentNullException`; `!string.Equals(definition.Placement, "floor", StringComparison.Ordinal)` → `ArgumentException` ("Only floor items can be placed in this layout."); `definition.FootprintWidthMeters <= 0m || definition.FootprintDepthMeters <= 0m` → `ArgumentException` ("Furniture must have a positive footprint."); `quarterTurns < 0 || quarterTurns > 3` → `ArgumentOutOfRangeException`.
-- [ ] `Junie Lite / Luna` **JL-042 — Тесты `HomeBuildService`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomeBuildService.cs`. Тесты: `HomeBuildTests.cs`.
-  Отказы: конструктор `HomeBuildService(Ledger ledger, Func<long> tick)`: `ledger == null` → `ArgumentNullException`; `tick == null` → `ArgumentNullException`.
-- [ ] `Junie Lite / Luna` **JL-043 — Тесты `HomeEditor`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomeEditor.cs`. Тесты: `BuildToolRulesTests.cs`.
-  Отказы: `TryEdit(HomePlan source, HomeEdit edit, out HomePlan result)`: `source == null` → `ArgumentNullException`.
-- [ ] `Junie Lite / Luna` **JL-044 — Тесты `HomePlan`, часть 1.**
-  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomePlan.cs`. Тесты: `HomeBuildTests.cs`.
-  Отказы: конструктор `HomePlan(int width, int depth)`: `width <= 0 || width > MaxCells` → `ArgumentOutOfRangeException`; `depth <= 0 || depth > MaxCells` → `ArgumentOutOfRangeException`. `AddWall(HomeEdge edge)`: `!ContainsEdge(edge)` → `ArgumentOutOfRangeException`. `SetFence(HomeEdge edge, HomeFence fence)`: `!ContainsEdge(edge) || _walls.Contains(edge)` → `ArgumentOutOfRangeException`. `SetPlant(int x, int z, HomePlant plant)`: `!ContainsNode(x, z)` → `ArgumentOutOfRangeException`. `SetFloor(int x, int z, HomeFloor floor)`: `!ContainsCell(x, z)` → `ArgumentOutOfRangeException`. `SetGround(int x, int z, HomeGround ground)`: `!ContainsCell(x, z)` → `ArgumentOutOfRangeException`.
-  Ни один тест не вызывает: `SortedWalls()`, `SortedFences()`, `TryGetPlant(int x, int z, out HomePlant plant)`, `HasBarrierAt(int nodeX, int nodeZ)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-045 — Тесты `HomePlan`, часть 2.**
-  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomePlan.cs`. Тесты: `HomeBuildTests.cs`.
-  Ни один тест не вызывает: `IsBarrier(HomeEdge edge)`, `ContainsCell(int x, int z)`, `ContainsEdge(HomeEdge edge)`, `Clone()`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-046 — Тесты `HomePlan`, часть 3.**
-  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomePlan.cs`. Тесты: `HomeBuildTests.cs`.
-  Ни один тест не вызывает: `AddWall(HomeEdge edge)`, `RemoveWall(HomeEdge edge)`, `SetFence(HomeEdge edge, HomeFence fence)`, `RemoveFence(HomeEdge edge)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-047 — Тесты `HomePlan`, часть 4.**
-  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomePlan.cs`. Тесты: `HomeBuildTests.cs`.
-  Ни один тест не вызывает: `SetPlant(int x, int z, HomePlant plant)`, `ContainsNode(int x, int z)`, `AddOpening(HomeOpening opening)`, `SetFloor(int x, int z, HomeFloor floor)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-048 — Тесты `HomePlan`, часть 5.**
-  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomePlan.cs`. Тесты: `HomeBuildTests.cs`.
-  Ни один тест не вызывает: `SetGround(int x, int z, HomeGround ground)`, `OpeningsAreClear()`, `TryRestore(HomePlanSnapshot snapshot, out HomePlan plan)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-049 — Тесты `HomePrices`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomePrices.cs`. Тесты: `HomeYardTests.cs`.
-  Отказы: `CostOf(HomePlan before, HomePlan after)`: `before == null || after == null` → `ArgumentNullException`. `PriceOf(HomeOpeningKind kind)`: «kind» → `ArgumentOutOfRangeException`. `PriceOf(HomeFence fence)`: «fence» → `ArgumentOutOfRangeException`. `PriceOf(HomePlant plant)`: «plant» → `ArgumentOutOfRangeException`. `PriceOf(HomeGround ground)`: «ground» → `ArgumentOutOfRangeException`. `PriceOf(HomeFloor floor)`: «floor» → `ArgumentOutOfRangeException`.
-  Ни один тест не вызывает: `CostOf(HomePlan before, HomePlan after)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-050 — Тесты `HomeRooms`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomeRooms.cs`. Тесты: `HomeBuildTests.cs`.
-  Отказы: конструктор `HomeRooms(HomePlan plan)`: `plan == null` → `ArgumentNullException`.
-  Ни один тест не вызывает: `RoomAt(int x, int z)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-051 — Тесты `HomeSiteRules`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomeSiteRules.cs`. Тесты: `HomeSiteRulesTests.cs` (создать).
-  Отказы: `Check(HomePlan before, HomePlan after, HomeSurroundings surroundings)`: `before == null || after == null || surroundings == null` → `ArgumentNullException`.
-- [ ] `Junie Lite / Luna` **JL-052 — Тесты `HomeSurroundings`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomeSurroundings.cs`. Тесты: `HomeYardTests.cs`.
-  Отказы: конструктор `HomeSurroundings(HomePoint entry, IReadOnlyList<HomePoint> destinations, IReadOnlyList<HomeObstacle> obstacles)`: `destinations == null` → `ArgumentNullException`; `obstacles == null` → `ArgumentNullException`.
-- [ ] `Junie Lite / Luna` **JL-053 — Тесты `HomeYardRules`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomeYardRules.cs`. Тесты: `HomeYardRulesTests.cs` (создать).
-  Отказы: `Settle(HomePlan plan)`: `plan == null` → `ArgumentNullException`. `FindConflict(HomePlan plan)`: `plan == null` → `ArgumentNullException`.
-- [ ] `Junie Lite / Luna` **JL-054 — Тесты `RoomFurnitureLayout`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Housing/RoomFurnitureLayout.cs`. Тесты: `FurniturePlacementTests.cs`.
-  Отказы: конструктор `RoomFurnitureLayout(int widthCells, int depthCells, decimal gridCellSizeMeters)`: `widthCells <= 0` → `ArgumentOutOfRangeException`; `depthCells <= 0` → `ArgumentOutOfRangeException`; `gridCellSizeMeters <= 0m` → `ArgumentOutOfRangeException`. `CheckPlacement(FurniturePlacement placement)`: `placement == null` → `ArgumentNullException`. `TryReplace(FurniturePlacement currentPlacement, FurniturePlacement replacement, out PlacementRejectionReason rejectionReason)`: `currentPlacement == null` → `ArgumentNullException`; `replacement == null` → `ArgumentNullException`.
-  Ни один тест не вызывает: `TryReplace(FurniturePlacement currentPlacement, FurniturePlacement replacement, out PlacementRejectionReason rejectionReason)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-055 — Тесты `CookingRun`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Kitchen/CookingRun.cs`. Тесты: `CookingRunTests.cs` (создать).
-  Ни один тест не вызывает: `IsOwnedBy(KitchenService owner)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-056 — Тесты `FoodStock`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Kitchen/FoodStock.cs`. Тесты: `KitchenTests.cs`.
-  Ни один тест не вызывает: `HasAll(IReadOnlyCollection<KeyValuePair<string, int>> quantities)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-057 — Тесты `KitchenService`, часть 1.**
-  Код: `Assets/_Project/Runtime/Gameplay/Kitchen/KitchenService.cs`. Тесты: `KitchenTests.cs`.
-  Отказы: конструктор `KitchenService(GameDataCatalog catalog, Ledger ledger, Pantry pantry)`: `catalog == null` → `ArgumentNullException`; `ledger == null` → `ArgumentNullException`; `pantry == null` → `ArgumentNullException`. `TakeFood(string actorId, string storageId, string foodId)`: `string.IsNullOrWhiteSpace(actorId)` → `ArgumentException` ("Actor id must not be empty."). `CanBeginCook(recipeId, storageId, skillLevel, equipment, edition)`: `recipe.Minutes != decimal.Truncate(recipe.Minutes) || recipe.Minutes <= 0m` → `FormatException` ("Recipe '"). `BeginCook(runId, recipeId, storageId, skillLevel, equipment, edition)`: `string.IsNullOrWhiteSpace(runId)` → `ArgumentException` ("Run id must not be empty."). `CommitCook(CookingRun run, int performedTicks)`: `run == null` → `ArgumentNullException`.
-- [ ] `Junie Lite / Luna` **JL-058 — Тесты `KitchenService`, часть 2.**
-  Код: `Assets/_Project/Runtime/Gameplay/Kitchen/KitchenService.cs`. Тесты: `KitchenTests.cs`.
-  Отказы: `CancelCook(CookingRun run)`: `run == null` → `ArgumentNullException`.
-  Ни один тест не вызывает: `CancelAllActiveRuns()`, `CanPutBackCarried(string actorId, string storageId)`, `WashDishes()`, `CanBeginCook(recipeId, storageId, skillLevel, equipment, edition)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-059 — Тесты `KnowledgeService`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Knowledge/KnowledgeService.cs`. Тесты: `KnowledgeServiceTests.cs`.
-  Отказы: конструктор `KnowledgeService(CharacterRegistry characters, WorldFactRegistry facts)`: `characters == null` → `ArgumentNullException`; `facts == null` → `ArgumentNullException`.
-- [ ] `Junie Lite / Luna` **JL-060 — Тесты `MemoryEntry`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Knowledge/MemoryService.cs`. Тесты: `MemoryEntryTests.cs` (создать).
-  Отказы: `ImportanceAt(long gameTick)`: `gameTick < CreatedAtTick` → `ArgumentOutOfRangeException`.
-- [ ] `Junie Lite / Luna` **JL-061 — Тесты `MemoryService`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Knowledge/MemoryService.cs`. Тесты: `MemoryServiceTests.cs` (создать).
-  Отказы: конструктор `MemoryService(CharacterRegistry characters, WorldFactRegistry facts, KnowledgeService knowledge)`: `characters == null` → `ArgumentNullException`; `facts == null` → `ArgumentNullException`; `knowledge == null` → `ArgumentNullException`. `Remember(actorId, factId, gameTick, importance, decayPerTick)`: `gameTick < _entries[index].CreatedAtTick` → `ArgumentOutOfRangeException`.
-- [ ] `Junie Lite / Luna` **JL-062 — Тесты `WorldFact`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Knowledge/WorldFactRegistry.cs`. Тесты: `KnowledgeServiceTests.cs`.
-  Ни один тест не вызывает: `IsValidShareability(KnowledgeShareability shareability)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-063 — Тесты `WorldFactRegistry`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Knowledge/WorldFactRegistry.cs`. Тесты: `KnowledgeServiceTests.cs`.
-  Отказы: конструктор `WorldFactRegistry(CharacterRegistry characters)`: `characters == null` → `ArgumentNullException`.
-- [ ] `Junie Lite / Luna` **JL-064 — Тесты `NeedKinds`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Needs/NeedKinds.cs`. Тесты: `NeedKindsTests.cs` (создать).
-  Отказы: `ParameterName(NeedKind need)`: «need» → `ArgumentOutOfRangeException`.
-  Ни один тест не вызывает: `ParameterName(NeedKind need)`, `Index(NeedKind need)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-065 — Тесты `NeedsRules`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Needs/NeedsRules.cs`. Тесты: `NeedsTests.cs`.
-  Отказы: конструктор `NeedsRules(decimal[] decayPerAwakeHour, decimal warningThreshold, decimal criticalThreshold, decimal initialPoints)`: `decayPerAwakeHour == null || decayPerAwakeHour.Length != NeedKinds.Count` → `ArgumentException` ("A decay rate is required for every need."); `criticalThreshold > warningThreshold` → `ArgumentException` ("The critical threshold must not exceed the warning threshold.").
-- [ ] `Junie Lite / Luna` **JL-066 — Тесты `NeedsState`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Needs/NeedsState.cs`. Тесты: `NeedsTests.cs`.
-  Отказы: конструктор `NeedsState(NeedsRules rules)`: `rules == null` → `ArgumentNullException`.
-  Ни один тест не вызывает: `RestoreSnapshot(NeedsStateSnapshot snapshot)`, `ChangeUnits(NeedKind need, long deltaUnits)`, `ChangeComfort(int delta)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-067 — Тесты `RelationshipService`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Relationships/RelationshipService.cs`. Тесты: `RelationshipServiceTests.cs`.
-  Отказы: конструктор `RelationshipService(CharacterRegistry characters)`: `characters == null` → `ArgumentNullException`.
-- [ ] `Junie Lite / Luna` **JL-068 — Тесты `GameCalendar`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Simulation/Clock/GameCalendar.cs`. Тесты: `GameClockTests.cs`.
-  Отказы: `RequireDayOfWeek(GameDayOfWeek dayOfWeek)`: `!Enum.IsDefined(typeof(GameDayOfWeek), dayOfWeek)` → `ArgumentOutOfRangeException`.
-  Ни один тест не вызывает: `IsHourBoundary(long tick)`, `IsDayBoundary(long tick)`, `RequireDayOfWeek(GameDayOfWeek dayOfWeek)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-069 — Тесты `GameClock`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Simulation/Clock/GameClock.cs`. Тесты: `GameClockTests.cs`.
-  Отказы: `RestoreSnapshot(GameClockSnapshot snapshot, string pauseOwnerId)`: `snapshot == null` → `ArgumentNullException`; `string.IsNullOrWhiteSpace(pauseOwnerId)` → `ArgumentException` ("Pause owner must not be empty."); «Clock snapshot is invalid or incompatible with the current settings.» → `ArgumentException`.
-  Ни один тест не вызывает: `RestoreSnapshot(GameClockSnapshot snapshot, string pauseOwnerId)`, `TryStep(out ClockStep step)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-070 — Тесты `SimulationStepper`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Simulation/SimulationStepper.cs`. Тесты: `SimulationStepperTests.cs`.
-  Отказы: конструктор `SimulationStepper(CharacterRegistry characters, ActionService service, ActionQueueService queue)`: `characters == null` → `ArgumentNullException`; `service == null` → `ArgumentNullException`; `queue == null` → `ArgumentNullException`.
-- [ ] `Junie Lite / Luna` **JL-071 — Тесты `WorldPosition`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Simulation/TravelRoute.cs`. Тесты: `FurnitureMoveTests.cs`.
-  Отказы: конструктор `WorldPosition(float x, float y, float z)`: `float.IsNaN(x) || float.IsInfinity(x) || float.IsNaN(y) || float.IsInfinity(y) || float.IsNaN(z) || float.IsInfinity(z)` → `ArgumentOutOfRangeException`. `DistanceTo(WorldPosition other)`: `distance > float.MaxValue` → `ArgumentOutOfRangeException`.
-  Ни один тест не вызывает: `Lerp(WorldPosition from, WorldPosition to, float amount)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-072 — Тесты `TravelRoute`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Simulation/TravelRoute.cs`. Тесты: `TravelRouteTests.cs`.
-  Отказы: `PositionAtTick(int tick)`: `tick < 0` → `ArgumentOutOfRangeException`.
-- [ ] `Junie Lite / Luna` **JL-073 — Тесты `WorldLayoutId`.**
-  Код: `Assets/_Project/Runtime/Gameplay/World/CityDefinition.cs`. Тесты: `WorldLayoutIdTests.cs` (создать).
-  Отказы: `Append(string parent, string localId)`: `localId.Contains(".")` → `ArgumentException` ("Local layout IDs cannot contain a dot.").
-- [ ] `Junie Lite / Luna` **JL-074 — Тесты `WorldObjectRegistry`.**
-  Код: `Assets/_Project/Runtime/Gameplay/World/WorldObjectRegistry.cs`. Тесты: `KitchenTests.cs`.
-  Ни один тест не вызывает: `TryUpdateApproachPosition(string instanceId, WorldPosition approachPosition)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-075 — Тесты `PlayerActionQueue`.**
-  Код: `Assets/_Project/Runtime/Application/Actions/PlayerActionQueue.cs`. Тесты: `PlayerActionQueueTests.cs` (создать).
-  Ни один тест не вызывает: `RunNow(string actorId, int itemId)`, `ReportStroll(string actorId, WorldPosition position)`, `Pending()`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-076 — Тесты `GameSession`.**
-  Код: `Assets/_Project/Runtime/Application/Session/GameSession.cs`. Тесты: `GameSessionTests.cs`.
-  Отказы: `StartNewWithRouteProvider(GameSessionSettings settings, GameDataCatalog catalog, ITravelRouteProvider travelRouteProvider)`: `settings == null` → `ArgumentNullException`; `catalog == null` → `ArgumentNullException`. `CaptureSnapshot(SaveMetadata metadata)`: `metadata == null` → `ArgumentNullException`; `metadata.Seed != Settings.Seed` → `ArgumentException` ("Save metadata seed must match the session seed.").
-- [ ] `Junie Lite / Luna` **JL-077 — Тесты `GameSessionSettings`.**
-  Код: `Assets/_Project/Runtime/Application/Session/GameSessionSettings.cs`. Тесты: `SavePersistenceTests.cs`.
-  Ни один тест не вызывает: `IsNpcActor(string actorId)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-078 — Тесты `SaveMetadata`.**
-  Код: `Assets/_Project/Runtime/Application/Session/GameSessionSnapshot.cs`. Тесты: `NpcUtilityPlannerTests.cs`.
-  Отказы: конструктор `SaveMetadata(seed, generatorVersion, contentVersion, buildVersion, saveId, displayName)`: `string.IsNullOrWhiteSpace(generatorVersion)` → `ArgumentException` ("Generator version must not be empty."); `string.IsNullOrWhiteSpace(contentVersion)` → `ArgumentException` ("Content version must not be empty."); `string.IsNullOrWhiteSpace(buildVersion)` → `ArgumentException` ("Build version must not be empty."); `string.IsNullOrWhiteSpace(saveId)` → `ArgumentException` ("Save id must not be empty."); `string.IsNullOrWhiteSpace(displayName)` → `ArgumentException` ("Display name must not be empty.").
-- [ ] `Junie Lite / Luna` **JL-079 — Тесты `FixedTickAccumulator`.**
-  Код: `Assets/_Project/Runtime/Application/Simulation/FixedTickAccumulator.cs`. Тесты: `InteractionCoreTests.cs`.
-  Ни один тест не вызывает: `Reset()`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-080 — Тесты `LiveTimeControls`.**
-  Код: `Assets/_Project/Runtime/Application/Simulation/LiveTimeControls.cs`. Тесты: `LiveTimeControlsTests.cs` (создать).
-  Ни один тест не вызывает: `TogglePause()`, `SelectSpeed(GameSpeed speed)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-081 — Тесты `SimulationRunner`.**
-  Код: `Assets/_Project/Runtime/Application/Simulation/SimulationRunner.cs`. Тесты: `SimulationStepperTests.cs`.
-  Отказы: конструктор `SimulationRunner(GameClockDriver driver, SimulationStepper stepper)`: `driver == null` → `ArgumentNullException`; `stepper == null` → `ArgumentNullException`.
-- [ ] `Junie Lite / Luna` **JL-082 — Тесты `TextService`.**
-  Код: `Assets/_Project/Runtime/Application/Text/TextService.cs`. Тесты: `LocalizationTests.cs`.
-  Отказы: `ToPseudo(string template)`: `template == null` → `ArgumentNullException`.
-- [ ] `Junie Lite / Luna` **JL-083 — Тесты `TownVisits`.**
-  Код: `Assets/_Project/Runtime/Application/World/TownVisits.cs`. Тесты: `TownVisitsTests.cs`.
-  Ни один тест не вызывает: `TargetLabelKey(string entranceId)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-084 — Тесты `CityLayoutData`.**
-  Код: `Assets/_Project/Runtime/Infrastructure/Content/CityLayoutAsset.cs`. Тесты: `CityLayoutTests.cs`.
-  Ни один тест не вызывает: `ToEntrances(Func<string, string, WorldPosition> arrivalAt)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-085 — Тесты `LayoutRectangle`.**
-  Код: `Assets/_Project/Runtime/Infrastructure/Content/CityLayoutAsset.cs`. Тесты: `LayoutRectangleTests.cs` (создать).
-  Ни один тест не вызывает: `ToBounds()`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-086 — Тесты `LayoutEntrance`.**
-  Код: `Assets/_Project/Runtime/Infrastructure/Content/CityLayoutAsset.cs`. Тесты: `LayoutEntranceTests.cs` (создать).
-  Ни один тест не вызывает: `Corridor(LayoutRectangle lot)`, `Connects(LayoutRectangle entrance, LayoutRectangle road)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-087 — Тесты `GameDataDefinitionField`.**
-  Код: `Assets/_Project/Runtime/Infrastructure/Content/GameDataDefinitionsAsset.cs`. Тесты: `GameDataDefinitionFieldTests.cs` (создать).
-  Отказы: конструктор `GameDataDefinitionField(string name, string value)`: `string.IsNullOrWhiteSpace(name)` → `ArgumentException` ("Field name must not be empty.").
-- [ ] `Junie Lite / Luna` **JL-088 — Тесты `GameDataDefinitionRow`.**
-  Код: `Assets/_Project/Runtime/Infrastructure/Content/GameDataDefinitionsAsset.cs`. Тесты: `ContentAvailabilityTests.cs`.
-  Отказы: конструктор `GameDataDefinitionRow(GameDataCatalogKind catalog, string id, IEnumerable<GameDataDefinitionField> fields)`: `string.IsNullOrWhiteSpace(id)` → `ArgumentException` ("Definition ID must not be empty."); `fields == null` → `ArgumentNullException`; `field == null || !names.Add(field.Name)` → `ArgumentException` ("Fields must be non-null and unique.").
-- [ ] `Junie Lite / Luna` **JL-089 — Тесты `LanguagePreference`.**
-  Код: `Assets/_Project/Runtime/Infrastructure/Localization/LanguagePreference.cs`. Тесты: `SettingsStorageTests.cs`.
-  Ни один тест не вызывает: `TryLoad(out string language)`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-090 — Тесты `PhysicalSaveFileSystem`.**
-  Код: `Assets/_Project/Runtime/Infrastructure/Persistence/SaveFileSystem.cs`. Тесты: `PhysicalSaveFileSystemTests.cs` (создать).
-  Отказы: `ReadAllText(string path, int maximumBytes)`: `stream.Length > maximumBytes` → `InvalidDataException` ("Save file exceeds the configured size limit.").
-- [ ] `Junie Lite / Luna` **JL-091 — Тесты `SaveMigrationRunner`.**
-  Код: `Assets/_Project/Runtime/Infrastructure/Persistence/SaveMigrationRunner.cs`. Тесты: `SavePersistenceTests.cs`.
-  Отказы: конструктор `SaveMigrationRunner(IEnumerable<ISaveMigration> migrations)`: `migrations == null` → `ArgumentNullException`; `migration == null || migration.ToVersion != migration.FromVersion + 1 || _migrations.ContainsKey(migration.FromVersion)` → `ArgumentException` ("Migrations must form unique, consecutive schema steps.").
-- [ ] `Junie Lite / Luna` **JL-092 — Тесты `SaveSlotStore`.**
-  Код: `Assets/_Project/Runtime/Infrastructure/Persistence/SaveSlotStore.cs`. Тесты: `SavePersistenceTests.cs`.
-  Отказы: конструктор `SaveSlotStore(rootPath, catalog, generatorVersion, contentVersion, fileSystem, migrations)`: `string.IsNullOrWhiteSpace(rootPath)` → `ArgumentException` ("Save root path must not be empty."); `catalog == null` → `ArgumentNullException`; `string.IsNullOrWhiteSpace(generatorVersion) || string.IsNullOrWhiteSpace(contentVersion)` → `ArgumentException` ("Current generator and content versions must not be empty."); `fileSystem == null` → `ArgumentNullException`.
-- [ ] `Junie Lite / Luna` **JL-093 — Тесты `SettingsKeyValueStore`.**
-  Код: `Assets/_Project/Runtime/Infrastructure/Settings/SettingsKeyValueStore.cs`. Тесты: `SettingsStorageTests.cs`.
-  Отказы: конструктор `SettingsKeyValueStore(IKeyValueStore inner, LanguagePreference language, string languageKey)`: `inner == null` → `ArgumentNullException`; `language == null` → `ArgumentNullException`; «Language key must not be empty.» → `ArgumentException`.
-  Ни один тест не вызывает: `Flush()`. Проверить обычный результат и границу.
-- [ ] `Junie Lite / Luna` **JL-094 — Пустые строки между блоками, часть 1.**
-  Файлы: `Assets/_Project/Editor/Content/Localization/GameDataLocalizationImporter.cs`, `Assets/_Project/Editor/Simulation/HeadlessSimulationRunner.cs`, `Assets/_Project/Editor/World/WillowbrookGrayboxBuilder.cs`.
-  Вставить пустую строку перед `return` и после закрывающей `}` блока, если её нет и дальше идёт код. Больше ничего не менять.
-  Проверка: `git diff --ignore-blank-lines -- ФАЙЛ` ничего не показывает.
-- [ ] `Junie Lite / Luna` **JL-095 — Пустые строки между блоками, часть 2.**
-  Файлы: `Assets/_Project/Runtime/Application/Session/GameSession.cs`, `Assets/_Project/Runtime/Presentation/Audio/AudioActionSignalBridge.cs`, `Assets/_Project/Runtime/Presentation/Audio/AudioClipDefinition.cs`.
-  Вставить пустую строку перед `return` и после закрывающей `}` блока, если её нет и дальше идёт код. Больше ничего не менять.
-  Проверка: `git diff --ignore-blank-lines -- ФАЙЛ` ничего не показывает.
-- [ ] `Junie Lite / Luna` **JL-096 — Пустые строки между блоками, часть 3.**
-  Файлы: `Assets/_Project/Runtime/Presentation/Cameras/PrototypeCameraController.cs`, `Assets/_Project/Runtime/Presentation/Characters/CharacterView.cs`, `Assets/_Project/Runtime/Presentation/Input/WorldPointerInput.cs`.
-  Вставить пустую строку перед `return` и после закрывающей `}` блока, если её нет и дальше идёт код. Больше ничего не менять.
-  Проверка: `git diff --ignore-blank-lines -- ФАЙЛ` ничего не показывает.
-- [ ] `Junie Lite / Luna` **JL-097 — Неиспользуемые члены, часть 1.**
-  Файлы в `Assets/_Project/Runtime`: `Gameplay/Actions/ActionQueueService.cs` (`ModeOf`), `Gameplay/Actions/SlotReservations.cs` (`IsAvailableFor`), `Gameplay/Content/ContentTextKeys.cs` (`DescriptionField`), `Presentation/Audio/AudioMixerBuses.cs` (`MasterGroupPath`, `VolumeParameter`).
-  Для каждого имени выполнить `git grep -nw "ИМЯ" -- Assets/_Project`. Только объявление — удалить член и поле, которое больше нигде не читается. Есть другое место — оставить и назвать.
-  Проверка: проект компилируется, `ActionQueueTests` и `AudioPresentationTests` проходят.
-- [ ] `Junie Lite / Luna` **JL-098 — Неиспользуемые члены, часть 2.**
-  Файлы в `Assets/_Project/Runtime`: `Presentation/Cameras/PrototypeCameraController.cs` (`IsOrbiting`), `Presentation/Characters/CharacterView.cs` (`IsBound`), `Presentation/Navigation/CharacterMover.cs` (`BaseSpeed`), `Presentation/UI/Settings/SettingsScreenView.cs` (`SelectedSection`).
-  Для каждого имени выполнить `git grep -nw "ИМЯ" -- Assets/_Project`. Только объявление — удалить член и поле, которое больше нигде не читается. Есть другое место — оставить и назвать.
-  Проверка: проект компилируется, `PrototypeCameraRulesTests` и `SettingsStorageTests` проходят.
+  - **Передано 23.12.2026:** добавлены тесты доступных constructor/null-placement guards (9/9); rollback failure не воспроизводится без конкурентной мутации между успешным lookup и update concrete `WorldObjectRegistry`.
 
 #### AUD-32 · Тесты правил показа
 

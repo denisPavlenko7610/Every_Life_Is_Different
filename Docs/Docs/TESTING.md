@@ -109,7 +109,10 @@ LD-003: WillowbrookGrayboxPlayTests 1/1 PASS, 22 входа и полные ма
 ## Ограничения среды
 
 - Редактор может быть общим с другой сессией: `unity command test status` показывает последний запуск, и чужой запуск подменяет результат. Проверяйте `fullName` в результатах и при расхождении повторяйте запуск.
+- Соседние проекты Unity 7 с junction на те же `UnityTemplates` и `RD.DependencyInjection` переписывают общие `*.gen.csproj` и вызывают здесь перекомпиляцию (AUD-05). `Tools/Link-PrivateModules.ps1` при закрытом Editor переводит проект на собственные клоны в `.modules/`; повторный запуск подтягивает закоммиченные изменения модулей.
+- Во время PlayMode-прогона настройка Editor «Script Changes While Playing» должна быть «Recompile After Finished Playing»: это локальная настройка компьютера, Test Framework сам перезагрузку в PlayMode не блокирует.
 - Консоль Editor содержит предупреждения сторонних пакетов (CFXR, Dynamic Weather, пакеты Unity); ошибки проекта проверять через `unity command console status` (`groundTruth.consoleErrors`).
 - Мышиные клики и визуальная проверка — вручную.
+- Кадры Willowbrook снимать после входа через `MainMenu`. При повторном Play прямо из сцены города Editor 7000.0.0b2 даёт `RenderSettings.ambientProbe` в π раз меньше (красный 0,357 вместо 1,123), и картинка темнее, чем при загрузке сцены в игре.
 
 TASK-000, 14.12.2026: после Task 027 `Submit` строит NavMesh-маршрут, поэтому дополнительный актёр в PlayMode-тесте создаётся через `TestCharacterViews.SpawnNearPlayer` (вид и mover на NavMesh), а объект, зарегистрированный тестом, получает точку подхода. Полный прогон: EditMode 638/638, PlayMode 93/93.

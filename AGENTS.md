@@ -15,7 +15,7 @@ Orient yourself before edits with `Docs/README.md` and `Docs/Docs/DOCUMENT_INDEX
 Name the documents and sections actually read in the task report. The package was unpacked one level deeper: for example, package `Docs/GDD.md` maps to `Docs/Docs/GDD.md` here. Task reports under `Docs/Docs/` are evidence, not task queues. Implement only the current explicit task, not the complete design; existing repository conventions and user instructions take precedence over the package.
 
 ## Rules
-- Use the installed Unity version and existing packages. Never upgrade Unity, change render pipeline, add paid dependencies, enable cloud services or introduce packages without explicit authorization. Inspect manifest and ProjectVersion.txt first. The project runs Unity 7 (`7000.0.0a23`, moved there by the owner on 2026-12-07); do not assume a C# feature or API beyond what compiles in the installed Editor.
+- Use the installed Unity version and existing packages. Never upgrade Unity, change render pipeline, add paid dependencies, enable cloud services or introduce packages without explicit authorization. Inspect manifest and ProjectVersion.txt first. The project runs Unity 7 (`7000.0.0b2`); do not assume a C# feature or API beyond what compiles in the installed Editor.
 - Preserve uncommitted work, assets, GUIDs, .meta files and existing scenes. The user may import assets while you work: re-check `git status` before relying on it. No destructive git commands, no replacing README or AGENTS in an existing repository without reconciliation. Never commit secrets, downloaded ZIP files or paid content. Commit only when asked.
 - Runtime gameplay must work offline. Simulation is the source of truth; presentation, news and dialogue do not mutate it directly. Keep C# simulation independent from MonoBehaviour/UnityEngine where practical. Explicit stable IDs, injected random streams and game time; no frame-rate-dependent economic/social outcomes. Use integer monetary minor units.
 - Keep code small and coherent; avoid generic managers, speculative frameworks, ECS/Jobs, global service locators, broad event buses or reflection unless a demonstrated requirement justifies them. Reuse compatible existing modules when present; do not invent missing modules. Runtime dependency injection uses the linked `RD.DependencyInjection` module; do not add R3 or other DI/reactive libraries without a demonstrated requirement.
@@ -36,8 +36,8 @@ Map of all documents: `Docs/Docs/DOCUMENT_INDEX.md`. When organizing the project
 | `Assets/LifeSim/...`, `ThirdParty/` | `Assets/_Project/...`, `Assets/ThirdPartyAssets/` |
 | asmdef `LifeSim.Tests.EditMode` / `PlayMode` | `LifeSim.EditModeTests` / `LifeSim.PlayModeTests` |
 | XML docs and comments, `CancellationToken` | no comments, `Awaitable` |
-| no DI until agreed | VContainer (owner decision) |
-| `Docs/AGENTS.md`: do not assume Unity 7 | the project runs Unity 7 `7000.0.0a23` |
+| no DI until agreed | `RD.DependencyInjection` (owner decision) |
+| `Docs/AGENTS.md`: do not assume Unity 7 | the project runs Unity 7 `7000.0.0b2` |
 | `LifeSim.Domain`, `LifeSim.Interaction`, `Features/` | removed; the layer is `LifeSim.Gameplay` (D30); feature = folder inside a layer |
 
 - Demo and Full are built from one Unity project and one codebase (`GAME_EDITIONS.md`, `DEMO_DESIGN.md`, `DEMO_SAVE_TRANSFER.md`, `BUILD_PIPELINE.md`, `STEAM_INTEGRATION.md`, `EDITION_TEST_MATRIX.md`). Do not implement editions, build profiles, Steam integration or demo-save transfer unless the current task says so. Until then: no `if (demo)` or edition define symbols in simulation rules, no global `Resources` catalogs, no static singletons, the game clock, random streams and world state owned by one session that can be disposed and recreated.
@@ -84,7 +84,7 @@ Tools/                          # PowerShell/Python helpers
 - Link modules only through `../UnityTemplates/Tools/Link-UnityTemplates.ps1`: add the unit (for example `Modules/Core/Save`) to `UnityTemplates.txt` in the project root and run the script with Unity closed. It links each unit's `Runtime` and `Editor` folders and their dependencies as Windows junctions under `Assets/UnityTemplates/`, removes links no longer listed and adds the ignore lines to `.gitignore`; the adjacent `.meta` files are versioned. On a fresh checkout run the script before opening Unity.
 - Linked files are the UnityTemplates working tree. Never edit them from this project unless the task is explicitly a template change; then say so in the report. Never copy template sources into `Assets/_Project`.
 - Reference template assemblies by name from our asmdefs (`RD.Foundation`, ...) and add a template package requirement to the manifest only with authorization. Linked today: `Foundation` (`RD.Foundation`, `RD.Pause`, `RD.Timers`, `RD.Foundation.Spatial`); it compiles with zero errors in the project's Unity 7 Editor, but no `LifeSim.*` assembly references it yet (the prototype camera rules are self-contained).
-- Templates and this project both run Unity 7 (`7000.0.0a23`); check that the sibling Editor version matches before linking. Verify that a newly linked unit compiles with zero errors in this Editor before building on it, and report incompatibilities.
+- Templates and this project both run Unity 7 (`7000.0.0b2`); check that the sibling Editor version matches before linking. Verify that a newly linked unit compiles with zero errors in this Editor before building on it, and report incompatibilities.
 
 ## Technology stack
 Owner decision, 2026-12-07; it overrides the older package docs where they differ.
