@@ -64,6 +64,7 @@ namespace LifeSim.Editor.Simulation
 				{
 					if (execution.Outcome == ActionOutcome.None || !terminalExecutionIds.Add(execution.ExecutionId))
 					{
+
 						return;
 					}
 
@@ -493,6 +494,7 @@ namespace LifeSim.Editor.Simulation
 		{
 			if (!executionTraces.TryGetValue(execution.ExecutionId, out HeadlessTraceCommandResult result))
 			{
+
 				return;
 			}
 
@@ -516,6 +518,7 @@ namespace LifeSim.Editor.Simulation
 
 		private static SaveMetadata CreateMetadata(HeadlessSimulationScenario scenario, HeadlessSimulationVersionInfo versions)
 		{
+
 			return new SaveMetadata(
 				scenario.Seed,
 				scenario.GeneratorVersion,

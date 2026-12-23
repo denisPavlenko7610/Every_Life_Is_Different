@@ -32,12 +32,14 @@ namespace LifeSim.Presentation.Audio
 			if (string.IsNullOrWhiteSpace(_key))
 			{
 				error = "Audio definition key must not be empty.";
+
 				return false;
 			}
 
 			if (_cue == null)
 			{
 				error = "Audio definition requires an RD.Audio cue.";
+
 				return false;
 			}
 
@@ -45,12 +47,14 @@ namespace LifeSim.Presentation.Audio
 				|| !Enum.IsDefined(typeof(AudioCueSignal), _signal))
 			{
 				error = "Audio definition contains an unknown bus, music state, or signal.";
+
 				return false;
 			}
 
 			if (_cue.Output == null || _cue.Output.audioMixer == null)
 			{
 				error = "Audio cue must route to a group in a project AudioMixer.";
+
 				return false;
 			}
 
@@ -63,12 +67,14 @@ namespace LifeSim.Presentation.Audio
 			catch (InvalidOperationException exception)
 			{
 				error = exception.Message;
+
 				return false;
 			}
 
 			if (_cue.Output != expectedGroup)
 			{
 				error = "Audio cue output does not match the definition bus.";
+
 				return false;
 			}
 
@@ -76,6 +82,7 @@ namespace LifeSim.Presentation.Audio
 				&& (_cue.SpatialBlend != 0f || !_cue.IgnoreListenerPause || _cue.Loop))
 			{
 				error = "Music and UI cues must be 2D, ignore listener pause, and not loop.";
+
 				return false;
 			}
 
@@ -83,6 +90,7 @@ namespace LifeSim.Presentation.Audio
 				&& (_cue.SpatialBlend <= 0f || _cue.IgnoreListenerPause))
 			{
 				error = "World audio cues must be spatial and respect listener pause.";
+
 				return false;
 			}
 
@@ -90,24 +98,28 @@ namespace LifeSim.Presentation.Audio
 				|| _cue.FadeInSeconds <= 0f || _cue.FadeOutSeconds <= 0f))
 			{
 				error = "Music definitions must use non-looping cues with crossfade times, no cooldown, and no action signal.";
+
 				return false;
 			}
 
 			if (_bus == AudioBus.Ambience && (!_cue.Loop || _cue.FadeInSeconds <= 0f || _cue.FadeOutSeconds <= 0f))
 			{
 				error = "Ambience definitions must use looping cues with fades.";
+
 				return false;
 			}
 
 			if (_signal != AudioCueSignal.None && string.IsNullOrWhiteSpace(_actionId))
 			{
 				error = "Action audio signals require a stable action id.";
+
 				return false;
 			}
 
 			if (_signal != AudioCueSignal.None && _signal != AudioCueSignal.ActionStarted && _cue.Loop)
 			{
 				error = "Action completion and failure cues must be one-shots.";
+
 				return false;
 			}
 
@@ -115,10 +127,12 @@ namespace LifeSim.Presentation.Audio
 				&& (_cue.FadeInSeconds <= 0f || _cue.FadeOutSeconds <= 0f))
 			{
 				error = "Action loop cues must define fade-in and fade-out durations.";
+
 				return false;
 			}
 
 			error = null;
+
 			return true;
 		}
 

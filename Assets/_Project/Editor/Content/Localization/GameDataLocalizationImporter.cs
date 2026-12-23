@@ -83,6 +83,7 @@ namespace LifeSim.Editor.Content.Localization
 
 			if (!EditorUtility.DisplayDialog("Import GameData localization", plan.ToText(), "Import", "Cancel"))
 			{
+
 				return;
 			}
 
@@ -115,6 +116,7 @@ namespace LifeSim.Editor.Content.Localization
 			IReadOnlyDictionary<string, string> sourceTexts,
 			IEnumerable<string> requiredRuntimeKeys)
 		{
+
 			return BuildPlan(sourceTexts, requiredRuntimeKeys, new List<GameDataLocalizationIssue>());
 		}
 
@@ -135,6 +137,7 @@ namespace LifeSim.Editor.Content.Localization
 
 		public static bool IsGeneratedTableUnmodified(string generatedFingerprint, string currentFingerprint)
 		{
+
 			return !string.IsNullOrEmpty(generatedFingerprint)
 				&& string.Equals(generatedFingerprint, currentFingerprint, StringComparison.Ordinal);
 		}
@@ -373,6 +376,7 @@ namespace LifeSim.Editor.Content.Localization
 		{
 			if (requiredKeys.Count == 0 || table == null || !table.HasColumn("key"))
 			{
+
 				return;
 			}
 
@@ -398,6 +402,7 @@ namespace LifeSim.Editor.Content.Localization
 			if (entries.ContainsKey(key))
 			{
 				AddIssue(issues, "LOC005", source, row.Line, key, "String key is duplicated across imported sources.");
+
 				return;
 			}
 
@@ -470,6 +475,7 @@ namespace LifeSim.Editor.Content.Localization
 
 					if (end < 0 || nestedStart >= 0 && nestedStart < end)
 					{
+
 						return false;
 					}
 
@@ -485,6 +491,7 @@ namespace LifeSim.Editor.Content.Localization
 
 					if (!IsValidPlaceholder(token))
 					{
+
 						return false;
 					}
 
@@ -511,16 +518,19 @@ namespace LifeSim.Editor.Content.Localization
 		{
 			if (token.Length == 0)
 			{
+
 				return false;
 			}
 
 			if (IsNumericPlaceholder(token))
 			{
+
 				return true;
 			}
 
 			if (!char.IsLetter(token[0]) && token[0] != '_')
 			{
+
 				return false;
 			}
 
@@ -528,6 +538,7 @@ namespace LifeSim.Editor.Content.Localization
 			{
 				if (!char.IsLetterOrDigit(token[index]) && token[index] != '_')
 				{
+
 					return false;
 				}
 			}
@@ -539,6 +550,7 @@ namespace LifeSim.Editor.Content.Localization
 		{
 			if (token.Length == 0)
 			{
+
 				return false;
 			}
 
@@ -546,6 +558,7 @@ namespace LifeSim.Editor.Content.Localization
 			{
 				if (!char.IsDigit(token[index]))
 				{
+
 					return false;
 				}
 			}
@@ -557,6 +570,7 @@ namespace LifeSim.Editor.Content.Localization
 		{
 			if (left.Count != right.Count)
 			{
+
 				return false;
 			}
 
@@ -564,6 +578,7 @@ namespace LifeSim.Editor.Content.Localization
 			{
 				if (!right.TryGetValue(pair.Key, out int count) || count != pair.Value)
 				{
+
 					return false;
 				}
 			}
@@ -577,6 +592,7 @@ namespace LifeSim.Editor.Content.Localization
 
 			if (key == null || !key.StartsWith(prefix, StringComparison.Ordinal) || !key.EndsWith(suffix, StringComparison.Ordinal))
 			{
+
 				return false;
 			}
 
@@ -584,6 +600,7 @@ namespace LifeSim.Editor.Content.Localization
 
 			if (idLength <= 0)
 			{
+
 				return false;
 			}
 
@@ -597,6 +614,7 @@ namespace LifeSim.Editor.Content.Localization
 			if (table == null)
 			{
 				AddIssue(issues, "LOC002", source, 0, string.Empty, "CSV table could not be loaded.");
+
 				return;
 			}
 
@@ -615,6 +633,7 @@ namespace LifeSim.Editor.Content.Localization
 		{
 			if (table == null)
 			{
+
 				return;
 			}
 
@@ -685,6 +704,7 @@ namespace LifeSim.Editor.Content.Localization
 				if (AssetDatabase.LoadAssetAtPath<SceneAsset>(InteractionScenePath) == null)
 				{
 					AddIssue(issues, "LOC020", InteractionScenePath, 0, string.Empty, "Interaction prototype scene is missing.");
+
 					return new List<string>(keys);
 				}
 
@@ -696,6 +716,7 @@ namespace LifeSim.Editor.Content.Localization
 				catch (Exception exception)
 				{
 					AddIssue(issues, "LOC020", InteractionScenePath, 0, string.Empty, exception.Message);
+
 					return new List<string>(keys);
 				}
 			}
@@ -747,6 +768,7 @@ namespace LifeSim.Editor.Content.Localization
 
 			if (catalogue == null)
 			{
+
 				return;
 			}
 
@@ -767,12 +789,14 @@ namespace LifeSim.Editor.Content.Localization
 
 			if (collection == null && state == null)
 			{
+
 				return;
 			}
 
 			if (collection == null || state == null)
 			{
 				AddIssue(issues, "LOC021", StateAssetPath, 0, string.Empty, "Generated table and its import-state marker must either both exist or both be absent.");
+
 				return;
 			}
 
@@ -781,6 +805,7 @@ namespace LifeSim.Editor.Content.Localization
 			if (!collectionPath.StartsWith(TableDirectory + "/", StringComparison.OrdinalIgnoreCase))
 			{
 				AddIssue(issues, "LOC022", collectionPath, 0, string.Empty, "A table named '" + TableName + "' exists outside the generated localization directory.");
+
 				return;
 			}
 
@@ -903,6 +928,7 @@ namespace LifeSim.Editor.Content.Localization
 			{
 				if (string.Equals(value.LocaleCode, localeCode, StringComparison.OrdinalIgnoreCase))
 				{
+
 					return value;
 				}
 			}

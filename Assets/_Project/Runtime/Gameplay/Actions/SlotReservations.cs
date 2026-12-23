@@ -8,11 +8,6 @@ namespace LifeSim.Gameplay.Actions
 
 		public int Count => _owners.Count;
 
-		public bool IsAvailableFor(string slotId, string actorId)
-		{
-			return !_owners.TryGetValue(slotId, out string owner) || owner == actorId;
-		}
-
 		public bool TryReserve(string slotId, string actorId)
 		{
 			return TryReserveSlots(new[] { slotId }, actorId);

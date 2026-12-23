@@ -70,6 +70,7 @@ namespace LifeSim.Presentation.Audio
 		{
 			if (execution == null)
 			{
+
 				return;
 			}
 
@@ -85,6 +86,7 @@ namespace LifeSim.Presentation.Audio
 
 			if (execution.Stage != ActionStage.Finished || !_startedExecutions.Remove(execution.ExecutionId))
 			{
+
 				return;
 			}
 
@@ -124,6 +126,7 @@ namespace LifeSim.Presentation.Audio
 			if (!_catalog.TryGetActionCue(execution.Command.ActionId, AudioCueSignal.ActionStarted, out AudioClipDefinition definition)
 				|| !TryGetActorPosition(execution, out Vector3 position))
 			{
+
 				return;
 			}
 
@@ -131,15 +134,18 @@ namespace LifeSim.Presentation.Audio
 			{
 				if (!restoreLoopOnly && !CanPlay(definition))
 				{
+
 					return;
 				}
 
 				_loops.TryStart(execution.ExecutionId, definition.Cue, position);
+
 				return;
 			}
 
 			if (restoreLoopOnly || !CanPlay(definition))
 			{
+
 				return;
 			}
 
@@ -151,6 +157,7 @@ namespace LifeSim.Presentation.Audio
 			if (!_catalog.TryGetActionCue(execution.Command.ActionId, signal, out AudioClipDefinition definition)
 				|| !TryGetActorPosition(execution, out Vector3 position) || !CanPlay(definition))
 			{
+
 				return;
 			}
 
@@ -163,6 +170,7 @@ namespace LifeSim.Presentation.Audio
 
 			if (!_session.Characters.TryGet(execution.Command.ActorId, out Character actor))
 			{
+
 				return false;
 			}
 
@@ -178,6 +186,7 @@ namespace LifeSim.Presentation.Audio
 
 			if (cooldown <= 0f)
 			{
+
 				return true;
 			}
 
@@ -185,6 +194,7 @@ namespace LifeSim.Presentation.Audio
 
 			if (_nextAllowedAt.TryGetValue(definition.Key, out double nextAllowed) && now < nextAllowed)
 			{
+
 				return false;
 			}
 

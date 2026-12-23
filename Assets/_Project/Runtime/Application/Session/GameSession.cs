@@ -119,6 +119,7 @@ namespace LifeSim.Application.Session
 
 		public static GameSession StartNew(GameSessionSettings settings, GameDataCatalog catalog)
 		{
+
 			return StartNewWithRouteProvider(settings, catalog, null);
 		}
 
@@ -354,6 +355,7 @@ namespace LifeSim.Application.Session
 				|| snapshot.Kitchen == null || snapshot.Kitchen.Carried == null || snapshot.Actions == null || snapshot.Queue == null
 				|| snapshot.Header.gameTick != snapshot.Clock.Tick || snapshot.Header.controlledActorId != snapshot.ControlledActorId)
 			{
+
 				return false;
 			}
 
@@ -391,6 +393,7 @@ namespace LifeSim.Application.Session
 					|| !characters.TryGet(snapshot.ControlledActorId, out Character controlled)
 					|| controlled.Control != CharacterControl.Player)
 				{
+
 					return false;
 				}
 
@@ -398,6 +401,7 @@ namespace LifeSim.Application.Session
 
 				if (!worldFacts.TryRestoreSnapshot(snapshot.WorldFacts, clock.Tick))
 				{
+
 					return false;
 				}
 
@@ -405,6 +409,7 @@ namespace LifeSim.Application.Session
 
 				if (!knowledge.TryRestoreSnapshot(snapshot.Knowledge, clock.Tick))
 				{
+
 					return false;
 				}
 
@@ -412,6 +417,7 @@ namespace LifeSim.Application.Session
 
 				if (!memory.TryRestoreSnapshot(snapshot.Memory, clock.Tick))
 				{
+
 					return false;
 				}
 
@@ -419,6 +425,7 @@ namespace LifeSim.Application.Session
 
 				if (!relationships.TryRestoreSnapshot(snapshot.Relationships, clock.Tick))
 				{
+
 					return false;
 				}
 
@@ -426,6 +433,7 @@ namespace LifeSim.Application.Session
 
 				if (!ledger.TryRestoreSnapshot(snapshot.Ledger))
 				{
+
 					return false;
 				}
 
@@ -433,6 +441,7 @@ namespace LifeSim.Application.Session
 				{
 					if (!ledger.HasAccount(character.AccountId))
 					{
+
 						return false;
 					}
 				}
@@ -441,6 +450,7 @@ namespace LifeSim.Application.Session
 				{
 					if (transaction.Time > header.gameTick)
 					{
+
 						return false;
 					}
 				}
@@ -449,6 +459,7 @@ namespace LifeSim.Application.Session
 
 				if (!homes.TryRestoreSnapshot(snapshot.Homes))
 				{
+
 					return false;
 				}
 
@@ -456,6 +467,7 @@ namespace LifeSim.Application.Session
 				{
 					if (storage == null || storage.Stock == null || storage.Stock.Items == null)
 					{
+
 						return false;
 					}
 
@@ -463,6 +475,7 @@ namespace LifeSim.Application.Session
 					{
 						if (item == null || !catalog.TryGetFood(item.FoodId, out FoodDefinition _))
 						{
+
 							return false;
 						}
 					}
@@ -472,6 +485,7 @@ namespace LifeSim.Application.Session
 				{
 					if (item == null || !characters.Contains(item.ActorId))
 					{
+
 						return false;
 					}
 				}
@@ -481,6 +495,7 @@ namespace LifeSim.Application.Session
 
 				if (!objects.TryRestoreSnapshot(snapshot.Objects) || !pantry.TryRestoreSnapshot(snapshot.Pantry))
 				{
+
 					return false;
 				}
 
@@ -488,6 +503,7 @@ namespace LifeSim.Application.Session
 
 				if (!kitchen.TryRestoreSnapshot(snapshot.Kitchen, header.edition))
 				{
+
 					return false;
 				}
 
@@ -496,11 +512,13 @@ namespace LifeSim.Application.Session
 				if (snapshot.NpcRandomStreams != null && snapshot.NpcRandomStreams.Configured
 					&& !randomStreams.TryRestoreSnapshot(snapshot.NpcRandomStreams))
 				{
+
 					return false;
 				}
 
 				if ((snapshot.NpcRandomStreams == null || !snapshot.NpcRandomStreams.Configured) && settings.NpcActorIds.Count > 0)
 				{
+
 					return false;
 				}
 
@@ -521,6 +539,7 @@ namespace LifeSim.Application.Session
 
 				if (!actions.TryRestoreSnapshot(snapshot.Actions))
 				{
+
 					return false;
 				}
 
@@ -550,18 +569,21 @@ namespace LifeSim.Application.Session
 
 				if (!queue.TryRestoreSnapshot(snapshot.Queue))
 				{
+
 					return false;
 				}
 
 				if (snapshot.UtilityDecisions != null && snapshot.UtilityDecisions.Configured
 					&& (utilityPlanner == null || !utilityPlanner.TryRestoreSnapshot(snapshot.UtilityDecisions)))
 				{
+
 					return false;
 				}
 
 				if (snapshot.UtilityDecisions != null && !snapshot.UtilityDecisions.Configured
 					&& snapshot.UtilityDecisions.Decisions != null && snapshot.UtilityDecisions.Decisions.Length > 0)
 				{
+
 					return false;
 				}
 
@@ -575,18 +597,20 @@ namespace LifeSim.Application.Session
 			}
 			catch (ArgumentException)
 			{
+
 				return false;
 			}
 			catch (InvalidOperationException)
 			{
+
 				return false;
 			}
 			catch (OverflowException)
 			{
+
 				return false;
 			}
 		}
-
 
 		private static List<string> GetNpcActorIds(CharacterRegistrySnapshot snapshot)
 		{
@@ -607,6 +631,7 @@ namespace LifeSim.Application.Session
 		{
 			if (weights == null)
 			{
+
 				return null;
 			}
 
@@ -627,6 +652,7 @@ namespace LifeSim.Application.Session
 
 		private static NpcUtilityWeights RestoreUtilityWeights(NpcUtilityWeightsSnapshot snapshot)
 		{
+
 			return snapshot == null || !snapshot.Configured
 				? null
 				: new NpcUtilityWeights(
@@ -652,6 +678,7 @@ namespace LifeSim.Application.Session
 			FoodActionHandler foodActionHandler,
 			ITravelRouteProvider travelRouteProvider)
 		{
+
 			return new NpcUtilityPlanner(
 				catalog,
 				characters,
@@ -670,6 +697,7 @@ namespace LifeSim.Application.Session
 
 		private static bool IsValidHeader(SaveHeader header)
 		{
+
 			return header != null
 				&& header.schemaVersion == SaveSchemaVersion
 				&& !string.IsNullOrWhiteSpace(header.generatorVersion)
@@ -689,11 +717,13 @@ namespace LifeSim.Application.Session
 		{
 			if (IsDisposed || !Characters.TryGet(actorId, out Character character) || character.Control != CharacterControl.Player)
 			{
+
 				return false;
 			}
 
 			if (_controlledActorId == actorId)
 			{
+
 				return true;
 			}
 
@@ -707,6 +737,7 @@ namespace LifeSim.Application.Session
 		{
 			if (IsDisposed)
 			{
+
 				return;
 			}
 

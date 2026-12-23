@@ -44,8 +44,6 @@ namespace LifeSim.Presentation.Characters
 
 		public string ActorId => _character?.Id;
 
-		public bool IsBound => _character != null;
-
 		public bool IsStrolling => _isStrolling;
 
 		public bool IsInWater => _swim != null && _swim.IsInWater;
@@ -124,6 +122,7 @@ namespace LifeSim.Presentation.Characters
 		{
 			if (_actions == null)
 			{
+
 				return;
 			}
 
@@ -166,6 +165,7 @@ namespace LifeSim.Presentation.Characters
 		{
 			if (_swim == null)
 			{
+
 				return;
 			}
 
@@ -179,6 +179,7 @@ namespace LifeSim.Presentation.Characters
 
 			if (!_swim.IsDone)
 			{
+
 				return;
 			}
 
@@ -210,6 +211,7 @@ namespace LifeSim.Presentation.Characters
 		{
 			if (_clips == null || _isAtPose || _isExitingPose)
 			{
+
 				return;
 			}
 
@@ -254,6 +256,7 @@ namespace LifeSim.Presentation.Characters
 
 			if (execution == null || _isExitingPose)
 			{
+
 				return;
 			}
 
@@ -315,6 +318,7 @@ namespace LifeSim.Presentation.Characters
 				{
 					_mover.Stop();
 				}
+
 				return;
 			}
 
@@ -350,6 +354,7 @@ namespace LifeSim.Presentation.Characters
 
 			if (_clips == null)
 			{
+
 				return;
 			}
 
@@ -427,6 +432,7 @@ namespace LifeSim.Presentation.Characters
 			if (!_isExitingPose || _swim != null
 				|| _clips != null && _clips.CurrentKey == _poseExitKey)
 			{
+
 				return;
 			}
 
@@ -452,6 +458,7 @@ namespace LifeSim.Presentation.Characters
 		{
 			if (_actorRenderers == null || _actorRendererEnabled == null)
 			{
+
 				return;
 			}
 
@@ -470,6 +477,7 @@ namespace LifeSim.Presentation.Characters
 
 			if (_clips != null && _clips.Has(loopKey))
 			{
+
 				return loopKey;
 			}
 
@@ -490,6 +498,7 @@ namespace LifeSim.Presentation.Characters
 		{
 			if (point == null || point.Actions == null)
 			{
+
 				return null;
 			}
 
@@ -506,11 +515,13 @@ namespace LifeSim.Presentation.Characters
 
 		private static WorldPosition ToWorldPosition(Vector3 position)
 		{
+
 			return new WorldPosition(position.x, position.y, position.z);
 		}
 
 		private static Vector3 ToVector3(WorldPosition position)
 		{
+
 			return new Vector3(position.X, position.Y, position.Z);
 		}
 	}

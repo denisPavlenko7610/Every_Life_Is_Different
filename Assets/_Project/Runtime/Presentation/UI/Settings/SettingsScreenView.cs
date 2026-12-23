@@ -80,8 +80,6 @@ namespace LifeSim.Presentation.UI.Settings
 
 		public bool IsConfirmingDisplay => !_confirm.ClassListContains(HiddenClass);
 
-		public string SelectedSection => _section;
-
 		public VisualElement Root => _root;
 
 		public void Open()

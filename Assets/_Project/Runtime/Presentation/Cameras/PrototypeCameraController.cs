@@ -38,8 +38,6 @@ namespace LifeSim.Presentation.Cameras
 
 		public PrototypeCameraSettings Settings => _settings;
 
-		public bool IsOrbiting => _orbiting;
-
 		public bool IsTownOverview => _overview;
 
 		public bool SmoothMotion
@@ -65,6 +63,7 @@ namespace LifeSim.Presentation.Cameras
 		{
 			if (!Initialize())
 			{
+
 				return;
 			}
 
@@ -115,6 +114,7 @@ namespace LifeSim.Presentation.Cameras
 		{
 			if (!Initialize())
 			{
+
 				return;
 			}
 
@@ -158,6 +158,7 @@ namespace LifeSim.Presentation.Cameras
 		{
 			if (!Initialize())
 			{
+
 				return;
 			}
 
@@ -170,6 +171,7 @@ namespace LifeSim.Presentation.Cameras
 		{
 			if (!Initialize())
 			{
+
 				return;
 			}
 
@@ -188,6 +190,7 @@ namespace LifeSim.Presentation.Cameras
 		{
 			if (!Initialize())
 			{
+
 				return;
 			}
 
@@ -203,17 +206,20 @@ namespace LifeSim.Presentation.Cameras
 		{
 			if (!Initialize() || !_settings.IsTownRig)
 			{
+
 				return;
 			}
 
 			if (_overview)
 			{
 				ExitTownOverview();
+
 				return;
 			}
 
 			if (_router != null && !_router.Open(UiRoute.Map))
 			{
+
 				return;
 			}
 
@@ -252,6 +258,7 @@ namespace LifeSim.Presentation.Cameras
 		{
 			if (!Initialize())
 			{
+
 				return;
 			}
 
@@ -262,6 +269,7 @@ namespace LifeSim.Presentation.Cameras
 		{
 			if (!Initialize() || _overview)
 			{
+
 				return;
 			}
 
@@ -280,6 +288,7 @@ namespace LifeSim.Presentation.Cameras
 		{
 			if (!Initialize())
 			{
+
 				return;
 			}
 
@@ -294,6 +303,7 @@ namespace LifeSim.Presentation.Cameras
 		{
 			if (!Initialize())
 			{
+
 				return;
 			}
 
@@ -311,6 +321,7 @@ namespace LifeSim.Presentation.Cameras
 		{
 			if (_ready)
 			{
+
 				return true;
 			}
 

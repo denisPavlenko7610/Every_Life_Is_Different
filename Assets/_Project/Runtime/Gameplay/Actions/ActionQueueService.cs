@@ -61,11 +61,6 @@ namespace LifeSim.Gameplay.Actions
 
 		public event Action<QueueChange> Changed;
 
-		public AutonomyMode ModeOf(string actorId)
-		{
-			return Actor(actorId).Mode;
-		}
-
 		public void SetMode(string actorId, AutonomyMode mode)
 		{
 			if (!Enum.IsDefined(typeof(AutonomyMode), mode))

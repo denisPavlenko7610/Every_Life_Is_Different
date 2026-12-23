@@ -52,6 +52,7 @@ namespace LifeSim.Presentation.Input
 		{
 			if (_commands != null || _controller == null)
 			{
+
 				return;
 			}
 
@@ -68,6 +69,7 @@ namespace LifeSim.Presentation.Input
 		{
 			if (_input == null || _commands == null)
 			{
+
 				return;
 			}
 
@@ -77,6 +79,7 @@ namespace LifeSim.Presentation.Input
 			{
 				_candidate = false;
 				_router.Back();
+
 				return;
 			}
 
@@ -106,6 +109,7 @@ namespace LifeSim.Presentation.Input
 
 		private bool OverUi(Vector2 position)
 		{
+
 			return _blocker.IsPointerOverUi(position.x, position.y);
 		}
 
@@ -140,6 +144,7 @@ namespace LifeSim.Presentation.Input
 
 				if (point != null)
 				{
+
 					return point;
 				}
 
@@ -147,6 +152,7 @@ namespace LifeSim.Presentation.Input
 
 				if (!isPerson && (_isSeeThrough == null || !_isSeeThrough(_hits[index].point)))
 				{
+
 					return null;
 				}
 			}
@@ -160,6 +166,7 @@ namespace LifeSim.Presentation.Input
 
 			public int Compare(RaycastHit left, RaycastHit right)
 			{
+
 				return left.distance.CompareTo(right.distance);
 			}
 		}

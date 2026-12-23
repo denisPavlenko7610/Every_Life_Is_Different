@@ -30,8 +30,6 @@ namespace LifeSim.Presentation.Navigation
 
 		public bool IsSuspended => _agent != null && !_agent.enabled;
 
-		public float BaseSpeed => _baseSpeed;
-
 		private void Awake()
 		{
 			_path = new NavMeshPath();

@@ -6,7 +6,6 @@ namespace LifeSim.Presentation.Audio
 {
 	public static class AudioMixerBuses
 	{
-		public const string MasterGroupPath = "Master";
 		public const string MusicGroupPath = "Music";
 		public const string AmbienceGroupPath = "Ambience";
 		public const string SfxGroupPath = "SFX";
@@ -28,18 +27,6 @@ namespace LifeSim.Presentation.Audio
 				AudioBus.WorldSfx => SfxGroupPath + "/World",
 				AudioBus.FoleySfx => SfxGroupPath + "/Foley",
 				AudioBus.Ui => UiGroupPath,
-				_ => throw new ArgumentOutOfRangeException(nameof(bus), bus, "Unknown audio bus.")
-			};
-		}
-
-		public static string VolumeParameter(AudioBus bus)
-		{
-			return bus switch
-			{
-				AudioBus.Music => MusicVolumeParameter,
-				AudioBus.Ambience => AmbienceVolumeParameter,
-				AudioBus.WorldSfx or AudioBus.FoleySfx => SfxVolumeParameter,
-				AudioBus.Ui => UiVolumeParameter,
 				_ => throw new ArgumentOutOfRangeException(nameof(bus), bus, "Unknown audio bus.")
 			};
 		}

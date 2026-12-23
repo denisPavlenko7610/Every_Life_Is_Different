@@ -36,6 +36,7 @@ namespace LifeSim.Editor.World
 			if (AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath) != null)
 			{
 				EditorGUIUtility.PingObject(AssetDatabase.LoadAssetAtPath<SceneAsset>(ScenePath));
+
 				return;
 			}
 
@@ -299,6 +300,7 @@ namespace LifeSim.Editor.World
 
 			if (existing != null)
 			{
+
 				return existing;
 			}
 
@@ -378,6 +380,7 @@ namespace LifeSim.Editor.World
 
 			if (existing != null)
 			{
+
 				return existing;
 			}
 
@@ -392,6 +395,7 @@ namespace LifeSim.Editor.World
 
 		private static Vector3 Direction(string side)
 		{
+
 			return side switch
 			{
 				"n" => Vector3.forward,
@@ -404,6 +408,7 @@ namespace LifeSim.Editor.World
 
 		private static Vector3 EdgePoint(LayoutRectangle rect, string side, float along)
 		{
+
 			return side switch
 			{
 				"n" => new Vector3(along, 0f, rect.maxZ),
@@ -415,6 +420,7 @@ namespace LifeSim.Editor.World
 
 		private static Vector3 RoadPoint(LayoutEntrance entry)
 		{
+
 			return entry.side == "n" || entry.side == "s"
 				? new Vector3(entry.center, 0f, entry.roadEdge)
 				: new Vector3(entry.roadEdge, 0f, entry.center);
@@ -428,12 +434,14 @@ namespace LifeSim.Editor.World
 
 		private static Transform Rect(Transform parent, string name, LayoutRectangle rect, float surface, Material material)
 		{
+
 			return Tile(parent, name, (rect.minX + rect.maxX) * 0.5f, (rect.minZ + rect.maxZ) * 0.5f,
 				rect.maxX - rect.minX, rect.maxZ - rect.minZ, surface, material);
 		}
 
 		private static Transform Tile(Transform parent, string name, float x, float z, float width, float depth, float surface, Material material)
 		{
+
 			return Box(parent, name, new Vector3(x, surface - 0.01f, z), new Vector3(width, 0.02f, depth), material);
 		}
 
