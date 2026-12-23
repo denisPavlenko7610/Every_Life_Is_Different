@@ -66,7 +66,7 @@
 
 | Метка | Задачи |
 |---|---|
-| `Junie Lite / Luna` | AUD-31, JL-099, JL-100, JL-101 |
+| `Junie Lite / Luna` | AUD-31, JL-100, JL-101 |
 | `Sonnet / Sol` | VIS-03, VIS-07, AUD-06, AUD-07, AUD-09, AUD-10, AUD-12, AUD-13, AUD-14, AUD-15, AUD-16, AUD-17, AUD-18, AUD-19, AUD-21, AUD-24, AUD-25, AUD-26, AUD-27, AUD-28, AUD-32, AUD-36, AUD-39, AUD-40, AUD-43, AUD-44, BLD-05, BLD-06, JL-001, JL-002, JL-006, JL-030, JL-040, 116, 117, 118, 119, 120, 121, 122, 102.2, 102.3, 102.4, 102.5, 103.2, 103.3, 103.4, 104.2, 104.3, 107.4, 108, 109, 110, 111, 124, 127, 128, 129, 130, 132, 135, 137, 138, 139, 141, 142, 145, 146 |
 | `Opus / Astra` | VIS-06, VIS-08, AUD-05, AUD-11, AUD-20, AUD-22, AUD-23, AUD-34, AUD-35, AUD-37, AUD-38, AUD-41, AUD-42, AUD-45, BLD-04, 021, 114, 030, AUD-33, 115, 101.1, 101.2, 101.3, 102.1, 103.1, 104.1, 105, 106.1, 106.2, 106.3, 106.4, 107.1, 107.2, 107.3, 112, 123, 125, 126, 131, 133, 134, 136, 140, 143, 144, 147, 148, 149 |
 
@@ -509,11 +509,6 @@
   Отказы: конструктор `FurnitureMoveService(RoomFurnitureLayout layout, WorldObjectRegistry objects, ActionService actions)`: `layout == null` → `ArgumentNullException`; `objects == null` → `ArgumentNullException`; `actions == null` → `ArgumentNullException`. `TryMove(instanceId, currentPlacement, replacement, approachPosition, failure)`: `currentPlacement == null` → `ArgumentNullException`; `replacement == null` → `ArgumentNullException`; `!_layout.TryReplace(replacement, currentPlacement, out RoomFurnitureLayout.PlacementRejectionReason _)` → `InvalidOperationException` ("Furniture move rollback failed.").
   - **Передано 23.12.2026:** добавлены тесты доступных constructor/null-placement guards (9/9); rollback failure не воспроизводится без конкурентной мутации между успешным lookup и update concrete `WorldObjectRegistry`.
 
-- [ ] `Junie Lite / Luna` **JL-099 — Тесты `CellRects`.**
-  Код: `Assets/_Project/Runtime/Presentation/Housing/CellRects.cs`. Тесты: `CellRectsTests.cs` (создать).
-  Ни один тест не вызывает: `Of(int width, int depth, Func<int, int, int> groupOf)`. Проверить: сетка 0 × 0 — пустой список; все клетки `CellRects.Skipped` — пустой список;
-  сетка 3 × 2 одной группы — один `RectInt(0, 0, 3, 2)`; два столбца разных групп в сетке 2 × 2 — `RectInt(0, 0, 1, 2)` и `RectInt(1, 0, 1, 2)`;
-  группа буквой «Г» (в сетке 2 × 2 пропущена клетка `x = 1, z = 1`) — `RectInt(0, 0, 2, 1)` и `RectInt(0, 1, 1, 1)`.
 - [ ] `Junie Lite / Luna` **JL-100 — Тесты `HomeFenceRuns`.**
   Код: `Assets/_Project/Runtime/Presentation/Housing/HomeFenceRuns.cs`. Тесты: `HomeFenceRunsTests.cs` (создать). Образец плана: `HomeYardTests.cs`, `new HomePlan(20, 20)` и `plan.SetFence(edge, HomeFence.Picket)`.
   Ни один тест не вызывает: `RunsOf(HomePlan plan)`. Проверить: план без забора — пустой список; три ребра подряд (`start`, `start.Step(1)`, `start.Step(2)`) одного вида — один отрезок с `Length == 3` и `IsGate == false`;
