@@ -101,6 +101,12 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void EconomyRules_RejectsNegativeStartingBalance()
+		{
+			Assert.Throws<ArgumentOutOfRangeException>(() => new EconomyRules(Money.FromUnits(-1m)));
+		}
+
+		[Test]
 		public void Payment_MovesMoneyBetweenAccountsAtomically()
 		{
 			Ledger ledger = CreateLedger();

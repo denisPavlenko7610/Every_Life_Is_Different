@@ -50,6 +50,82 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void Ledger_TracksCommittedRunIdsAndRejectsDuplicates()
+		{
+			ActionEffectLedger ledger = new ActionEffectLedger();
+
+			Assert.That(ledger.IsCommitted("sleep#1"), Is.False);
+			Assert.That(ledger.TryCommit("sleep#1"), Is.True);
+			Assert.That(ledger.IsCommitted("sleep#1"), Is.True);
+			Assert.That(ledger.TryCommit("sleep#1"), Is.False);
+			Assert.That(ledger.IsCommitted("sleep#2"), Is.False);
+			Assert.That(ledger.CommittedCount, Is.EqualTo(1));
+		}
+
+		[Test]
+		public void Parser_TryParseReturnsEffectsOrReportsFailureWithoutEffects()
+		{
+			Assert.That(ActionEffectParser.TryParse("energy:+5;hunger:food_value", 12m, out IReadOnlyList<ActionEffect> effects), Is.True);
+			Assert.That(effects.Count, Is.EqualTo(2));
+			Assert.That((effects[0].Need, effects[0].Amount), Is.EqualTo((NeedKind.Energy, 5m)));
+			Assert.That((effects[1].Need, effects[1].Amount), Is.EqualTo((NeedKind.Hunger, 12m)));
+
+			Assert.That(ActionEffectParser.TryParse("none", null, out effects), Is.True);
+			Assert.That(effects, Is.Empty);
+
+			Assert.That(ActionEffectParser.TryParse("hunger:food_value", null, out effects), Is.False);
+			Assert.That(effects, Is.Null);
+		}
+
+		[TestCase(null)]
+		[TestCase("")]
+		[TestCase(" ")]
+		public void Run_ConstructorRejectsEmptyRunIds(string runId)
+		{
+			Assert.Throws<ArgumentException>(() => CreateRun(runId, "energy:+1", 1, CreateNeeds(NeedKind.Energy, LowPoints), new ActionEffectLedger()));
+		}
+
+		[TestCase(0)]
+		[TestCase(-1)]
+		public void Run_ConstructorRejectsNonPositiveDurations(int durationTicks)
+		{
+			Assert.Throws<ArgumentOutOfRangeException>(() => CreateRun("sleep#valid", "energy:+1", durationTicks, CreateNeeds(NeedKind.Energy, LowPoints), new ActionEffectLedger()));
+		}
+
+		[Test]
+		public void Run_ConstructorRejectsNullDependencies()
+		{
+			IReadOnlyList<ActionEffect> effects = ActionEffectParser.Parse("energy:+1");
+			NeedsState needs = CreateNeeds(NeedKind.Energy, LowPoints);
+			ActionEffectLedger ledger = new ActionEffectLedger();
+
+			Assert.Throws<ArgumentNullException>(() => new ActionEffectRun("sleep#null-effects", null, 1, needs, ledger));
+			Assert.Throws<ArgumentNullException>(() => new ActionEffectRun("sleep#null-needs", effects, 1, null, ledger));
+			Assert.Throws<ArgumentNullException>(() => new ActionEffectRun("sleep#null-ledger", effects, 1, needs, null));
+		}
+
+		[Test]
+		public void Run_ConstructorRejectsCommittedRunId()
+		{
+			ActionEffectLedger ledger = new ActionEffectLedger();
+			ledger.TryCommit("sleep#committed");
+
+			Assert.Throws<InvalidOperationException>(() => CreateRun("sleep#committed", "energy:+1", 1, CreateNeeds(NeedKind.Energy, LowPoints), ledger));
+		}
+
+		[Test]
+		public void Run_ConstructorCreatesPendingRun()
+		{
+			ActionEffectRun run = CreateRun("sleep#pending", "energy:+1", 2, CreateNeeds(NeedKind.Energy, LowPoints), new ActionEffectLedger());
+
+			Assert.That(run.RunId, Is.EqualTo("sleep#pending"));
+			Assert.That(run.DurationTicks, Is.EqualTo(2));
+			Assert.That(run.State, Is.EqualTo(ActionEffectRunState.Pending));
+			Assert.That(run.PerformedTicks, Is.Zero);
+			Assert.That(run.IsFinished, Is.False);
+		}
+
+		[Test]
 		public void Sleep_GivesEnergyInProportionAndCommitsOnce()
 		{
 			NeedsState needs = CreateNeeds(NeedKind.Energy, LowPoints);

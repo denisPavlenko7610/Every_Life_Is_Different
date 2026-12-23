@@ -55,6 +55,118 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void Calendar_IdentifiesHourAndDayBoundariesAndValidatesWeekdays()
+		{
+			Assert.That(GameCalendar.IsHourBoundary(0), Is.True);
+			Assert.That(GameCalendar.IsHourBoundary(GameCalendar.MinutesPerHour), Is.True);
+			Assert.That(GameCalendar.IsHourBoundary(GameCalendar.MinutesPerHour - 1), Is.False);
+			Assert.That(GameCalendar.IsDayBoundary(0), Is.True);
+			Assert.That(GameCalendar.IsDayBoundary(GameCalendar.MinutesPerDay), Is.True);
+			Assert.That(GameCalendar.IsDayBoundary(GameCalendar.MinutesPerDay - 1), Is.False);
+
+			GameCalendar.RequireDayOfWeek(GameDayOfWeek.Monday);
+			GameCalendar.RequireDayOfWeek(GameDayOfWeek.Sunday);
+			Assert.Throws<ArgumentOutOfRangeException>(() => GameCalendar.RequireDayOfWeek((GameDayOfWeek)99));
+		}
+
+		[Test]
+		public void RestoreSnapshotRestoresClockStateAndPauseOwner()
+		{
+			GameClockSettings settings = new GameClockSettings(startTick: 5, limitTick: 100, maxPendingTicks: 8);
+			GameClock source = new GameClock(settings);
+			GameClockSnapshot snapshot = source.CaptureSnapshot();
+			snapshot.PendingTicks = 2;
+			snapshot.ProgressUnits = 3;
+			snapshot.Speed = GameSpeed.Fast;
+			snapshot.DiscardedTicks = 1;
+			GameClock restored = new GameClock(settings);
+
+			restored.RestoreSnapshot(snapshot, "save.restore");
+
+			Assert.That(restored.Tick, Is.EqualTo(5));
+			Assert.That(restored.LimitTick, Is.EqualTo(100));
+			Assert.That(restored.PendingTicks, Is.EqualTo(2));
+			Assert.That(restored.Speed, Is.EqualTo(GameSpeed.Fast));
+			Assert.That(restored.DiscardedTicks, Is.EqualTo(1));
+			Assert.That(restored.IsPausedBy("save.restore"), Is.True);
+		}
+
+		[Test]
+		public void RestoreSnapshotRejectsMissingOwnerAndInvalidSnapshots()
+		{
+			GameClock clock = new GameClock(new GameClockSettings(startTick: 5, limitTick: 100, maxPendingTicks: 8));
+			GameClockSnapshot snapshot = clock.CaptureSnapshot();
+
+			Assert.Throws<ArgumentNullException>(() => clock.RestoreSnapshot(null, "save.restore"));
+			Assert.Throws<ArgumentException>(() => clock.RestoreSnapshot(snapshot, null));
+			Assert.Throws<ArgumentException>(() => clock.RestoreSnapshot(snapshot, " "));
+
+			GameClockSnapshot incompatible = clock.CaptureSnapshot();
+			incompatible.StartTick = 0;
+			Assert.Throws<ArgumentException>(() => clock.RestoreSnapshot(incompatible, "save.restore"));
+
+			GameClockSnapshot invalidTick = clock.CaptureSnapshot();
+			invalidTick.Tick = 4;
+			Assert.Throws<ArgumentException>(() => clock.RestoreSnapshot(invalidTick, "save.restore"));
+
+			GameClockSnapshot invalidPending = clock.CaptureSnapshot();
+			invalidPending.PendingTicks = 9;
+			Assert.Throws<ArgumentException>(() => clock.RestoreSnapshot(invalidPending, "save.restore"));
+
+			GameClockSnapshot invalidSpeed = clock.CaptureSnapshot();
+			invalidSpeed.Speed = (GameSpeed)99;
+			Assert.Throws<ArgumentException>(() => clock.RestoreSnapshot(invalidSpeed, "save.restore"));
+			Assert.That(clock.Tick, Is.EqualTo(5));
+			Assert.That(clock.IsPaused, Is.False);
+		}
+
+		[Test]
+		public void TryStepHandlesEmptyPausedPendingAndLimitStates()
+		{
+			GameClock clock = new GameClock(new GameClockSettings(limitTick: 1, maxPendingTicks: 8));
+			Assert.That(clock.TryStep(out ClockStep step), Is.False);
+			Assert.That(step.Tick, Is.Zero);
+
+			clock.AccrueFixedSteps(20);
+			Assert.That(clock.PendingTicks, Is.EqualTo(2));
+			clock.RequestPause(PlayerOwner);
+			Assert.That(clock.TryStep(out step), Is.False);
+			Assert.That(clock.PendingTicks, Is.EqualTo(2));
+			clock.ReleasePause(PlayerOwner);
+
+			Assert.That(clock.TryStep(out step), Is.True);
+			Assert.That(step.Tick, Is.EqualTo(1));
+			Assert.That(clock.TryStep(out step), Is.False);
+			Assert.That(step.Tick, Is.Zero);
+			Assert.That(clock.PendingTicks, Is.Zero);
+		}
+
+		[Test]
+		public void LiveTimeControlsToggleOwnPauseAndSelectSpeedPreservesOtherOwners()
+		{
+			GameClock clock = new GameClock(new GameClockSettings());
+			LiveTimeControls controls = new LiveTimeControls(clock);
+
+			controls.TogglePause();
+			Assert.That(clock.IsPausedBy(LiveTimeControls.PauseOwnerId), Is.True);
+			controls.TogglePause();
+			Assert.That(clock.IsPausedBy(LiveTimeControls.PauseOwnerId), Is.False);
+
+			controls.TogglePause();
+			clock.RequestPause(DialogOwner);
+			controls.TogglePause();
+			Assert.That(clock.IsPausedBy(LiveTimeControls.PauseOwnerId), Is.False);
+			Assert.That(clock.IsPausedBy(DialogOwner), Is.True);
+			Assert.That(clock.IsPaused, Is.True);
+
+			controls.SelectSpeed(GameSpeed.Fast);
+			Assert.That(clock.Speed, Is.EqualTo(GameSpeed.Fast));
+			Assert.That(clock.IsPausedBy(LiveTimeControls.PauseOwnerId), Is.False);
+			Assert.That(clock.IsPausedBy(DialogOwner), Is.True);
+			Assert.That(clock.IsPaused, Is.True);
+		}
+
+		[Test]
 		public void Settings_RejectInvalidValues()
 		{
 			Assert.Throws<ArgumentOutOfRangeException>(() => new GameClockSettings(startTick: -1));

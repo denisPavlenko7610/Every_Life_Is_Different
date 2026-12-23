@@ -32,6 +32,71 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void NeedsState_ConstructorRejectsNullRules()
+		{
+			Assert.Throws<ArgumentNullException>(() => new NeedsState(null));
+		}
+
+		[Test]
+		public void NeedsState_RestoreSnapshotCopiesValidStateAndRejectsInvalidSnapshots()
+		{
+			NeedsState source = CreateState();
+			source.SetPoints(NeedKind.Hunger, 21.5m);
+			source.SetComfort(15);
+			NeedsStateSnapshot snapshot = source.CaptureSnapshot();
+			NeedsState restored = CreateState();
+
+			Assert.That(restored.RestoreSnapshot(snapshot), Is.True);
+			Assert.That(restored.PointsOf(NeedKind.Hunger), Is.EqualTo(21.5m));
+			Assert.That(restored.Comfort, Is.EqualTo(15));
+			snapshot.Units[(int)NeedKind.Hunger] = 0;
+			Assert.That(restored.PointsOf(NeedKind.Hunger), Is.EqualTo(21.5m));
+
+			Assert.That(restored.RestoreSnapshot(null), Is.False);
+			Assert.That(restored.RestoreSnapshot(new NeedsStateSnapshot { Units = null, Comfort = 0 }), Is.False);
+			Assert.That(restored.RestoreSnapshot(new NeedsStateSnapshot { Units = new long[NeedKinds.Count - 1], Comfort = 0 }), Is.False);
+			Assert.That(restored.RestoreSnapshot(new NeedsStateSnapshot { Units = new long[NeedKinds.Count], Comfort = NeedsRules.MaximumComfort + 1 }), Is.False);
+
+			long[] negativeUnits = new long[NeedKinds.Count];
+			negativeUnits[0] = -1;
+			Assert.That(restored.RestoreSnapshot(new NeedsStateSnapshot { Units = negativeUnits, Comfort = 0 }), Is.False);
+
+			long[] excessiveUnits = new long[NeedKinds.Count];
+			excessiveUnits[0] = (long)(NeedsRules.MaximumPoints * NeedsRules.UnitsPerPoint) + 1;
+			Assert.That(restored.RestoreSnapshot(new NeedsStateSnapshot { Units = excessiveUnits, Comfort = 0 }), Is.False);
+			Assert.That(restored.PointsOf(NeedKind.Hunger), Is.EqualTo(21.5m));
+			Assert.That(restored.Comfort, Is.EqualTo(15));
+		}
+
+		[Test]
+		public void NeedsState_ChangeUnitsClampsAtMinimumAndMaximum()
+		{
+			NeedsState state = CreateState();
+			state.SetPoints(NeedKind.Hunger, 50m);
+			state.ChangeUnits(NeedKind.Hunger, 600);
+			Assert.That(state.PointsOf(NeedKind.Hunger), Is.EqualTo(50.1m));
+
+			state.ChangeUnits(NeedKind.Hunger, -1000000);
+			Assert.That(state.PointsOf(NeedKind.Hunger), Is.Zero);
+			state.ChangeUnits(NeedKind.Hunger, 1000000L);
+			Assert.That(state.PointsOf(NeedKind.Hunger), Is.EqualTo(NeedsRules.MaximumPoints));
+		}
+
+		[Test]
+		public void NeedsState_ChangeComfortReturnsAppliedClampedDelta()
+		{
+			NeedsState state = CreateState();
+			state.SetComfort(10);
+
+			Assert.That(state.ChangeComfort(5), Is.EqualTo(5));
+			Assert.That(state.Comfort, Is.EqualTo(15));
+			Assert.That(state.ChangeComfort(20), Is.EqualTo(5));
+			Assert.That(state.Comfort, Is.EqualTo(NeedsRules.MaximumComfort));
+			Assert.That(state.ChangeComfort(-30), Is.EqualTo(-NeedsRules.MaximumComfort));
+			Assert.That(state.Comfort, Is.Zero);
+		}
+
+		[Test]
 		public void Rules_ReportMissingAndInvalidParameters()
 		{
 			ArgumentException missing = Assert.Throws<ArgumentException>(() => NeedsRules.FromCatalog(CreateCatalog(skipKey: "fun_decay")));
@@ -41,6 +106,38 @@ namespace LifeSim.Tests
 			Assert.Throws<ArgumentException>(() => NeedsRules.FromCatalog(CreateCatalog(hungerDecay: 3.123m)));
 			Assert.Throws<ArgumentOutOfRangeException>(() => NeedsRules.FromCatalog(CreateCatalog(initial: 101m)));
 			Assert.Throws<ArgumentNullException>(() => NeedsRules.FromCatalog(null));
+		}
+
+		[Test]
+		public void NeedsRules_ConstructorRejectsInvalidDecayArraysAndThresholds()
+		{
+			Assert.Throws<ArgumentException>(() => new NeedsRules(null, Warning, Critical, Initial));
+			Assert.Throws<ArgumentException>(() => new NeedsRules(new decimal[NeedKinds.Count - 1], Warning, Critical, Initial));
+			Assert.Throws<ArgumentOutOfRangeException>(() => new NeedsRules(new decimal[NeedKinds.Count], -1m, Critical, Initial));
+			Assert.Throws<ArgumentOutOfRangeException>(() => new NeedsRules(new decimal[NeedKinds.Count], Warning, 101m, Initial));
+			Assert.Throws<ArgumentOutOfRangeException>(() => new NeedsRules(new decimal[NeedKinds.Count], Warning, Critical, -1m));
+			Assert.Throws<ArgumentException>(() => new NeedsRules(new decimal[NeedKinds.Count], 10m, 20m, Initial));
+		}
+
+		[Test]
+		public void NeedsRules_ConstructorRejectsInvalidDecayRates()
+		{
+			Assert.Throws<ArgumentOutOfRangeException>(() => new NeedsRules(new[] { -1m, 4m, 2.5m, 2m, 2.5m }, Warning, Critical, Initial));
+			Assert.Throws<ArgumentOutOfRangeException>(() => new NeedsRules(new[] { 101m, 4m, 2.5m, 2m, 2.5m }, Warning, Critical, Initial));
+			Assert.Throws<ArgumentException>(() => new NeedsRules(new[] { 3.123m, 4m, 2.5m, 2m, 2.5m }, Warning, Critical, Initial));
+		}
+
+		[Test]
+		public void NeedsRules_ConstructorAcceptsBoundaryPointsAndCopiesDecayRates()
+		{
+			decimal[] decayRates = { 3m, 4m, 2.5m, 2m, 2.5m };
+			NeedsRules rules = new NeedsRules(decayRates, 100m, 0m, 0m);
+			decayRates[0] = 50m;
+
+			Assert.That(rules.WarningThreshold, Is.EqualTo(100m));
+			Assert.That(rules.CriticalThreshold, Is.Zero);
+			Assert.That(rules.InitialPoints, Is.Zero);
+			Assert.That(rules.DecayUnitsPerTick(NeedKind.Hunger), Is.EqualTo(300));
 		}
 
 		[Test]

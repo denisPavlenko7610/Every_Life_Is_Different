@@ -1,8 +1,13 @@
 using System;
+using System.Collections.Generic;
 using LifeSim.Application.Simulation;
 using LifeSim.Gameplay.Actions;
+using LifeSim.Gameplay.Actions.Effects;
 using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
+using LifeSim.Gameplay.Knowledge;
+using LifeSim.Gameplay.Relationships;
+using LifeSim.Gameplay.Simulation;
 using LifeSim.Gameplay.World;
 using NUnit.Framework;
 
@@ -47,6 +52,49 @@ namespace LifeSim.Tests
 			return new ActionService(ActionTestWorld.Catalog(Sleep(), Sit()), characters, Objects(), GameEdition.Full, approachTimeout);
 		}
 
+		private static ActionService CreateSocialService()
+		{
+			ActionDefinition greet = new ActionDefinition(
+				SocialActionHandler.GreetActionId,
+				3,
+				"social:+2",
+				"communication",
+				string.Empty,
+				string.Empty,
+				"character",
+				"wave",
+				EditionAvailability.AllEditions,
+				ContentStatus.Implemented);
+			GameDataCatalog catalog = ActionTestWorld.Catalog(greet);
+			CharacterRegistry characters = ActionTestWorld.Characters(ActorA, ActorB);
+			WorldObjectRegistry objects = ActionTestWorld.Objects();
+			RelationshipService relationships = new RelationshipService(characters);
+			WorldFactRegistry facts = new WorldFactRegistry(characters);
+			KnowledgeService knowledge = new KnowledgeService(characters, facts);
+			SocialActionHandler socialActions = new SocialActionHandler(
+				catalog,
+				characters,
+				objects,
+				relationships,
+				facts,
+				knowledge,
+				GameEdition.Full,
+				() => 0);
+
+			return new ActionService(catalog, characters, objects, GameEdition.Full, socialActionHandler: socialActions);
+		}
+
+		private static ActionService CreateTravelService(ITravelRouteProvider routeProvider)
+		{
+			GameDataCatalog catalog = ActionTestWorld.ItemCatalog(BedTarget);
+			CharacterRegistry characters = ActionTestWorld.Characters(ActorA, ActorB);
+			characters.Get(ActorA).State.SetPosition(new WorldPosition(0f, 0f, 0f));
+			WorldObjectRegistry objects = new WorldObjectRegistry(catalog);
+			objects.Register(BedTarget, BedTarget, new[] { BedSlot }, approachPosition: new WorldPosition(3f, 0f, 0f));
+
+			return new ActionService(catalog, characters, objects, GameEdition.Full, travelRouteProvider: routeProvider);
+		}
+
 		private string NextExecutionId()
 		{
 			return "exec.test." + (++_executionSequence);
@@ -72,6 +120,12 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void CharacterRegistry_ConstructorRejectsNullNeedsRules()
+		{
+			Assert.Throws<ArgumentNullException>(() => new CharacterRegistry(null));
+		}
+
+		[Test]
 		public void Execution_RejectsInvalidInputs()
 		{
 			SlotReservations reservations = new SlotReservations();
@@ -84,6 +138,20 @@ namespace LifeSim.Tests
 			Assert.AreEqual(0, reservations.Count);
 		}
 
+		[TestCase(ActionFailure.None)]
+		[TestCase((ActionFailure)int.MaxValue)]
+		public void Execution_FailRejectsInvalidFailureReasons(ActionFailure failure)
+		{
+			SlotReservations reservations = new SlotReservations();
+			Assert.IsTrue(ActionExecution.TryStart(NextExecutionId(), SleepBy(ActorA), Sleep(), ApproachTimeout, reservations, out ActionExecution execution, out ActionFailure _));
+
+			Assert.Throws<ArgumentOutOfRangeException>(() => execution.Fail(failure));
+
+			Assert.AreEqual(ActionStage.Approach, execution.Stage);
+			Assert.AreEqual(ActionOutcome.None, execution.Outcome);
+			Assert.AreEqual(execution.ExecutionId, reservations.OwnerOf(BedSlot));
+		}
+
 		[Test]
 		public void Command_RejectsEmptyIds()
 		{
@@ -91,6 +159,54 @@ namespace LifeSim.Tests
 			Assert.Throws<ArgumentException>(() => new ActionCommand("a", "", "s", "a"));
 			Assert.Throws<ArgumentException>(() => new ActionCommand("a", "t", "", "a"));
 			Assert.Throws<ArgumentException>(() => new ActionCommand("a", "t", "s", ""));
+		}
+
+		[Test]
+		public void CreateSocial_RejectsNullSocialRequest()
+		{
+			ActionReservation reservation = new ActionReservation(SofaTarget, SofaSlot);
+
+			Assert.Throws<ArgumentNullException>(() => ActionCommand.CreateSocial(
+				ActorA,
+				new[] { reservation },
+				SocialActionHandler.GreetActionId,
+				null));
+		}
+
+		[Test]
+		public void CreateSocial_CreatesCommandFromMinimumValidInputs()
+		{
+			ActionReservation reservation = new ActionReservation(SofaTarget, SofaSlot);
+			SocialActionRequest request = new SocialActionRequest(new[] { ActorB });
+			ActionCommand command = ActionCommand.CreateSocial(
+				ActorA,
+				new[] { reservation },
+				SocialActionHandler.GreetActionId,
+				request);
+
+			Assert.AreEqual(ActorA, command.ActorId);
+			Assert.AreEqual(SofaTarget, command.TargetId);
+			Assert.AreEqual(SofaSlot, command.SlotId);
+			Assert.AreEqual(SocialActionHandler.GreetActionId, command.ActionId);
+			Assert.AreSame(request, command.SocialRequest);
+			Assert.IsNull(command.PurchaseRequest);
+			Assert.AreEqual(1, command.Reservations.Count);
+		}
+
+		[TestCase(null)]
+		[TestCase("")]
+		[TestCase(" ")]
+		public void Reservation_RejectsEmptyTargetId(string targetId)
+		{
+			Assert.Throws<ArgumentException>(() => new ActionReservation(targetId, SofaSlot));
+		}
+
+		[TestCase(null)]
+		[TestCase("")]
+		[TestCase(" ")]
+		public void Reservation_RejectsEmptySlotId(string slotId)
+		{
+			Assert.Throws<ArgumentException>(() => new ActionReservation(SofaTarget, slotId));
 		}
 
 		[Test]
@@ -374,6 +490,17 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void Accumulator_ResetClearsFractionalRemainder()
+		{
+			FixedTickAccumulator accumulator = new FixedTickAccumulator(10);
+
+			Assert.AreEqual(0, accumulator.Advance(0.05f));
+			accumulator.Reset();
+			Assert.AreEqual(0, accumulator.Advance(0.05f));
+			Assert.AreEqual(1, accumulator.Advance(0.05f));
+		}
+
+		[Test]
 		public void Service_SubmitStartsAndPublishesStages()
 		{
 			ActionService service = CreateService(out CharacterRegistry _);
@@ -597,6 +724,78 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void Service_ReleaseAllPresentationReservationsClearsPendingAndRetainedState()
+		{
+			ActionService pendingService = CreateService(out CharacterRegistry _);
+			ActionExecution pendingExecution = pendingService.Submit(SleepBy(ActorA)).Execution;
+			Assert.IsTrue(pendingService.NotifyArrived(pendingExecution.ExecutionId));
+			Assert.IsTrue(pendingService.RequestVisualExitReservation(pendingExecution.ExecutionId));
+
+			pendingService.ReleaseAllPresentationReservations();
+			pendingService.Advance(SleepTicks);
+
+			Assert.AreEqual(ActionOutcome.Completed, pendingExecution.Outcome);
+			Assert.IsNull(pendingService.SlotOwnerOf(BedSlot));
+			pendingService.ReleaseAllPresentationReservations();
+
+			ActionService retainedService = CreateService(out CharacterRegistry _);
+			ActionExecution retainedExecution = retainedService.Submit(SleepBy(ActorA)).Execution;
+			Assert.IsTrue(retainedService.NotifyArrived(retainedExecution.ExecutionId));
+			Assert.IsTrue(retainedService.RequestVisualExitReservation(retainedExecution.ExecutionId));
+			retainedService.Advance(SleepTicks);
+
+			Assert.AreEqual(retainedExecution.ExecutionId, retainedService.SlotOwnerOf(BedSlot));
+			retainedService.ReleaseAllPresentationReservations();
+
+			Assert.IsNull(retainedService.SlotOwnerOf(BedSlot));
+			retainedService.ReleaseAllPresentationReservations();
+		}
+
+		[Test]
+		public void Service_SocialHelpersExposeResultsAndBoundaryValues()
+		{
+			ActionService service = CreateSocialService();
+			SocialActionRequest request = new SocialActionRequest(new[] { ActorB });
+			ActionCommand command = SocialActionHandler.CreateConversationCommand(ActorA, SocialActionHandler.GreetActionId, request);
+			IReadOnlyList<ActionCommand> candidates = service.GetAutonomousSocialCandidates(ActorA);
+
+			Assert.AreEqual(1, candidates.Count);
+			Assert.AreEqual(SocialActionHandler.GreetActionId, candidates[0].ActionId);
+			Assert.AreSame(request, command.SocialRequest);
+			Assert.AreEqual(1m, service.SocialFitOf(command));
+			Assert.IsTrue(service.TryGetSocialEffects(command, out IReadOnlyList<ActionEffect> effects));
+			Assert.IsNotEmpty(effects);
+
+			Assert.IsEmpty(service.GetAutonomousSocialCandidates("actor.missing"));
+			Assert.AreEqual(0m, service.SocialFitOf(new ActionCommand(ActorA, BedTarget, BedSlot, SocialActionHandler.GreetActionId)));
+			Assert.IsFalse(service.TryGetSocialEffects(new ActionCommand(ActorA, BedTarget, BedSlot, "missing_action"), out effects));
+			Assert.IsNull(effects);
+		}
+
+		[Test]
+		public void Service_TryGetTravelTicksReturnsValidRouteDuration()
+		{
+			ActionService service = CreateTravelService(new TestTravelRouteProvider(true));
+			ActionCommand command = new ActionCommand(ActorA, BedTarget, BedSlot, SleepId);
+
+			Assert.IsTrue(service.TryGetTravelTicks(command, out int travelTicks));
+			Assert.AreEqual(3, travelTicks);
+		}
+
+		[Test]
+		public void Service_TryGetTravelTicksHandlesMissingProviderAndRoute()
+		{
+			ActionCommand command = new ActionCommand(ActorA, BedTarget, BedSlot, SleepId);
+			ActionService noProviderService = CreateTravelService(null);
+			ActionService missingRouteService = CreateTravelService(new TestTravelRouteProvider(false));
+
+			Assert.IsTrue(noProviderService.TryGetTravelTicks(command, out int noProviderTicks));
+			Assert.AreEqual(0, noProviderTicks);
+			Assert.IsFalse(missingRouteService.TryGetTravelTicks(command, out int missingRouteTicks));
+			Assert.AreEqual(0, missingRouteTicks);
+		}
+
+		[Test]
 		public void Service_CancelPublishesOnceAndIsIdempotent()
 		{
 			ActionService service = CreateService(out CharacterRegistry _);
@@ -758,6 +957,30 @@ namespace LifeSim.Tests
 			Assert.Throws<ArgumentNullException>(() => new ActionService(catalog, null, objects, GameEdition.Full));
 			Assert.Throws<ArgumentNullException>(() => new ActionService(catalog, characters, null, GameEdition.Full));
 			Assert.Throws<ArgumentOutOfRangeException>(() => new ActionService(catalog, characters, objects, GameEdition.Full, 0));
+		}
+
+		private sealed class TestTravelRouteProvider : ITravelRouteProvider
+		{
+			private readonly bool _hasRoute;
+
+			public TestTravelRouteProvider(bool hasRoute)
+			{
+				_hasRoute = hasRoute;
+			}
+
+			public bool TryCreateRoute(string actorId, WorldPosition origin, WorldPosition destination, out TravelRoute route)
+			{
+				if (!_hasRoute)
+				{
+					route = null;
+
+					return false;
+				}
+
+				route = new TravelRoute(new[] { origin, destination }, 1f);
+
+				return true;
+			}
 		}
 	}
 }

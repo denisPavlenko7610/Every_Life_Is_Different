@@ -1,8 +1,10 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using LifeSim.Application.Session;
 using LifeSim.Gameplay.AI;
 using LifeSim.Gameplay.Actions;
+using LifeSim.Gameplay.Actions.Effects;
 using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Needs;
@@ -28,6 +30,50 @@ namespace LifeSim.Tests
 		private const string LeisureSlotId = "slot.routine.leisure";
 		private const int DaysToSimulate = 7;
 		private const int FramesPerGameDayAtFastestSpeed = 576;
+
+		[Test]
+		public void Score_RejectsNullActor()
+		{
+			Assert.Throws<ArgumentNullException>(() => NpcRoutineSchedule.Score(null, "sleep", null, 0));
+		}
+
+		[TestCase(null)]
+		[TestCase("")]
+		[TestCase(" ")]
+		public void Score_RejectsEmptyActionId(string actionId)
+		{
+			using (GameSession session = CreateSession(12, new string[0]))
+			{
+				Character npc = session.Characters.Get(NpcId);
+
+				Assert.Throws<ArgumentException>(() => NpcRoutineSchedule.Score(npc, actionId, null, 0));
+			}
+		}
+
+		[Test]
+		public void Score_RejectsNegativeCurrentTick()
+		{
+			using (GameSession session = CreateSession(12, new string[0]))
+			{
+				Character npc = session.Characters.Get(NpcId);
+
+				Assert.Throws<ArgumentOutOfRangeException>(() => NpcRoutineSchedule.Score(npc, "sleep", null, -1));
+			}
+		}
+
+		[Test]
+		public void Score_IncludesSleepWindowStartAndExcludesItsEnd()
+		{
+			using (GameSession session = CreateSession(12, new string[0]))
+			{
+				Character npc = session.Characters.Get(NpcId);
+				npc.Needs.SetPoints(NeedKind.Energy, 60m);
+				ActionEffect[] effects = { new ActionEffect(ActionEffectKind.Need, NeedKind.Energy, 1m) };
+
+				Assert.That(NpcRoutineSchedule.Score(npc, "sleep", effects, 22 * GameCalendar.MinutesPerHour), Is.EqualTo(1m));
+				Assert.That(NpcRoutineSchedule.Score(npc, "sleep", effects, 6 * GameCalendar.MinutesPerHour), Is.EqualTo(-1m));
+			}
+		}
 
 		[Test]
 		public void Choose_PrioritizesSleepDuringNightWindow()

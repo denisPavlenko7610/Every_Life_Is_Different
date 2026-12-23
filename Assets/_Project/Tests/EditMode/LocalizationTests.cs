@@ -449,6 +449,12 @@ namespace LifeSim.Tests
 			Assert.AreEqual(1, catalog.Count);
 		}
 
+		[Test]
+		public void Pseudo_RejectsNullTemplate()
+		{
+			Assert.Throws<ArgumentNullException>(() => TextService.ToPseudo(null));
+		}
+
 		[TestCase("Continue")]
 		[TestCase("Load game")]
 		[TestCase("Demo ends on a quiet evening, remember to save.")]

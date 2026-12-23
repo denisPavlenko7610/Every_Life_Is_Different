@@ -23,6 +23,36 @@ namespace LifeSim.Tests
 		private static readonly WorldPosition BedMoved = new WorldPosition(3f, 0f, 0f);
 		private static readonly WorldPosition SofaStart = new WorldPosition(5f, 0f, 0f);
 
+		[Test]
+		public void WorldPosition_RejectsNonFiniteCoordinates()
+		{
+			Assert.Throws<System.ArgumentOutOfRangeException>(() => new WorldPosition(float.NaN, 0f, 0f));
+			Assert.Throws<System.ArgumentOutOfRangeException>(() => new WorldPosition(0f, float.PositiveInfinity, 0f));
+			Assert.Throws<System.ArgumentOutOfRangeException>(() => new WorldPosition(0f, 0f, float.NegativeInfinity));
+		}
+
+		[Test]
+		public void WorldPosition_DistanceRejectsOverflowAndReturnsFiniteDistance()
+		{
+			WorldPosition origin = new WorldPosition(0f, 0f, 0f);
+			Assert.That(origin.DistanceTo(new WorldPosition(3f, 4f, 0f)), Is.EqualTo(5f));
+
+			WorldPosition maximum = new WorldPosition(float.MaxValue, 0f, 0f);
+			WorldPosition negativeMaximum = new WorldPosition(-float.MaxValue, 0f, 0f);
+			Assert.Throws<System.ArgumentOutOfRangeException>(() => maximum.DistanceTo(negativeMaximum));
+		}
+
+		[Test]
+		public void WorldPosition_LerpClampsToEndpointsAndInterpolatesBetweenThem()
+		{
+			WorldPosition from = new WorldPosition(0f, 2f, 4f);
+			WorldPosition to = new WorldPosition(10f, 12f, 14f);
+
+			Assert.That(WorldPosition.Lerp(from, to, -1f), Is.EqualTo(from));
+			Assert.That(WorldPosition.Lerp(from, to, 0.5f), Is.EqualTo(new WorldPosition(5f, 7f, 9f)));
+			Assert.That(WorldPosition.Lerp(from, to, 2f), Is.EqualTo(to));
+		}
+
 		private GameDataCatalog _catalog;
 		private CharacterRegistry _characters;
 		private WorldObjectRegistry _objects;
@@ -66,6 +96,21 @@ namespace LifeSim.Tests
 			_layout.Place(_secondBedPlacement);
 			_layout.Place(_sofaPlacement);
 			_moveService = new FurnitureMoveService(_layout, _objects, _actions);
+		}
+
+		[Test]
+		public void FurnitureMoveService_ConstructorRejectsNullDependencies()
+		{
+			Assert.Throws<System.ArgumentNullException>(() => new FurnitureMoveService(null, _objects, _actions));
+			Assert.Throws<System.ArgumentNullException>(() => new FurnitureMoveService(_layout, null, _actions));
+			Assert.Throws<System.ArgumentNullException>(() => new FurnitureMoveService(_layout, _objects, null));
+		}
+
+		[Test]
+		public void TryMove_RejectsNullPlacements()
+		{
+			Assert.Throws<System.ArgumentNullException>(() => _moveService.TryMove(BedId, null, _bedPlacement, BedMoved, out FurnitureMoveFailure _));
+			Assert.Throws<System.ArgumentNullException>(() => _moveService.TryMove(BedId, _bedPlacement, null, BedMoved, out FurnitureMoveFailure _));
 		}
 
 		[Test]

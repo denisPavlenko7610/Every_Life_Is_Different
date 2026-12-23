@@ -9,6 +9,56 @@ namespace LifeSim.Tests
 		private const decimal GridCellSizeMeters = 0.5m;
 
 		[Test]
+		public void LayoutConstructorRejectsInvalidDimensionsAndGridSize()
+		{
+			Assert.Throws<System.ArgumentOutOfRangeException>(() => new RoomFurnitureLayout(0, 1, GridCellSizeMeters));
+			Assert.Throws<System.ArgumentOutOfRangeException>(() => new RoomFurnitureLayout(1, 0, GridCellSizeMeters));
+			Assert.Throws<System.ArgumentOutOfRangeException>(() => new RoomFurnitureLayout(1, 1, 0m));
+			Assert.Throws<System.ArgumentOutOfRangeException>(() => new RoomFurnitureLayout(1, 1, -0.5m));
+		}
+
+		[Test]
+		public void CheckPlacementRejectsNull()
+		{
+			RoomFurnitureLayout layout = new RoomFurnitureLayout(2, 2, GridCellSizeMeters);
+
+			Assert.Throws<System.ArgumentNullException>(() => layout.CheckPlacement(null));
+		}
+
+		[Test]
+		public void TryReplaceRejectsNullPlacements()
+		{
+			RoomFurnitureLayout layout = new RoomFurnitureLayout(2, 2, GridCellSizeMeters);
+			FurniturePlacement placement = layout.CreatePlacement("bed.1", CreateItem("bed", 0.5m, 0.5m), 0, 0, 0);
+
+			Assert.Throws<System.ArgumentNullException>(() => layout.TryReplace(null, placement, out RoomFurnitureLayout.PlacementRejectionReason _));
+			Assert.Throws<System.ArgumentNullException>(() => layout.TryReplace(placement, null, out RoomFurnitureLayout.PlacementRejectionReason _));
+		}
+
+		[Test]
+		public void TryReplaceReplacesValidPlacementAndRestoresItWhenReplacementOverlaps()
+		{
+			RoomFurnitureLayout layout = new RoomFurnitureLayout(4, 4, GridCellSizeMeters);
+			ItemDefinition definition = CreateItem("bed", 0.5m, 0.5m);
+			FurniturePlacement original = layout.CreatePlacement("bed.1", definition, 1, 1, 0);
+			FurniturePlacement replacement = layout.CreatePlacement("bed.1", definition, 2, 2, 0);
+
+			Assert.That(layout.Place(original), Is.EqualTo(RoomFurnitureLayout.PlacementRejectionReason.None));
+			Assert.That(layout.TryReplace(original, replacement, out RoomFurnitureLayout.PlacementRejectionReason rejectionReason), Is.True);
+			Assert.That(rejectionReason, Is.EqualTo(RoomFurnitureLayout.PlacementRejectionReason.None));
+
+			FurniturePlacement blocker = layout.CreatePlacement("chair.1", CreateItem("chair", 0.5m, 0.5m), 0, 0, 0);
+			Assert.That(layout.Place(blocker), Is.EqualTo(RoomFurnitureLayout.PlacementRejectionReason.None));
+			FurniturePlacement overlappingReplacement = layout.CreatePlacement("bed.1", definition, 0, 0, 0);
+
+			Assert.That(layout.TryReplace(replacement, overlappingReplacement, out rejectionReason), Is.False);
+			Assert.That(rejectionReason, Is.EqualTo(RoomFurnitureLayout.PlacementRejectionReason.OverlapsFurniture));
+			Assert.That(layout.Placements, Has.Count.EqualTo(2));
+			Assert.That(layout.Placements[0], Is.SameAs(replacement));
+			Assert.That(layout.Placements[1], Is.SameAs(blocker));
+		}
+
+		[Test]
 		public void PlacementRoundsFootprintUpToGridCells()
 		{
 			RoomFurnitureLayout layout = new RoomFurnitureLayout(4, 4, GridCellSizeMeters);
@@ -86,7 +136,18 @@ namespace LifeSim.Tests
 		{
 			RoomFurnitureLayout layout = new RoomFurnitureLayout(2, 2, GridCellSizeMeters);
 
+			Assert.Throws<System.ArgumentOutOfRangeException>(() => layout.CreatePlacement(CreateItem("chair", 0.5m, 0.5m), 0, 0, -1));
 			Assert.Throws<System.ArgumentOutOfRangeException>(() => layout.CreatePlacement(CreateItem("chair", 0.5m, 0.5m), 0, 0, 4));
+		}
+
+		[Test]
+		public void PlacementRequiresDefinitionAndPositiveFootprint()
+		{
+			RoomFurnitureLayout layout = new RoomFurnitureLayout(2, 2, GridCellSizeMeters);
+
+			Assert.Throws<System.ArgumentNullException>(() => layout.CreatePlacement(null, 0, 0, 0));
+			Assert.Throws<System.ArgumentException>(() => layout.CreatePlacement(CreateItem("zero_width", 0m, 0.5m), 0, 0, 0));
+			Assert.Throws<System.ArgumentException>(() => layout.CreatePlacement(CreateItem("zero_depth", 0.5m, 0m), 0, 0, 0));
 		}
 
 		[Test]

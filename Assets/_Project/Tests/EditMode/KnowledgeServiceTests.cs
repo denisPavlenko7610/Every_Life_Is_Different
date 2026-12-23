@@ -1,3 +1,4 @@
+using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Knowledge;
 using NUnit.Framework;
 
@@ -11,6 +12,61 @@ namespace LifeSim.Tests
 		private const string ActorD = "actor.d";
 		private const string ActorE = "actor.e";
 		private const long FactTick = 100;
+
+		[Test]
+		public void KnowledgeService_ConstructorRejectsNullRegistries()
+		{
+			CharacterRegistry characters = ActionTestWorld.Characters(ActorA, ActorB);
+			WorldFactRegistry facts = CreateFactRegistry();
+
+			Assert.Throws<System.ArgumentNullException>(() => new KnowledgeService(null, facts));
+			Assert.Throws<System.ArgumentNullException>(() => new KnowledgeService(characters, null));
+			Assert.That(new KnowledgeService(characters, facts), Is.Not.Null);
+		}
+
+		[Test]
+		public void WorldFact_ValidatesShareabilityFlags()
+		{
+			KnowledgeShareability[] validValues =
+			{
+				KnowledgeShareability.None,
+				KnowledgeShareability.DirectMessage,
+				KnowledgeShareability.Conversation,
+				KnowledgeShareability.PublicNews,
+				KnowledgeShareability.DirectMessage | KnowledgeShareability.Conversation,
+				KnowledgeShareability.DirectMessage | KnowledgeShareability.Conversation | KnowledgeShareability.PublicNews
+			};
+
+			foreach (KnowledgeShareability shareability in validValues)
+			{
+				WorldFact fact = new WorldFact(
+					"fact.shareability.valid",
+					"test",
+					"payload",
+					FactTick,
+					new[] { ActorA },
+					WorldFactVisibility.Public,
+					shareability);
+
+				Assert.That(fact.Shareability, Is.EqualTo(shareability));
+			}
+
+			Assert.Throws<System.ArgumentOutOfRangeException>(() => new WorldFact(
+				"fact.shareability.invalid",
+				"test",
+				"payload",
+				FactTick,
+				new[] { ActorA },
+				WorldFactVisibility.Public,
+				(KnowledgeShareability)8));
+		}
+
+		[Test]
+		public void WorldFactRegistry_ConstructorRejectsNullCharacters()
+		{
+			Assert.Throws<System.ArgumentNullException>(() => new WorldFactRegistry(null));
+			Assert.That(new WorldFactRegistry(ActionTestWorld.Characters(ActorA)), Is.Not.Null);
+		}
 
 		[Test]
 		public void PrivateConversationIsKnownOnlyByParticipantsAndCannotBeShared()

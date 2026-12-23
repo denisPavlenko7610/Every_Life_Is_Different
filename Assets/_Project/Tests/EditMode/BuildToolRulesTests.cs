@@ -19,6 +19,12 @@ namespace LifeSim.EditModeTests
 		}
 
 		[Test]
+		public void HomeEditor_TryEditRejectsNullSource()
+		{
+			Assert.Throws<System.ArgumentNullException>(() => HomeEditor.TryEdit(null, HomeEdit.Room(2, 2, 8, 8), out HomePlan _));
+		}
+
+		[Test]
 		public void WallFollowsTheLongerAxisOfTheDrag()
 		{
 			Assert.AreEqual(HomeEdit.Wall(2, 10, 8, 10), Edit(BuildTool.Wall, new Vector2(1.1f, 5.05f), new Vector2(3.9f, 5.6f)));

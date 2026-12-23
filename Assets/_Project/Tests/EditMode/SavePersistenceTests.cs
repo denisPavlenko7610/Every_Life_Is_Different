@@ -35,6 +35,24 @@ namespace LifeSim.Tests
 		private const string SaveId = "world-stable-id";
 		private const int StartHour = 8;
 
+		private sealed class TestSaveMigration : ISaveMigration
+		{
+			public TestSaveMigration(int fromVersion, int toVersion)
+			{
+				FromVersion = fromVersion;
+				ToVersion = toVersion;
+			}
+
+			public int FromVersion { get; }
+
+			public int ToVersion { get; }
+
+			public bool TryMigrate(GameSessionSnapshot snapshot)
+			{
+				return snapshot != null;
+			}
+		}
+
 		private GameDataCatalog _catalog;
 		private GameSession _session;
 		private MemorySaveFileSystem _fileSystem;
@@ -69,6 +87,66 @@ namespace LifeSim.Tests
 			_fileSystem = new MemorySaveFileSystem();
 			_store = new SaveSlotStore(Path.Combine(Path.GetTempPath(), "LifeSimSaveTests"), _catalog, GeneratorVersion, ContentVersion, _fileSystem);
 			_metadata = new SaveMetadata(12345, GeneratorVersion, ContentVersion, BuildVersion, SaveId, "First life");
+		}
+
+		[Test]
+		public void SaveSlotStore_ConstructorRejectsInvalidDependenciesAndVersions()
+		{
+			Assert.Throws<ArgumentException>(() => new SaveSlotStore(null, _catalog, GeneratorVersion, ContentVersion, _fileSystem));
+			Assert.Throws<ArgumentException>(() => new SaveSlotStore(" ", _catalog, GeneratorVersion, ContentVersion, _fileSystem));
+			Assert.Throws<ArgumentNullException>(() => new SaveSlotStore("root", null, GeneratorVersion, ContentVersion, _fileSystem));
+			Assert.Throws<ArgumentException>(() => new SaveSlotStore("root", _catalog, null, ContentVersion, _fileSystem));
+			Assert.Throws<ArgumentException>(() => new SaveSlotStore("root", _catalog, GeneratorVersion, string.Empty, _fileSystem));
+			Assert.Throws<ArgumentNullException>(() => new SaveSlotStore("root", _catalog, GeneratorVersion, ContentVersion, null));
+			Assert.That(new SaveSlotStore("root", _catalog, GeneratorVersion, ContentVersion, _fileSystem), Is.Not.Null);
+		}
+
+		[Test]
+		public void ParameterDefinition_RejectsInvalidValueBounds()
+		{
+			Assert.Throws<ArgumentException>(() => new ParameterDefinition(
+				"needs",
+				"bounded_value",
+				5m,
+				"points",
+				"test",
+				"decimal",
+				10m,
+				0m,
+				"both",
+				"test"));
+			Assert.Throws<ArgumentOutOfRangeException>(() => new ParameterDefinition(
+				"needs",
+				"below_minimum",
+				5m,
+				"points",
+				"test",
+				"decimal",
+				6m,
+				null,
+				"both",
+				"test"));
+			Assert.Throws<ArgumentOutOfRangeException>(() => new ParameterDefinition(
+				"needs",
+				"above_maximum",
+				5m,
+				"points",
+				"test",
+				"decimal",
+				null,
+				4m,
+				"both",
+				"test"));
+		}
+
+		[Test]
+		public void SaveMigrationRunner_ConstructorRejectsInvalidMigrationSequences()
+		{
+			Assert.Throws<ArgumentNullException>(() => new SaveMigrationRunner(null));
+			Assert.Throws<ArgumentException>(() => new SaveMigrationRunner(new ISaveMigration[] { null }));
+			Assert.Throws<ArgumentException>(() => new SaveMigrationRunner(new[] { new TestSaveMigration(0, 2) }));
+			Assert.Throws<ArgumentException>(() => new SaveMigrationRunner(new[] { new TestSaveMigration(0, 1), new TestSaveMigration(0, 1) }));
+			Assert.That(new SaveMigrationRunner(new[] { new TestSaveMigration(0, 1), new TestSaveMigration(1, 2) }), Is.Not.Null);
 		}
 
 		[TearDown]

@@ -1,5 +1,8 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using LifeSim.Gameplay.Actions;
+using LifeSim.Gameplay.Actions.Effects;
 using LifeSim.Gameplay.AI;
 using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
@@ -7,6 +10,7 @@ using LifeSim.Gameplay.Economy;
 using LifeSim.Gameplay.Knowledge;
 using LifeSim.Gameplay.Needs;
 using LifeSim.Gameplay.Relationships;
+using LifeSim.Gameplay.Simulation;
 using LifeSim.Gameplay.World;
 using NUnit.Framework;
 
@@ -21,6 +25,238 @@ namespace LifeSim.Tests
 		private const string ActorD = "actor.d";
 		private const string PhoneInstance = "phone.instance";
 		private const string PhoneSlot = "phone.slot";
+
+		[Test]
+		public void SocialActionHandler_ConstructorRejectsNullDependenciesAndUnknownEdition()
+		{
+			SocialTestWorld world = CreateWorld();
+
+			Assert.Throws<ArgumentNullException>(() => new SocialActionHandler(null, world.Characters, world.Objects, world.Relationships, world.Facts, world.Knowledge, GameEdition.Demo, () => world.Tick));
+			Assert.Throws<ArgumentNullException>(() => new SocialActionHandler(world.Catalog, null, world.Objects, world.Relationships, world.Facts, world.Knowledge, GameEdition.Demo, () => world.Tick));
+			Assert.Throws<ArgumentNullException>(() => new SocialActionHandler(world.Catalog, world.Characters, null, world.Relationships, world.Facts, world.Knowledge, GameEdition.Demo, () => world.Tick));
+			Assert.Throws<ArgumentNullException>(() => new SocialActionHandler(world.Catalog, world.Characters, world.Objects, null, world.Facts, world.Knowledge, GameEdition.Demo, () => world.Tick));
+			Assert.Throws<ArgumentNullException>(() => new SocialActionHandler(world.Catalog, world.Characters, world.Objects, world.Relationships, null, world.Knowledge, GameEdition.Demo, () => world.Tick));
+			Assert.Throws<ArgumentNullException>(() => new SocialActionHandler(world.Catalog, world.Characters, world.Objects, world.Relationships, world.Facts, null, GameEdition.Demo, () => world.Tick));
+			Assert.Throws<ArgumentOutOfRangeException>(() => new SocialActionHandler(world.Catalog, world.Characters, world.Objects, world.Relationships, world.Facts, world.Knowledge, (GameEdition)int.MaxValue, () => world.Tick));
+			Assert.Throws<ArgumentNullException>(() => new SocialActionHandler(world.Catalog, world.Characters, world.Objects, world.Relationships, world.Facts, world.Knowledge, GameEdition.Demo, null));
+		}
+
+		[Test]
+		public void RelationshipService_ConstructorRejectsNullCharacters()
+		{
+			Assert.Throws<ArgumentNullException>(() => new RelationshipService(null));
+			Assert.That(new RelationshipService(ActionTestWorld.Characters(ActorA)), Is.Not.Null);
+		}
+
+		[Test]
+		public void SocialActionHandler_CommandHelpersValidateAndBuildCommands()
+		{
+			Assert.That(SocialActionHandler.ConversationSlotId(ActorA), Is.EqualTo("social.conversation/" + ActorA));
+			Assert.Throws<ArgumentException>(() => SocialActionHandler.ConversationSlotId(null));
+			Assert.Throws<ArgumentException>(() => SocialActionHandler.ConversationSlotId(string.Empty));
+			Assert.Throws<ArgumentException>(() => SocialActionHandler.ConversationSlotId(" "));
+
+			SocialActionRequest conversationRequest = new SocialActionRequest(new[] { ActorB });
+			ActionCommand conversation = SocialActionHandler.CreateConversationCommand(ActorA, SocialActionHandler.GreetActionId, conversationRequest);
+			Assert.That(conversation.ActorId, Is.EqualTo(ActorA));
+			Assert.That(conversation.TargetId, Is.EqualTo(ActorB));
+			Assert.That(conversation.ActionId, Is.EqualTo(SocialActionHandler.GreetActionId));
+			Assert.That(conversation.Reservations.Count, Is.EqualTo(2));
+			Assert.Throws<ArgumentNullException>(() => SocialActionHandler.CreateConversationCommand(ActorA, SocialActionHandler.GreetActionId, null));
+			Assert.Throws<ArgumentException>(() => SocialActionHandler.CreateConversationCommand(ActorA, SocialActionHandler.SendMessageActionId, conversationRequest));
+
+			SocialActionRequest messageRequest = new SocialActionRequest(new[] { ActorB }, phoneInstanceId: PhoneInstance);
+			ActionCommand message = SocialActionHandler.CreateMessageCommand(ActorA, PhoneSlot, messageRequest);
+			Assert.That(message.ActorId, Is.EqualTo(ActorA));
+			Assert.That(message.TargetId, Is.EqualTo(PhoneInstance));
+			Assert.That(message.ActionId, Is.EqualTo(SocialActionHandler.SendMessageActionId));
+			Assert.That(message.Reservations[0].SlotId, Is.EqualTo(PhoneSlot));
+			Assert.Throws<ArgumentNullException>(() => SocialActionHandler.CreateMessageCommand(ActorA, PhoneSlot, null));
+			Assert.Throws<ArgumentException>(() => SocialActionHandler.CreateMessageCommand(ActorA, PhoneSlot, conversationRequest));
+		}
+
+		[Test]
+		public void SocialActionHandler_CommitRejectsNegativeGameTickThroughActionService()
+		{
+			SocialTestWorld world = CreateWorld();
+			ActionCommand command = CreateConversation(ActorA, SocialActionHandler.GreetActionId, new[] { ActorB });
+			SubmitResult submitted = world.Actions.Submit(command);
+
+			Assert.That(submitted.Started, Is.True);
+			Assert.That(world.Actions.NotifyArrived(submitted.Execution.ExecutionId), Is.True);
+			world.Tick = -1;
+
+			Assert.Throws<ArgumentException>(() => world.Actions.Advance(submitted.Execution.DurationTicks));
+		}
+
+		[Test]
+		public void SocialActionHandler_RecognizesActionKindsAndSupportedDefinitions()
+		{
+			Assert.That(SocialActionHandler.IsSocialActionId(SocialActionHandler.GreetActionId), Is.True);
+			Assert.That(SocialActionHandler.IsSocialActionId(SocialActionHandler.ChatActionId), Is.True);
+			Assert.That(SocialActionHandler.IsSocialActionId(SocialActionHandler.IntroduceActionId), Is.True);
+			Assert.That(SocialActionHandler.IsSocialActionId(SocialActionHandler.InviteActionId), Is.True);
+			Assert.That(SocialActionHandler.IsSocialActionId(SocialActionHandler.HelpActionId), Is.True);
+			Assert.That(SocialActionHandler.IsSocialActionId(SocialActionHandler.ApologizeActionId), Is.True);
+			Assert.That(SocialActionHandler.IsSocialActionId(SocialActionHandler.FlirtActionId), Is.True);
+			Assert.That(SocialActionHandler.IsSocialActionId(SocialActionHandler.SendMessageActionId), Is.True);
+			Assert.That(SocialActionHandler.IsSocialActionId(null), Is.False);
+			Assert.That(SocialActionHandler.IsSocialActionId("missing_action"), Is.False);
+
+			Assert.That(SocialActionHandler.IsConversationActionId(SocialActionHandler.GreetActionId), Is.True);
+			Assert.That(SocialActionHandler.IsConversationActionId(SocialActionHandler.FlirtActionId), Is.True);
+			Assert.That(SocialActionHandler.IsConversationActionId(SocialActionHandler.SendMessageActionId), Is.False);
+			Assert.That(SocialActionHandler.IsConversationActionId(null), Is.False);
+
+			Assert.That(SocialActionHandler.SupportsDefinition(SocialActionHandler.GreetActionId, "social:+2"), Is.True);
+			Assert.That(SocialActionHandler.SupportsDefinition(SocialActionHandler.ChatActionId, "social:+15"), Is.True);
+			Assert.That(SocialActionHandler.SupportsDefinition(SocialActionHandler.IntroduceActionId, "new_contact_if_accepted"), Is.True);
+			Assert.That(SocialActionHandler.SupportsDefinition(SocialActionHandler.InviteActionId, "invitation_command"), Is.True);
+			Assert.That(SocialActionHandler.SupportsDefinition(SocialActionHandler.HelpActionId, "agreement_command"), Is.True);
+			Assert.That(SocialActionHandler.SupportsDefinition(SocialActionHandler.ApologizeActionId, "social_command"), Is.True);
+			Assert.That(SocialActionHandler.SupportsDefinition(SocialActionHandler.FlirtActionId, "consent_gated_social"), Is.True);
+			Assert.That(SocialActionHandler.SupportsDefinition(SocialActionHandler.SendMessageActionId, "message_command"), Is.True);
+			Assert.That(SocialActionHandler.SupportsDefinition(SocialActionHandler.GreetActionId, "unsupported"), Is.False);
+			Assert.That(SocialActionHandler.SupportsDefinition("missing_action", "message_command"), Is.False);
+		}
+
+		[Test]
+		public void SocialActionHandler_TryCreateEffectsReturnsParsedAndSupportedEmptyEffects()
+		{
+			SocialTestWorld world = CreateWorld();
+			ActionDefinition greet = CreateActionDefinitions()[0];
+			ActionDefinition introduction = CreateActionDefinitions()[2];
+			ActionDefinition unsupported = new ActionDefinition(
+				"unsupported_action",
+				3,
+				"unsupported_effect",
+				string.Empty,
+				string.Empty,
+				string.Empty,
+				"character",
+				string.Empty,
+				EditionAvailability.AllEditions,
+				ContentStatus.Implemented);
+
+			Assert.That(world.SocialActions.TryCreateEffects(greet, out IReadOnlyList<ActionEffect> effects), Is.True);
+			Assert.That(effects.Count, Is.EqualTo(1));
+			Assert.That((effects[0].Need, effects[0].Amount), Is.EqualTo((NeedKind.Social, 2m)));
+			Assert.That(world.SocialActions.TryCreateEffects(introduction, out effects), Is.True);
+			Assert.That(effects, Is.Empty);
+			Assert.That(world.SocialActions.TryCreateEffects(unsupported, out effects), Is.False);
+			Assert.That(effects, Is.Null);
+		}
+
+		[Test]
+		public void SocialActionHandler_TryGetTargetPositionAndSocialFitHandleBoundaries()
+		{
+			SocialTestWorld world = CreateWorld();
+			ActionCommand command = CreateConversation(ActorA, SocialActionHandler.GreetActionId, new[] { ActorB });
+			WorldPosition expectedPosition = new WorldPosition(2f, 3f, 4f);
+			world.Characters.Get(ActorB).State.SetPosition(expectedPosition);
+
+			Assert.That(world.SocialActions.TryGetConversationTargetPosition(command, out WorldPosition position), Is.True);
+			Assert.That(position, Is.EqualTo(expectedPosition));
+			Assert.That(world.Actions.SocialFitOf(command), Is.Not.EqualTo(0m));
+			Assert.That(world.Actions.SocialFitOf(new ActionCommand("actor.missing", ActorB, "slot", SocialActionHandler.GreetActionId)), Is.EqualTo(0m));
+			Assert.That(world.SocialActions.TryGetConversationTargetPosition(
+				SocialActionHandler.CreateMessageCommand(ActorA, PhoneSlot, new SocialActionRequest(new[] { ActorB }, phoneInstanceId: PhoneInstance)),
+				out position), Is.False);
+			Assert.That(position, Is.EqualTo(default(WorldPosition)));
+
+			SocialTestWorld worldWithoutPosition = CreateWorld();
+			Assert.That(worldWithoutPosition.SocialActions.TryGetConversationTargetPosition(command, out position), Is.False);
+		}
+
+		[Test]
+		public void SocialActionHandler_TryPrepareAcceptsValidCommandsAndRejectsMissingTargets()
+		{
+			SocialTestWorld validWorld = CreateWorld();
+			SubmitResult validResult = validWorld.Actions.Submit(CreateConversation(ActorA, SocialActionHandler.GreetActionId, new[] { ActorB }));
+			Assert.That(validResult.Started, Is.True);
+
+			SocialTestWorld missingTargetWorld = CreateWorld();
+			SubmitResult missingTargetResult = missingTargetWorld.Actions.Submit(CreateConversation(ActorA, SocialActionHandler.GreetActionId, new[] { "actor.missing" }));
+			Assert.That(missingTargetResult.Started, Is.False);
+			Assert.That(missingTargetResult.Failure, Is.EqualTo(ActionFailure.Unavailable));
+		}
+
+		[Test]
+		public void SocialActionHandler_CreatesAutonomousCandidatesOnlyForNpcActorsAndTargets()
+		{
+			SocialTestWorld npcWorld = CreateWorld(includeThird: true);
+			IReadOnlyList<ActionCommand> candidates = npcWorld.SocialActions.CreateAutonomousCandidates(ActorA);
+
+			Assert.That(candidates, Is.Not.Empty);
+			Assert.That(
+				candidates.Where(command => command.ActionId == SocialActionHandler.GreetActionId).Select(command => command.SocialRequest.TargetActorIds[0]),
+				Is.EquivalentTo(new[] { ActorB, ActorC }));
+
+			foreach (ActionCommand candidate in candidates)
+			{
+				Assert.That(candidate.ActorId, Is.EqualTo(ActorA));
+			}
+
+			SocialTestWorld playerWorld = CreateWorld(targetControl: CharacterControl.Player);
+			Assert.That(playerWorld.SocialActions.CreateAutonomousCandidates(ActorA), Is.Empty);
+			Assert.That(playerWorld.SocialActions.CreateAutonomousCandidates(ActorB), Is.Empty);
+			Assert.That(playerWorld.SocialActions.CreateAutonomousCandidates("actor.missing"), Is.Empty);
+		}
+
+		[Test]
+		public void SocialRequest_ConstructorRejectsNullEmptyAndDuplicateTargets()
+		{
+			Assert.Throws<ArgumentNullException>(() => new SocialActionRequest(null));
+			Assert.Throws<ArgumentException>(() => new SocialActionRequest(new string[0]));
+			Assert.Throws<ArgumentException>(() => new SocialActionRequest(new string[] { null }));
+			Assert.Throws<ArgumentException>(() => new SocialActionRequest(new[] { " " }));
+			Assert.Throws<ArgumentException>(() => new SocialActionRequest(new[] { ActorB, ActorB }));
+		}
+
+		[Test]
+		public void SocialRequest_ConstructorRejectsUnknownResponseAndHelpNeed()
+		{
+			Assert.Throws<ArgumentOutOfRangeException>(() => new SocialActionRequest(new[] { ActorB }, response: (SocialActionResponse)int.MaxValue));
+			Assert.Throws<ArgumentOutOfRangeException>(() => new SocialActionRequest(new[] { ActorB }, helpNeed: (NeedKind)int.MaxValue));
+		}
+
+		[Test]
+		public void SocialRequest_ConstructorRejectsNegativeInvitationTick()
+		{
+			Assert.Throws<ArgumentOutOfRangeException>(() => new SocialActionRequest(new[] { ActorB }, invitationLocationId: "home.b", invitationTick: -1L));
+		}
+
+		[Test]
+		public void SocialRequest_ConstructorRequiresInvitationLocationAndTickTogether()
+		{
+			Assert.Throws<ArgumentException>(() => new SocialActionRequest(new[] { ActorB }, invitationLocationId: "home.b"));
+			Assert.Throws<ArgumentException>(() => new SocialActionRequest(new[] { ActorB }, invitationTick: 0L));
+		}
+
+		[Test]
+		public void SocialRequest_ConstructorStoresOptionalFieldsAndTargetOrder()
+		{
+			SocialActionRequest request = new SocialActionRequest(
+				new[] { ActorB, ActorC },
+				"fact.news",
+				"fact.consent",
+				PhoneInstance,
+				SocialActionResponse.Accepted,
+				NeedKind.Energy,
+				"time",
+				"home.b",
+				42L);
+
+			Assert.That(request.TargetActorIds, Is.EqualTo(new[] { ActorB, ActorC }));
+			Assert.That(request.FactId, Is.EqualTo("fact.news"));
+			Assert.That(request.ConsentFactId, Is.EqualTo("fact.consent"));
+			Assert.That(request.PhoneInstanceId, Is.EqualTo(PhoneInstance));
+			Assert.That(request.Response, Is.EqualTo(SocialActionResponse.Accepted));
+			Assert.That(request.HelpNeed, Is.EqualTo(NeedKind.Energy));
+			Assert.That(request.HelpResourceId, Is.EqualTo("time"));
+			Assert.That(request.InvitationLocationId, Is.EqualTo("home.b"));
+			Assert.That(request.InvitationTick, Is.EqualTo(42L));
+		}
 
 		[Test]
 		public void SocialRequestSnapshot_RoundTripsNullFieldsAndAcceptsAnEmptyNestedDto()

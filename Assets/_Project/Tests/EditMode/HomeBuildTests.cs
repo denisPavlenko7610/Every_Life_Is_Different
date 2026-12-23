@@ -25,6 +25,201 @@ namespace LifeSim.EditModeTests
 		}
 
 		[Test]
+		public void HomeBuildService_ConstructorRejectsNullDependencies()
+		{
+			Assert.Throws<ArgumentNullException>(() => new HomeBuildService(null, () => 7));
+			Assert.Throws<ArgumentNullException>(() => new HomeBuildService(_ledger, null));
+		}
+
+		[Test]
+		public void HomePlan_RejectsInvalidDimensionsAndOutOfBoundsChanges()
+		{
+			Assert.Throws<ArgumentOutOfRangeException>(() => new HomePlan(0, 1));
+			Assert.Throws<ArgumentOutOfRangeException>(() => new HomePlan(HomePlan.MaxCells + 1, 1));
+			Assert.Throws<ArgumentOutOfRangeException>(() => new HomePlan(1, 0));
+			Assert.Throws<ArgumentOutOfRangeException>(() => new HomePlan(1, HomePlan.MaxCells + 1));
+
+			HomePlan plan = new HomePlan(4, 4);
+			HomeEdge outsideEdge = new HomeEdge(4, 1, HomeAxis.X);
+			Assert.Throws<ArgumentOutOfRangeException>(() => plan.AddWall(outsideEdge));
+			Assert.Throws<ArgumentOutOfRangeException>(() => plan.SetFence(outsideEdge, HomeFence.Picket));
+			plan.AddWall(new HomeEdge(1, 1, HomeAxis.X));
+			Assert.Throws<ArgumentOutOfRangeException>(() => plan.SetFence(new HomeEdge(1, 1, HomeAxis.X), HomeFence.Picket));
+			Assert.Throws<ArgumentOutOfRangeException>(() => plan.SetPlant(4, 1, HomePlant.Pine));
+			Assert.Throws<ArgumentOutOfRangeException>(() => plan.SetFloor(4, 1, HomeFloor.Wood));
+			Assert.Throws<ArgumentOutOfRangeException>(() => plan.SetGround(1, 4, HomeGround.Path));
+		}
+
+		[Test]
+		public void HomePlan_SortsBarriersLooksUpPlantsAndFindsAdjacentBarriers()
+		{
+			HomePlan plan = new HomePlan(4, 4);
+			HomeEdge firstWall = new HomeEdge(1, 1, HomeAxis.X);
+			HomeEdge secondWall = new HomeEdge(2, 1, HomeAxis.X);
+			HomeEdge xFence = new HomeEdge(1, 2, HomeAxis.X);
+			HomeEdge zFence = new HomeEdge(2, 1, HomeAxis.Z);
+
+			plan.AddWall(secondWall);
+			plan.AddWall(firstWall);
+			plan.SetFence(zFence, HomeFence.Hedge);
+			plan.SetFence(xFence, HomeFence.Picket);
+			plan.SetPlant(2, 2, HomePlant.Pine);
+
+			CollectionAssert.AreEqual(new[] { firstWall, secondWall }, plan.SortedWalls());
+			CollectionAssert.AreEqual(new[] { xFence, zFence }, plan.SortedFences());
+			Assert.That(plan.TryGetPlant(2, 2, out HomePlant plant), Is.True);
+			Assert.That(plant, Is.EqualTo(HomePlant.Pine));
+			Assert.That(plan.TryGetPlant(0, 0, out plant), Is.False);
+			Assert.That(plan.HasBarrierAt(1, 1), Is.True);
+			Assert.That(plan.HasBarrierAt(1, 2), Is.True);
+			Assert.That(plan.HasBarrierAt(0, 0), Is.False);
+		}
+
+		[Test]
+		public void HomePlan_ChecksCellsEdgesAndBarriersAndClonesIndependently()
+		{
+			HomePlan plan = new HomePlan(3, 3);
+			HomeEdge wall = new HomeEdge(1, 1, HomeAxis.X);
+			HomeEdge fence = new HomeEdge(2, 1, HomeAxis.Z);
+			plan.AddWall(wall);
+			plan.SetFence(fence, HomeFence.Hedge);
+			plan.SetPlant(1, 1, HomePlant.Pine);
+			plan.SetFloor(1, 1, HomeFloor.Wood);
+			plan.SetGround(1, 1, HomeGround.Path);
+
+			Assert.That(plan.ContainsCell(0, 0), Is.True);
+			Assert.That(plan.ContainsCell(3, 0), Is.False);
+			Assert.That(plan.ContainsEdge(new HomeEdge(2, 3, HomeAxis.X)), Is.True);
+			Assert.That(plan.ContainsEdge(new HomeEdge(3, 1, HomeAxis.X)), Is.False);
+			Assert.That(plan.IsBarrier(wall), Is.True);
+			Assert.That(plan.IsBarrier(fence), Is.True);
+			Assert.That(plan.IsBarrier(new HomeEdge(0, 0, HomeAxis.X)), Is.False);
+
+			HomePlan clone = plan.Clone();
+			Assert.That(clone, Is.Not.SameAs(plan));
+			Assert.That(clone.HasSameContent(plan), Is.True);
+
+			clone.RemoveWall(wall);
+			clone.RemoveFence(fence);
+			clone.SetPlant(1, 1, HomePlant.Bush);
+			clone.SetFloor(1, 1, HomeFloor.Tile);
+			clone.SetGround(1, 1, HomeGround.Pool);
+
+			Assert.That(plan.HasWall(wall), Is.True);
+			Assert.That(plan.TryGetFence(fence, out HomeFence originalFence), Is.True);
+			Assert.That(originalFence, Is.EqualTo(HomeFence.Hedge));
+			Assert.That(plan.TryGetPlant(1, 1, out HomePlant originalPlant), Is.True);
+			Assert.That(originalPlant, Is.EqualTo(HomePlant.Pine));
+			Assert.That(plan.FloorAt(1, 1), Is.EqualTo(HomeFloor.Wood));
+			Assert.That(plan.GroundAt(1, 1), Is.EqualTo(HomeGround.Path));
+		}
+
+		[Test]
+		public void HomePlan_AddsAndRemovesWallsAndFencesIdempotently()
+		{
+			HomePlan plan = new HomePlan(4, 4);
+			HomeEdge wall = new HomeEdge(1, 1, HomeAxis.X);
+			HomeEdge fence = new HomeEdge(2, 1, HomeAxis.Z);
+
+			Assert.That(plan.AddWall(wall), Is.True);
+			Assert.That(plan.HasWall(wall), Is.True);
+			Assert.That(plan.AddWall(wall), Is.False);
+			Assert.That(plan.RemoveWall(wall), Is.True);
+			Assert.That(plan.RemoveWall(wall), Is.False);
+
+			plan.SetFence(fence, HomeFence.Picket);
+			Assert.That(plan.TryGetFence(fence, out HomeFence placedFence), Is.True);
+			Assert.That(placedFence, Is.EqualTo(HomeFence.Picket));
+			Assert.That(plan.RemoveFence(fence), Is.True);
+			Assert.That(plan.RemoveFence(fence), Is.False);
+			Assert.That(plan.TryGetFence(fence, out placedFence), Is.False);
+		}
+
+		[Test]
+		public void HomePlan_ContainsNodesAndAddsOpeningsOnlyAcrossCompleteBarriers()
+		{
+			HomePlan plan = new HomePlan(4, 4);
+			HomeEdge doorStart = new HomeEdge(1, 1, HomeAxis.X);
+			HomeOpening door = new HomeOpening(doorStart, HomeOpeningKind.Door);
+
+			Assert.That(plan.ContainsNode(1, 1), Is.True);
+			Assert.That(plan.ContainsNode(0, 1), Is.False);
+			Assert.That(plan.ContainsNode(4, 1), Is.False);
+			Assert.That(plan.AddWall(doorStart), Is.True);
+			Assert.That(plan.AddOpening(door), Is.False);
+			Assert.That(plan.TryGetOpening(doorStart, out HomeOpening _), Is.False);
+			Assert.That(plan.AddWall(doorStart.Step(1)), Is.True);
+			Assert.That(plan.AddOpening(door), Is.True);
+			Assert.That(plan.TryGetOpening(doorStart, out HomeOpening storedDoor), Is.True);
+			Assert.That(storedDoor, Is.EqualTo(door));
+			Assert.That(plan.AddOpening(door), Is.False);
+
+			HomeEdge gateStart = new HomeEdge(1, 2, HomeAxis.X);
+			HomeOpening gate = new HomeOpening(gateStart, HomeOpeningKind.Gate);
+			plan.SetFence(gateStart, HomeFence.Board);
+			plan.SetFence(gateStart.Step(1), HomeFence.Hedge);
+			Assert.That(plan.AddOpening(gate), Is.True);
+			Assert.That(plan.TryGetOpening(gateStart.Step(1), out HomeOpening storedGate), Is.True);
+			Assert.That(storedGate, Is.EqualTo(gate));
+		}
+
+		[Test]
+		public void HomePlan_SetGroundAndRestoreSnapshotPreservePlanData()
+		{
+			HomePlan original = new HomePlan(4, 4);
+			original.SetGround(2, 1, HomeGround.Path);
+			original.SetFloor(2, 1, HomeFloor.Wood);
+			original.SetPlant(1, 3, HomePlant.Pine);
+			HomePlanSnapshot snapshot = original.CaptureSnapshot();
+
+			Assert.That(original.GroundAt(2, 1), Is.EqualTo(HomeGround.Path));
+			Assert.That(HomePlan.TryRestore(snapshot, out HomePlan restored), Is.True);
+			Assert.That(restored, Is.Not.Null);
+			Assert.That(restored.HasSameContent(original), Is.True);
+			Assert.That(restored.GroundAt(2, 1), Is.EqualTo(HomeGround.Path));
+
+			Assert.That(HomePlan.TryRestore(null, out restored), Is.False);
+			Assert.That(restored, Is.Null);
+
+			HomePlanSnapshot invalidSnapshot = original.CaptureSnapshot();
+			invalidSnapshot.Width = 0;
+			Assert.That(HomePlan.TryRestore(invalidSnapshot, out restored), Is.False);
+			Assert.That(restored, Is.Null);
+		}
+
+		[Test]
+		public void HomePlan_OpeningsAreClearUntilACrossingBarrierIsAdded()
+		{
+			HomePlan plan = new HomePlan(4, 4);
+			HomeEdge doorStart = new HomeEdge(1, 1, HomeAxis.X);
+			plan.AddWall(doorStart);
+			plan.AddWall(doorStart.Step(1));
+			Assert.That(plan.AddOpening(new HomeOpening(doorStart, HomeOpeningKind.Door)), Is.True);
+			Assert.That(plan.OpeningsAreClear(), Is.True);
+
+			plan.SetFence(new HomeEdge(2, 1, HomeAxis.Z), HomeFence.Picket);
+
+			Assert.That(plan.OpeningsAreClear(), Is.False);
+		}
+
+		[Test]
+		public void HomeRooms_ConstructorRejectsNullPlan()
+		{
+			Assert.Throws<ArgumentNullException>(() => new HomeRooms(null));
+		}
+
+		[Test]
+		public void HomeRooms_RoomAtFindsIndoorCellsAndRejectsOtherCells()
+		{
+			HomePlan plan = Edited(new HomePlan(6, 6), HomeEdit.Room(1, 1, 5, 5));
+			HomeRooms rooms = new HomeRooms(plan);
+
+			Assert.That(rooms.RoomAt(2, 2), Is.GreaterThan(HomeRooms.Outdoors));
+			Assert.That(rooms.RoomAt(0, 0), Is.EqualTo(HomeRooms.Outdoors));
+			Assert.That(rooms.RoomAt(6, 2), Is.EqualTo(HomeRooms.Outdoors));
+		}
+
+		[Test]
 		public void ClosedWallsMakeARoomAndAGapOpensIt()
 		{
 			HomePlan plan = Edited(new HomePlan(20, 20), HomeEdit.Room(2, 2, 8, 8));

@@ -41,6 +41,18 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void PositionAtTickRejectsNegativeTick()
+		{
+			TravelRoute route = new TravelRoute(new[]
+			{
+				Origin,
+				new WorldPosition(10f, 0f, 0f)
+			}, 1f);
+
+			Assert.Throws<ArgumentOutOfRangeException>(() => route.PositionAtTick(-1));
+		}
+
+		[Test]
 		public void SnapshotPreservesRouteAndTravelProgressPosition()
 		{
 			TravelRoute route = new TravelRoute(new[] { Origin, Corner, Destination }, 2f);

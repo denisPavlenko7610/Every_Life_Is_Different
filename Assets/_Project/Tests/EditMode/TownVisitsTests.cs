@@ -84,6 +84,14 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void TargetLabelKeyReturnsHomeAndLotLabelsOrNullWhenMissing()
+		{
+			Assert.That(_visits.TargetLabelKey(HomeEntrance), Is.EqualTo("home.current"));
+			Assert.That(_visits.TargetLabelKey(ParkEntrance), Is.EqualTo("map.place.park"));
+			Assert.That(_visits.TargetLabelKey("town_test.missing.entrance"), Is.Null);
+		}
+
+		[Test]
 		public void RemovedLotAndDisposedSessionStopOfferingVisits()
 		{
 			_visits.RemoveLot("town_test.park");

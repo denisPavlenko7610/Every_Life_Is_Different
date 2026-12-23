@@ -39,6 +39,170 @@ namespace LifeSim.Tests
 		private const string PaidSlotId = "slot.paid";
 		private const long Seed = 817263;
 
+		public enum InvalidPlannerConstructorArgument
+		{
+			None,
+			Catalog,
+			Characters,
+			Objects,
+			Actions,
+			Ledger,
+			RandomStreams,
+			Edition,
+			Weights,
+			RepetitionCooldownTicks
+		}
+
+		[TestCase(InvalidPlannerConstructorArgument.None)]
+		[TestCase(InvalidPlannerConstructorArgument.Catalog)]
+		[TestCase(InvalidPlannerConstructorArgument.Characters)]
+		[TestCase(InvalidPlannerConstructorArgument.Objects)]
+		[TestCase(InvalidPlannerConstructorArgument.Actions)]
+		[TestCase(InvalidPlannerConstructorArgument.Ledger)]
+		[TestCase(InvalidPlannerConstructorArgument.RandomStreams)]
+		[TestCase(InvalidPlannerConstructorArgument.Edition)]
+		[TestCase(InvalidPlannerConstructorArgument.Weights)]
+		[TestCase(InvalidPlannerConstructorArgument.RepetitionCooldownTicks)]
+		public void Constructor_ValidatesRequiredArguments(InvalidPlannerConstructorArgument invalidArgument)
+		{
+			using (GameSession session = CreateSession(Seed, false, false, false, false, false))
+			{
+				if (invalidArgument == InvalidPlannerConstructorArgument.None)
+				{
+					Assert.That(CreatePlanner(session, invalidArgument), Is.Not.Null);
+
+					return;
+				}
+
+				if (invalidArgument == InvalidPlannerConstructorArgument.Edition
+					|| invalidArgument == InvalidPlannerConstructorArgument.RepetitionCooldownTicks)
+				{
+					Assert.Throws<ArgumentOutOfRangeException>(() => CreatePlanner(session, invalidArgument));
+
+					return;
+				}
+
+				Assert.Throws<ArgumentNullException>(() => CreatePlanner(session, invalidArgument));
+			}
+		}
+
+		[Test]
+		public void ActionDefinition_RejectsNegativeRequiredFunds()
+		{
+			Assert.Throws<ArgumentOutOfRangeException>(() => new ActionDefinition(
+				"paid_action",
+				1,
+				"none",
+				string.Empty,
+				string.Empty,
+				"none",
+				"bed",
+				string.Empty,
+				EditionAvailability.AllEditions,
+				ContentStatus.Implemented,
+				-1));
+		}
+
+		[Test]
+		public void GameDataCatalog_TryGetFoodReturnsDefinitionOrMissingResult()
+		{
+			FoodDefinition apple = new FoodDefinition("apple", "fruit", 150, 10m, 4m, EditionAvailability.AllEditions);
+			GameDataCatalog catalog = new GameDataCatalog(
+				new ItemDefinition[0],
+				new[] { apple },
+				new RecipeDefinition[0],
+				new ActionDefinition[0],
+				new ParameterDefinition[0]);
+
+			Assert.That(catalog.TryGetFood("apple", out FoodDefinition foundFood), Is.True);
+			Assert.That(foundFood, Is.SameAs(apple));
+			Assert.That(catalog.TryGetFood("missing_food", out foundFood), Is.False);
+			Assert.That(foundFood, Is.Null);
+		}
+
+		[Test]
+		public void GameDataCatalog_GetAvailableActionsRejectsMissingItem()
+		{
+			ActionDefinition sleep = new ActionDefinition(
+				"sleep",
+				1,
+				"energy:+1",
+				string.Empty,
+				string.Empty,
+				"none",
+				"bed",
+				string.Empty,
+				EditionAvailability.AllEditions,
+				ContentStatus.Implemented);
+			ItemDefinition bed = new ItemDefinition(
+				"bed_basic",
+				"bed",
+				0,
+				1,
+				0,
+				1m,
+				2m,
+				"floor",
+				new[] { sleep.Id },
+				EditionAvailability.AllEditions);
+			GameDataCatalog catalog = new GameDataCatalog(
+				new[] { bed },
+				new FoodDefinition[0],
+				new RecipeDefinition[0],
+				new[] { sleep },
+				new ParameterDefinition[0]);
+
+			Assert.That(catalog.GetAvailableActionsForItem(bed.Id, GameEdition.Full), Is.EqualTo(new[] { sleep }));
+			Assert.Throws<KeyNotFoundException>(() => catalog.GetAvailableActionsForItem("missing_item", GameEdition.Full));
+		}
+
+		[Test]
+		public void SaveMetadata_RejectsEmptyFieldsAndKeepsValidValues()
+		{
+			Assert.Throws<ArgumentException>(() => new SaveMetadata(Seed, null, "content", "build", "save", "life"));
+			Assert.Throws<ArgumentException>(() => new SaveMetadata(Seed, "generator", string.Empty, "build", "save", "life"));
+			Assert.Throws<ArgumentException>(() => new SaveMetadata(Seed, "generator", "content", " ", "save", "life"));
+			Assert.Throws<ArgumentException>(() => new SaveMetadata(Seed, "generator", "content", "build", string.Empty, "life"));
+			Assert.Throws<ArgumentException>(() => new SaveMetadata(Seed, "generator", "content", "build", "save", "\t"));
+
+			SaveMetadata metadata = new SaveMetadata(Seed, "generator", "content", "build", "save", "First life");
+			Assert.That(metadata.Seed, Is.EqualTo(Seed));
+			Assert.That(metadata.GeneratorVersion, Is.EqualTo("generator"));
+			Assert.That(metadata.ContentVersion, Is.EqualTo("content"));
+			Assert.That(metadata.BuildVersion, Is.EqualTo("build"));
+			Assert.That(metadata.SaveId, Is.EqualTo("save"));
+			Assert.That(metadata.DisplayName, Is.EqualTo("First life"));
+		}
+
+		[TestCase(null)]
+		[TestCase("")]
+		[TestCase(" ")]
+		public void Choose_RejectsEmptyActorIds(string actorId)
+		{
+			using (GameSession session = CreateSession(Seed, false, false, false, false, false))
+			{
+				Assert.Throws<ArgumentException>(() => session.UtilityPlanner.Choose(actorId, session.Clock.Tick));
+			}
+		}
+
+		[Test]
+		public void Choose_RejectsNegativeCurrentTick()
+		{
+			using (GameSession session = CreateSession(Seed, false, false, false, false, false))
+			{
+				Assert.Throws<ArgumentOutOfRangeException>(() => session.UtilityPlanner.Choose(NpcId, -1));
+			}
+		}
+
+		[Test]
+		public void Choose_RejectsUnregisteredActorId()
+		{
+			using (GameSession session = CreateSession(Seed, false, false, false, false, false))
+			{
+				Assert.Throws<KeyNotFoundException>(() => session.UtilityPlanner.Choose("actor.missing", session.Clock.Tick));
+			}
+		}
+
 		[Test]
 		public void Choose_SelectsQuickFoodOverALongerRecipeAndExplainsTheBreakdown()
 		{
@@ -252,6 +416,26 @@ namespace LifeSim.Tests
 
 			Assert.That(invalidTarget.TryRestoreSnapshot(invalidSnapshot), Is.False);
 			Assert.That(invalidTarget.ForActor(NpcId).State, Is.EqualTo(originalState));
+		}
+
+		[Test]
+		public void RandomStreams_RejectsNullEmptyAndDuplicateActorIds()
+		{
+			Assert.Throws<ArgumentNullException>(() => new NpcRandomStreams(Seed, null));
+			Assert.Throws<ArgumentException>(() => new NpcRandomStreams(Seed, new[] { string.Empty }));
+			Assert.Throws<ArgumentException>(() => new NpcRandomStreams(Seed, new[] { " " }));
+			Assert.Throws<ArgumentException>(() => new NpcRandomStreams(Seed, new[] { NpcId, NpcId }));
+		}
+
+		[Test]
+		public void RandomStreams_ForActorRequiresConfiguredActor()
+		{
+			NpcRandomStreams streams = new NpcRandomStreams(Seed, new[] { NpcId });
+			NpcRandomStream stream = streams.ForActor(NpcId);
+
+			Assert.That(streams.ForActor(NpcId), Is.SameAs(stream));
+			Assert.Throws<KeyNotFoundException>(() => streams.ForActor(null));
+			Assert.Throws<KeyNotFoundException>(() => streams.ForActor("actor.missing"));
 		}
 
 		[Test]
@@ -473,6 +657,20 @@ namespace LifeSim.Tests
 			}
 
 			return session;
+		}
+
+		private static NpcUtilityPlanner CreatePlanner(GameSession session, InvalidPlannerConstructorArgument invalidArgument)
+		{
+			return new NpcUtilityPlanner(
+				invalidArgument == InvalidPlannerConstructorArgument.Catalog ? null : session.Catalog,
+				invalidArgument == InvalidPlannerConstructorArgument.Characters ? null : session.Characters,
+				invalidArgument == InvalidPlannerConstructorArgument.Objects ? null : session.Objects,
+				invalidArgument == InvalidPlannerConstructorArgument.Actions ? null : session.Actions,
+				invalidArgument == InvalidPlannerConstructorArgument.Ledger ? null : session.Ledger,
+				invalidArgument == InvalidPlannerConstructorArgument.RandomStreams ? null : session.RandomStreams,
+				invalidArgument == InvalidPlannerConstructorArgument.Edition ? (GameEdition)(-1) : GameEdition.Full,
+				invalidArgument == InvalidPlannerConstructorArgument.Weights ? null : CreateWeights(),
+				invalidArgument == InvalidPlannerConstructorArgument.RepetitionCooldownTicks ? -1 : 0);
 		}
 
 		private static GameDataCatalog CreateVerifiedFoodCatalog()

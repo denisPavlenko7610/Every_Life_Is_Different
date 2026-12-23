@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Reflection;
 using LifeSim.Editor.Content;
 using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Characters;
@@ -51,6 +52,198 @@ namespace LifeSim.Tests
 			Assert.Throws<System.ArgumentException>(() => _kitchen.AddStartingStock("other", new[] { new KeyValuePair<string, int>("ghost", 1) }));
 			Assert.Throws<System.ArgumentOutOfRangeException>(() => _kitchen.AddStartingStock("other", new[] { new KeyValuePair<string, int>("bread", 1), new KeyValuePair<string, int>("apple", 0) }));
 			Assert.That(_pantry.StockOf("other").Items, Is.Empty);
+		}
+
+		[Test]
+		public void RecipeDefinition_RejectsEmptyOutputs()
+		{
+			Assert.Throws<System.ArgumentException>(() => new RecipeDefinition(
+				"recipe.empty_output",
+				new[] { new RecipeIngredient("bread", 1) },
+				new RecipeIngredient[0],
+				0,
+				1m,
+				new[] { "counter.basic" },
+				EditionAvailability.AllEditions,
+				ContentStatus.Implemented));
+		}
+
+		[Test]
+		public void KitchenService_ConstructorRejectsNullDependencies()
+		{
+			Assert.Throws<System.ArgumentNullException>(() => new KitchenService(null, _ledger, _pantry));
+			Assert.Throws<System.ArgumentNullException>(() => new KitchenService(_catalog, null, _pantry));
+			Assert.Throws<System.ArgumentNullException>(() => new KitchenService(_catalog, _ledger, null));
+		}
+
+		[Test]
+		public void WorldObjectRegistry_TryUpdateApproachPositionUpdatesKnownObjectsAndRejectsMissingIds()
+		{
+			WorldObjectRegistry objects = CreateObjects(_catalog);
+			MethodInfo method = typeof(WorldObjectRegistry).GetMethod("TryUpdateApproachPosition", BindingFlags.Instance | BindingFlags.NonPublic);
+			WorldPosition position = new WorldPosition(3f, 0f, 0f);
+
+			Assert.That(method, Is.Not.Null);
+			Assert.That((bool)method.Invoke(objects, new object[] { "counter.1", position }), Is.True);
+			Assert.That(objects.Get("counter.1").HasApproachPosition, Is.True);
+			Assert.That(objects.Get("counter.1").ApproachPosition, Is.EqualTo(position));
+			Assert.That((bool)method.Invoke(objects, new object[] { "missing.object", position }), Is.False);
+		}
+
+		[Test]
+		public void KitchenService_TakeFoodRejectsEmptyActorIds()
+		{
+			Assert.Throws<System.ArgumentException>(() => _kitchen.TakeFood(null, Fridge, "apple"));
+			Assert.Throws<System.ArgumentException>(() => _kitchen.TakeFood(string.Empty, Fridge, "apple"));
+			Assert.Throws<System.ArgumentException>(() => _kitchen.TakeFood(" ", Fridge, "apple"));
+		}
+
+		[Test]
+		public void KitchenService_CanBeginCookRejectsNonPositiveOrFractionalRecipeMinutes()
+		{
+			GameDataCatalog zeroDurationCatalog = CreateCatalogWithRecipeMinutes(0m);
+			KitchenService zeroDurationKitchen = new KitchenService(zeroDurationCatalog, _ledger, _pantry);
+			Assert.Throws<System.FormatException>(() => zeroDurationKitchen.CanBeginCook("recipe.test", Fridge, 0, new string[0], GameEdition.Demo));
+
+			GameDataCatalog fractionalDurationCatalog = CreateCatalogWithRecipeMinutes(1.5m);
+			KitchenService fractionalDurationKitchen = new KitchenService(fractionalDurationCatalog, _ledger, _pantry);
+			Assert.Throws<System.FormatException>(() => fractionalDurationKitchen.CanBeginCook("recipe.test", Fridge, 0, new string[0], GameEdition.Demo));
+		}
+
+		[Test]
+		public void KitchenService_BeginCookRejectsEmptyRunIdAndCommitRejectsNullRun()
+		{
+			Assert.Throws<System.ArgumentException>(() => _kitchen.BeginCook(null, "make_sandwich", Fridge, 0, new[] { "counter_basic" }, GameEdition.Demo));
+			Assert.Throws<System.ArgumentException>(() => _kitchen.BeginCook(" ", "make_sandwich", Fridge, 0, new[] { "counter_basic" }, GameEdition.Demo));
+			Assert.Throws<System.ArgumentNullException>(() => _kitchen.CommitCook(null, 0));
+		}
+
+		[Test]
+		public void FoodActionHandler_ConstructorRejectsNullDependencies()
+		{
+			CharacterRegistry characters = CreateCharacters();
+			WorldObjectRegistry objects = CreateObjects(_catalog);
+
+			Assert.Throws<System.ArgumentNullException>(() => new FoodActionHandler(null, _kitchen, characters, objects, GameEdition.Demo, () => Now));
+			Assert.Throws<System.ArgumentNullException>(() => new FoodActionHandler(_catalog, null, characters, objects, GameEdition.Demo, () => Now));
+			Assert.Throws<System.ArgumentNullException>(() => new FoodActionHandler(_catalog, _kitchen, null, objects, GameEdition.Demo, () => Now));
+			Assert.Throws<System.ArgumentNullException>(() => new FoodActionHandler(_catalog, _kitchen, characters, null, GameEdition.Demo, () => Now));
+			Assert.Throws<System.ArgumentNullException>(() => new FoodActionHandler(_catalog, _kitchen, characters, objects, GameEdition.Demo, null));
+		}
+
+		[Test]
+		public void FoodActionHandler_IdentifiesRecipePreparationActions()
+		{
+			Assert.That(FoodActionHandler.IsRecipePreparationActionId(FoodActionHandler.CookActionId), Is.True);
+			Assert.That(FoodActionHandler.IsRecipePreparationActionId(FoodActionHandler.PrepareFoodActionId), Is.True);
+			Assert.That(FoodActionHandler.IsRecipePreparationActionId(FoodActionHandler.EatActionId), Is.False);
+			Assert.That(FoodActionHandler.IsRecipePreparationActionId(null), Is.False);
+		}
+
+		[Test]
+		public void FoodActionHandler_CreatesPlansEffectsAndUtilityForAvailableFood()
+		{
+			_kitchen.AddStartingStock(Fridge, StartingStock.Standard);
+			CharacterRegistry characters = CreateCharacters();
+			WorldObjectRegistry objects = CreateObjects(_catalog);
+			FoodActionHandler handler = new FoodActionHandler(_catalog, _kitchen, characters, objects, GameEdition.Demo, () => Now);
+			ActionCommand takeCommand = new ActionCommand(Actor, Fridge, "slot.fridge", FoodActionHandler.TakeFoodActionId);
+
+			Assert.That(handler.TryCreatePlan(takeCommand, out FoodActionPlan takePlan), Is.True);
+			Assert.That(takePlan.Kind, Is.EqualTo(FoodActionKind.TakeFood));
+			Assert.That(handler.EffectsFor(takePlan), Is.Empty);
+			Assert.That(handler.UtilityEffectsOf(takeCommand)[0].Amount, Is.EqualTo(10m));
+
+			Assert.That(_kitchen.TakeFood(Actor, Fridge, "apple"), Is.EqualTo(TakeFoodStatus.Taken));
+			ActionCommand eatCommand = new ActionCommand(Actor, Fridge, "slot.fridge", FoodActionHandler.EatActionId);
+			Assert.That(handler.TryCreatePlan(eatCommand, out FoodActionPlan eatPlan), Is.True);
+			Assert.That(handler.EffectsFor(eatPlan)[0].Amount, Is.EqualTo(10m));
+			Assert.That(handler.UtilityEffectsOf(eatCommand)[0].Amount, Is.EqualTo(10m));
+
+			ActionCommand missingCommand = new ActionCommand(Actor, Fridge, "slot.fridge", "missing_action");
+			Assert.That(handler.TryCreatePlan(missingCommand, out FoodActionPlan missingPlan), Is.False);
+			Assert.That(missingPlan, Is.Null);
+			Assert.That(handler.UtilityEffectsOf(missingCommand), Is.Null);
+			Assert.Throws<System.ArgumentNullException>(() => handler.EffectsFor(null));
+		}
+
+		[Test]
+		public void FoodActionHandler_NonRecipeLifecycleValidatesItsPlan()
+		{
+			_kitchen.AddStartingStock(Fridge, StartingStock.Standard);
+			CharacterRegistry characters = CreateCharacters();
+			WorldObjectRegistry objects = CreateObjects(_catalog);
+			FoodActionHandler handler = new FoodActionHandler(_catalog, _kitchen, characters, objects, GameEdition.Demo, () => Now);
+			ActionCommand command = new ActionCommand(Actor, Fridge, "slot.fridge", FoodActionHandler.TakeFoodActionId);
+
+			Assert.That(handler.DurationOf(command), Is.EqualTo(1));
+			Assert.That(handler.TryCreatePlan(command, out FoodActionPlan plan), Is.True);
+			Assert.That(handler.Begin("take#jl019", command, plan), Is.True);
+			Assert.That(handler.ValidateActive(plan, command, "take#jl019", 0), Is.True);
+			Assert.That(handler.CanCommit(plan, command, "take#jl019", 0), Is.True);
+
+			ActionCommand unknownCommand = new ActionCommand(Actor, Fridge, "slot.fridge", "missing_action");
+			ActionCommand mismatchedCommand = new ActionCommand(Actor, Fridge, "slot.fridge", FoodActionHandler.EatActionId);
+			Assert.That(handler.DurationOf(unknownCommand), Is.Null);
+			Assert.That(handler.Begin("take#jl019", mismatchedCommand, plan), Is.False);
+			Assert.That(handler.ValidateActive(plan, mismatchedCommand, "take#jl019", 0), Is.False);
+			Assert.That(handler.ValidateActive(null, command, "take#jl019", 0), Is.False);
+			Assert.That(handler.CanCommit(null, command, "take#jl019", 0), Is.False);
+		}
+
+		[Test]
+		public void FoodActionHandler_RecipeLifecycleWaitsForCookingDuration()
+		{
+			_pantry.StockOf(Fridge).Add("bread", 1);
+			_pantry.StockOf(Fridge).Add("cheese", 1);
+			CharacterRegistry characters = CreateCharacters();
+			WorldObjectRegistry objects = CreateObjects(_catalog);
+			FoodActionHandler handler = new FoodActionHandler(_catalog, _kitchen, characters, objects, GameEdition.Demo, () => Now);
+			ActionCommand command = new ActionCommand(Actor, "counter.1", "slot.counter", FoodActionHandler.CookActionId);
+			const string executionId = "cook#jl019";
+
+			Assert.That(handler.TryCreatePlan(command, out FoodActionPlan plan), Is.True);
+			Assert.That(plan.Kind, Is.EqualTo(FoodActionKind.PrepareRecipe));
+			Assert.That(handler.DurationOf(command), Is.EqualTo(plan.DurationTicks));
+			Assert.That(handler.Begin(executionId, command, plan), Is.True);
+			Assert.That(handler.ValidateActive(plan, command, executionId, 0), Is.True);
+			Assert.That(handler.CanCommit(plan, command, executionId, 0), Is.False);
+
+			handler.Advance(plan, executionId, plan.DurationTicks);
+
+			Assert.That(handler.ValidateActive(plan, command, executionId, plan.DurationTicks), Is.True);
+			Assert.That(handler.ValidateActive(plan, command, executionId, plan.DurationTicks - 1), Is.False);
+			Assert.That(handler.CanCommit(plan, command, executionId, plan.DurationTicks), Is.True);
+		}
+
+		[Test]
+		public void FoodActionHandler_RestoresValidPlanAndRejectsInvalidSnapshots()
+		{
+			_kitchen.AddStartingStock(Fridge, StartingStock.Standard);
+			CharacterRegistry characters = CreateCharacters();
+			WorldObjectRegistry objects = CreateObjects(_catalog);
+			FoodActionHandler handler = new FoodActionHandler(_catalog, _kitchen, characters, objects, GameEdition.Demo, () => Now);
+			ActionCommand command = new ActionCommand(Actor, Fridge, "slot.fridge", FoodActionHandler.TakeFoodActionId);
+			Assert.That(handler.TryCreatePlan(command, out FoodActionPlan sourcePlan), Is.True);
+			FoodActionPlanSnapshot snapshot = sourcePlan.CaptureSnapshot();
+
+			Assert.That(handler.TryRestorePlan(snapshot, command, "restore#jl020", 0, out FoodActionPlan restoredPlan), Is.True);
+			Assert.That(restoredPlan.Kind, Is.EqualTo(sourcePlan.Kind));
+			Assert.That(restoredPlan.FoodId, Is.EqualTo(sourcePlan.FoodId));
+			Assert.That(restoredPlan.StorageId, Is.EqualTo(sourcePlan.StorageId));
+			Assert.That(restoredPlan.DurationTicks, Is.EqualTo(sourcePlan.DurationTicks));
+
+			Assert.That(handler.TryRestorePlan(null, command, "restore#null", 0, out FoodActionPlan nullPlan), Is.False);
+			Assert.That(nullPlan, Is.Null);
+			Assert.That(handler.TryRestorePlan(new FoodActionPlanSnapshot { EquipmentIds = new string[0] }, command, "restore#unconfigured", 0, out FoodActionPlan unconfiguredPlan), Is.False);
+			Assert.That(unconfiguredPlan, Is.Null);
+
+			FoodActionPlanSnapshot missingEquipment = sourcePlan.CaptureSnapshot();
+			missingEquipment.EquipmentIds = null;
+			Assert.That(handler.TryRestorePlan(missingEquipment, command, "restore#equipment", 0, out FoodActionPlan missingEquipmentPlan), Is.False);
+			Assert.That(missingEquipmentPlan, Is.Null);
+			Assert.That(handler.TryRestorePlan(snapshot, new ActionCommand(Actor, Fridge, "slot.fridge", FoodActionHandler.EatActionId), "restore#mismatch", 0, out FoodActionPlan mismatchedPlan), Is.False);
+			Assert.That(mismatchedPlan, Is.Null);
 		}
 
 		[Test]
@@ -591,6 +784,55 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void KitchenService_CancelAllActiveRunsCancelsAndReleasesReservedIngredients()
+		{
+			_kitchen.AddStartingStock(Fridge, StartingStock.Standard);
+			_kitchen.AddStartingStock(Fridge, StartingStock.Standard);
+			CookStartResult first = _kitchen.BeginCook("cancel.1", "make_sandwich", Fridge, 0, new[] { "counter_basic" }, GameEdition.Demo);
+			CookStartResult second = _kitchen.BeginCook("cancel.2", "make_sandwich", Fridge, 0, new[] { "counter_basic" }, GameEdition.Demo);
+
+			Assert.That(first.Started, Is.True);
+			Assert.That(second.Started, Is.True);
+			Assert.That(_kitchen.AvailableOf(Fridge, "bread"), Is.Zero);
+			Assert.Throws<System.ArgumentNullException>(() => _kitchen.CancelCook(null));
+
+			_kitchen.CancelAllActiveRuns();
+
+			Assert.That(first.Run.State, Is.EqualTo(CookingRunState.Cancelled));
+			Assert.That(second.Run.State, Is.EqualTo(CookingRunState.Cancelled));
+			Assert.That(_kitchen.TryGetActiveRun(first.Run.RunId, out CookingRun _), Is.False);
+			Assert.That(_kitchen.TryGetActiveRun(second.Run.RunId, out CookingRun _), Is.False);
+			Assert.That(_kitchen.AvailableOf(Fridge, "bread"), Is.EqualTo(2));
+			_kitchen.CancelAllActiveRuns();
+			Assert.That(_kitchen.AvailableOf(Fridge, "bread"), Is.EqualTo(2));
+		}
+
+		[Test]
+		public void KitchenService_PutBackDishesAndCookChecksReflectCurrentState()
+		{
+			Assert.That(_kitchen.CanPutBackCarried(Actor, Fridge), Is.False);
+			Assert.That(_kitchen.TakeFood(Actor, Fridge, "apple"), Is.EqualTo(TakeFoodStatus.NotInStock));
+			_pantry.StockOf(Fridge).Add("apple", 1);
+			Assert.That(_kitchen.TakeFood(Actor, Fridge, "apple"), Is.EqualTo(TakeFoodStatus.Taken));
+			Assert.That(_kitchen.CanPutBackCarried(Actor, Fridge), Is.True);
+			Assert.That(_kitchen.CanPutBackCarried(Actor, "missing.storage"), Is.False);
+			Assert.That(_kitchen.PutBackCarried(Actor, Fridge), Is.EqualTo(PutBackStatus.PutBack));
+			Assert.That(_kitchen.CanPutBackCarried(Actor, Fridge), Is.False);
+
+			Assert.That(_kitchen.WashDishes(), Is.False);
+			_pantry.StockOf(Fridge).Add("sandwich", 1);
+			Assert.That(_kitchen.TakeFood(Actor, Fridge, "sandwich"), Is.EqualTo(TakeFoodStatus.Taken));
+			Assert.That(_kitchen.ConsumeCarried(Actor), Is.Not.Null);
+			Assert.That(_kitchen.WashDishes(), Is.True);
+			Assert.That(_kitchen.WashDishes(), Is.False);
+
+			_kitchen.AddStartingStock(Fridge, StartingStock.Standard);
+			Assert.That(_kitchen.CanBeginCook("make_sandwich", Fridge, 0, new[] { "counter_basic" }, GameEdition.Demo), Is.EqualTo(CookFailure.None));
+			Assert.That(_kitchen.CanBeginCook("missing_recipe", Fridge, 0, new string[0], GameEdition.Demo), Is.EqualTo(CookFailure.UnknownRecipe));
+			Assert.That(_kitchen.CanBeginCook("make_sandwich", "missing.storage", 0, new[] { "counter_basic" }, GameEdition.Demo), Is.EqualTo(CookFailure.UnknownStorage));
+		}
+
+		[Test]
 		public void FoodStock_RefusesOverflowAndKeepsItselfUntouched()
 		{
 			FoodStock stock = new FoodStock(5);
@@ -612,6 +854,23 @@ namespace LifeSim.Tests
 			Assert.That(unlimited.CanAdd("bread", 1), Is.False);
 			Assert.That(unlimited.QuantityOf("bread"), Is.EqualTo(int.MaxValue));
 			Assert.Throws<System.ArgumentOutOfRangeException>(() => new FoodStock(0));
+		}
+
+		[Test]
+		public void FoodStock_HasAllMatchesEveryRequestedQuantity()
+		{
+			FoodStock stock = new FoodStock();
+			stock.Add("bread", 2);
+			stock.Add("cheese", 1);
+
+			Assert.That(stock.HasAll(new[]
+			{
+				new KeyValuePair<string, int>("bread", 2),
+				new KeyValuePair<string, int>("cheese", 1)
+			}), Is.True);
+			Assert.That(stock.HasAll(new[] { new KeyValuePair<string, int>("bread", 3) }), Is.False);
+			Assert.That(stock.HasAll(new[] { new KeyValuePair<string, int>("missing", 1) }), Is.False);
+			Assert.That(stock.HasAll(new KeyValuePair<string, int>[0]), Is.True);
 		}
 
 		private BuyStatus Buy(string id, string foodId, int quantity)
@@ -719,6 +978,28 @@ namespace LifeSim.Tests
 			};
 
 			return new GameDataCatalog(items, food, recipes, actions, new ParameterDefinition[0]);
+		}
+
+		private static GameDataCatalog CreateCatalogWithRecipeMinutes(decimal minutes)
+		{
+			FoodDefinition bread = new FoodDefinition("bread", "ingredient", 100, 1m, 1m, EditionAvailability.AllEditions);
+			FoodDefinition meal = new FoodDefinition("meal", "meal", 200, 10m, 1m, EditionAvailability.AllEditions);
+			RecipeDefinition recipe = new RecipeDefinition(
+				"recipe.test",
+				new[] { new RecipeIngredient("bread", 1) },
+				new[] { new RecipeIngredient("meal", 1) },
+				0,
+				minutes,
+				new string[0],
+				EditionAvailability.AllEditions,
+				ContentStatus.Implemented);
+
+			return new GameDataCatalog(
+				new ItemDefinition[0],
+				new[] { bread, meal },
+				new[] { recipe },
+				new ActionDefinition[0],
+				new ParameterDefinition[0]);
 		}
 
 		private static RecipeIngredient[] Ingredients(params object[] pairs)

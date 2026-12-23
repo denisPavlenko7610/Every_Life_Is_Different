@@ -27,6 +27,48 @@ namespace LifeSim.EditModeTests
 		}
 
 		[Test]
+		public void HomePrices_CostOfRejectsNullPlansAndPricesValidChanges()
+		{
+			HomePlan before = new HomePlan(4, 4);
+			HomePlan after = before.Clone();
+			HomeEdge doorStart = new HomeEdge(1, 1, HomeAxis.X);
+			after.AddWall(doorStart);
+			after.AddWall(doorStart.Step(1));
+			Assert.That(after.AddOpening(new HomeOpening(doorStart, HomeOpeningKind.Door)), Is.True);
+			after.SetFence(new HomeEdge(1, 2, HomeAxis.Z), HomeFence.Picket);
+			after.SetPlant(3, 3, HomePlant.Pine);
+			after.SetFloor(1, 1, HomeFloor.Wood);
+			after.SetGround(2, 1, HomeGround.Path);
+
+			Assert.That(HomePrices.CostOf(before, after).MinorUnits, Is.EqualTo(17670));
+			Assert.Throws<ArgumentNullException>(() => HomePrices.CostOf(null, after));
+			Assert.Throws<ArgumentNullException>(() => HomePrices.CostOf(before, null));
+		}
+
+		[Test]
+		public void HomePrices_PriceOfRejectsUnknownEnumValues()
+		{
+			Assert.Throws<ArgumentOutOfRangeException>(() => HomePrices.PriceOf((HomeOpeningKind)int.MaxValue));
+			Assert.Throws<ArgumentOutOfRangeException>(() => HomePrices.PriceOf((HomeFence)int.MaxValue));
+			Assert.Throws<ArgumentOutOfRangeException>(() => HomePrices.PriceOf((HomePlant)int.MaxValue));
+			Assert.Throws<ArgumentOutOfRangeException>(() => HomePrices.PriceOf((HomeGround)int.MaxValue));
+			Assert.Throws<ArgumentOutOfRangeException>(() => HomePrices.PriceOf((HomeFloor)int.MaxValue));
+		}
+
+		[Test]
+		public void HomeSurroundings_ConstructorRejectsNullCollectionsAndKeepsOptionalInUseEmpty()
+		{
+			Assert.Throws<ArgumentNullException>(() => new HomeSurroundings(new HomePoint(1f, 2f), null, new HomeObstacle[0]));
+			Assert.Throws<ArgumentNullException>(() => new HomeSurroundings(new HomePoint(1f, 2f), new HomePoint[0], null));
+
+			HomeSurroundings surroundings = new HomeSurroundings(new HomePoint(1f, 2f), new HomePoint[0], new HomeObstacle[0]);
+			Assert.That(surroundings.Entry, Is.EqualTo(new HomePoint(1f, 2f)));
+			Assert.That(surroundings.Destinations, Is.Empty);
+			Assert.That(surroundings.Obstacles, Is.Empty);
+			Assert.That(surroundings.InUse, Is.Empty);
+		}
+
+		[Test]
 		public void FenceStopsTheWalkerUntilItGetsAGate()
 		{
 			HomeSurroundings surroundings = Visiting(new HomePoint(5f, 7f));

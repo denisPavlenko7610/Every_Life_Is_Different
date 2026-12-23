@@ -23,6 +23,28 @@ namespace LifeSim.Tests
 		private const string StatusField = "implementation_status";
 
 		[Test]
+		public void GameDataDefinitionRow_ValidatesIdAndFieldsAndExposesValues()
+		{
+			GameDataDefinitionField name = new GameDataDefinitionField("name", "Bed");
+			GameDataDefinitionField price = new GameDataDefinitionField("price", "10");
+
+			Assert.Throws<System.ArgumentException>(() => new GameDataDefinitionRow(GameDataCatalogKind.Items, null, new[] { name }));
+			Assert.Throws<System.ArgumentException>(() => new GameDataDefinitionRow(GameDataCatalogKind.Items, " ", new[] { name }));
+			Assert.Throws<System.ArgumentNullException>(() => new GameDataDefinitionRow(GameDataCatalogKind.Items, "bed_basic", null));
+			Assert.Throws<System.ArgumentException>(() => new GameDataDefinitionRow(GameDataCatalogKind.Items, "bed_basic", new GameDataDefinitionField[] { null }));
+			Assert.Throws<System.ArgumentException>(() => new GameDataDefinitionRow(GameDataCatalogKind.Items, "bed_basic", new[] { name, new GameDataDefinitionField("name", "Duplicate") }));
+
+			GameDataDefinitionRow row = new GameDataDefinitionRow(GameDataCatalogKind.Items, "bed_basic", new[] { name, price });
+			Assert.That(row.Catalog, Is.EqualTo(GameDataCatalogKind.Items));
+			Assert.That(row.Id, Is.EqualTo("bed_basic"));
+			Assert.That(row.Fields.Count, Is.EqualTo(2));
+			Assert.That(row.TryGetField("price", out string value), Is.True);
+			Assert.That(value, Is.EqualTo("10"));
+			Assert.That(row.TryGetField("missing", out value), Is.False);
+			Assert.That(value, Is.Empty);
+		}
+
+		[Test]
 		public void Loader_OnlyTheImplementedStatusMakesARowPlayable()
 		{
 			GameDataDefinitionsAsset asset = CreateAsset(
@@ -210,7 +232,7 @@ namespace LifeSim.Tests
 				}
 
 				Assert.That(PlayableIds(catalog, "sleep", "sit", "take_food"), Is.EqualTo(new[] { "sleep", "sit", "take_food" }));
-				Assert.That(PlayableIds(catalog, "nap", "flirt", "play_game", "clean"), Is.EqualTo(new[] { "nap", "play_game" }));
+ 				Assert.That(PlayableIds(catalog, "nap", "flirt", "play_game", "clean"), Is.EqualTo(new[] { "nap", "flirt", "play_game" }));
 				Assert.That(implemented, Is.GreaterThan(0));
 				Assert.That(drafts, Is.GreaterThan(implemented));
 				Assert.That(catalog.TryGetRecipe("make_salad", out RecipeDefinition salad) && salad.IsPlayableIn(GameEdition.Demo), Is.True);

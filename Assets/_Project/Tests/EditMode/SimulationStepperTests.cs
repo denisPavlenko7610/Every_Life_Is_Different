@@ -33,6 +33,29 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void SimulationStepper_ConstructorRejectsNullDependencies()
+		{
+			ActionQueueService queue = new ActionQueueService(_service, _characters, _ => true, 0);
+
+			Assert.Throws<System.ArgumentNullException>(() => new SimulationStepper(null, _service, queue));
+			Assert.Throws<System.ArgumentNullException>(() => new SimulationStepper(_characters, null, queue));
+			Assert.Throws<System.ArgumentNullException>(() => new SimulationStepper(_characters, _service, null));
+			Assert.That(new SimulationStepper(_characters, _service, queue), Is.Not.Null);
+		}
+
+		[Test]
+		public void SimulationRunner_ConstructorRejectsNullDependencies()
+		{
+			GameClockDriver driver = new GameClockDriver(_clock);
+			ActionQueueService queue = new ActionQueueService(_service, _characters, _ => true, 0);
+			SimulationStepper stepper = new SimulationStepper(_characters, _service, queue);
+
+			Assert.Throws<System.ArgumentNullException>(() => new SimulationRunner(null, stepper));
+			Assert.Throws<System.ArgumentNullException>(() => new SimulationRunner(driver, null));
+			Assert.That(new SimulationRunner(driver, stepper), Is.Not.Null);
+		}
+
+		[Test]
 		public void OneHourOfClockTimeDrainsNeedsByTheirHourlyRate()
 		{
 			RunSeconds(60f * OneGameMinuteSeconds);

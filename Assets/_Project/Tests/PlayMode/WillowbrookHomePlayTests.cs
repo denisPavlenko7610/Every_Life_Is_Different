@@ -152,6 +152,55 @@ namespace LifeSim.PlayModeTests
 			}
 		}
 
+		[UnityTest, Timeout(240000)]
+		public IEnumerator EveryHouseholdActionStartsAndLetsThePlayerGoWithoutGettingStuck()
+		{
+			(string Target, string Action, bool Finish)[] route =
+			{
+				("counter_basic.2", "prepare_food", false),
+				("counter_basic", "prepare_food", true),
+				("bed_basic", "nap", false),
+				("fridge_basic", "take_food", true),
+				("chair_padded", "eat", true),
+				("sink_kitchen", "wash_dishes", true),
+				("toilet_basic", "use_toilet", false),
+				("sink_bath", "wash_hands", false),
+				("sofa_basic", "relax", false),
+				("bookshelf_basic", "read", false),
+				("tv_basic", "watch_tv", false),
+				("shower_basic", "shower", false),
+				("fridge_basic", "take_food", true),
+				("chair_office", "sit", false),
+				("fridge_basic", "store_food", true),
+				("computer_basic", "play_game", false),
+				("chair_padded", "sit", false),
+				("bed_basic", "sleep", false),
+				("sofa_basic", "sit", false)
+			};
+			string[] offered = _points.SelectMany(point => point.Actions.Select(action => point.TargetId + " " + action.Id)).ToArray();
+			CollectionAssert.AreEquivalent(offered, route.Select(step => HomeId + step.Target + " " + step.Action).Distinct());
+
+			foreach ((string target, string action, bool finish) in route)
+			{
+				if (finish)
+				{
+					yield return Complete(target, action);
+					_session.Clock.SetSpeed(GameSpeed.Normal);
+
+					continue;
+				}
+
+				string label = target + " " + action;
+				InteractionPoint point = Point(target);
+				EnqueueResult result = _queue.Enqueue(InteractionRequests.Command(_actor.ActorId, point, ActionOf(point, action)));
+				Assert.IsTrue(result.Accepted, label + " " + result.Failure);
+				yield return Until(() => IsPerforming(action), label);
+
+				_session.Queue.CancelCurrent(_actor.ActorId);
+				yield return Until(() => _session.Actions.CurrentOf(_actor.ActorId) == null && !_actor.Mover.IsSuspended, "release " + label);
+			}
+		}
+
 		[UnityTest, Timeout(60000)]
 		public IEnumerator ShowerRestoresHygiene()
 		{

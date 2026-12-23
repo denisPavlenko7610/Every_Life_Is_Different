@@ -55,6 +55,36 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void RunPendingNow_StartsPlayerItemAndRemovesItFromQueue()
+		{
+			int itemId = _queue.Enqueue(SitCommand(ActorA)).ItemId;
+			SubmitResult result = _queue.RunPendingNow(ActorA, itemId);
+
+			Assert.That(result.Started, Is.True);
+			Assert.That(result.Failure, Is.EqualTo(ActionFailure.None));
+			Assert.That(_service.CurrentOf(ActorA), Is.SameAs(result.Execution));
+			Assert.That(_queue.QueueOf(ActorA), Is.Empty);
+		}
+
+		[Test]
+		public void RunPendingNow_RejectsMissingAndAutonomyItemsWithoutChangingQueue()
+		{
+			int autonomyItemId = _queue.Enqueue(SleepCommand(ActorA), QueueSource.Autonomy).ItemId;
+			_changes.Clear();
+
+			SubmitResult missingItem = _queue.RunPendingNow(ActorA, autonomyItemId + 1);
+			SubmitResult autonomyItem = _queue.RunPendingNow(ActorA, autonomyItemId);
+
+			Assert.That(missingItem.Started, Is.False);
+			Assert.That(missingItem.Failure, Is.EqualTo(ActionFailure.Unavailable));
+			Assert.That(autonomyItem.Started, Is.False);
+			Assert.That(autonomyItem.Failure, Is.EqualTo(ActionFailure.Unavailable));
+			Assert.That(_queue.QueueOf(ActorA).Select(item => item.Id), Is.EqualTo(new[] { autonomyItemId }));
+			Assert.That(_service.CurrentOf(ActorA), Is.Null);
+			Assert.That(_changes, Is.Empty);
+		}
+
+		[Test]
 		public void PlayerAndAutonomyUseTheSameCommandLifecycleAndEffects()
 		{
 			NeedsOf(ActorA).SetPoints(NeedKind.Energy, 5m);
