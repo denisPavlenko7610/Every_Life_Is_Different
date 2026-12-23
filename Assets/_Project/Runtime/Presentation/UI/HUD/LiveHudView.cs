@@ -221,8 +221,9 @@ namespace LifeSim.Presentation.UI.HUD
 
 			for (int index = 0; index < _rows.Length; index++)
 			{
-				VisualElement row = new VisualElement();
+				VisualElement row = new VisualElement { focusable = true };
 				row.AddToClassList("need");
+				row.AddToClassList(TooltipView.CaptionedClass);
 				row.AddToClassList(NeedClassPrefix + NeedKinds.ParameterName((NeedKind)index));
 				NeedRing ring = new NeedRing { pickingMode = PickingMode.Ignore };
 				ring.AddToClassList("need__ring");

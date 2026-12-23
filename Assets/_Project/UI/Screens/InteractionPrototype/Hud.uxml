@@ -43,7 +43,7 @@
             </ui:VisualElement>
             <ui:VisualElement name="needs-panel" class="needs-panel">
                 <ui:VisualElement name="needs-list" class="needs-panel__list" />
-                <ui:Button name="needs-toggle" class="button needs-toggle">
+                <ui:Button name="needs-toggle" class="button needs-toggle captioned">
                     <ui:VisualElement name="needs-chevron" class="needs-chevron" picking-mode="Ignore" />
                     <ui:VisualElement class="need__tag needs-toggle__tag" picking-mode="Ignore">
                         <ui:Label name="needs-toggle-label" class="need__name" picking-mode="Ignore" />

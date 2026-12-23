@@ -70,7 +70,8 @@ namespace LifeSim.Bootstrap
 			}
 
 			CityLayoutData layout = _city.ReadLayout();
-			GameSessionSettings settings = new GameSessionSettings(_playerActorId, _playerAccountId, StartHour, SceneEdition, AutonomyCooldownTicks);
+			GameSessionSettings settings = new GameSessionSettings(_playerActorId, _playerAccountId, StartHour, SceneEdition, AutonomyCooldownTicks,
+				Guid.NewGuid().GetHashCode());
 			NavMeshTravelRouteProvider travelRouteProvider = new NavMeshTravelRouteProvider();
 			GameDataCatalog catalog = GameDataDefinitionLoader.Load(_definitions, TownVisits.EntranceItem(), TownVisits.VisitAction());
 			_session = GameSession.StartNewWithRouteProvider(settings, catalog, travelRouteProvider);
@@ -117,6 +118,7 @@ namespace LifeSim.Bootstrap
 			builder.Register<WorldInputContext>(Lifetime.Singleton);
 			builder.Register<SceneNavigator>(Lifetime.Singleton);
 			builder.RegisterEntryPoint<UiShellView>().AsSelf();
+			builder.RegisterEntryPoint<TooltipView>();
 			builder.RegisterInstance(_session);
 			builder.RegisterInstance(travelRouteProvider);
 			builder.RegisterInstance(interactionPoints);

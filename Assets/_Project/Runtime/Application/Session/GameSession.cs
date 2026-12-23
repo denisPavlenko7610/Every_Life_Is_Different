@@ -14,6 +14,7 @@ using LifeSim.Gameplay.Relationships;
 using LifeSim.Gameplay.Simulation;
 using LifeSim.Gameplay.Simulation.Clock;
 using LifeSim.Gameplay.World;
+using LifeSim.Gameplay.World.Weather;
 
 namespace LifeSim.Application.Session
 {
@@ -66,6 +67,7 @@ namespace LifeSim.Application.Session
 			UtilityPlanner = utilityPlanner;
 			Runner = runner;
 			TravelRouteProvider = travelRouteProvider;
+			Weather = new WeatherForecast(settings.Seed, clock.Settings.StartTick);
 			_controlledActorId = settings.PlayerActorId;
 		}
 
@@ -80,6 +82,8 @@ namespace LifeSim.Application.Session
 		public GameDataCatalog Catalog { get; }
 
 		public GameClock Clock { get; }
+
+		public WeatherForecast Weather { get; }
 
 		public Ledger Ledger { get; }
 

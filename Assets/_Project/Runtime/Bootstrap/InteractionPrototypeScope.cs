@@ -86,6 +86,7 @@ namespace LifeSim.Bootstrap
 			builder.Register<WorldInputContext>(Lifetime.Singleton);
 			builder.Register<SceneNavigator>(Lifetime.Singleton);
 			builder.RegisterEntryPoint<UiShellView>().AsSelf();
+			builder.RegisterEntryPoint<TooltipView>();
 			builder.RegisterEntryPoint<HouseholdSwitcherView>();
 			builder.RegisterInstance(_session);
 			builder.RegisterInstance(travelRouteProvider);

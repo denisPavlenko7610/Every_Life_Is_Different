@@ -1,6 +1,7 @@
 using System;
 using LifeSim.Application.Session;
 using LifeSim.Gameplay.Actions;
+using LifeSim.Gameplay.AI;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.World;
 using NUnit.Framework;
@@ -75,7 +76,8 @@ namespace LifeSim.Tests
 				GameEdition.Full,
 				60,
 				Seed,
-				new[] { "actor.npc" });
+				new[] { "actor.npc" },
+				new NpcUtilityWeights(1m, 1m, 1m, 1m, 1m, 1m, 1m, 1m, 1m));
 
 			Assert.That(settings.IsNpcActor("actor.npc"), Is.True);
 			Assert.That(settings.IsNpcActor(PlayerActorId), Is.False);

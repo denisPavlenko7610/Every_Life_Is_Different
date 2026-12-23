@@ -297,9 +297,15 @@
 }
 
 .need:hover .need__tag,
+.need.keyboard-focus .need__tag,
 .needs-toggle:hover .need__tag,
-.needs-toggle:focus .need__tag {
+.needs-toggle.keyboard-focus .need__tag {
     display: flex;
+}
+
+.need.keyboard-focus .need__ring {
+    border-width: 3px;
+    border-color: var(--color-focus);
 }
 
 .need__name {
@@ -543,6 +549,11 @@
     max-width: 150px;
 }
 
+#tooltip-layer > .ui-tooltip {
+    position: absolute;
+    margin: 0;
+}
+
 .queue-panel {
     position: absolute;
     left: 252px;
@@ -608,7 +619,8 @@
     display: none;
 }
 
-.queue-tile:hover .queue-tile__caption {
+.queue-tile:hover .queue-tile__caption,
+.queue-tile.keyboard-focus .queue-tile__caption {
     display: flex;
 }
 

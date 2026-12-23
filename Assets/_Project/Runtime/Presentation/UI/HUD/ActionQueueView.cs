@@ -189,6 +189,7 @@ namespace LifeSim.Presentation.UI.HUD
 			};
 			row.AddToClassList("button");
 			row.AddToClassList("queue-tile");
+			row.AddToClassList(TooltipView.CaptionedClass);
 			Label name = new Label { pickingMode = PickingMode.Ignore };
 			name.AddToClassList("queue-tile__name");
 			Label state = new Label { pickingMode = PickingMode.Ignore };
