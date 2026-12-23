@@ -4,6 +4,7 @@ using LifeSim.Application.World;
 using LifeSim.Gameplay.World;
 using LifeSim.Presentation.Cameras;
 using LifeSim.Presentation.Characters;
+using LifeSim.Presentation.Interaction;
 using LifeSim.Presentation.UI.Interaction;
 using UnityEngine;
 using RD.DependencyInjection;
@@ -18,10 +19,11 @@ namespace LifeSim.Bootstrap
 		private readonly PrototypeCameraController _cameraRig;
 		private readonly GameObject _prefab;
 		private readonly InteractionHudView _hud;
+		private readonly TownInteractionController _interaction;
 		private CharacterView _view;
 
 		public WillowbrookPlayerSpawner(CharacterViewFactory factory, GameSession session, TownVisits visits,
-			PrototypeCameraController cameraRig, InteractionHudView hud, [InjectKey("playerPrefab")] GameObject prefab)
+			PrototypeCameraController cameraRig, InteractionHudView hud, TownInteractionController interaction, [InjectKey("playerPrefab")] GameObject prefab)
 		{
 			_factory = factory;
 			_session = session;
@@ -29,6 +31,7 @@ namespace LifeSim.Bootstrap
 			_cameraRig = cameraRig;
 			_prefab = prefab;
 			_hud = hud;
+			_interaction = interaction;
 		}
 
 		public CharacterView View => _view;
@@ -56,6 +59,7 @@ namespace LifeSim.Bootstrap
 			_cameraRig.ResetToHome(true);
 			_hud.BindCamera(_cameraRig.ViewCamera);
 			_hud.BindActor(_session.PlayerActorId, _view.transform);
+			_interaction.BindActor(_view);
 		}
 
 		public void Dispose()
@@ -67,6 +71,7 @@ namespace LifeSim.Bootstrap
 					_hud.UnbindActor(_view.transform);
 				}
 
+				_view.UnbindSimulation();
 				UnityEngine.Object.Destroy(_view.gameObject);
 			}
 

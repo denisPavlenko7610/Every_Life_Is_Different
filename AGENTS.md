@@ -128,6 +128,23 @@ Contracts to know before touching them: [ARCHITECTURE](Docs/Docs/ARCHITECTURE.md
 
 - Always take the next task from `Docs/Tasks.md` first. It is the single task list: keep new tasks there, not in other docs, and mark a task done there only after its acceptance criterion holds.
 
+## Task difficulty labels
+
+- Every open task in `Docs/Tasks.md` carries one label: `Junie Lite / Luna`, `Sonnet / Sol`, `Opus / Astra` or `Владелец`. The table and rules are in that file.
+- The name after the slash is the GPT counterpart (Luna, Sol, Astra). Always write the full label.
+- Add the label in the same edit that adds a task. When unsure, pick the stronger label.
+- `Junie Lite / Luna` (JetBrains Junie, free Lite model): a complete task with named files (up to 5), exact steps, what not to touch and a
+  console check. No decisions and no Unity Editor work. Anything less complete is `Sonnet / Sol`.
+- `Sonnet / Sol`: a feature that follows an existing pattern, with tests; content with clear criteria. `Opus / Astra`: architecture, saves and migrations,
+  simulation, economy and balance, large refactoring, visual design, gates.
+- `Владелец`: only what an agent may not do: money, accounts and secrets, the final publish button, inviting live testers. Opus makes every
+  other decision, including removing unused files that are in Git, and records it in the task as "Решение:".
+- Split mixed tasks: the decision goes to `Opus / Astra`, the mechanical part becomes a `Junie Lite / Luna` task.
+- Take the first open, unblocked task with your own label. A label never overrides task order between stages, dependencies or gates.
+- After two failed checks, or when the task needs a decision or files it does not name, a weaker model stops, reverts its own edits,
+  raises the label by one level and records why. If only a Unity check is left, Junie Lite keeps its edits and sets the label to `Sonnet / Sol`.
+- Never present a check without live testers or a real device as feedback from people or a device run.
+
 ## Partial types
 
 - Do not use `partial` types. Allow `partial` only when a framework or source generator requires it (for example attributes or Unity/source-generated code); otherwise keep each type in one file.

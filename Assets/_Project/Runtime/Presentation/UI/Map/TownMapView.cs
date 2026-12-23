@@ -117,13 +117,6 @@ namespace LifeSim.Presentation.UI.Map
 				return;
 			}
 
-			_input.Sample();
-
-			if (_input.Cancel)
-			{
-				_router.Back();
-			}
-
 			bool showingMap = _router.Current == UiRoute.Map && _root.panel != null;
 			_placedPinBounds.Clear();
 			_reservedPinBounds.Clear();

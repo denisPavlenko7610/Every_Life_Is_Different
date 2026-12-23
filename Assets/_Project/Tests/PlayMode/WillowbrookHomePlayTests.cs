@@ -1,0 +1,277 @@
+using System;
+using System.Collections;
+using System.Linq;
+using LifeSim.Application.Actions;
+using LifeSim.Application.Session;
+using LifeSim.Application.Simulation;
+using LifeSim.Bootstrap;
+using LifeSim.Gameplay.Actions;
+using LifeSim.Gameplay.Needs;
+using LifeSim.Gameplay.Simulation;
+using LifeSim.Gameplay.Simulation.Clock;
+using LifeSim.Presentation.Cameras;
+using LifeSim.Presentation.Characters;
+using LifeSim.Presentation.Housing;
+using LifeSim.Presentation.Interaction;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+
+namespace LifeSim.PlayModeTests
+{
+	public sealed class WillowbrookHomePlayTests
+	{
+		private const string ScenePath = "Assets/_Project/Scenes/Willowbrook.unity";
+		private const string HomeId = "town_willowbrook.h01.";
+		private const float WaitLimitRealSeconds = 20f;
+		private const float ExtraSimulationSeconds = 0.2f;
+
+		private WillowbrookScope _scope;
+		private GameSession _session;
+		private HouseCutaway _home;
+		private PrototypeCameraController _rig;
+		private CharacterView _actor;
+		private PlayerActionQueue _queue;
+		private InteractionPoint[] _points;
+
+		[UnitySetUp]
+		public IEnumerator SetUp()
+		{
+			yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+			yield return null;
+			yield return null;
+
+			_scope = UnityEngine.Object.FindAnyObjectByType<WillowbrookScope>();
+			_session = _scope.Session;
+			_home = UnityEngine.Object.FindAnyObjectByType<HouseCutaway>();
+			_rig = UnityEngine.Object.FindAnyObjectByType<PrototypeCameraController>();
+			_actor = UnityEngine.Object.FindAnyObjectByType<CharacterView>();
+			_queue = _scope.Container.Resolve<PlayerActionQueue>();
+			_points = UnityEngine.Object.FindObjectsByType<InteractionPoint>();
+			_rig.SmoothMotion = false;
+		}
+
+		[UnityTest]
+		public IEnumerator CutawayChangesOnlyWhatIsDrawn()
+		{
+			Collider[] colliders = _home.GetComponentsInChildren<Collider>(true);
+			bool[] enabled = colliders.Select(part => part.enabled).ToArray();
+			HomeViewController view = _scope.Container.Resolve<HomeViewController>();
+			Button button = UnityEngine.Object.FindAnyObjectByType<LifeSim.Presentation.UI.HUD.LiveHudView>()
+				.GetComponent<UIDocument>().rootVisualElement.Q<Button>("camera-walls");
+
+			Assert.IsTrue(_home.ShowsInterior);
+			Assert.IsFalse(button.ClassListContains("hidden"));
+			Assert.IsFalse(_home.Roof.Any(part => part.enabled));
+			Assert.IsTrue(_home.Walls.Any(wall => wall.IsLowered));
+			Assert.IsTrue(_home.Walls.Any(wall => !wall.IsLowered));
+			AssertWallsDrawOnce();
+
+			view.CycleView();
+			Assert.AreEqual(WallView.Down, view.View);
+			Assert.IsTrue(_home.Walls.All(wall => wall.IsLowered));
+			AssertWallsDrawOnce();
+			AssertEveryPointIsReachable();
+
+			view.CycleView();
+			Assert.AreEqual(WallView.Whole, view.View);
+			AssertEveryPointIsReachable();
+			Assert.IsFalse(_home.Walls.Any(wall => wall.IsLowered));
+			Assert.IsFalse(_home.Roof.Any(part => part.enabled));
+
+			view.CycleView();
+			_rig.FocusLot(new Bounds(Vector3.zero, new Vector3(20f, 6f, 20f)));
+			yield return null;
+			yield return null;
+
+			Assert.IsFalse(_home.ShowsInterior);
+			Assert.IsTrue(_home.Roof.All(part => part.enabled));
+			Assert.IsFalse(_home.Walls.Any(wall => wall.IsLowered));
+			Assert.IsTrue(button.ClassListContains("hidden"));
+			CollectionAssert.AreEqual(enabled, colliders.Select(part => part.enabled).ToArray());
+		}
+
+		[UnityTest]
+		public IEnumerator EveryPieceOfFurnitureCanBeReached()
+		{
+			Assert.GreaterOrEqual(_points.Length, 14);
+			CollectionAssert.AllItemsAreUnique(_points.Select(point => point.TargetId));
+			CollectionAssert.AllItemsAreUnique(_points.Select(point => point.SlotId));
+
+			foreach (InteractionPoint point in _points)
+			{
+				StringAssert.StartsWith(HomeId, point.TargetId);
+				Assert.IsTrue(_actor.Mover.CanReach(point.ApproachPosition), point.TargetId);
+				Assert.IsNotNull(point.GetComponent<BoxCollider>(), point.TargetId);
+			}
+
+			yield return null;
+		}
+
+		[UnityTest]
+		public IEnumerator LoweredWallsLetTheCursorThroughAndRaisedWallsDoNot()
+		{
+			Assert.IsTrue(_home.IsSeeThrough(_home.transform.TransformPoint(new Vector3(2f, 1.5f, -0.09f))));
+			Assert.IsFalse(_home.IsSeeThrough(_home.transform.TransformPoint(new Vector3(2f, 1.5f, 6.09f))));
+			Assert.IsFalse(_home.IsSeeThrough(_home.transform.TransformPoint(new Vector3(20f, 0f, 3f))));
+
+			yield return null;
+		}
+
+		[UnityTest, Timeout(60000)]
+		public IEnumerator PlayerWalksToAPointAndStops()
+		{
+			TownInteractionController controller = _scope.Container.Resolve<TownInteractionController>();
+			Vector3 destination = _home.transform.TransformPoint(new Vector3(-0.6f, 0f, 2.5f));
+			controller.RequestMove(destination);
+			Assert.IsTrue(_actor.IsStrolling);
+
+			yield return Until(() => !_actor.IsStrolling, "stroll");
+
+			Vector3 offset = _actor.transform.position - destination;
+			offset.y = 0f;
+			Assert.Less(offset.magnitude, 0.3f);
+			Assert.AreEqual(_actor.transform.position.x, _session.Characters.Get(_actor.ActorId).State.Position.X, 0.2f);
+		}
+
+		[UnityTest, Timeout(60000)]
+		public IEnumerator SofaBedAndComputerPlaceThePlayerOnTheFurnitureAndReleaseThem()
+		{
+			foreach ((string target, string action) in new[] { ("sofa_basic", "sit"), ("bed_basic", "sleep"), ("computer_basic", "play_game") })
+			{
+				InteractionPoint point = Point(target);
+				Assert.IsTrue(_queue.Enqueue(InteractionRequests.Command(_actor.ActorId, point, ActionOf(point, action))).Accepted, target);
+				yield return Until(() => IsPerforming(action), action);
+
+				Assert.Less(Vector3.Distance(point.AnchorPosition, _actor.transform.position), 0.05f, action);
+				_session.Queue.CancelCurrent(_actor.ActorId);
+				yield return Until(() => _session.Actions.CurrentOf(_actor.ActorId) == null && !_actor.Mover.IsSuspended, "release " + action);
+			}
+		}
+
+		[UnityTest, Timeout(60000)]
+		public IEnumerator ShowerRestoresHygiene()
+		{
+			_session.Characters.Get(_actor.ActorId).Needs.SetPoints(NeedKind.Hygiene, 20);
+			decimal before = _session.Characters.Get(_actor.ActorId).Needs.PointsOf(NeedKind.Hygiene);
+			yield return Complete("shower_basic", "shower");
+
+			Assert.Greater(_session.Characters.Get(_actor.ActorId).Needs.PointsOf(NeedKind.Hygiene), before);
+		}
+
+		[UnityTest, Timeout(60000)]
+		public IEnumerator FoodFromTheFridgeCanBeEatenAtTheTable()
+		{
+			_session.Characters.Get(_actor.ActorId).Needs.SetPoints(NeedKind.Hunger, 20);
+			decimal before = _session.Characters.Get(_actor.ActorId).Needs.PointsOf(NeedKind.Hunger);
+			yield return Complete("fridge_basic", "take_food");
+			yield return Complete("chair_padded", "eat");
+
+			Assert.Greater(_session.Characters.Get(_actor.ActorId).Needs.PointsOf(NeedKind.Hunger), before);
+		}
+
+		[UnityTest, Timeout(60000)]
+		public IEnumerator SleepRestoresEnergy()
+		{
+			_session.Characters.Get(_actor.ActorId).Needs.SetPoints(NeedKind.Energy, 20);
+			decimal before = _session.Characters.Get(_actor.ActorId).Needs.PointsOf(NeedKind.Energy);
+			yield return Complete("bed_basic", "sleep", _scope.Container.Resolve<SimulationRunner>());
+
+			Assert.Greater(_session.Characters.Get(_actor.ActorId).Needs.PointsOf(NeedKind.Energy), before);
+		}
+
+		[UnityTest]
+		public IEnumerator OnlyTheStartingHomeOpens()
+		{
+			Assert.AreEqual(1, UnityEngine.Object.FindObjectsByType<HouseCutaway>().Length);
+			Assert.IsNotNull(_home.transform.parent);
+			Assert.IsTrue(_points.All(point => _home.Footprint.Contains(LocalGround(point.transform.position))));
+
+			yield return null;
+		}
+
+		private Vector2 LocalGround(Vector3 position)
+		{
+			Vector3 local = _home.transform.InverseTransformPoint(position);
+
+			return new Vector2(local.x, local.z);
+		}
+
+		private void AssertEveryPointIsReachable()
+		{
+			foreach (InteractionPoint point in _points)
+			{
+				Assert.IsTrue(_actor.Mover.CanReach(point.ApproachPosition), point.TargetId);
+			}
+		}
+
+		private IEnumerator Complete(string target, string action, SimulationRunner accelerated = null)
+		{
+			InteractionPoint point = Point(target);
+			ActionOutcome? outcome = null;
+			void OnChanged(ActionExecution execution)
+			{
+				if (execution.Command.ActionId == action && execution.Stage == ActionStage.Finished)
+				{
+					outcome = execution.Outcome;
+				}
+			}
+
+			_session.Clock.SetSpeed(GameSpeed.Fastest);
+			_session.Actions.ExecutionChanged += OnChanged;
+			EnqueueResult result = _queue.Enqueue(InteractionRequests.Command(_actor.ActorId, point, ActionOf(point, action)));
+			Assert.IsTrue(result.Accepted, action + " " + result.Failure);
+			yield return Until(() =>
+			{
+				if (IsPerforming(action))
+				{
+					accelerated?.Advance(ExtraSimulationSeconds);
+				}
+
+				return outcome.HasValue;
+			}, action);
+			_session.Actions.ExecutionChanged -= OnChanged;
+
+			Assert.AreEqual(ActionOutcome.Completed, outcome, action);
+		}
+
+		private bool IsPerforming(string action)
+		{
+			ActionExecution execution = _session.Actions.CurrentOf(_actor.ActorId);
+
+			return execution != null && execution.Command.ActionId == action && execution.Stage == ActionStage.Perform;
+		}
+
+		private static IEnumerator Until(Func<bool> condition, string label)
+		{
+			float startedAt = Time.realtimeSinceStartup;
+
+			while (!condition())
+			{
+				Assert.Less(Time.realtimeSinceStartup - startedAt, WaitLimitRealSeconds, "Timed out: " + label);
+				yield return null;
+			}
+		}
+
+		private InteractionPoint Point(string target)
+		{
+			return _points.Single(point => point.TargetId == HomeId + target);
+		}
+
+		private static ActionDefinitionAsset ActionOf(InteractionPoint point, string action)
+		{
+			return point.Actions.Single(candidate => candidate.Id == action);
+		}
+
+		private void AssertWallsDrawOnce()
+		{
+			foreach (HouseCutaway.WallPart wall in _home.Walls)
+			{
+				Assert.IsTrue(wall.Full.All(part => part.enabled != wall.Stub.enabled));
+			}
+		}
+	}
+}

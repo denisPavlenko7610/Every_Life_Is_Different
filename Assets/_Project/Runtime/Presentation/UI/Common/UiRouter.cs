@@ -34,6 +34,8 @@ namespace LifeSim.Presentation.UI.Common
 
 		public event Action Changed;
 
+		public Func<bool> BuildBackHandler { get; set; }
+
 		public UiRoute Current => _routes.Count == 0 ? UiRoute.Live : _routes[_routes.Count - 1];
 
 		public int Revision { get; private set; }
@@ -99,6 +101,11 @@ namespace LifeSim.Presentation.UI.Common
 
 		public bool Back()
 		{
+			if (Current == UiRoute.Build && BuildBackHandler != null && BuildBackHandler())
+			{
+				return true;
+			}
+
 			return Current switch
 			{
 				UiRoute.Loading => false,
@@ -123,6 +130,7 @@ namespace LifeSim.Presentation.UI.Common
 
 			_routes.Clear();
 			Changed = null;
+			BuildBackHandler = null;
 		}
 
 		private void Publish()

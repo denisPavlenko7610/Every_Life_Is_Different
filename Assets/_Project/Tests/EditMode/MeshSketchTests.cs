@@ -1,4 +1,4 @@
-using LifeSim.Editor.World;
+using LifeSim.Presentation.Housing;
 using NUnit.Framework;
 using UnityEngine;
 

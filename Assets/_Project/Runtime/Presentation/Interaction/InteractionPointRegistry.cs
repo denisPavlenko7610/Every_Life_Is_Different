@@ -33,6 +33,21 @@ namespace LifeSim.Presentation.Interaction
 			slots.Add(point.SlotId, point);
 		}
 
+		public bool Remove(InteractionPoint point)
+		{
+			if (point == null || !_byTarget.TryGetValue(point.TargetId, out Dictionary<string, InteractionPoint> slots) || !slots.Remove(point.SlotId))
+			{
+				return false;
+			}
+
+			if (slots.Count == 0)
+			{
+				_byTarget.Remove(point.TargetId);
+			}
+
+			return true;
+		}
+
 		public bool TryGet(string targetId, string slotId, out InteractionPoint point)
 		{
 			point = null;

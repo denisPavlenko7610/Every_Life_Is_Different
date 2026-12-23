@@ -1,4 +1,7 @@
 using System;
+using System.Linq;
+using LifeSim.Editor.Animation;
+using LifeSim.Presentation.Animation;
 using LifeSim.Presentation.Characters;
 using LifeSim.Presentation.Navigation;
 using UnityEditor;
@@ -20,19 +23,21 @@ namespace LifeSim.Editor.Characters
 		{
 			public readonly string Name;
 			public readonly string ModelPath;
+			public readonly string AvatarName;
 
-			public PrefabSpec(string name, string modelPath)
+			public PrefabSpec(string name, string modelPath, string avatarName)
 			{
 				Name = name;
 				ModelPath = modelPath;
+				AvatarName = avatarName;
 			}
 		}
 
 		private static readonly PrefabSpec[] Prefabs =
 		{
-			new PrefabSpec("character_men_casual_hoodie", MenFolder + "Individual Characters/FBX/Casual_Hoodie.fbx"),
-			new PrefabSpec("character_men_casual", MenFolder + "Humanoid Rig/Individual Characters/FBX/Casual.fbx"),
-			new PrefabSpec("character_women_casual", WomenFolder + "Humanoid Rigs/Individual Characters/FBX/Casual.fbx")
+			new PrefabSpec("character_men_casual_hoodie", MenFolder + "Individual Characters/FBX/Casual_Hoodie.fbx", null),
+			new PrefabSpec("character_men_casual", MenFolder + "Humanoid Rig/Individual Characters/FBX/Casual.fbx", "Men_Casual"),
+			new PrefabSpec("character_women_casual", WomenFolder + "Humanoid Rigs/Individual Characters/FBX/Casual.fbx", "Women_Casual")
 		};
 
 		[MenuItem(MenuPath)]
@@ -52,6 +57,11 @@ namespace LifeSim.Editor.Characters
 				if (AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) == null)
 				{
 					BuildPrefab(spec, prefabPath);
+				}
+
+				if (spec.AvatarName != null)
+				{
+					EnsureAnimated(spec, prefabPath);
 				}
 			}
 
@@ -148,6 +158,64 @@ namespace LifeSim.Editor.Characters
 			finally
 			{
 				UnityEngine.Object.DestroyImmediate(root);
+			}
+		}
+
+		private static void EnsureAnimated(PrefabSpec spec, string prefabPath)
+		{
+			CharacterClipPlayer current = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath).GetComponentInChildren<CharacterClipPlayer>(true);
+
+			if (current != null && HouseholdAnimationBuilder.ClipKeys().All(current.Has))
+			{
+				return;
+			}
+
+			Avatar avatar = AssetDatabase.LoadAssetAtPath<Avatar>(HouseholdAnimationBuilder.AvatarPath(spec.AvatarName));
+
+			if (avatar == null)
+			{
+				throw new InvalidOperationException("Household avatar is missing; run " + HouseholdAnimationBuilder.MenuPath + ".");
+			}
+
+			GameObject root = PrefabUtility.LoadPrefabContents(prefabPath);
+
+			try
+			{
+				GameObject visual = root.transform.Find("Visual").gameObject;
+				Animator animator = visual.TryGetComponent(out Animator existing) ? existing : visual.AddComponent<Animator>();
+				animator.avatar = avatar;
+				animator.applyRootMotion = false;
+				animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+				SerializedObject player = new SerializedObject(visual.TryGetComponent(out CharacterClipPlayer clips) ? clips : visual.AddComponent<CharacterClipPlayer>());
+				SerializedProperty entries = player.FindProperty("_entries");
+
+				foreach (string key in HouseholdAnimationBuilder.ClipKeys())
+				{
+					if (clips != null && clips.Has(key))
+					{
+						continue;
+					}
+
+					AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(HouseholdAnimationBuilder.ClipPath(key));
+
+					if (clip == null)
+					{
+						throw new InvalidOperationException("Household clip is missing: " + key);
+					}
+
+					entries.arraySize++;
+					SerializedProperty entry = entries.GetArrayElementAtIndex(entries.arraySize - 1);
+					entry.FindPropertyRelative("Key").stringValue = key;
+					entry.FindPropertyRelative("Clip").objectReferenceValue = clip;
+					entry.FindPropertyRelative("OverridePlacement").boolValue = false;
+				}
+
+				player.ApplyModifiedPropertiesWithoutUndo();
+				PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
+			}
+			finally
+			{
+				PrefabUtility.UnloadPrefabContents(root);
 			}
 		}
 

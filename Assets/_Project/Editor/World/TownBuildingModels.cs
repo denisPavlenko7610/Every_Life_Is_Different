@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using LifeSim.Gameplay.Housing;
+using LifeSim.Presentation.Housing;
 using UnityEngine;
 
 namespace LifeSim.Editor.World
@@ -35,6 +37,7 @@ namespace LifeSim.Editor.World
 		public TownPorchStyle Porch;
 		public bool Chimney;
 		public bool FlowerBoxes;
+		public bool Furnished;
 	}
 
 	public sealed class TownShopDesign
@@ -47,8 +50,19 @@ namespace LifeSim.Editor.World
 		public string Sign;
 	}
 
+	public sealed class TownHomeModel
+	{
+		public readonly MeshSketch PorchBase = new MeshSketch();
+		public readonly MeshSketch PorchRoof = new MeshSketch();
+		public HomePlan Plan;
+		public HomeStyle Style;
+		public Vector2 Origin;
+		public RectInt PorchArea;
+	}
+
 	public sealed class TownBuildingModel
 	{
+		public TownHomeModel Home;
 		public readonly MeshSketch Body = new MeshSketch();
 		public readonly MeshSketch Roof = new MeshSketch();
 		public readonly List<(Vector3 hinge, MeshSketch leaf)> Doors = new List<(Vector3 hinge, MeshSketch leaf)>();
@@ -59,17 +73,16 @@ namespace LifeSim.Editor.World
 	{
 		public const float PorchDepth = 2.2f;
 
-		private const float WallThickness = 0.22f;
-		private const float FloorHeight = 3f;
+		private const float WallThickness = WallSketch.OuterThickness;
+		private const float FloorHeight = WallSketch.Height;
 		private const float DoorWidth = 1.2f;
-		private const float DoorHeight = 2.2f;
+		private const float DoorHeight = WallSketch.DoorHeight;
 		private const float RoofPitch = 0.72f;
 		private const float Overhang = 0.45f;
 		private const float RoofThickness = 0.16f;
-		private const float SillHeight = 0.85f;
-		private const float HeadHeight = 2.25f;
 		private const int White = 0xF4F1E8;
 		private const int Glass = 0x86AFC4;
+		private const int DoormatColor = 0x7D5B45;
 
 		private readonly TownMaterialLibrary _library;
 		private readonly Material _trim;
@@ -86,64 +99,34 @@ namespace LifeSim.Editor.World
 			_deck = library.Planks(0xB98E68);
 		}
 
-		private readonly struct Opening
-		{
-			public readonly float Center;
-			public readonly float Width;
-			public readonly float Bottom;
-			public readonly float Top;
-
-			public Opening(float center, float width, float bottom, float top)
-			{
-				Center = center;
-				Width = width;
-				Bottom = bottom;
-				Top = top;
-			}
-		}
-
 		public TownBuildingModel House(TownHouseDesign design)
 		{
 			TownBuildingModel model = new TownBuildingModel();
-			Material siding = _library.Siding(design.Siding);
+
+			float height = design.Floors * FloorHeight;
 			float halfWidth = design.Width * 0.5f;
 
-			for (int floor = 0; floor < design.Floors; floor++)
+			if (design.Furnished)
 			{
-				float level = floor * FloorHeight;
-				List<Opening> front = FrontWindows(design, floor == 0);
-				List<Opening> frontWithDoors = new List<Opening>(front);
+				model.Home = Home(design);
+			}
+			else
+			{
+				SolidWalls(model, design);
+				Foundation(model.Body, design.Width, design.Depth, design.Doors);
+				model.Body.Box(_deck, new Vector3(0f, 0.015f, design.Depth * 0.5f), new Vector3(design.Width - WallThickness, 0.05f, design.Depth - WallThickness));
 
-				if (floor == 0)
+				foreach (float door in design.Doors)
 				{
-					frontWithDoors.AddRange(design.Doors.Select(door => new Opening(-door, DoorWidth, 0f, DoorHeight)));
-				}
-
-				List<Opening> rear = Evenly(design.Width, design.Width > 10f ? 4 : 2, 1.2f);
-				List<Opening> side = Evenly(design.Depth, 2, 1.05f);
-				Wall(model.Body, siding, Facing(new Vector3(0f, level, 0f), Vector3.back), design.Width + WallThickness, frontWithDoors);
-				Wall(model.Body, siding, Facing(new Vector3(0f, level, design.Depth), Vector3.forward), design.Width + WallThickness, rear);
-				Wall(model.Body, siding, Facing(new Vector3(-halfWidth, level, design.Depth * 0.5f), Vector3.left), design.Depth - WallThickness, side);
-				Wall(model.Body, siding, Facing(new Vector3(halfWidth, level, design.Depth * 0.5f), Vector3.right), design.Depth - WallThickness, side);
-				Windows(model.Body, Facing(new Vector3(0f, level, 0f), Vector3.back), front, design.Shutter, design.FlowerBoxes);
-				Windows(model.Body, Facing(new Vector3(0f, level, design.Depth), Vector3.forward), rear, 0, false);
-				Windows(model.Body, Facing(new Vector3(-halfWidth, level, design.Depth * 0.5f), Vector3.left), side, design.Shutter, false);
-				Windows(model.Body, Facing(new Vector3(halfWidth, level, design.Depth * 0.5f), Vector3.right), side, design.Shutter, false);
-
-				if (floor > 0)
-				{
-					Band(model.Body, _trim, design.Width, design.Depth, level, 0.2f, 0.05f);
+					Doorway(model, model.Body, door, design.Door, false);
 				}
 			}
 
-			float height = design.Floors * FloorHeight;
-			CornerPosts(model.Body, design.Width, design.Depth, height);
-			Foundation(model.Body, design.Width, design.Depth, design.Doors);
-			model.Body.Box(_deck, new Vector3(0f, 0.015f, design.Depth * 0.5f), new Vector3(design.Width - WallThickness, 0.05f, design.Depth - WallThickness));
-
-			foreach (float door in design.Doors)
+			if (design.Furnished)
 			{
-				Doorway(model, door, design.Door, false);
+				Porch(model, design);
+
+				return model;
 			}
 
 			if (design.RoofStyle == TownRoofStyle.Hip)
@@ -170,6 +153,93 @@ namespace LifeSim.Editor.World
 			return model;
 		}
 
+		private TownHomeModel Home(TownHouseDesign design)
+		{
+			if (design.Floors != 1 || design.Porch != TownPorchStyle.Portico)
+			{
+				throw new NotSupportedException("Only a single-storey home with a portico can be rebuilt by the player: " + design.Name);
+			}
+
+			TownHomeModel home = new TownHomeModel
+			{
+				Plan = HomeInteriorLayout.CreatePlan(),
+				Origin = HomeInteriorLayout.PlanOrigin,
+				PorchArea = HomeInteriorLayout.Porch,
+				Style = new HomeStyle
+				{
+					Siding = _library.Siding(design.Siding),
+					Plaster = _library.Plain(0xF1E7D6, 0.05f),
+					Trim = _trim,
+					Foundation = _stone,
+					WindowGlass = _library.ClearGlass(0xCFE6F0, 0.28f),
+					Shutter = _library.Planks(design.Shutter),
+					FlowerBox = _library.Planks(0x8F6A4B),
+					Leaves = _library.Hedge(0x6FA84C),
+					Petal = _library.Plain(0xE8657F),
+					OtherPetal = _library.Plain(0xF7D25C),
+					FrontDoor = _library.Plain(design.Door, 0.35f),
+					InnerDoor = _library.Plain(0xE9DFCF, 0.3f),
+					DoorGlass = _glass,
+					Knob = _library.Plain(0xD6B25A, 0.7f),
+					LampMetal = _library.Plain(0x3F474C),
+					LampGlow = _library.Glow(0xFFE2A8, 1.2f),
+					Roof = _library.Shingles(design.Roof),
+					Wood = _deck,
+					LightWood = _library.Planks(0xD9BE96),
+					Tile = _library.Paving(0xE6EEF0),
+					Stone = _library.Paving(0xBFB7AA),
+					Lawn = _library.Lawn(0xA9D46C),
+					Path = _library.Paving(0xE8D6B8),
+					PoolTiles = _library.PoolTiles(0xBDEBF2),
+					Coping = _library.Plain(0xF1EBDD),
+					Water = _library.Water(0x3FB9D6, 0.42f),
+					Steel = _library.Plain(0xD5DADC, 0.8f),
+					PreviewAccepted = _library.ClearGlass(0x8A4BE0, 0.55f),
+					PreviewRefused = _library.ClearGlass(0xE8386B, 0.55f),
+					Grid = _library.ClearGlass(0xFFFFFF, 0.4f)
+				}
+			};
+			home.PorchBase.Box(_library.Plain(DoormatColor), new Vector3(design.Doors[0], 0.075f, -0.62f), new Vector3(1f, 0.02f, 0.6f));
+
+			return home;
+		}
+
+		private void SolidWalls(TownBuildingModel model, TownHouseDesign design)
+		{
+			Material siding = _library.Siding(design.Siding);
+			float halfWidth = design.Width * 0.5f;
+
+			for (int floor = 0; floor < design.Floors; floor++)
+			{
+				float level = floor * FloorHeight;
+				List<WallOpening> front = FrontWindows(design, floor == 0);
+				List<WallOpening> frontWithDoors = new List<WallOpening>(front);
+
+				if (floor == 0)
+				{
+					frontWithDoors.AddRange(design.Doors.Select(door => new WallOpening(-door, DoorWidth, 0f, DoorHeight)));
+				}
+
+				List<WallOpening> rear = Evenly(design.Width, design.Width > 10f ? 4 : 2, 1.2f);
+				List<WallOpening> side = Evenly(design.Depth, 2, 1.05f);
+				Wall(model.Body, siding, WallSketch.Facing(new Vector3(0f, level, 0f), Vector3.back), design.Width + WallThickness, frontWithDoors);
+				Wall(model.Body, siding, WallSketch.Facing(new Vector3(0f, level, design.Depth), Vector3.forward), design.Width + WallThickness, rear);
+				Wall(model.Body, siding, WallSketch.Facing(new Vector3(-halfWidth, level, design.Depth * 0.5f), Vector3.left), design.Depth - WallThickness, side);
+				Wall(model.Body, siding, WallSketch.Facing(new Vector3(halfWidth, level, design.Depth * 0.5f), Vector3.right), design.Depth - WallThickness, side);
+				Windows(model.Body, WallSketch.Facing(new Vector3(0f, level, 0f), Vector3.back), front, design.Shutter, design.FlowerBoxes);
+				Windows(model.Body, WallSketch.Facing(new Vector3(0f, level, design.Depth), Vector3.forward), rear, 0, false);
+				Windows(model.Body, WallSketch.Facing(new Vector3(-halfWidth, level, design.Depth * 0.5f), Vector3.left), side, design.Shutter, false);
+				Windows(model.Body, WallSketch.Facing(new Vector3(halfWidth, level, design.Depth * 0.5f), Vector3.right), side, design.Shutter, false);
+
+				if (floor > 0)
+				{
+					Band(model.Body, _trim, design.Width, design.Depth, level, 0.2f, 0.05f);
+				}
+			}
+
+			CornerPosts(model.Body, design.Width, design.Depth, design.Floors * FloorHeight);
+		}
+
 		public TownBuildingModel Shop(TownShopDesign design)
 		{
 			const float width = 12f;
@@ -178,14 +248,14 @@ namespace LifeSim.Editor.World
 			TownBuildingModel model = new TownBuildingModel();
 			Material wall = design.Brick ? _library.Brick(design.Wall) : _library.Siding(design.Wall);
 			Material accent = _library.Plain(design.Accent);
-			List<Opening> storefront = new List<Opening> { new Opening(-3.35f, 4.2f, 0.45f, 2.65f), new Opening(3.35f, 4.2f, 0.45f, 2.65f) };
-			List<Opening> front = new List<Opening>(storefront) { new Opening(0f, DoorWidth, 0f, DoorHeight) };
-			List<Opening> side = Evenly(depth, 3, 1.3f);
-			List<Opening> rear = Evenly(width, 3, 1.3f);
-			Matrix4x4 facade = Facing(Vector3.zero, Vector3.back);
-			Matrix4x4 back = Facing(new Vector3(0f, 0f, depth), Vector3.forward);
-			Matrix4x4 left = Facing(new Vector3(-width * 0.5f, 0f, depth * 0.5f), Vector3.left);
-			Matrix4x4 right = Facing(new Vector3(width * 0.5f, 0f, depth * 0.5f), Vector3.right);
+			List<WallOpening> storefront = new List<WallOpening> { new WallOpening(-3.35f, 4.2f, 0.45f, 2.65f), new WallOpening(3.35f, 4.2f, 0.45f, 2.65f) };
+			List<WallOpening> front = new List<WallOpening>(storefront) { new WallOpening(0f, DoorWidth, 0f, DoorHeight) };
+			List<WallOpening> side = Evenly(depth, 3, 1.3f);
+			List<WallOpening> rear = Evenly(width, 3, 1.3f);
+			Matrix4x4 facade = WallSketch.Facing(Vector3.zero, Vector3.back);
+			Matrix4x4 back = WallSketch.Facing(new Vector3(0f, 0f, depth), Vector3.forward);
+			Matrix4x4 left = WallSketch.Facing(new Vector3(-width * 0.5f, 0f, depth * 0.5f), Vector3.left);
+			Matrix4x4 right = WallSketch.Facing(new Vector3(width * 0.5f, 0f, depth * 0.5f), Vector3.right);
 			Wall(model.Body, wall, facade, width + WallThickness, front);
 			Wall(model.Body, wall, back, width + WallThickness, rear);
 			Wall(model.Body, wall, left, depth - WallThickness, side);
@@ -197,7 +267,7 @@ namespace LifeSim.Editor.World
 			CornerPosts(model.Body, width, depth, FloorHeight);
 			Foundation(model.Body, width, depth, new[] { 0f });
 			model.Body.Box(_library.Planks(0xC2A07C), new Vector3(0f, 0.015f, depth * 0.5f), new Vector3(width - WallThickness, 0.05f, depth - WallThickness));
-			Doorway(model, 0f, design.Accent, true);
+			Doorway(model, model.Body, 0f, design.Accent, true);
 
 			MeshSketch roof = model.Roof;
 			roof.Box(_library.Plain(0xA9A69D), new Vector3(0f, FloorHeight + 0.2f, depth * 0.5f), new Vector3(width, 0.3f, depth));
@@ -231,14 +301,14 @@ namespace LifeSim.Editor.World
 			return model;
 		}
 
-		private List<Opening> FrontWindows(TownHouseDesign design, bool groundFloor)
+		private List<WallOpening> FrontWindows(TownHouseDesign design, bool groundFloor)
 		{
 			if (!groundFloor)
 			{
 				return Evenly(design.Width, design.Width > 8f ? 3 : 2, 1.2f);
 			}
 
-			List<Opening> windows = new List<Opening>();
+			List<WallOpening> windows = new List<WallOpening>();
 			float start = -design.Width * 0.5f;
 
 			foreach (float edge in design.Doors.OrderBy(door => door).Append(float.PositiveInfinity))
@@ -248,12 +318,12 @@ namespace LifeSim.Editor.World
 
 				if (span > 4.2f)
 				{
-					windows.Add(new Opening(-(start + span * 0.28f), 1.2f, SillHeight, HeadHeight));
-					windows.Add(new Opening(-(start + span * 0.74f), 1.2f, SillHeight, HeadHeight));
+					windows.Add(new WallOpening(-(start + span * 0.28f), 1.2f, WallSketch.SillHeight, WallSketch.HeadHeight));
+					windows.Add(new WallOpening(-(start + span * 0.74f), 1.2f, WallSketch.SillHeight, WallSketch.HeadHeight));
 				}
 				else if (span > 1.7f)
 				{
-					windows.Add(new Opening(-(start + span * 0.5f), Mathf.Min(1.9f, span - 1.1f), SillHeight, HeadHeight));
+					windows.Add(new WallOpening(-(start + span * 0.5f), Mathf.Min(1.9f, span - 1.1f), WallSketch.SillHeight, WallSketch.HeadHeight));
 				}
 
 				start = edge + DoorWidth * 0.5f;
@@ -262,138 +332,54 @@ namespace LifeSim.Editor.World
 			return windows;
 		}
 
-		private static List<Opening> Evenly(float length, int count, float width)
+		private static List<WallOpening> Evenly(float length, int count, float width)
 		{
-			List<Opening> windows = new List<Opening>();
+			List<WallOpening> windows = new List<WallOpening>();
 
 			for (int index = 0; index < count; index++)
 			{
-				windows.Add(new Opening(length * ((index + 0.5f) / count - 0.5f), width, SillHeight, HeadHeight));
+				windows.Add(new WallOpening(length * ((index + 0.5f) / count - 0.5f), width, WallSketch.SillHeight, WallSketch.HeadHeight));
 			}
 
 			return windows;
 		}
 
-		private static Matrix4x4 Facing(Vector3 position, Vector3 outward)
+		private static void Wall(MeshSketch sketch, Material material, Matrix4x4 space, float length, List<WallOpening> openings)
 		{
-			return Matrix4x4.TRS(position, Quaternion.LookRotation(outward), Vector3.one);
+			WallSketch.Wall(sketch, material, space, length, openings, FloorHeight, 0f, WallThickness);
 		}
 
-		private static void Wall(MeshSketch sketch, Material material, Matrix4x4 space, float length, List<Opening> openings)
+		private void Windows(MeshSketch sketch, Matrix4x4 space, List<WallOpening> openings, int shutter, bool flowerBoxes)
 		{
-			sketch.Space = space;
-			float start = -length * 0.5f;
+			const float face = WallThickness * 0.5f + WallSketch.TrimProud;
 
-			foreach (Opening opening in openings.OrderBy(entry => entry.Center))
+			foreach (WallOpening opening in openings)
 			{
-				float left = opening.Center - opening.Width * 0.5f;
-				Panel(sketch, material, start, left, 0f, FloorHeight);
-				Panel(sketch, material, left, left + opening.Width, 0f, opening.Bottom);
-				Panel(sketch, material, left, left + opening.Width, opening.Top, FloorHeight);
-				start = left + opening.Width;
-			}
-
-			Panel(sketch, material, start, length * 0.5f, 0f, FloorHeight);
-			sketch.Space = Matrix4x4.identity;
-		}
-
-		private static void Panel(MeshSketch sketch, Material material, float left, float right, float bottom, float top)
-		{
-			if (right - left > 0.001f && top - bottom > 0.001f)
-			{
-				sketch.Box(material, new Vector3((left + right) * 0.5f, (bottom + top) * 0.5f, 0f), new Vector3(right - left, top - bottom, WallThickness));
-			}
-		}
-
-		private void Windows(MeshSketch sketch, Matrix4x4 space, List<Opening> openings, int shutter, bool flowerBoxes)
-		{
-			sketch.Space = space;
-
-			foreach (Opening opening in openings)
-			{
-				float middle = (opening.Bottom + opening.Top) * 0.5f;
-				float height = opening.Top - opening.Bottom;
-				const float face = WallThickness * 0.5f + 0.02f;
-				sketch.Box(_glass, new Vector3(opening.Center, middle, 0.02f), new Vector3(opening.Width, height, 0.04f));
-
-				foreach (float side in new[] { -0.5f, 0.5f })
-				{
-					sketch.Box(_trim, new Vector3(opening.Center + side * (opening.Width + 0.06f), middle, face), new Vector3(0.12f, height + 0.2f, 0.1f));
-				}
-
-				sketch.Box(_trim, new Vector3(opening.Center, opening.Top + 0.07f, face + 0.01f), new Vector3(opening.Width + 0.32f, 0.16f, 0.14f));
-				sketch.Box(_trim, new Vector3(opening.Center, opening.Bottom - 0.05f, face + 0.03f), new Vector3(opening.Width + 0.32f, 0.1f, 0.2f));
-				sketch.Box(_trim, new Vector3(opening.Center, middle, 0.05f), new Vector3(opening.Width, 0.05f, 0.06f));
-				int bars = Mathf.Max(1, Mathf.RoundToInt(opening.Width / 0.9f));
-
-				for (int bar = 1; bar <= bars; bar++)
-				{
-					float offset = opening.Width * (bar / (bars + 1f) - 0.5f);
-					sketch.Box(_trim, new Vector3(opening.Center + offset, middle, 0.05f), new Vector3(0.05f, height, 0.06f));
-				}
+				WallSketch.Window(sketch, space, opening, _glass, _trim, face);
 
 				if (shutter != 0 && opening.Width < 1.3f)
 				{
-					foreach (float side in new[] { -1f, 1f })
-					{
-						sketch.Box(_library.Planks(shutter), new Vector3(opening.Center + side * (opening.Width * 0.5f + 0.34f), middle, face), new Vector3(0.42f, height + 0.06f, 0.07f));
-					}
+					WallSketch.Shutters(sketch, space, opening, _library.Planks(shutter), face);
 				}
 
 				if (flowerBoxes)
 				{
-					float width = opening.Width + 0.1f;
-					sketch.Box(_library.Planks(0x8F6A4B), new Vector3(opening.Center, opening.Bottom - 0.22f, face + 0.17f), new Vector3(width, 0.24f, 0.28f));
-					sketch.Box(_library.Hedge(0x6FA84C), new Vector3(opening.Center, opening.Bottom - 0.06f, face + 0.17f), new Vector3(width - 0.08f, 0.16f, 0.24f));
-
-					for (int blossom = 0; blossom < 5; blossom++)
-					{
-						Material petal = _library.Plain(blossom % 2 == 0 ? 0xE8657F : 0xF7D25C);
-						sketch.Ellipsoid(petal, new Vector3(opening.Center + width * (blossom / 5f - 0.4f), opening.Bottom + 0.04f, face + 0.2f), Vector3.one * 0.08f, 4, 6);
-					}
+					WallSketch.FlowerBox(sketch, space, opening, _library.Planks(0x8F6A4B), _library.Hedge(0x6FA84C), _library.Plain(0xE8657F),
+						_library.Plain(0xF7D25C), face);
 				}
 			}
-
-			sketch.Space = Matrix4x4.identity;
 		}
 
-		private void Doorway(TownBuildingModel model, float center, int color, bool glazed)
+		private void Doorway(TownBuildingModel model, MeshSketch wall, float center, int color, bool glazed)
 		{
-			model.Body.Space = Facing(new Vector3(center, 0f, 0f), Vector3.back);
-			const float face = WallThickness * 0.5f + 0.02f;
-
-			foreach (float side in new[] { -0.5f, 0.5f })
-			{
-				model.Body.Box(_trim, new Vector3(side * (DoorWidth + 0.14f), DoorHeight * 0.5f, face), new Vector3(0.16f, DoorHeight, 0.12f));
-			}
-
-			model.Body.Box(_trim, new Vector3(0f, DoorHeight + 0.1f, face + 0.02f), new Vector3(DoorWidth + 0.42f, 0.2f, 0.16f));
-			Material leaf = _library.Plain(color, 0.35f);
-			const float hinge = DoorWidth * 0.5f - 0.01f;
-			MeshSketch panel = new MeshSketch { Space = Matrix4x4.Translate(Vector3.right * hinge) };
-			model.Doors.Add((new Vector3(center + hinge, 0f, 0f), panel));
-			panel.Box(leaf, new Vector3(0f, DoorHeight * 0.5f, 0f), new Vector3(DoorWidth - 0.02f, DoorHeight - 0.02f, 0.08f));
-
-			if (glazed)
-			{
-				panel.Box(_glass, new Vector3(0f, 1.25f, 0.01f), new Vector3(0.86f, 1.55f, 0.09f));
-			}
-			else
-			{
-				panel.Box(_glass, new Vector3(0f, 1.8f, 0.01f), new Vector3(0.7f, 0.42f, 0.09f));
-
-				foreach (float side in new[] { -0.26f, 0.26f })
-				{
-					panel.Box(leaf, new Vector3(side, 0.82f, 0.02f), new Vector3(0.36f, 1.1f, 0.1f));
-				}
-			}
-
-			panel.Ellipsoid(_library.Plain(0xD6B25A, 0.7f), new Vector3(0.45f, 1.02f, 0.08f), Vector3.one * 0.05f, 5, 8);
-			Vector3 lamp = new Vector3(DoorWidth * 0.5f + 0.42f, 1.95f, face + 0.08f);
-			model.Body.Box(_library.Plain(0x3F474C), lamp + Vector3.up * 0.16f, new Vector3(0.2f, 0.05f, 0.2f));
-			model.Body.Box(_library.Glow(0xFFE2A8, 1.2f), lamp, new Vector3(0.14f, 0.27f, 0.14f));
-			model.Body.Box(_library.Plain(0x7D5B45), new Vector3(0f, 0.075f, 0.62f), new Vector3(1f, 0.02f, 0.6f));
-			model.Body.Space = Matrix4x4.identity;
+			Matrix4x4 space = WallSketch.Facing(new Vector3(center, 0f, 0f), Vector3.back);
+			const float face = WallThickness * 0.5f + WallSketch.TrimProud;
+			WallSketch.DoorFrame(wall, space, 0f, DoorWidth, _trim, face);
+			WallSketch.DoorLamp(wall, space, 0f, DoorWidth, _library.Plain(0x3F474C), _library.Glow(0xFFE2A8, 1.2f), face);
+			MeshSketch panel = new MeshSketch();
+			WallSketch.DoorLeaf(panel, DoorWidth, _library.Plain(color, 0.35f), _glass, _library.Plain(0xD6B25A, 0.7f), glazed);
+			model.Doors.Add((new Vector3(center + WallSketch.HingeOffset(DoorWidth), 0f, 0f), panel));
+			model.Body.Box(_library.Plain(DoormatColor), new Vector3(center, 0.075f, -0.62f), new Vector3(1f, 0.02f, 0.6f));
 		}
 
 		private void Foundation(MeshSketch sketch, float width, float depth, float[] doors)
@@ -573,7 +559,7 @@ namespace LifeSim.Editor.World
 
 				for (int index = 0; index < posts.Count; index++)
 				{
-					Post(model, posts[index], -PorchDepth + 0.05f, 2.35f);
+					Post(model, model.Body, posts[index], -PorchDepth + 0.05f, 2.35f);
 
 					if (index + 1 < posts.Count && !design.Doors.Any(door => door > posts[index] && door < posts[index + 1]))
 					{
@@ -587,13 +573,15 @@ namespace LifeSim.Editor.World
 			foreach (float door in design.Doors)
 			{
 				float depth = design.Porch == TownPorchStyle.Portico ? 1.7f : 1.1f;
-				model.Body.Box(_library.Paving(0xD9CFBF), new Vector3(door, 0.03f, -depth * 0.5f), new Vector3(2.7f, 0.08f, depth));
+				(model.Home != null ? model.Home.PorchBase : model.Body).Box(_library.Paving(0xD9CFBF), new Vector3(door, 0.03f, -depth * 0.5f), new Vector3(2.7f, 0.08f, depth));
 
 				if (design.Porch == TownPorchStyle.Portico)
 				{
-					Post(model, door - 1.2f, -depth + 0.1f, 2.4f);
-					Post(model, door + 1.2f, -depth + 0.1f, 2.4f);
-					FrontGable(model.Roof, shingles, gable, door, 2.7f, 2.48f, 0.1f, -depth, false);
+					MeshSketch roof = model.Home != null ? model.Home.PorchRoof : model.Roof;
+					MeshSketch posts = model.Home != null ? roof : model.Body;
+					Post(model, posts, door - 1.2f, -depth + 0.1f, 2.4f);
+					Post(model, posts, door + 1.2f, -depth + 0.1f, 2.4f);
+					FrontGable(roof, shingles, gable, door, 2.7f, 2.48f, 0.1f, -depth, false);
 				}
 				else
 				{
@@ -607,11 +595,11 @@ namespace LifeSim.Editor.World
 			}
 		}
 
-		private void Post(TownBuildingModel model, float x, float z, float height)
+		private void Post(TownBuildingModel model, MeshSketch sketch, float x, float z, float height)
 		{
-			model.Body.Box(_trim, new Vector3(x, height * 0.5f, z), new Vector3(0.16f, height, 0.16f));
-			model.Body.Box(_trim, new Vector3(x, 0.2f, z), new Vector3(0.26f, 0.32f, 0.26f));
-			model.Body.Box(_trim, new Vector3(x, height - 0.06f, z), new Vector3(0.26f, 0.12f, 0.26f));
+			sketch.Box(_trim, new Vector3(x, height * 0.5f, z), new Vector3(0.16f, height, 0.16f));
+			sketch.Box(_trim, new Vector3(x, 0.2f, z), new Vector3(0.26f, 0.32f, 0.26f));
+			sketch.Box(_trim, new Vector3(x, height - 0.06f, z), new Vector3(0.26f, 0.12f, 0.26f));
 			model.Blockers.Add(new Bounds(new Vector3(x, height * 0.5f, z), new Vector3(0.26f, height, 0.26f)));
 		}
 

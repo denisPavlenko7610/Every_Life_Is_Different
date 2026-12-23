@@ -8,7 +8,9 @@ namespace LifeSim.Tests
 {
 	public sealed class FurnitureAssetsTests
 	{
-		private const float MaxItemSizeMeters = 2f;
+		private const float MinItemSizeMeters = 0.1f;
+		private const float MaxItemWidthMeters = 2.05f;
+		private const float MaxItemHeightMeters = 2.65f;
 		private const float GroundToleranceMeters = 0.01f;
 		private const string License = "Assets/ThirdPartyAssets/Packs/Kenney Furniture Kit/License.txt";
 
@@ -44,9 +46,10 @@ namespace LifeSim.Tests
 			}
 
 			Assert.AreEqual(0f, bounds.min.y, GroundToleranceMeters, id);
-			Assert.Less(bounds.size.x, MaxItemSizeMeters, id);
-			Assert.Less(bounds.size.z, MaxItemSizeMeters, id);
-			Assert.Less(bounds.size.y, MaxItemSizeMeters, id);
+			Assert.Greater(Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z), MinItemSizeMeters, id);
+			Assert.Less(bounds.size.x, MaxItemWidthMeters, id);
+			Assert.Less(bounds.size.z, MaxItemWidthMeters, id);
+			Assert.Less(bounds.size.y, MaxItemHeightMeters, id);
 		}
 
 		[TestCaseSource(nameof(ItemIds))]

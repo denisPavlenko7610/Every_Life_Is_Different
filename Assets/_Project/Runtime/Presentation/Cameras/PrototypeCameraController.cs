@@ -166,6 +166,19 @@ namespace LifeSim.Presentation.Cameras
 			ConstrainTarget();
 		}
 
+		public void MoveTo(CameraPose pose)
+		{
+			if (!Initialize())
+			{
+				return;
+			}
+
+			EndOverview();
+			_target = pose;
+			ConstrainTarget();
+			ResetDrag();
+		}
+
 		public void FocusCharacter(Vector3 feet)
 		{
 			FocusOn(feet + Vector3.up * CharacterFocusHeight);

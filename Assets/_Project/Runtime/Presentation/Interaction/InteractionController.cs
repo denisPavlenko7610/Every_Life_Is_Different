@@ -3,7 +3,6 @@ using LifeSim.Application.Session;
 using LifeSim.Application.Simulation;
 using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Characters;
-using LifeSim.Gameplay.Economy;
 using LifeSim.Gameplay.Simulation;
 using LifeSim.Gameplay.World;
 using LifeSim.Presentation.Animation;
@@ -16,7 +15,7 @@ using RD.DependencyInjection;
 namespace LifeSim.Presentation.Interaction
 {
 	[DisallowMultipleComponent]
-	public sealed class InteractionController : MonoBehaviour
+	public sealed class InteractionController : MonoBehaviour, IWorldCommands
 	{
 		[SerializeField] private CharacterMover _mover;
 		[SerializeField] private CharacterClipPlayer _clips;
@@ -35,7 +34,6 @@ namespace LifeSim.Presentation.Interaction
 		private PlayerActionQueue _playerActions;
 		private WorldObjectRegistry _objects;
 		private SimulationRunner _runner;
-		private Ledger _ledger;
 		private CharacterRegistry _characters;
 		private NavMeshTravelRouteProvider _travelRouteProvider;
 		private InteractionPointRegistry _interactionPointRegistry;
@@ -96,7 +94,6 @@ namespace LifeSim.Presentation.Interaction
 			_playerActions = playerActions;
 			_objects = session.Objects;
 			_runner = session.Runner;
-			_ledger = session.Ledger;
 			_characters = session.Characters;
 			_travelRouteProvider = travelRouteProvider;
 			_interactionPointRegistry = interactionPointRegistry;
@@ -136,15 +133,7 @@ namespace LifeSim.Presentation.Interaction
 			_travelRouteProvider.RegisterActor(_actorId, _mover);
 			_hud.BindActor(_actorId, transform);
 
-			foreach (InteractionPoint point in _points)
-			{
-				_interactionPointRegistry.Register(point);
-				_objects.Register(
-					point.TargetId,
-					point.DefinitionId,
-					new[] { point.SlotId },
-					approachPosition: ToWorldPosition(point.ApproachPosition));
-			}
+			InteractionRequests.Register(_points, _interactionPointRegistry, _objects);
 
 			_initialized = true;
 			_vfx?.Refresh();
@@ -228,17 +217,7 @@ namespace LifeSim.Presentation.Interaction
 
 		public ActionAvailability AvailabilityOf(InteractionPoint point, ActionDefinitionAsset action)
 		{
-			bool isSlotFree = _service.IsSlotFreeFor(point.SlotId, _actorId);
-
-			ActionAvailability availability = ActionAvailability.Evaluate(_service.IsContentAvailable(action.Id), isSlotFree, _mover.CanReach(point.ApproachPosition), action.Cost, _ledger.BalanceOf(_characters.Get(_actorId).AccountId));
-			ActionCommand command = CreateCommand(point, action);
-
-			if (availability.IsAvailable && _service.Validate(command) != ActionFailure.None)
-			{
-				return new ActionAvailability(ActionAvailability.UnavailableReasonKey, null);
-			}
-
-			return availability;
+			return InteractionRequests.Availability(_session, _actorId, _mover, point, action);
 		}
 
 		public void OpenMenu(InteractionPoint point, Vector2 screenPosition)
@@ -299,18 +278,7 @@ namespace LifeSim.Presentation.Interaction
 
 		private ActionCommand CreateCommand(InteractionPoint point, ActionDefinitionAsset action)
 		{
-			InteractionPoint[] additional = point.AdditionalReservations;
-			int additionalCount = additional == null ? 0 : additional.Length;
-			ActionReservation[] reservations = new ActionReservation[additionalCount + 1];
-			reservations[0] = new ActionReservation(point.TargetId, point.SlotId);
-
-			for (int index = 0; index < additionalCount; index++)
-			{
-				InteractionPoint reservation = additional[index];
-				reservations[index + 1] = new ActionReservation(reservation.TargetId, reservation.SlotId);
-			}
-
-			return new ActionCommand(_actorId, reservations, action.Id);
+			return InteractionRequests.Command(_actorId, point, action);
 		}
 
 		private void OnExecutionChanged(ActionExecution execution)

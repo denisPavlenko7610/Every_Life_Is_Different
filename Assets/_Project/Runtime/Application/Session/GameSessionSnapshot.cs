@@ -4,6 +4,7 @@ using LifeSim.Gameplay.AI;
 using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Economy;
+using LifeSim.Gameplay.Housing;
 using LifeSim.Gameplay.Kitchen;
 using LifeSim.Gameplay.Knowledge;
 using LifeSim.Gameplay.Relationships;
@@ -24,6 +25,7 @@ namespace LifeSim.Application.Session
 		public KnowledgeServiceSnapshot Knowledge;
 		public MemoryServiceSnapshot Memory;
 		public LedgerSnapshot Ledger;
+		public HomeBuildSnapshot Homes;
 		public WorldObjectRegistrySnapshot Objects;
 		public PantrySnapshot Pantry;
 		public KitchenServiceSnapshot Kitchen;

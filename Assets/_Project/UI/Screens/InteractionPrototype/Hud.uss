@@ -184,6 +184,10 @@
     transition-property: background-color, border-color, translate;
 }
 
+.lifesim-ui .camera-toolbar__button--build { background-color: var(--color-accent); }
+.lifesim-ui .camera-toolbar__button--walls { background-color: var(--sticker-green); }
+.lifesim-ui .camera-toolbar__button--walls-cut .sticker-glyph { opacity: 0.75; }
+.lifesim-ui .camera-toolbar__button--walls-down .sticker-glyph { opacity: 0.45; }
 .lifesim-ui .camera-toolbar__button--home { background-color: var(--sticker-pink); }
 .lifesim-ui .camera-toolbar__button--out { background-color: var(--sticker-amber); }
 .lifesim-ui .camera-toolbar__button--in { background-color: var(--sticker-blue); }
@@ -204,6 +208,8 @@
     -unity-background-scale-mode: scale-to-fit;
 }
 
+.sticker-glyph--build { background-image: url("project://database/Assets/_Project/Art/UI/Icons/build.png"); }
+.sticker-glyph--walls { background-image: url("project://database/Assets/_Project/Art/UI/Icons/walls.png"); }
 .sticker-glyph--home { background-image: url("project://database/Assets/_Project/Art/UI/Icons/home.png"); }
 .sticker-glyph--in { background-image: url("project://database/Assets/_Project/Art/UI/Icons/zoom-in.png"); }
 .sticker-glyph--out { background-image: url("project://database/Assets/_Project/Art/UI/Icons/zoom-out.png"); }
@@ -746,6 +752,14 @@
 .town-map-mode .camera-toolbar,
 .town-map-mode .queue-panel,
 .town-map-mode .status {
+    display: none;
+}
+
+.build-mode .actor-panel,
+.build-mode .needs-panel,
+.build-mode .household-switcher,
+.build-mode .queue-panel,
+.build-mode .bottom-center {
     display: none;
 }
 

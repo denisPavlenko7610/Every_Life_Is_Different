@@ -38,7 +38,7 @@ namespace LifeSim.Tests
 			foreach (string definitionId in new[]
 			{
 				"bed_basic", "sofa_basic", "armchair_basic", "bookshelf_basic", "computer_basic", "tv_basic", "chair_office",
-				"shower_basic", "toilet_basic", "sink_bath", "sink_kitchen", "fridge_basic"
+				"shower_basic", "toilet_basic", "sink_bath", "sink_kitchen", "fridge_basic", "home_pool"
 			})
 			{
 				_objects.Register(definitionId, definitionId, new[] { SlotIdOf(definitionId) });
@@ -53,12 +53,12 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
-		public void FifteenHouseholdActionsAreAvailableToTheDemoService()
+		public void SixteenHouseholdActionsAreAvailableToTheDemoService()
 		{
 			string[] actionIds =
 			{
 				"sleep", "sit", "eat", "take_food", "prepare_food",
-				"nap", "relax", "store_food", "wash_dishes", "shower", "use_toilet", "wash_hands", "play_game", "watch_tv", "read"
+				"nap", "relax", "store_food", "wash_dishes", "shower", "use_toilet", "wash_hands", "play_game", "watch_tv", "read", "swim"
 			};
 
 			foreach (string actionId in actionIds)
@@ -78,7 +78,7 @@ namespace LifeSim.Tests
 			string[] actionIds =
 			{
 				"sleep", "sit", "take_food", "nap", "relax", "store_food", "wash_dishes", "shower", "use_toilet",
-				"wash_hands", "play_game", "watch_tv", "read", "eat", "prepare_food"
+				"wash_hands", "play_game", "watch_tv", "read", "eat", "prepare_food", "swim"
 			};
 			string[] itemIds =
 			{
@@ -103,6 +103,8 @@ namespace LifeSim.Tests
 		[TestCase("use_toilet", "toilet_basic", "")]
 		[TestCase("wash_hands", "sink_bath", "")]
 		[TestCase("play_game", "computer_basic", "chair_office")]
+		[TestCase("swim", "home_pool", "")]
+		[TestCase("watch_tv", "tv_basic", "armchair_basic")]
 		[TestCase("watch_tv", "tv_basic", "sofa_basic")]
 		[TestCase("watch_tv", "sofa_basic", "tv_basic")]
 		[TestCase("read", "bookshelf_basic", "armchair_basic")]
@@ -137,6 +139,7 @@ namespace LifeSim.Tests
 			ActionCommand watchWithoutSofa = Command(ActorA, "watch_tv", "tv_basic", "");
 			ActionCommand readWithoutSeat = Command(ActorA, "read", "bookshelf_basic", "");
 
+			AssertUnavailable(Command(ActorA, "swim", "shower_basic", ""));
 			AssertUnavailable(napOnSofa);
 			AssertUnavailable(playWithoutSeat);
 			AssertUnavailable(watchWithoutSofa);

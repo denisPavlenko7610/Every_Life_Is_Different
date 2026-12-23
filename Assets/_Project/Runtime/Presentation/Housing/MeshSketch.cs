@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace LifeSim.Editor.World
+namespace LifeSim.Presentation.Housing
 {
 	public sealed class MeshSketch
 	{

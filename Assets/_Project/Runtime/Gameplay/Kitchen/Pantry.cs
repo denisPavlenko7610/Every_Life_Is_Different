@@ -119,6 +119,23 @@ namespace LifeSim.Gameplay.Kitchen
 			return stock;
 		}
 
+		public bool TryMoveAll(string fromStorageId, string toStorageId)
+		{
+			FoodStock source = StockOf(fromStorageId);
+			FoodStock target = StockOf(toStorageId);
+			IReadOnlyList<KeyValuePair<string, int>> food = source.Items;
+			KeyValuePair<string, int>[] nothing = new KeyValuePair<string, int>[0];
+
+			if (ReferenceEquals(source, target) || food.Count == 0 || !target.TryApply(nothing, food))
+			{
+				return false;
+			}
+
+			source.TryApply(food, nothing);
+
+			return true;
+		}
+
 		private static void RequireId(string storageId)
 		{
 			if (string.IsNullOrWhiteSpace(storageId))

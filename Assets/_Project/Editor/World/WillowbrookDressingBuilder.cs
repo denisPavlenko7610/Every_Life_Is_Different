@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using LifeSim.Infrastructure.Content;
 using LifeSim.Presentation.Cameras;
+using LifeSim.Presentation.Housing;
 using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -41,7 +42,7 @@ namespace LifeSim.Editor.World
 
 		private static readonly TownHouseDesign[] Designs =
 		{
-			new TownHouseDesign { Name = "House_h01", Width = 7f, Depth = 6f, Siding = 0xF2E3C2, Gable = 0xFFFFFF, Roof = 0x6C8296, Door = 0xE2574C, Shutter = 0x5E8CA8, RoofStyle = TownRoofStyle.SideGable, Porch = TownPorchStyle.Portico, Chimney = true, FlowerBoxes = true },
+			new TownHouseDesign { Name = "House_h01", Furnished = true, Width = 7f, Depth = 6f, Siding = 0xF2E3C2, Gable = 0xFFFFFF, Roof = 0x6C8296, Door = 0xE2574C, Shutter = 0x5E8CA8, RoofStyle = TownRoofStyle.SideGable, Porch = TownPorchStyle.Portico, Chimney = true, FlowerBoxes = true },
 			new TownHouseDesign { Name = "House_h02", Width = 9f, Depth = 7f, Siding = 0x9CC3D6, Gable = 0xF4F1E8, Roof = 0x5A6470, Door = 0xF2B84B, RoofStyle = TownRoofStyle.CrossGable, Porch = TownPorchStyle.Veranda, Chimney = true },
 			new TownHouseDesign { Name = "House_h03", Width = 9f, Depth = 7f, Siding = 0xF6F2E9, Gable = 0xDCE6E4, Roof = 0xB5654A, Door = 0x3F8F8A, Shutter = 0x4F9A93, RoofStyle = TownRoofStyle.CrossGable, Porch = TownPorchStyle.Portico, FlowerBoxes = true },
 			new TownHouseDesign { Name = "House_h04", Width = 13f, Depth = 6f, Doors = new[] { -3f, 3f }, Siding = 0xEDB98C, Gable = 0xFBEBD6, Roof = 0x7C5B4A, Door = 0x3E6E8E, RoofStyle = TownRoofStyle.CrossGable, Porch = TownPorchStyle.Portico, Chimney = true },
@@ -117,6 +118,7 @@ namespace LifeSim.Editor.World
 			}
 
 			HideGraybox(town.transform);
+			ReleaseHomeVolume(town.transform, layout);
 			Transform root = Group(town.transform, DressingRoot);
 			WillowbrookDressing dressing = new WillowbrookDressing(layout, root, materials, props);
 			dressing.Compose();
@@ -157,6 +159,24 @@ namespace LifeSim.Editor.World
 				foreach (MeshRenderer renderer in town.Find(group).GetComponentsInChildren<MeshRenderer>(true))
 				{
 					renderer.enabled = false;
+				}
+			}
+		}
+
+		private static void ReleaseHomeVolume(Transform town, CityLayoutData layout)
+		{
+			foreach (LayoutLot lot in layout.lots)
+			{
+				if (!Designs.Any(design => design.Furnished && design.Name == "House_" + lot.id))
+				{
+					continue;
+				}
+
+				Transform volume = town.Find("Locations/" + layout.cityId + "." + lot.id).Cast<Transform>().Single(child => child.Find("Doors") != null);
+
+				foreach (Collider collider in volume.GetComponentsInChildren<Collider>(true))
+				{
+					collider.enabled = false;
 				}
 			}
 		}
@@ -652,12 +672,13 @@ namespace LifeSim.Editor.World
 				List<float> doors = lot.entrances.Select(entry => LocalAlong(root, lot, entry)).ToList();
 				float house = doors.Average();
 
+				TownHouseDesign design = Designs.FirstOrDefault(candidate => candidate.Name == "House_" + lot.id);
+				bool isBuiltByPlayer = design != null && design.Furnished;
+
 				foreach (float door in doors)
 				{
-					Flat(ground, _walk, door - 1f, door + 1f, -2f, HouseSetback, PathLevel);
+					Flat(ground, _walk, door - 1f, door + 1f, -2f, isBuiltByPlayer ? HouseSetback + HomeInteriorLayout.PlanArea.yMin : HouseSetback, PathLevel);
 				}
-
-				TownHouseDesign design = Designs.FirstOrDefault(candidate => candidate.Name == "House_" + lot.id);
 
 				if (design == null)
 				{
@@ -670,7 +691,39 @@ namespace LifeSim.Editor.World
 
 				GameObject home = Place(design.Name, root, root.TransformPoint(new Vector3(house, 0f, HouseSetback)), 0f, 1f);
 				home.transform.localRotation = Quaternion.identity;
+
+				if (design.Furnished)
+				{
+					HomeInteriorBuilder.Furnish(home.transform, _layout.cityId + "." + lot.id + ".");
+				}
+
+				if (isBuiltByPlayer)
+				{
+					Rect plan = HomeInteriorLayout.PlanArea;
+					plan.position += new Vector2(house, HouseSetback);
+					Dig(root, plan);
+					FurnishPlayerYard(design, index, root, ground, width, depth, house, doors);
+
+					return;
+				}
+
 				ComposeHomeYard(design, index, root, ground, width, depth, house, doors);
+			}
+
+			private void FurnishPlayerYard(TownHouseDesign design, int index, Transform root, MeshSketch ground, float width, float depth, float house, List<float> doors)
+			{
+				float half = width * 0.5f;
+				float patio = HouseSetback + design.Depth + 3f;
+				Local("Mailbox", root, doors[0] + 1.6f, -0.6f, 180f, 1f);
+				Local("Bins", root, house + design.Width * 0.5f + 1.2f, HouseSetback + 1.6f, 90f, 1f);
+				FlowerBorder(root, ground, house, HouseSetback - 0.65f, design.Width, doors, index);
+				SideBorder(root, ground, house - design.Width * 0.5f - 0.75f, HouseSetback + 0.6f, design.Depth - 1.2f, index);
+				Local("PatioRed", root, house, patio, 0f, 1f);
+				Local("Grill", root, house + 1.9f, patio - 2f, 180f, 1f);
+				Local("RaisedBed", root, -half + 4.4f, patio + 7.5f, 0f, 1f);
+				Local("RaisedBed", root, -half + 4.4f, patio + 10.9f, 0f, 1f);
+				Local("Bench", root, half - 4f, patio + 7.5f, -90f, 1f);
+				ScatterGrass(root, half - 0.9f, depth - 1f, index, 46);
 			}
 
 			private void ComposeHomeYard(TownHouseDesign design, int index, Transform root, MeshSketch ground, float width, float depth, float house, List<float> doors)
@@ -977,19 +1030,34 @@ namespace LifeSim.Editor.World
 						continue;
 					}
 
-					ground.Box(_soil, new Vector3(x, 0.035f, line), new Vector3(width / count + 0.01f, 0.07f, 0.95f));
+					Soil(root, ground, x, line, width / count + 0.01f, 0.95f);
 					int kind = (index * 3 + seed) % 5;
 					string plant = kind == 0 ? "Bush" : kind == 1 ? "FlowersPink" : kind == 2 ? "BushFlowers" : kind == 3 ? "FlowersYellow" : "GroundViolet";
 					Local(plant, root, x, line, index * 77f, kind == 0 || kind == 2 ? 0.5f : kind == 4 ? 0.8f : 0.4f);
 				}
 			}
 
+			private void Soil(Transform root, MeshSketch ground, float x, float z, float width, float depth)
+			{
+				if (root.GetComponentInChildren<HomeBuilding>() == null)
+				{
+					ground.Box(_soil, new Vector3(x, 0.035f, z), new Vector3(width, 0.07f, depth));
+
+					return;
+				}
+
+				GameObject patch = Local("SoilPatch", root, x, z, 0f, 1f);
+				patch.transform.localScale = new Vector3(width, 1f, depth);
+			}
+
 			private void SideBorder(Transform root, MeshSketch ground, float x, float from, float length, int seed)
 			{
-				ground.Box(_soil, new Vector3(x, 0.035f, from + length * 0.5f), new Vector3(1f, 0.07f, length));
+				int count = Mathf.CeilToInt((length - 0.5f) / 1.15f);
 
-				for (float along = 0.5f; along < length; along += 1.15f)
+				for (int index = 0; index < count; index++)
 				{
+					float along = 0.5f + index * 1.15f;
+					Soil(root, ground, x, from + (index + 0.5f) * length / count, 1f, length / count + 0.01f);
 					Local((Mathf.RoundToInt(along) + seed) % 2 == 0 ? "BushFresh" : "BushFlowers", root, x, from + along, along * 90f, 0.56f);
 				}
 			}

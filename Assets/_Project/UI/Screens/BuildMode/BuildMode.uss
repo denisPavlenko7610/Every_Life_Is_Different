@@ -1,0 +1,280 @@
+.build-title {
+    position: absolute;
+    top: 26px;
+    left: 30px;
+    height: 58px;
+    margin: 0;
+    padding: 0 26px;
+    border-width: 4px;
+    border-color: #FFFFFF;
+    border-radius: 22px;
+    background-color: var(--color-accent);
+    color: #FFFFFF;
+    font-size: 24px;
+    -unity-font-definition: var(--font-strong);
+    -unity-text-align: middle-center;
+}
+
+.build-dock {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 116px;
+    align-items: center;
+}
+
+.build-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 10px 12px;
+    margin-top: 10px;
+    border-radius: 26px;
+    background-color: rgba(255, 255, 255, 0.96);
+}
+
+.build-message {
+    flex-direction: row;
+    align-items: center;
+    max-width: 900px;
+    padding: 8px 20px;
+    border-radius: 18px;
+    background-color: rgba(255, 255, 255, 0.96);
+}
+
+.build-message__text {
+    margin: 0;
+    padding: 0;
+    color: var(--color-text);
+    font-size: 20px;
+    white-space: normal;
+    flex-shrink: 1;
+}
+
+.build-message--refused {
+    background-color: var(--color-negative);
+}
+
+.build-message--refused .build-message__text,
+.build-message--refused .build-message__cost {
+    color: #FFFFFF;
+}
+
+.build-message__cost {
+    margin: 0 0 0 16px;
+    padding: 0;
+    color: var(--color-money);
+    font-size: 22px;
+    -unity-font-definition: var(--font-strong);
+}
+
+.lifesim-ui .build-tool,
+.lifesim-ui .build-floor {
+    width: 92px;
+    min-height: 88px;
+    margin: 0 3px;
+    padding: 8px 4px 6px;
+    align-items: center;
+    justify-content: flex-start;
+    border-width: 3px;
+    border-radius: 20px;
+    border-color: rgba(255, 255, 255, 0);
+    background-color: var(--color-muted);
+}
+
+.lifesim-ui .build-floor {
+    min-height: 76px;
+}
+
+.lifesim-ui .build-tool:hover,
+.lifesim-ui .build-floor:hover {
+    background-color: var(--color-accent-soft);
+    border-color: var(--color-accent);
+}
+
+.lifesim-ui .build-tool:focus,
+.lifesim-ui .build-floor:focus {
+    border-color: var(--color-focus);
+}
+
+.lifesim-ui .build-tool:disabled {
+    opacity: 0.45;
+}
+
+.lifesim-ui .build-tool--selected,
+.lifesim-ui .build-tool--done {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+}
+
+.lifesim-ui .build-floor--selected {
+    background-color: var(--color-accent-soft);
+    border-color: var(--color-accent);
+}
+
+.lifesim-ui .build-tool--done {
+    background-color: #1F8A5C;
+    border-color: #1F8A5C;
+}
+
+.build-tool__icon {
+    width: 36px;
+    height: 36px;
+    margin-bottom: 4px;
+    -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: var(--color-accent);
+}
+
+.build-tool--selected .build-tool__icon,
+.build-tool--done .build-tool__icon {
+    -unity-background-image-tint-color: #FFFFFF;
+}
+
+.build-tool__label {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    color: var(--color-text);
+    font-size: 15px;
+    white-space: normal;
+    -unity-text-align: upper-center;
+    -unity-font-definition: var(--font-strong);
+}
+
+.build-tool--selected .build-tool__label,
+.build-tool--done .build-tool__label {
+    color: #FFFFFF;
+}
+
+.build-goods {
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 26px;
+    background-color: rgba(255, 255, 255, 0.96);
+}
+
+.build-categories,
+.build-cards {
+    flex-direction: row;
+    justify-content: center;
+}
+
+.build-cards {
+    margin-top: 10px;
+}
+
+.lifesim-ui .build-category {
+    min-height: 40px;
+    margin: 0 4px;
+    padding: 4px 18px;
+    border-width: 3px;
+    border-radius: 20px;
+    border-color: rgba(255, 255, 255, 0);
+    background-color: var(--color-muted);
+    color: var(--color-text);
+    font-size: 17px;
+}
+
+.lifesim-ui .build-good {
+    width: 148px;
+    min-height: 168px;
+    margin: 0 4px;
+    padding: 6px;
+    align-items: center;
+    justify-content: flex-start;
+    border-width: 3px;
+    border-radius: 20px;
+    border-color: rgba(255, 255, 255, 0);
+    background-color: var(--color-muted);
+}
+
+.lifesim-ui .build-category:hover,
+.lifesim-ui .build-good:hover {
+    background-color: var(--color-accent-soft);
+    border-color: var(--color-accent);
+}
+
+.lifesim-ui .build-category:focus,
+.lifesim-ui .build-good:focus {
+    border-color: var(--color-focus);
+}
+
+.lifesim-ui .build-category.build-floor--selected,
+.lifesim-ui .build-good.build-floor--selected {
+    background-color: var(--color-accent-soft);
+    border-color: var(--color-accent);
+}
+
+.build-good__icon {
+    width: 92px;
+    height: 84px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.build-good__name {
+    margin: 2px 0 0;
+    padding: 0;
+    width: 100%;
+    flex-grow: 1;
+    color: var(--color-text);
+    font-size: 15px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.build-good__price {
+    margin: 0;
+    padding: 0;
+    color: var(--color-money);
+    font-size: 18px;
+    -unity-font-definition: var(--font-strong);
+}
+
+.build-divider {
+    width: 2px;
+    margin: 8px 8px;
+    background-color: var(--color-border);
+}
+
+.build-floor__swatch {
+    width: 52px;
+    height: 28px;
+    margin-bottom: 6px;
+    border-width: 2px;
+    border-color: #FFFFFF;
+    border-radius: 8px;
+}
+
+.build-floor__swatch--wood { background-color: #B98E68; }
+.build-floor__swatch--light { background-color: #D9BE96; }
+.build-floor__swatch--tile { background-color: #E6EEF0; }
+.build-floor__swatch--stone { background-color: #BFB7AA; }
+.build-floor__swatch--none { background-color: #8FBF5A; }
+.build-floor__swatch--picket { background-color: #F4F1E8; }
+.build-floor__swatch--board { background-color: #B98E68; }
+.build-floor__swatch--hedge { background-color: #6FA84C; }
+.build-floor__swatch--fresh { background-color: #93CC50; }
+.build-floor__swatch--deep { background-color: #6BAF4E; }
+.build-floor__swatch--blossom { background-color: #FFB9D2; }
+.build-floor__swatch--pine { background-color: #5C9E63; }
+.build-floor__swatch--bush { background-color: #7DB653; }
+.build-floor__swatch--flowers { background-color: #E8A0B4; }
+
+.build-tool__icon--walls { background-image: url("project://database/Assets/_Project/Art/UI/Icons/walls.png"); }
+.build-tool__icon--room { background-image: url("project://database/Assets/_Project/Art/UI/Icons/room.png"); }
+.build-tool__icon--floor { background-image: url("project://database/Assets/_Project/Art/UI/Icons/floor.png"); }
+.build-tool__icon--door { background-image: url("project://database/Assets/_Project/Art/UI/Icons/door.png"); }
+.build-tool__icon--window { background-image: url("project://database/Assets/_Project/Art/UI/Icons/window.png"); }
+.build-tool__icon--fence { background-image: url("project://database/Assets/_Project/Art/UI/Icons/fence.png"); }
+.build-tool__icon--gate { background-image: url("project://database/Assets/_Project/Art/UI/Icons/gate.png"); }
+.build-tool__icon--path { background-image: url("project://database/Assets/_Project/Art/UI/Icons/path.png"); }
+.build-tool__icon--pool { background-image: url("project://database/Assets/_Project/Art/UI/Icons/pool.png"); }
+.build-tool__icon--plant { background-image: url("project://database/Assets/_Project/Art/UI/Icons/tree.png"); }
+.build-tool__icon--demolish { background-image: url("project://database/Assets/_Project/Art/UI/Icons/demolish.png"); }
+.build-tool__icon--goods { background-image: url("project://database/Assets/_Project/Art/UI/Icons/sofa.png"); }
+.build-tool__icon--move { background-image: url("project://database/Assets/_Project/Art/UI/Icons/move.png"); }
+.build-tool__icon--sell { background-image: url("project://database/Assets/_Project/Art/UI/Icons/sell.png"); }
+.build-tool__icon--rotate { background-image: url("project://database/Assets/_Project/Art/UI/Icons/rotate.png"); }
+.build-tool__icon--undo { background-image: url("project://database/Assets/_Project/Art/UI/Icons/undo.png"); }
+.build-tool__icon--redo { background-image: url("project://database/Assets/_Project/Art/UI/Icons/redo.png"); }
+.build-tool__icon--done { background-image: url("project://database/Assets/_Project/Art/UI/Icons/done.png"); }

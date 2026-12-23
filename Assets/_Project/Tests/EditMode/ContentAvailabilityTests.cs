@@ -243,7 +243,7 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
-		public void RealCatalog_ActivatesFifteenHouseholdActionsInTheDemo()
+		public void RealCatalog_ActivatesSixteenHouseholdActionsInTheDemo()
 		{
 			GameDataDefinitionsAsset imported = AssetDatabase.LoadAssetAtPath<GameDataDefinitionsAsset>(GameDataDefinitionImporter.AssetPath);
 			Assert.That(imported, Is.Not.Null);
@@ -252,7 +252,7 @@ namespace LifeSim.Tests
 			string[] actionIds =
 			{
 				"sleep", "sit", "eat", "take_food", "prepare_food",
-				"nap", "relax", "store_food", "shower", "use_toilet", "wash_hands", "play_game", "watch_tv", "read", "wash_dishes"
+				"nap", "relax", "store_food", "shower", "use_toilet", "wash_hands", "play_game", "watch_tv", "read", "wash_dishes", "swim"
 			};
 			int available = 0;
 
@@ -263,7 +263,7 @@ namespace LifeSim.Tests
 				available += isAvailable ? 1 : 0;
 			}
 
-			Assert.That(available, Is.EqualTo(15));
+			Assert.That(available, Is.EqualTo(16));
 		}
 
 		[Test]

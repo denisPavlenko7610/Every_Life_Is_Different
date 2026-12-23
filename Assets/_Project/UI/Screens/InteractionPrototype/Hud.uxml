@@ -11,6 +11,12 @@
         </ui:VisualElement>
         <ui:VisualElement name="hud-layer" class="ui-layer" picking-mode="Ignore">
             <ui:VisualElement name="camera-toolbar" class="camera-toolbar hidden" picking-mode="Ignore">
+                <ui:Button name="camera-build" class="button camera-toolbar__button camera-toolbar__button--build hidden">
+                    <ui:VisualElement class="sticker-glyph sticker-glyph--build" picking-mode="Ignore" />
+                </ui:Button>
+                <ui:Button name="camera-walls" class="button camera-toolbar__button camera-toolbar__button--walls hidden">
+                    <ui:VisualElement class="sticker-glyph sticker-glyph--walls" picking-mode="Ignore" />
+                </ui:Button>
                 <ui:Button name="camera-home" class="button camera-toolbar__button camera-toolbar__button--home">
                     <ui:VisualElement class="sticker-glyph sticker-glyph--home" picking-mode="Ignore" />
                 </ui:Button>

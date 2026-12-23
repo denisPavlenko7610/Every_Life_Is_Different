@@ -25,6 +25,15 @@
     transition-duration: 0.12s, 0.12s;
 }
 
+.lifesim-ui.home-view .map-open,
+.home-view .map-open {
+    right: 375px;
+}
+
+.lifesim-ui.build-mode .map-open {
+    display: none;
+}
+
 .lifesim-ui .map-open:hover {
     translate: 0 -2px;
 }

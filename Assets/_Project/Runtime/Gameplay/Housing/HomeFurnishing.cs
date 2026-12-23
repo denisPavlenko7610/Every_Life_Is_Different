@@ -1,0 +1,82 @@
+using System;
+
+namespace LifeSim.Gameplay.Housing
+{
+	public readonly struct HomeFurnishing : IEquatable<HomeFurnishing>
+	{
+		public const int UnitsPerMeter = 100;
+		public const int TurnsPerCircle = 4;
+
+		public HomeFurnishing(string id, string good, int x, int z, int turns)
+		{
+			if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(good))
+			{
+				throw new ArgumentException("A furnishing needs its own id and a good.", string.IsNullOrWhiteSpace(id) ? nameof(id) : nameof(good));
+			}
+
+			if (turns < 0 || turns >= TurnsPerCircle)
+			{
+				throw new ArgumentOutOfRangeException(nameof(turns), "Rotation must use quarter turns.");
+			}
+
+			Id = id;
+			Good = good;
+			X = x;
+			Z = z;
+			Turns = turns;
+		}
+
+		public string Id { get; }
+
+		public string Good { get; }
+
+		public int X { get; }
+
+		public int Z { get; }
+
+		public int Turns { get; }
+
+		public HomePoint Position => new HomePoint((float)X / UnitsPerMeter, (float)Z / UnitsPerMeter);
+
+		public HomePoint PointAt(float localX, float localZ)
+		{
+			HomePoint turned = Turn(localX, localZ, Turns);
+			HomePoint position = Position;
+
+			return new HomePoint(position.X + turned.X, position.Z + turned.Z);
+		}
+
+		public static HomePoint Turn(float localX, float localZ, int turns)
+		{
+			switch (turns)
+			{
+				case 0:
+					return new HomePoint(localX, localZ);
+				case 1:
+					return new HomePoint(localZ, -localX);
+				case 2:
+					return new HomePoint(-localX, -localZ);
+				case 3:
+					return new HomePoint(-localZ, localX);
+				default:
+					throw new ArgumentOutOfRangeException(nameof(turns), "Rotation must use quarter turns.");
+			}
+		}
+
+		public bool Equals(HomeFurnishing other)
+		{
+			return string.Equals(Id, other.Id, StringComparison.Ordinal) && string.Equals(Good, other.Good, StringComparison.Ordinal)
+				&& X == other.X && Z == other.Z && Turns == other.Turns;
+		}
+
+		public override bool Equals(object obj)
+		{
+			return obj is HomeFurnishing other && Equals(other);
+		}
+
+		public override int GetHashCode()
+		{
+			return HashCode.Combine(Id, Good, X, Z, Turns);
+		}
+	}
+}

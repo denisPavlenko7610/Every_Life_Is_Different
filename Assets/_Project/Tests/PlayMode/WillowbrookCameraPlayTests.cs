@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.Linq;
 using LifeSim.Presentation.Cameras;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
@@ -21,7 +22,7 @@ namespace LifeSim.PlayModeTests
 			PrototypeCameraController rig = Object.FindAnyObjectByType<PrototypeCameraController>();
 			Assert.IsNotNull(rig);
 			Assert.AreEqual(1.8f, rig.Settings.MinViewSize, 0.0001f);
-			Assert.AreEqual(1, Object.FindObjectsByType<Camera>().Length);
+			Assert.AreEqual(1, Object.FindObjectsByType<Camera>().Count(candidate => candidate.targetTexture == null));
 			rig.SmoothMotion = false;
 			Camera camera = rig.GetComponentInChildren<Camera>();
 			CameraPose home = rig.Target;

@@ -1,0 +1,649 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab9a3ba4d6879414cb5b940383a49b02, type: 3}
+  m_Name: HomeGoods
+  m_EditorClassIdentifier: LifeSim.Presentation::LifeSim.Presentation.Housing.HomeGoodsAsset
+  _entries:
+  - Id: sofa_basic
+    DefinitionId: sofa_basic
+    Category: 0
+    Parts:
+    - Prefab: {fileID: 3581486859951234271, guid: 9cd39d0479c8b034e8d9871b392b59b7, type: 3}
+      DefinitionId: sofa_basic
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.47750717, z: 0}
+        m_Extent: {x: 0.72136754, y: 0.47750717, z: 0.5508654}
+    Actions:
+    - {fileID: 11400000, guid: f35c9e81493a87f41865587f0c5ca6ae, type: 2}
+    - {fileID: 11400000, guid: 1ffd218144b3ed344930e09d44f33741, type: 2}
+    Footprint:
+      serializedVersion: 2
+      x: -0.72136754
+      y: -0.5508654
+      width: 1.4427351
+      height: 1.1017308
+    KeepsAccess: 1
+    Approach: {x: 0, y: 0.9}
+    ApproachYaw: 180
+    PoseHeight: 0.12
+    NeedsRoof: 0
+    IsFlat: 0
+    Seat: 2
+    SeatNeed: 0
+    SeatReach: 0
+    FacesSeat: 0
+    Icon: {fileID: 2800000, guid: 7a00adca9db9d62428e5f0cb7c26becf, type: 3}
+  - Id: armchair_basic
+    DefinitionId: armchair_basic
+    Category: 0
+    Parts:
+    - Prefab: {fileID: 6442779164976136460, guid: 2281463a3e186434fa983c13b3929ca5, type: 3}
+      DefinitionId: armchair_basic
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.3172786, z: 0}
+        m_Extent: {x: 0.5284124, y: 0.3172786, z: 0.4980721}
+    Actions:
+    - {fileID: 11400000, guid: f35c9e81493a87f41865587f0c5ca6ae, type: 2}
+    - {fileID: 11400000, guid: 1ffd218144b3ed344930e09d44f33741, type: 2}
+    Footprint:
+      serializedVersion: 2
+      x: -0.5284124
+      y: -0.4980721
+      width: 1.0568248
+      height: 0.9961442
+    KeepsAccess: 1
+    Approach: {x: 0, y: 0.9}
+    ApproachYaw: 180
+    PoseHeight: 0.12
+    NeedsRoof: 0
+    IsFlat: 0
+    Seat: 2
+    SeatNeed: 0
+    SeatReach: 0
+    FacesSeat: 0
+    Icon: {fileID: 2800000, guid: dab1da9235312fc41bcecfb64e7e0dc3, type: 3}
+  - Id: chair_padded
+    DefinitionId: chair_padded
+    Category: 0
+    Parts:
+    - Prefab: {fileID: 6572750354529642395, guid: c681d0c25d314554381082180d3f505c, type: 3}
+      DefinitionId: chair_padded
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.42233956, z: 0}
+        m_Extent: {x: 0.19043045, y: 0.42233956, z: 0.20635846}
+    Actions:
+    - {fileID: 11400000, guid: f35c9e81493a87f41865587f0c5ca6ae, type: 2}
+    - {fileID: 11400000, guid: 56fde5f799eb1c3488258e9fc6ad78ea, type: 2}
+    Footprint:
+      serializedVersion: 2
+      x: -0.19043045
+      y: -0.20635846
+      width: 0.3808609
+      height: 0.41271693
+    KeepsAccess: 1
+    Approach: {x: -0.65, y: 0}
+    ApproachYaw: 90
+    PoseHeight: 0.15
+    NeedsRoof: 0
+    IsFlat: 0
+    Seat: 1
+    SeatNeed: 0
+    SeatReach: 0
+    FacesSeat: 0
+    Icon: {fileID: 2800000, guid: 345fef26943830a46891029593b5691f, type: 3}
+  - Id: chair_office
+    DefinitionId: chair_office
+    Category: 0
+    Parts:
+    - Prefab: {fileID: 4482739697189511658, guid: 7124c80174be00d43b615e00ef81546b, type: 3}
+      DefinitionId: chair_office
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.60760003, z: 0}
+        m_Extent: {x: 0.33495003, y: 0.60760003, z: 0.31429905}
+    Actions:
+    - {fileID: 11400000, guid: f35c9e81493a87f41865587f0c5ca6ae, type: 2}
+    Footprint:
+      serializedVersion: 2
+      x: -0.33495003
+      y: -0.31429905
+      width: 0.66990006
+      height: 0.6285981
+    KeepsAccess: 1
+    Approach: {x: 0.8, y: 0}
+    ApproachYaw: -90
+    PoseHeight: 0.15
+    NeedsRoof: 0
+    IsFlat: 0
+    Seat: 1
+    SeatNeed: 0
+    SeatReach: 0
+    FacesSeat: 0
+    Icon: {fileID: 2800000, guid: 7f320bf243972974daf7d5adb0ca6dd7, type: 3}
+  - Id: bed_basic
+    DefinitionId: bed_basic
+    Category: 1
+    Parts:
+    - Prefab: {fileID: 7113829726954858573, guid: 688e3fd455ae7ce4da9947968142d317, type: 3}
+      DefinitionId: bed_basic
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.33864382, z: 0}
+        m_Extent: {x: 0.49478626, y: 0.33864382, z: 0.9849999}
+    Actions:
+    - {fileID: 11400000, guid: 2aa86cacdc621304f9e2d8ad79df4da1, type: 2}
+    - {fileID: 11400000, guid: 1402ba51f4a988e409121e4a8b1a5640, type: 2}
+    Footprint:
+      serializedVersion: 2
+      x: -0.49478626
+      y: -0.9849999
+      width: 0.9895725
+      height: 1.9699998
+    KeepsAccess: 1
+    Approach: {x: -0.95, y: 0.36}
+    ApproachYaw: 90
+    PoseHeight: 0.45
+    NeedsRoof: 1
+    IsFlat: 0
+    Seat: 0
+    SeatNeed: 0
+    SeatReach: 0
+    FacesSeat: 0
+    Icon: {fileID: 2800000, guid: 016dfaf837bd3ba4f9fdc297519dbfab, type: 3}
+  - Id: nightstand
+    DefinitionId: nightstand
+    Category: 1
+    Parts:
+    - Prefab: {fileID: 6640395338251644854, guid: 2a2bdc87b3f6c264d85618d06909e65d, type: 3}
+      DefinitionId: nightstand
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.23631282, z: 0}
+        m_Extent: {x: 0.2380574, y: 0.23631282, z: 0.23805742}
+    Actions: []
+    Footprint:
+      serializedVersion: 2
+      x: -0.2380574
+      y: -0.23805742
+      width: 0.4761148
+      height: 0.47611484
+    KeepsAccess: 0
+    Approach: {x: 0, y: 0}
+    ApproachYaw: 0
+    PoseHeight: 0
+    NeedsRoof: 0
+    IsFlat: 0
+    Seat: 0
+    SeatNeed: 0
+    SeatReach: 0
+    FacesSeat: 0
+    Icon: {fileID: 2800000, guid: f278df16791a31e4dbe25099e9e919e9, type: 3}
+  - Id: dresser
+    DefinitionId: dresser
+    Category: 1
+    Parts:
+    - Prefab: {fileID: 4904415347301060112, guid: a8f8f356e63b3cd42b0309f18457f171, type: 3}
+      DefinitionId: dresser
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.33822888, z: 0}
+        m_Extent: {x: 0.698515, y: 0.33822888, z: 0.27965182}
+    Actions: []
+    Footprint:
+      serializedVersion: 2
+      x: -0.698515
+      y: -0.27965182
+      width: 1.39703
+      height: 0.55930364
+    KeepsAccess: 0
+    Approach: {x: 0, y: 0}
+    ApproachYaw: 0
+    PoseHeight: 0
+    NeedsRoof: 0
+    IsFlat: 0
+    Seat: 0
+    SeatNeed: 0
+    SeatReach: 0
+    FacesSeat: 0
+    Icon: {fileID: 2800000, guid: 7476b3e639a80fd42a4547d6a169525d, type: 3}
+  - Id: fridge_basic
+    DefinitionId: fridge_basic
+    Category: 2
+    Parts:
+    - Prefab: {fileID: 2948716967198755545, guid: 810bd2f16fa261f4e89ddaca1530115b, type: 3}
+      DefinitionId: fridge_basic
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.8271108, z: 0}
+        m_Extent: {x: 0.3243981, y: 0.8271108, z: 0.32546502}
+    Actions:
+    - {fileID: 11400000, guid: ef08e109f43abae419c05c110315d8b3, type: 2}
+    - {fileID: 11400000, guid: 972a2107d371e3247b428f118a5c3761, type: 2}
+    Footprint:
+      serializedVersion: 2
+      x: -0.3243981
+      y: -0.32546502
+      width: 0.6487962
+      height: 0.65093005
+    KeepsAccess: 1
+    Approach: {x: 0, y: 0.7}
+    ApproachYaw: 180
+    PoseHeight: 0
+    NeedsRoof: 1
+    IsFlat: 0
+    Seat: 0
+    SeatNeed: 0
+    SeatReach: 0
+    FacesSeat: 0
+    Icon: {fileID: 2800000, guid: fbc1bfcb405d1354aacb6c23f0b585d0, type: 3}
+  - Id: counter_basic
+    DefinitionId: counter_basic
+    Category: 2
+    Parts:
+    - Prefab: {fileID: 257002990418975331, guid: b53cc2b7fee7dbc48a9b754b3d797dea, type: 3}
+      DefinitionId: counter_basic
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.39178059, z: 0}
+        m_Extent: {x: 0.25270298, y: 0.39178059, z: 0.26786625}
+    Actions:
+    - {fileID: 11400000, guid: 835550dd7412f9c4e820451dfbf297dc, type: 2}
+    Footprint:
+      serializedVersion: 2
+      x: -0.25270298
+      y: -0.26786625
+      width: 0.50540596
+      height: 0.5357325
+    KeepsAccess: 1
+    Approach: {x: 0, y: 0.64}
+    ApproachYaw: 180
+    PoseHeight: 0
+    NeedsRoof: 1
+    IsFlat: 0
+    Seat: 0
+    SeatNeed: 0
+    SeatReach: 0
+    FacesSeat: 0
+    Icon: {fileID: 2800000, guid: 7a9bfb1a86239ed449b74ce44735fe45, type: 3}
+  - Id: sink_kitchen
+    DefinitionId: sink_kitchen
+    Category: 2
+    Parts:
+    - Prefab: {fileID: 1679926281195512187, guid: eb0ffc7ccbaa44a40903bbc961d8a3a8, type: 3}
+      DefinitionId: sink_kitchen
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.4810989, z: 0}
+        m_Extent: {x: 0.25270292, y: 0.4810989, z: 0.28010672}
+    Actions:
+    - {fileID: 11400000, guid: c6039db63e1dd8248bd1cbf2beb6e18e, type: 2}
+    Footprint:
+      serializedVersion: 2
+      x: -0.25270292
+      y: -0.28010672
+      width: 0.50540584
+      height: 0.56021345
+    KeepsAccess: 1
+    Approach: {x: 0, y: 0.64}
+    ApproachYaw: 180
+    PoseHeight: 0
+    NeedsRoof: 1
+    IsFlat: 0
+    Seat: 0
+    SeatNeed: 0
+    SeatReach: 0
+    FacesSeat: 0
+    Icon: {fileID: 2800000, guid: 617fd5a65802153468c2b6db4d7fce51, type: 3}
+  - Id: table_basic
+    DefinitionId: table_basic
+    Category: 2
+    Parts:
+    - Prefab: {fileID: 3295605751520676972, guid: 7bad81170f3582147857f0770d8210b5, type: 3}
+      DefinitionId: table_basic
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.2868327, z: 0}
+        m_Extent: {x: 0.48524687, y: 0.2868327, z: 0.48524687}
+    Actions: []
+    Footprint:
+      serializedVersion: 2
+      x: -0.48524687
+      y: -0.48524687
+      width: 0.97049373
+      height: 0.97049373
+    KeepsAccess: 0
+    Approach: {x: 0, y: 0}
+    ApproachYaw: 0
+    PoseHeight: 0
+    NeedsRoof: 0
+    IsFlat: 0
+    Seat: 0
+    SeatNeed: 0
+    SeatReach: 0
+    FacesSeat: 0
+    Icon: {fileID: 2800000, guid: 469f0465e3bf4f84cac11f71ff0e0349, type: 3}
+  - Id: shower_basic
+    DefinitionId: shower_basic
+    Category: 3
+    Parts:
+    - Prefab: {fileID: 6898861790239249024, guid: 585ed2c6eca5eef46a5c343f3cd53578, type: 3}
+      DefinitionId: shower_basic
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.88702726, z: 0}
+        m_Extent: {x: 0.47396216, y: 0.88702726, z: 0.47320908}
+    Actions:
+    - {fileID: 11400000, guid: 5c5a4a793159fd34d9ea8eacd149c542, type: 2}
+    Footprint:
+      serializedVersion: 2
+      x: -0.47396216
+      y: -0.47320908
+      width: 0.9479243
+      height: 0.94641817
+    KeepsAccess: 1
+    Approach: {x: 0, y: 0.86}
+    ApproachYaw: 180
+    PoseHeight: 0
+    NeedsRoof: 1
+    IsFlat: 0
+    Seat: 0
+    SeatNeed: 0
+    SeatReach: 0
+    FacesSeat: 0
+    Icon: {fileID: 2800000, guid: 5dabae9969eae5c4ba4cfddb81304831, type: 3}
+  - Id: toilet_basic
+    DefinitionId: toilet_basic
+    Category: 3
+    Parts:
+    - Prefab: {fileID: 3991500058294314251, guid: fb72624bbdde00e40b5d27ea89fc1b9b, type: 3}
+      DefinitionId: toilet_basic
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.4751682, z: 0}
+        m_Extent: {x: 0.29916716, y: 0.4751682, z: 0.42285052}
+    Actions:
+    - {fileID: 11400000, guid: 5ff5c5c8e42e1564bb7b2424fa35c3fc, type: 2}
+    Footprint:
+      serializedVersion: 2
+      x: -0.29916716
+      y: -0.42285052
+      width: 0.5983343
+      height: 0.84570104
+    KeepsAccess: 1
+    Approach: {x: 0, y: 0.82}
+    ApproachYaw: 180
+    PoseHeight: 0
+    NeedsRoof: 1
+    IsFlat: 0
+    Seat: 0
+    SeatNeed: 0
+    SeatReach: 0
+    FacesSeat: 0
+    Icon: {fileID: 2800000, guid: d31515fbfcae13448b367100c301bd57, type: 3}
+  - Id: sink_bath
+    DefinitionId: sink_bath
+    Category: 3
+    Parts:
+    - Prefab: {fileID: 7376610665349697404, guid: b8fa58a5a34ecb44e9fc22505fa826b7, type: 3}
+      DefinitionId: sink_bath
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.36170754, z: 0}
+        m_Extent: {x: 0.34737483, y: 0.36170754, z: 0.20381595}
+    Actions:
+    - {fileID: 11400000, guid: e488e46d55a875042927fa466347dbd3, type: 2}
+    Footprint:
+      serializedVersion: 2
+      x: -0.34737483
+      y: -0.20381595
+      width: 0.69474965
+      height: 0.4076319
+    KeepsAccess: 1
+    Approach: {x: 0, y: 0.62}
+    ApproachYaw: 180
+    PoseHeight: 0
+    NeedsRoof: 1
+    IsFlat: 0
+    Seat: 0
+    SeatNeed: 0
+    SeatReach: 0
+    FacesSeat: 0
+    Icon: {fileID: 2800000, guid: 33ffbf3485d22a9468e4aa849366fe99, type: 3}
+  - Id: tv_basic
+    DefinitionId: tv_basic
+    Category: 4
+    Parts:
+    - Prefab: {fileID: 4904415347301060112, guid: a8f8f356e63b3cd42b0309f18457f171, type: 3}
+      DefinitionId: dresser
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.33822888, z: 0}
+        m_Extent: {x: 0.698515, y: 0.33822888, z: 0.27965182}
+    - Prefab: {fileID: 7481048927622097671, guid: 1f72b2ee32cce6d4281b6374e93fbae7, type: 3}
+      DefinitionId: tv_basic
+      Position: {x: 0, y: 0.68, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.45475003, z: 0}
+        m_Extent: {x: 0.6848, y: 0.45475003, z: 0.12840007}
+    Actions:
+    - {fileID: 11400000, guid: 9b8254cee66fff94ea8c1b82a9648fe3, type: 2}
+    Footprint:
+      serializedVersion: 2
+      x: -0.698515
+      y: -0.27965182
+      width: 1.39703
+      height: 0.55930364
+    KeepsAccess: 0
+    Approach: {x: 0, y: 0.7}
+    ApproachYaw: 180
+    PoseHeight: 0
+    NeedsRoof: 1
+    IsFlat: 0
+    Seat: 0
+    SeatNeed: 2
+    SeatReach: 5
+    FacesSeat: 1
+    Icon: {fileID: 2800000, guid: 650e7675722e716449cb2a32d21b0080, type: 3}
+  - Id: computer_basic
+    DefinitionId: computer_basic
+    Category: 4
+    Parts:
+    - Prefab: {fileID: 3003841998839470153, guid: 0b56ff0d7abb68f42ab17ff12566e7ee, type: 3}
+      DefinitionId: desk_basic
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.3844075, z: 0}
+        m_Extent: {x: 0.73447543, y: 0.3844075, z: 0.3923}
+    - Prefab: {fileID: 2270113362305688177, guid: 01391e8ac8eac3a428e2fd932fa59a5f, type: 3}
+      DefinitionId: computer_basic
+      Position: {x: 0, y: 0.77, z: -0.03}
+      Bounds:
+        m_Center: {x: 0, y: 0.2942852, z: 0.000000029802322}
+        m_Extent: {x: 0.446194, y: 0.2942852, z: 0.26109806}
+    Actions:
+    - {fileID: 11400000, guid: 34891bebdcb8a8241ac4277014dcb6c6, type: 2}
+    Footprint:
+      serializedVersion: 2
+      x: -0.73447543
+      y: -0.3923
+      width: 1.4689509
+      height: 0.7846
+    KeepsAccess: 0
+    Approach: {x: 0, y: 0.7}
+    ApproachYaw: 180
+    PoseHeight: 0
+    NeedsRoof: 1
+    IsFlat: 0
+    Seat: 0
+    SeatNeed: 1
+    SeatReach: 1.3
+    FacesSeat: 1
+    Icon: {fileID: 2800000, guid: 9e2a18a9d2aad7a4bb2544bff8f83941, type: 3}
+  - Id: bookshelf_basic
+    DefinitionId: bookshelf_basic
+    Category: 4
+    Parts:
+    - Prefab: {fileID: 88276016057516230, guid: e1422d15d91a403488d6fc88dcd1dfa5, type: 3}
+      DefinitionId: bookshelf_basic
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 1.1095197, z: 0}
+        m_Extent: {x: 0.5795811, y: 1.1095197, z: 0.18899985}
+    - Prefab: {fileID: 1341501992808971950, guid: 594dc19d541aab24481e00f21916366a, type: 3}
+      DefinitionId: book_basic
+      Position: {x: 0.35, y: 0.65, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.1039023, z: 0}
+        m_Extent: {x: 0.1504476, y: 0.1039023, z: 0.09450001}
+    - Prefab: {fileID: 1341501992808971950, guid: 594dc19d541aab24481e00f21916366a, type: 3}
+      DefinitionId: book_basic
+      Position: {x: 0, y: 0.65, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.1039023, z: 0}
+        m_Extent: {x: 0.1504476, y: 0.1039023, z: 0.09450001}
+    - Prefab: {fileID: 1341501992808971950, guid: 594dc19d541aab24481e00f21916366a, type: 3}
+      DefinitionId: book_basic
+      Position: {x: 0.2, y: 0.96, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.1039023, z: 0}
+        m_Extent: {x: 0.1504476, y: 0.1039023, z: 0.09450001}
+    - Prefab: {fileID: 1341501992808971950, guid: 594dc19d541aab24481e00f21916366a, type: 3}
+      DefinitionId: book_basic
+      Position: {x: -0.3, y: 0.96, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.1039023, z: 0}
+        m_Extent: {x: 0.1504476, y: 0.1039023, z: 0.09450001}
+    - Prefab: {fileID: 1341501992808971950, guid: 594dc19d541aab24481e00f21916366a, type: 3}
+      DefinitionId: book_basic
+      Position: {x: 0.3, y: 1.27, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.1039023, z: 0}
+        m_Extent: {x: 0.1504476, y: 0.1039023, z: 0.09450001}
+    - Prefab: {fileID: 1341501992808971950, guid: 594dc19d541aab24481e00f21916366a, type: 3}
+      DefinitionId: book_basic
+      Position: {x: -0.05, y: 1.27, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.1039023, z: 0}
+        m_Extent: {x: 0.1504476, y: 0.1039023, z: 0.09450001}
+    - Prefab: {fileID: 1341501992808971950, guid: 594dc19d541aab24481e00f21916366a, type: 3}
+      DefinitionId: book_basic
+      Position: {x: -0.2, y: 1.59, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.1039023, z: 0}
+        m_Extent: {x: 0.1504476, y: 0.1039023, z: 0.09450001}
+    Actions:
+    - {fileID: 11400000, guid: 38d4665fddbaebc4c9a40215b9618590, type: 2}
+    Footprint:
+      serializedVersion: 2
+      x: -0.5795811
+      y: -0.18899985
+      width: 1.1591622
+      height: 0.3779997
+    KeepsAccess: 0
+    Approach: {x: 0, y: 0.6}
+    ApproachYaw: 180
+    PoseHeight: 0
+    NeedsRoof: 1
+    IsFlat: 0
+    Seat: 0
+    SeatNeed: 2
+    SeatReach: 6
+    FacesSeat: 0
+    Icon: {fileID: 2800000, guid: fc7b4bde0a137cc4080e1df6004ba6df, type: 3}
+  - Id: table_coffee
+    DefinitionId: table_coffee
+    Category: 5
+    Parts:
+    - Prefab: {fileID: 802624835827452279, guid: 2cc5e825d2a9f064fa8996f6f4424023, type: 3}
+      DefinitionId: table_coffee
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.30194628, z: 0}
+        m_Extent: {x: 0.4852468, y: 0.30194628, z: 0.4852468}
+    Actions: []
+    Footprint:
+      serializedVersion: 2
+      x: -0.4852468
+      y: -0.4852468
+      width: 0.9704936
+      height: 0.9704936
+    KeepsAccess: 0
+    Approach: {x: 0, y: 0}
+    ApproachYaw: 0
+    PoseHeight: 0
+    NeedsRoof: 0
+    IsFlat: 0
+    Seat: 0
+    SeatNeed: 0
+    SeatReach: 0
+    FacesSeat: 0
+    Icon: {fileID: 2800000, guid: 6c4e28bfbbc260c4085cd61774d39135, type: 3}
+  - Id: plant_large
+    DefinitionId: plant_large
+    Category: 5
+    Parts:
+    - Prefab: {fileID: 7420003966795393403, guid: d410c2b832a4d5e4384fe0749d802dbf, type: 3}
+      DefinitionId: plant_large
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.23209251, z: 0}
+        m_Extent: {x: 0.08456412, y: 0.23209251, z: 0.08456414}
+    Actions: []
+    Footprint:
+      serializedVersion: 2
+      x: -0.08456412
+      y: -0.08456414
+      width: 0.16912824
+      height: 0.16912828
+    KeepsAccess: 0
+    Approach: {x: 0, y: 0}
+    ApproachYaw: 0
+    PoseHeight: 0
+    NeedsRoof: 0
+    IsFlat: 0
+    Seat: 0
+    SeatNeed: 0
+    SeatReach: 0
+    FacesSeat: 0
+    Icon: {fileID: 2800000, guid: d81a864280028cd4e8217fa44ff413dd, type: 3}
+  - Id: rug_small
+    DefinitionId: rug_small
+    Category: 5
+    Parts:
+    - Prefab: {fileID: 6320480619854438267, guid: 7f649c86d2a9d0b42be55ec8047fae23, type: 3}
+      DefinitionId: rug_small
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.009164599, z: 0}
+        m_Extent: {x: 0.5328076, y: 0.009164599, z: 0.7733022}
+    Actions: []
+    Footprint:
+      serializedVersion: 2
+      x: -0.5328076
+      y: -0.7733022
+      width: 1.0656152
+      height: 1.5466044
+    KeepsAccess: 0
+    Approach: {x: 0, y: 0}
+    ApproachYaw: 0
+    PoseHeight: 0
+    NeedsRoof: 0
+    IsFlat: 1
+    Seat: 0
+    SeatNeed: 0
+    SeatReach: 0
+    FacesSeat: 0
+    Icon: {fileID: 2800000, guid: a1dcc9c79fa84ac49916adaffee903c2, type: 3}
+  _swim: {fileID: 11400000, guid: f1eeab777de41ce44a37c42a8736f624, type: 2}

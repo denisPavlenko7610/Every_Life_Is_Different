@@ -1763,6 +1763,314 @@ MonoBehaviour:
     m_Key: item.bookshelf_basic.name
     m_Metadata:
       m_Items: []
+  - m_Id: 5411855552450560
+    m_Key: hud.walls_cut
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5411855703445504
+    m_Key: hud.walls_down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5411855703445505
+    m_Key: hud.walls_whole
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872636276736
+    m_Key: build.cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872753717248
+    m_Key: build.demolish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872753717249
+    m_Key: build.done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872753717250
+    m_Key: build.door
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872753717251
+    m_Key: build.fail_floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872753717252
+    m_Key: build.fail_money
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872753717253
+    m_Key: build.fail_object
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872753717254
+    m_Key: build.fail_opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872753717255
+    m_Key: build.fail_outside
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872753717256
+    m_Key: build.fail_path
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872753717257
+    m_Key: build.fail_person
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872753717258
+    m_Key: build.fail_wall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872753717259
+    m_Key: build.floor_light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872753717260
+    m_Key: build.floor_none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872753717261
+    m_Key: build.floor_stone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872753717262
+    m_Key: build.floor_tile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872753717263
+    m_Key: build.floor_wood
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872753717264
+    m_Key: build.hint_demolish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872753717265
+    m_Key: build.hint_floor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872753717266
+    m_Key: build.hint_opening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872753717267
+    m_Key: build.hint_room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872753717268
+    m_Key: build.hint_wall
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872757911552
+    m_Key: build.redo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872757911553
+    m_Key: build.refund
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872757911554
+    m_Key: build.room
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872757911555
+    m_Key: build.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872757911556
+    m_Key: build.window
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5435872757911557
+    m_Key: hud.build
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502525853306880
+    m_Key: build.fail_fence
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502526071410688
+    m_Key: build.fail_narrow
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502526071410689
+    m_Key: build.fail_pool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502526071410690
+    m_Key: build.fail_yard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502526071410691
+    m_Key: build.fence
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502526071410692
+    m_Key: build.fence_board
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502526071410693
+    m_Key: build.fence_hedge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502526071410694
+    m_Key: build.fence_picket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502526071410695
+    m_Key: build.gate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502526071410696
+    m_Key: build.hint_fence
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502526071410697
+    m_Key: build.hint_gate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502526071410698
+    m_Key: build.hint_path
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502526071410699
+    m_Key: build.hint_plant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502526075604992
+    m_Key: build.hint_pool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502526075604993
+    m_Key: build.path
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502526075604994
+    m_Key: build.plant
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502526075604995
+    m_Key: build.plant_blossom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502526075604996
+    m_Key: build.plant_bush
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502526075604997
+    m_Key: build.plant_deep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502526075604998
+    m_Key: build.plant_flowers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502526075604999
+    m_Key: build.plant_fresh
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502526075605000
+    m_Key: build.plant_pine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5502526075605001
+    m_Key: build.pool
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511067347881984
+    m_Key: build.fail_access
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511067549208576
+    m_Key: build.fail_roof
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511067553402880
+    m_Key: build.fail_use
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511067553402881
+    m_Key: build.goods
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511067553402882
+    m_Key: build.goods_bathroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511067553402883
+    m_Key: build.goods_bedroom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511067553402884
+    m_Key: build.goods_decor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511067553402885
+    m_Key: build.goods_fun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511067553402886
+    m_Key: build.goods_kitchen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511067553402887
+    m_Key: build.goods_seating
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511067553402888
+    m_Key: build.hint_carry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511067557597184
+    m_Key: build.hint_goods
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511067557597185
+    m_Key: build.hint_move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511067557597186
+    m_Key: build.hint_sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511067557597187
+    m_Key: build.sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511774054551552
+    m_Key: action.swim.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511774251683840
+    m_Key: item.dresser.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511774251683841
+    m_Key: item.home_pool.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511774251683842
+    m_Key: item.nightstand.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511774255878144
+    m_Key: item.plant_large.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511774255878145
+    m_Key: item.rug_small.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511774255878146
+    m_Key: item.table_basic.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5511774255878147
+    m_Key: item.table_coffee.name
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

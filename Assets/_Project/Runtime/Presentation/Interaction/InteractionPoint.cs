@@ -35,6 +35,18 @@ namespace LifeSim.Presentation.Interaction
 
 		public Quaternion AnchorRotation => _performAnchor.rotation;
 
+		public void Configure(string targetId, string definitionId, string slotId, Transform approachPoint, Transform performAnchor,
+			ActionDefinitionAsset[] actions, params InteractionPoint[] additionalReservations)
+		{
+			_targetId = targetId;
+			_definitionId = definitionId;
+			_slotId = slotId;
+			_approachPoint = approachPoint;
+			_performAnchor = performAnchor;
+			_actions = actions;
+			_additionalReservations = additionalReservations;
+		}
+
 		private void OnValidate()
 		{
 			if (string.IsNullOrWhiteSpace(_targetId) || string.IsNullOrWhiteSpace(_definitionId) || string.IsNullOrWhiteSpace(_slotId)

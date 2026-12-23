@@ -19,6 +19,8 @@ namespace LifeSim.Editor.Animation
 		private const string SourceClipPrefix = "Armature|";
 		private const float BakeFrameRate = 30f;
 		private const float HoldSeconds = 1f / BakeFrameRate;
+		private const float SwimLift = 1.2f;
+		private const string BodyHeightProperty = "RootT.y";
 
 		private enum Variant
 		{
@@ -34,14 +36,16 @@ namespace LifeSim.Editor.Animation
 			public readonly string SourceClip;
 			public readonly bool Loop;
 			public readonly Variant Variant;
+			public readonly float Lift;
 
-			public ClipSpec(string key, string library, string sourceClip, bool loop, Variant variant)
+			public ClipSpec(string key, string library, string sourceClip, bool loop, Variant variant, float lift = 0f)
 			{
 				Key = key;
 				Library = library;
 				SourceClip = sourceClip;
 				Loop = loop;
 				Variant = variant;
+				Lift = lift;
 			}
 		}
 
@@ -55,7 +59,9 @@ namespace LifeSim.Editor.Animation
 			new ClipSpec("sit_exit", LibraryOne, "Sitting_Exit", false, Variant.Direct),
 			new ClipSpec("lie_enter", LibraryTwo, "LayToIdle", false, Variant.Reversed),
 			new ClipSpec("lie_loop", LibraryTwo, "LayToIdle", true, Variant.HeldFirstFrame),
-			new ClipSpec("lie_exit", LibraryTwo, "LayToIdle", false, Variant.Direct)
+			new ClipSpec("lie_exit", LibraryTwo, "LayToIdle", false, Variant.Direct),
+			new ClipSpec("swim_loop", LibraryOne, "Swim_Fwd_Loop", true, Variant.Direct, SwimLift),
+			new ClipSpec("swim_idle", LibraryOne, "Swim_Idle_Loop", true, Variant.Direct, SwimLift)
 		};
 
 		private static readonly (string Name, string Source)[] AvatarSources =
@@ -204,11 +210,39 @@ namespace LifeSim.Editor.Animation
 		{
 			AnimationClip clip = spec.Variant == Variant.Direct ? Object.Instantiate(source) : Bake(source, spec.Variant);
 			clip.name = ClipPrefix + spec.Key;
+			Lift(clip, spec.Lift);
 			AnimationClipSettings settings = AnimationUtility.GetAnimationClipSettings(clip);
 			settings.loopTime = spec.Loop;
 			AnimationUtility.SetAnimationClipSettings(clip, settings);
 
 			return clip;
+		}
+
+		private static void Lift(AnimationClip clip, float lift)
+		{
+			if (lift == 0f)
+			{
+				return;
+			}
+
+			foreach (EditorCurveBinding binding in AnimationUtility.GetCurveBindings(clip))
+			{
+				if (binding.propertyName != BodyHeightProperty)
+				{
+					continue;
+				}
+
+				AnimationCurve curve = AnimationUtility.GetEditorCurve(clip, binding);
+				Keyframe[] keys = curve.keys;
+
+				for (int index = 0; index < keys.Length; index++)
+				{
+					keys[index].value += lift;
+				}
+
+				curve.keys = keys;
+				AnimationUtility.SetEditorCurve(clip, binding, curve);
+			}
 		}
 
 		private static AnimationClip Bake(AnimationClip source, Variant variant)

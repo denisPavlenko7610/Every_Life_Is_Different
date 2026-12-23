@@ -66,6 +66,24 @@ namespace LifeSim.Editor.World
 			material.SetTextureScale("_BaseMap", Vector2.one / 3f);
 			material.SetFloat("_BumpScale", 0.5f);
 			material.EnableKeyword("_NORMALMAP");
+			MakeTransparent(material);
+
+			return material;
+		}
+
+		public Material ClearGlass(int rgb, float opacity)
+		{
+			Material material = Surface("ClearGlass", rgb, null, 1f, 0.92f);
+			Color color = ColorOf(rgb);
+			color.a = opacity;
+			material.SetColor("_BaseColor", color);
+			MakeTransparent(material);
+
+			return material;
+		}
+
+		private static void MakeTransparent(Material material)
+		{
 			material.SetFloat("_Surface", 1f);
 			material.SetFloat("_ZWrite", 0f);
 			material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
@@ -75,8 +93,6 @@ namespace LifeSim.Editor.World
 			material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
 			material.SetOverrideTag("RenderType", "Transparent");
 			material.renderQueue = (int)RenderQueue.Transparent;
-
-			return material;
 		}
 
 		public Material Glow(int rgb, float strength)

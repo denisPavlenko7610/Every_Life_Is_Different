@@ -1,0 +1,61 @@
+using LifeSim.Gameplay.Housing;
+using LifeSim.Presentation.Housing;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace LifeSim.EditModeTests
+{
+	public sealed class GoodsPlacementRulesTests
+	{
+		private static readonly HomeGood Shelf = new HomeGood("shelf", HomeGoodCategory.Fun, 100,
+			new HomeObstacle(HomeObstacleKind.Furniture, -0.4f, -0.15f, 0.4f, 0.15f));
+
+		private static readonly HomeGood Rug = new HomeGood("rug", HomeGoodCategory.Decor, 100,
+			new HomeObstacle(HomeObstacleKind.Furniture, -0.6f, -0.4f, 0.6f, 0.4f), isFlat: true);
+
+		private HomePlan _plan;
+
+		[SetUp]
+		public void SetUp()
+		{
+			Assert.AreEqual(HomeEditFailure.None, HomeEditor.TryEdit(new HomePlan(30, 30), HomeEdit.Room(6, 6, 16, 16), out _plan));
+		}
+
+		[Test]
+		public void OpenFloorUsesTheQuarterMetreGrid()
+		{
+			Assert.AreEqual(new Vector2Int(525, 550), GoodsPlacementRules.Snap(_plan, Shelf, 0, new Vector2(5.3f, 5.41f)));
+		}
+
+		[TestCase(5.5f, 7.75f, 2)]
+		[TestCase(5.5f, 3.3f, 0)]
+		[TestCase(3.35f, 5.5f, 1)]
+		[TestCase(7.7f, 5.5f, 3)]
+		public void NearAWallTheItemTouchesItWithoutEnteringIt(float x, float z, int turns)
+		{
+			Vector2Int place = GoodsPlacementRules.Snap(_plan, Shelf, turns, new Vector2(x, z));
+			HomeObstacle area = Shelf.AreaOf(new HomeFurnishing("shelf", "shelf", place.x, place.y, turns));
+			float gap = Mathf.Min(area.MinX - 3f, 8f - area.MaxX, area.MinZ - 3f, 8f - area.MaxZ);
+
+			Assert.That(gap, Is.InRange(HomeSiteRules.WallHalfThickness, HomeSiteRules.WallHalfThickness + 0.02f));
+		}
+
+		[Test]
+		public void RugsIgnoreWalls()
+		{
+			Assert.AreEqual(new Vector2Int(550, 750), GoodsPlacementRules.Snap(_plan, Rug, 0, new Vector2(5.5f, 7.55f)));
+		}
+
+		[Test]
+		public void PointingPrefersTheSmallerItem()
+		{
+			HomeGoods goods = new HomeGoods(new[] { Shelf, Rug });
+			_plan.SetItem(new HomeFurnishing("rug.1", "rug", 550, 550, 0));
+			_plan.SetItem(new HomeFurnishing("shelf.1", "shelf", 550, 550, 0));
+
+			Assert.AreEqual("shelf.1", GoodsPlacementRules.ItemAt(_plan, goods, new Vector2(5.5f, 5.5f))?.Id);
+			Assert.AreEqual("rug.1", GoodsPlacementRules.ItemAt(_plan, goods, new Vector2(5.5f, 5.8f))?.Id);
+			Assert.IsNull(GoodsPlacementRules.ItemAt(_plan, goods, new Vector2(4f, 4f)));
+		}
+	}
+}

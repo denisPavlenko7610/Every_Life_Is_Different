@@ -4,6 +4,7 @@ using LifeSim.Application.Session;
 using LifeSim.Application.World;
 using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Content;
+using LifeSim.Gameplay.Simulation;
 using LifeSim.Gameplay.World;
 
 namespace LifeSim.Application.Actions
@@ -90,6 +91,18 @@ namespace LifeSim.Application.Actions
 			}
 
 			return _session.Queue.RunPendingNow(actorId, itemId);
+		}
+
+		public bool ReportStroll(string actorId, WorldPosition position)
+		{
+			if (!IsControlled(actorId) || _session.Actions.CurrentOf(actorId) != null)
+			{
+				return false;
+			}
+
+			_session.Characters.Get(actorId).State.SetPosition(position);
+
+			return true;
 		}
 
 		public IReadOnlyList<ActionQueueEntry> Pending()

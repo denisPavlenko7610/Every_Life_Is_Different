@@ -19,6 +19,11 @@ namespace LifeSim.Presentation.Input
 		public bool Cancel { get; private set; }
 		public bool Home { get; private set; }
 		public bool Map { get; private set; }
+		public bool Walls { get; private set; }
+		public bool Build { get; private set; }
+		public bool Undo { get; private set; }
+		public bool Redo { get; private set; }
+		public int Turn { get; private set; }
 		public bool MiddlePressed { get; private set; }
 		public bool MiddleHeld { get; private set; }
 		public Vector2 Pan { get; private set; }
@@ -45,6 +50,12 @@ namespace LifeSim.Presentation.Input
 			Cancel = keyboard != null && keyboard.escapeKey.wasPressedThisFrame;
 			Home = keyboard != null && keyboard.homeKey.wasPressedThisFrame;
 			Map = keyboard != null && keyboard.mKey.wasPressedThisFrame;
+			bool control = keyboard != null && keyboard.ctrlKey.isPressed;
+			Build = keyboard != null && !control && keyboard.bKey.wasPressedThisFrame;
+			Undo = control && keyboard.zKey.wasPressedThisFrame && !keyboard.shiftKey.isPressed;
+			Redo = control && (keyboard.yKey.wasPressedThisFrame || keyboard.zKey.wasPressedThisFrame && keyboard.shiftKey.isPressed);
+			Turn = keyboard == null || control ? 0 : (keyboard.eKey.wasPressedThisFrame ? 1 : 0) - (keyboard.qKey.wasPressedThisFrame ? 1 : 0);
+			Walls = keyboard != null && keyboard.vKey.wasPressedThisFrame;
 			MiddlePressed = HasPointer && mouse.middleButton.wasPressedThisFrame;
 			MiddleHeld = HasPointer && mouse.middleButton.isPressed;
 			Pan = keyboard == null ? Vector2.zero : new Vector2(

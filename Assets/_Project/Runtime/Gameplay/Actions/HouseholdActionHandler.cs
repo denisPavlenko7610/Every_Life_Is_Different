@@ -26,7 +26,8 @@ namespace LifeSim.Gameplay.Actions
 				|| actionId == "wash_hands"
 				|| actionId == "play_game"
 				|| actionId == "watch_tv"
-				|| actionId == "read";
+				|| actionId == "read"
+				|| actionId == "swim";
 		}
 
 		public bool TryCreateEffects(ActionCommand command, ActionDefinition action, out IReadOnlyList<ActionEffect> effects)
@@ -66,8 +67,10 @@ namespace LifeSim.Gameplay.Actions
 				case "play_game":
 					return primary.Id == "computer_basic" && HasSeatTarget(command);
 				case "watch_tv":
-					return (primary.Id == "tv_basic" && HasTargetDefinition(command, "sofa_basic"))
+					return (primary.Id == "tv_basic" && HasSeatTarget(command))
 						|| (primary.Category == "seat" && HasTargetDefinition(command, "tv_basic"));
+				case "swim":
+					return primary.Id == "home_pool";
 				case "read":
 					return (primary.Id == "bookshelf_basic" && HasSeatTarget(command))
 						|| (primary.Category == "seat" && HasTargetDefinition(command, "bookshelf_basic"));

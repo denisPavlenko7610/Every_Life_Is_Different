@@ -6,6 +6,8 @@ using LifeSim.Application.Session;
 using LifeSim.Application.Text;
 using LifeSim.Bootstrap;
 using LifeSim.Gameplay.Actions;
+using LifeSim.Gameplay.Characters;
+using LifeSim.Presentation.Characters;
 using LifeSim.Presentation.Interaction;
 using LifeSim.Presentation.Navigation;
 using LifeSim.Presentation.UI.Interaction;
@@ -13,6 +15,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using RD.DependencyInjection;
@@ -28,6 +31,8 @@ namespace LifeSim.PlayModeTests
 		private const string StandingState = "Standing";
 		private const string PosedState = "Posed";
 		private const string ReturnFailureMessage = "could not return to the navigation mesh";
+		private const string NpcId = "actor.b";
+		private const string PauseOwner = "test.session-close";
 		private const float WaitLimitRealSeconds = 30f;
 
 		private static readonly Vector3 OffMesh = new Vector3(40f, 0f, 40f);
@@ -152,6 +157,27 @@ namespace LifeSim.PlayModeTests
 			Assert.IsNull(_session.Actions.CurrentOf(_session.PlayerActorId));
 			Assert.IsNull(_session.Actions.SlotOwnerOf(_bed.SlotId));
 			Assert.AreEqual(MoveStatus.Idle, _mover.Status);
+		}
+
+		[UnityTest]
+		public IEnumerator ClosingTheSessionWhileSomeoneIsBusy_DoesNotSendThemBackToTheUnloadedMesh()
+		{
+			Character actor = _session.Characters.Register(NpcId, CharacterControl.Npc, "account." + NpcId);
+			CharacterView view = TestCharacterViews.SpawnNearPlayer(actor);
+			_session.Clock.RequestPause(PauseOwner);
+			SubmitResult submitted = _session.Actions.Submit(new ActionCommand(NpcId, _bed.TargetId, _bed.SlotId, _bed.Actions[0].Id));
+			Assert.IsTrue(submitted.Started, submitted.Failure.ToString());
+			_session.Actions.Advance(submitted.Execution.Route.DurationTicks);
+			Assert.AreEqual(ActionStage.Perform, submitted.Execution.Stage);
+			Assert.IsTrue(view.Mover.IsSuspended);
+
+			NavMesh.RemoveAllNavMeshData();
+			_session.Dispose();
+
+			Assert.AreEqual(ActionStage.Finished, submitted.Execution.Stage);
+			Assert.IsTrue(view.Mover.IsSuspended);
+			LogAssert.NoUnexpectedReceived();
+			yield return null;
 		}
 
 		private void RecordFinished(ActionExecution execution)

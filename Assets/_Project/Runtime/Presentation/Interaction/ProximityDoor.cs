@@ -8,6 +8,9 @@ namespace LifeSim.Presentation.Interaction
 	[DisallowMultipleComponent]
 	public sealed class ProximityDoor : MonoBehaviour
 	{
+		private const string IgnoredLayer = "Ignore Raycast";
+		private const float SensorMargin = 0.4f;
+		private const float SensorDepth = 3.4f;
 		private const float OpenAngle = 95f;
 		private const float DegreesPerSecond = 260f;
 
@@ -18,9 +21,20 @@ namespace LifeSim.Presentation.Interaction
 
 		public bool IsOpen => _angle >= OpenAngle;
 
-		public void Configure(Transform hinge)
+		public static ProximityDoor Attach(GameObject door, Transform hinge, float width)
 		{
-			_hinge = hinge;
+			door.layer = LayerMask.NameToLayer(IgnoredLayer);
+			BoxCollider sensor = door.AddComponent<BoxCollider>();
+			sensor.isTrigger = true;
+			sensor.center = new Vector3(width * 0.5f, 1f, 0f);
+			sensor.size = new Vector3(width + SensorMargin, 2f, SensorDepth);
+			Rigidbody body = door.AddComponent<Rigidbody>();
+			body.isKinematic = true;
+			body.useGravity = false;
+			ProximityDoor proximity = door.AddComponent<ProximityDoor>();
+			proximity._hinge = hinge;
+
+			return proximity;
 		}
 
 		private void OnTriggerEnter(Collider other)

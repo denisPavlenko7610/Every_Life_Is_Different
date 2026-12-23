@@ -1,5 +1,6 @@
 using System;
 using LifeSim.Bootstrap;
+using LifeSim.Editor.Furniture;
 using LifeSim.Infrastructure.Content;
 using LifeSim.Presentation.Cameras;
 using LifeSim.Presentation.UI.HUD;
@@ -15,6 +16,7 @@ namespace LifeSim.Editor.World
 	public static class WillowbrookMapSetup
 	{
 		private const string HudPath = "Assets/_Project/UI/Screens/InteractionPrototype/";
+		private const string BuildPath = "Assets/_Project/UI/Screens/BuildMode/BuildMode.uxml";
 		private const string MapPath = "Assets/_Project/UI/Screens/TownMap/TownMap.uxml";
 
 		[MenuItem("LifeSim/World/Configure Willowbrook Session")]
@@ -97,8 +99,10 @@ namespace LifeSim.Editor.World
 			SerializedObject serialized = new SerializedObject(scope);
 			serialized.FindProperty("_city").objectReferenceValue = layout;
 			serialized.FindProperty("_definitions").objectReferenceValue = definitions;
+			serialized.FindProperty("_homeGoods").objectReferenceValue = HomeCatalogueBuilder.Load();
 			serialized.FindProperty("_hudDocument").objectReferenceValue = document;
 			serialized.FindProperty("_mapLayout").objectReferenceValue = map;
+			serialized.FindProperty("_buildLayout").objectReferenceValue = Require<VisualTreeAsset>(BuildPath);
 			serialized.FindProperty("_locations").objectReferenceValue = locations;
 			serialized.FindProperty("_cameraRig").objectReferenceValue = camera;
 			serialized.FindProperty("_playerPrefab").objectReferenceValue = actor;

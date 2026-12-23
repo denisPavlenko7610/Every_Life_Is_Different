@@ -7,6 +7,7 @@ using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Economy;
+using LifeSim.Gameplay.Housing;
 using LifeSim.Gameplay.Kitchen;
 using LifeSim.Gameplay.Knowledge;
 using LifeSim.Gameplay.Needs;
@@ -449,7 +450,7 @@ namespace LifeSim.Tests
 
 			Assert.That(migrations.TryMigrate(snapshot, GameSession.SaveSchemaVersion, out string errorCode), Is.True);
 			Assert.That(errorCode, Is.Null);
-			Assert.That(snapshot.Header.schemaVersion, Is.EqualTo(4));
+			Assert.That(snapshot.Header.schemaVersion, Is.EqualTo(GameSession.SaveSchemaVersion));
 			Assert.That(snapshot.Relationships, Is.Not.Null);
 			Assert.That(snapshot.Relationships.Edges, Is.Empty);
 			Assert.That(snapshot.WorldFacts.Facts, Is.Empty);
@@ -475,7 +476,7 @@ namespace LifeSim.Tests
 
 			Assert.That(migrations.TryMigrate(snapshot, GameSession.SaveSchemaVersion, out string errorCode), Is.True);
 			Assert.That(errorCode, Is.Null);
-			Assert.That(snapshot.Header.schemaVersion, Is.EqualTo(4));
+			Assert.That(snapshot.Header.schemaVersion, Is.EqualTo(GameSession.SaveSchemaVersion));
 			Assert.That(snapshot.WorldFacts.Facts, Is.Empty);
 			Assert.That(snapshot.Knowledge.Entries, Is.Empty);
 			Assert.That(snapshot.Memory.Entries, Is.Empty);
@@ -486,6 +487,84 @@ namespace LifeSim.Tests
 				Assert.That(restored.WorldFacts.All, Is.Empty);
 				Assert.That(restored.Knowledge.All, Is.Empty);
 				Assert.That(restored.Memory.All, Is.Empty);
+			}
+		}
+
+		[Test]
+		public void SchemaFourMigration_AddsAnEmptyHomeSnapshot()
+		{
+			GameSessionSnapshot snapshot = _session.CaptureSnapshot(_metadata);
+			snapshot.Header.schemaVersion = 4;
+			snapshot.Homes = null;
+
+			Assert.That(SaveMigrationRunner.CreateDefault().TryMigrate(snapshot, GameSession.SaveSchemaVersion, out string errorCode), Is.True);
+			Assert.That(errorCode, Is.Null);
+			Assert.That(snapshot.Homes.Homes, Is.Empty);
+			Assert.That(GameSession.TryCreateFromSnapshot(_catalog, snapshot, out GameSession restored), Is.True);
+			restored.Dispose();
+		}
+
+		[Test]
+		public void SchemaFiveMigration_KeepsTheHouseAndAddsAnEmptyYard()
+		{
+			const string homeId = "town.h01.home";
+			_session.Homes.Register(homeId, PlayerAccountId, new HomePlan(20, 20));
+			Assert.That(_session.Homes.Apply(homeId, HomeEdit.Room(2, 2, 8, 8), HomeSurroundings.Empty).IsAccepted, Is.True);
+			GameSessionSnapshot snapshot = _session.CaptureSnapshot(_metadata);
+			snapshot.Header.schemaVersion = 5;
+			snapshot.Homes.Homes[0].Plan.Fences = null;
+			snapshot.Homes.Homes[0].Plan.Ground = null;
+			snapshot.Homes.Homes[0].Plan.Plants = null;
+
+			Assert.That(SaveMigrationRunner.CreateDefault().TryMigrate(snapshot, GameSession.SaveSchemaVersion, out string errorCode), Is.True);
+			Assert.That(errorCode, Is.Null);
+			Assert.That(GameSession.TryCreateFromSnapshot(_catalog, snapshot, out GameSession restored), Is.True);
+
+			using (restored)
+			{
+				Assert.That(restored.Homes.PlanOf(homeId).HasSameContent(_session.Homes.PlanOf(homeId)), Is.True);
+			}
+		}
+
+		[Test]
+		public void SchemaSixMigration_KeepsTheHouseWithoutFurniture()
+		{
+			const string homeId = "town.h01.home";
+			_session.Homes.Register(homeId, PlayerAccountId, new HomePlan(20, 20));
+			GameSessionSnapshot snapshot = _session.CaptureSnapshot(_metadata);
+			snapshot.Header.schemaVersion = 6;
+			snapshot.Homes.Homes[0].Plan.Items = null;
+
+			Assert.That(SaveMigrationRunner.CreateDefault().TryMigrate(snapshot, GameSession.SaveSchemaVersion, out string errorCode), Is.True);
+			Assert.That(errorCode, Is.Null);
+			Assert.That(GameSession.TryCreateFromSnapshot(_catalog, snapshot, out GameSession restored), Is.True);
+
+			using (restored)
+			{
+				Assert.That(restored.Homes.PlanOf(homeId).SortedItems(), Is.Empty);
+			}
+		}
+
+		[Test]
+		public void SaveLoad_PreservesTheBuiltHome()
+		{
+			const string homeId = "town.h01.home";
+			_session.Homes.Register(homeId, PlayerAccountId, new HomePlan(20, 20));
+			Assert.That(_session.Homes.Apply(homeId, HomeEdit.Room(2, 2, 8, 8), HomeSurroundings.Empty).IsAccepted, Is.True);
+			Assert.That(_session.Homes.Apply(homeId, HomeEdit.Door(new HomeEdge(4, 2, HomeAxis.X)), HomeSurroundings.Empty).IsAccepted, Is.True);
+			Assert.That(_session.Ledger.Post(new Transaction("test.savings", Party.ForExternal("test"), Party.ForAccount(PlayerAccountId), Money.FromMinorUnits(2000000), "test", 0, "test")).IsApplied, Is.True);
+			Assert.That(_session.Homes.Apply(homeId, HomeEdit.PaintGround(10, 2, 15, 7, HomeGround.Pool), HomeSurroundings.Empty).IsAccepted, Is.True);
+			Assert.That(_session.Homes.Apply(homeId, HomeEdit.FenceLine(0, 16, 20, 16, HomeFence.Board), HomeSurroundings.Empty).IsAccepted, Is.True);
+			Assert.That(_session.Homes.Apply(homeId, HomeEdit.PlantAt(12, 12, HomePlant.Pine), HomeSurroundings.Empty).IsAccepted, Is.True);
+			string json = JsonUtility.ToJson(_session.CaptureSnapshot(_metadata));
+			GameSessionSnapshot loaded = JsonUtility.FromJson<GameSessionSnapshot>(json);
+
+			Assert.That(GameSession.TryCreateFromSnapshot(_catalog, loaded, out GameSession restored), Is.True);
+
+			using (restored)
+			{
+				Assert.That(restored.Homes.PlanOf(homeId).HasSameContent(_session.Homes.PlanOf(homeId)), Is.True);
+				Assert.That(restored.Ledger.BalanceOf(PlayerAccountId), Is.EqualTo(_session.Ledger.BalanceOf(PlayerAccountId)));
 			}
 		}
 

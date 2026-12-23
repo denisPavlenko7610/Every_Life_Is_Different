@@ -90,7 +90,7 @@ Transform:
   m_GameObject: {fileID: 1930980860630144396}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
-  m_LocalPosition: {x: 0, y: 0.007234151, z: 0.0020381594}
+  m_LocalPosition: {x: 0, y: 0.7234151, z: 0.20381595}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -121,7 +121,7 @@ Transform:
   m_GameObject: {fileID: 3079922545370259880}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
-  m_LocalPosition: {x: 0, y: 0, z: 0.5520382}
+  m_LocalPosition: {x: 0, y: 0, z: 0.75381595}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -170,15 +170,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 53ff2aee418855743b96a7b74032c405, type: 3}
       propertyPath: m_LocalScale.x
-      value: 0.5
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 53ff2aee418855743b96a7b74032c405, type: 3}
       propertyPath: m_LocalScale.y
-      value: 0.5
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 53ff2aee418855743b96a7b74032c405, type: 3}
       propertyPath: m_LocalScale.z
-      value: 0.5
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 53ff2aee418855743b96a7b74032c405, type: 3}
       propertyPath: m_LocalPosition.x
@@ -186,11 +186,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 53ff2aee418855743b96a7b74032c405, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -0.0007525494
+      value: -0.07525498
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 53ff2aee418855743b96a7b74032c405, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -0.0005199973
+      value: -0.051999733
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 53ff2aee418855743b96a7b74032c405, type: 3}
       propertyPath: m_LocalRotation.w

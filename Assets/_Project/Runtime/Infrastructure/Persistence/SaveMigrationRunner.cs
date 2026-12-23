@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using LifeSim.Application.Session;
 using LifeSim.Gameplay.Characters;
+using LifeSim.Gameplay.Housing;
 using LifeSim.Gameplay.Knowledge;
 using LifeSim.Gameplay.Relationships;
 
@@ -45,7 +46,10 @@ namespace LifeSim.Infrastructure.Persistence
 				new SaveSchemaZeroToOneMigration(),
 				new SaveSchemaOneToTwoMigration(),
 				new SaveSchemaTwoToThreeMigration(),
-				new SaveSchemaThreeToFourMigration()
+				new SaveSchemaThreeToFourMigration(),
+				new SaveSchemaFourToFiveMigration(),
+				new SaveSchemaFiveToSixMigration(),
+				new SaveSchemaSixToSevenMigration()
 			});
 		}
 
@@ -183,6 +187,88 @@ namespace LifeSim.Infrastructure.Persistence
 			else if (snapshot.Relationships.Edges == null)
 			{
 				return false;
+			}
+
+			return true;
+		}
+	}
+
+	public sealed class SaveSchemaFourToFiveMigration : ISaveMigration
+	{
+		public int FromVersion => 4;
+
+		public int ToVersion => 5;
+
+		public bool TryMigrate(GameSessionSnapshot snapshot)
+		{
+			if (snapshot == null || snapshot.Header == null || snapshot.Header.schemaVersion != FromVersion)
+			{
+				return false;
+			}
+
+			snapshot.Homes = new HomeBuildSnapshot { Homes = new HomeSnapshot[0] };
+
+			return true;
+		}
+	}
+
+	public sealed class SaveSchemaFiveToSixMigration : ISaveMigration
+	{
+		private const char Lawn = '0';
+
+		public int FromVersion => 5;
+
+		public int ToVersion => 6;
+
+		public bool TryMigrate(GameSessionSnapshot snapshot)
+		{
+			if (snapshot == null || snapshot.Header == null || snapshot.Header.schemaVersion != FromVersion
+				|| snapshot.Homes == null || snapshot.Homes.Homes == null)
+			{
+				return false;
+			}
+
+			foreach (HomeSnapshot home in snapshot.Homes.Homes)
+			{
+				HomePlanSnapshot plan = home?.Plan;
+
+				if (plan == null || plan.Width <= 0 || plan.Width > HomePlan.MaxCells || plan.Depth <= 0 || plan.Depth > HomePlan.MaxCells)
+				{
+					return false;
+				}
+
+				plan.Fences = new HomeFenceSnapshot[0];
+				plan.Plants = new HomePlantSnapshot[0];
+				plan.Ground = new string[plan.Depth];
+				Array.Fill(plan.Ground, new string(Lawn, plan.Width));
+			}
+
+			return true;
+		}
+	}
+
+	public sealed class SaveSchemaSixToSevenMigration : ISaveMigration
+	{
+		public int FromVersion => 6;
+
+		public int ToVersion => 7;
+
+		public bool TryMigrate(GameSessionSnapshot snapshot)
+		{
+			if (snapshot == null || snapshot.Header == null || snapshot.Header.schemaVersion != FromVersion
+				|| snapshot.Homes == null || snapshot.Homes.Homes == null)
+			{
+				return false;
+			}
+
+			foreach (HomeSnapshot home in snapshot.Homes.Homes)
+			{
+				if (home?.Plan == null)
+				{
+					return false;
+				}
+
+				home.Plan.Items = new HomeItemSnapshot[0];
 			}
 
 			return true;

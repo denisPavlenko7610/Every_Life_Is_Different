@@ -26,11 +26,11 @@ Assets/_Project/
       Content/           GameDataDefinitionLoader, CityLayoutAsset (manifest города)
       Localization/      чтение Unity String Table
       Persistence/       SaveSlotStore, SaveFileSystem, SaveMigrationRunner
-    Presentation/      LifeSim.Presentation   → Application, Gameplay, VContainer, Input System
+    Presentation/      LifeSim.Presentation   → Application, Gameplay, RD.DependencyInjection, Input System
       Characters/       CharacterView, CharacterViewFactory
       Navigation/       CharacterMover, NavMeshTravelRouteProvider
       Animation/ Cameras/ Input/ Interaction/ UI/{Common,HUD,Interaction,MainMenu}
-    Bootstrap/         LifeSim.Bootstrap      → все runtime-слои, VContainer; composition root и SimulationTicker
+    Bootstrap/         LifeSim.Bootstrap      → все runtime-слои, RD.DependencyInjection; composition root и SimulationTicker
   Editor/              LifeSim.Editor         только Editor; Content/, Build/, Interaction/, Prototype/, World/ (blueprint, validate, preview, export)
   Tests/EditMode/      LifeSim.EditModeTests
   Tests/PlayMode/      LifeSim.PlayModeTests

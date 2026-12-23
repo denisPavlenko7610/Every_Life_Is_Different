@@ -25,6 +25,7 @@ namespace LifeSim.Editor.Furniture
 		private const float SeatHeight = 0.45f;
 		private const float SeatPoseOffset = 0.3f;
 		private const float ScreenHeightFraction = 0.55f;
+		private const float CollapsedSize = 0.05f;
 
 		private readonly struct PartSpec
 		{
@@ -32,6 +33,7 @@ namespace LifeSim.Editor.Furniture
 			public readonly float ImportScale;
 			public readonly Vector3 LocalScale;
 			public readonly Vector3 Offset;
+			public readonly bool FacesAway;
 
 			public PartSpec(string model, Vector3 offset)
 			{
@@ -39,6 +41,7 @@ namespace LifeSim.Editor.Furniture
 				ImportScale = FurniturePrefabBuilder.ImportScale;
 				LocalScale = Vector3.one;
 				Offset = offset;
+				FacesAway = true;
 			}
 
 			public PartSpec(string modelPath, float localScale, Vector3 offset)
@@ -47,6 +50,7 @@ namespace LifeSim.Editor.Furniture
 				ImportScale = 0f;
 				LocalScale = Vector3.one * localScale;
 				Offset = offset;
+				FacesAway = false;
 			}
 		}
 
@@ -150,6 +154,29 @@ namespace LifeSim.Editor.Furniture
 					new AnchorSpec("approach", bounds => new Pose(new Vector3(bounds.max.x + ApproachDistance, 0f, 0f), Quaternion.Euler(0f, -90f, 0f))),
 					new AnchorSpec("device_access_optional", bounds => new Pose(new Vector3(0f, bounds.center.y, bounds.max.z), FacingBack)),
 					new AnchorSpec("seat_pose", bounds => new Pose(new Vector3(0f, SeatHeight - SeatPoseOffset, 0f), Quaternion.identity))
+				}),
+			new ItemSpec(
+				"sofa_basic",
+				new[] { HousePart("Couch_Small1") },
+				new[]
+				{
+					new AnchorSpec("approach", bounds => new Pose(new Vector3(0f, 0f, bounds.max.z + ApproachDistance), FacingBack)),
+					new AnchorSpec("seat_pose", bounds => new Pose(new Vector3(0f, SeatHeight - SeatPoseOffset, 0f), Quaternion.identity))
+				}),
+			new ItemSpec(
+				"fridge_basic",
+				new[] { HousePart("Kitchen_Fridge") },
+				new[]
+				{
+					new AnchorSpec("approach", bounds => new Pose(new Vector3(0f, 0f, bounds.max.z + ApproachDistance), FacingBack)),
+					new AnchorSpec("storage_access", bounds => new Pose(new Vector3(0f, bounds.center.y, bounds.max.z), FacingBack))
+				}),
+			new ItemSpec(
+				"table_basic",
+				new[] { HousePart("Table_RoundSmall") },
+				new[]
+				{
+					new AnchorSpec("surface_slot", bounds => new Pose(new Vector3(0f, bounds.max.y, 0f), Quaternion.identity))
 				}),
 			new ItemSpec(
 				"table_coffee",
@@ -396,9 +423,15 @@ namespace LifeSim.Editor.Furniture
 					}
 				}
 
-				if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(item.Id)) == null)
+				GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(item.Id));
+
+				if (existing == null)
 				{
 					BuildPrefab(item);
+				}
+				else if (IsCollapsed(existing) || IsBackToFront(existing, item))
+				{
+					RestoreModel(item);
 				}
 			}
 
@@ -435,12 +468,10 @@ namespace LifeSim.Editor.Furniture
 
 				foreach (PartSpec part in item.Parts)
 				{
-					PlacePart(model.transform, part);
+					PlacePart(InstantiatePart(model.transform, part), part);
 				}
 
-				Bounds bounds = BoundsOf(model);
-				model.transform.localPosition = new Vector3(-bounds.center.x, -bounds.min.y, -bounds.center.z);
-				Bounds local = BoundsOf(model);
+				Bounds local = CenterModel(model);
 				GameObject anchors = new GameObject(AnchorsName);
 				anchors.transform.SetParent(root.transform, false);
 
@@ -460,7 +491,83 @@ namespace LifeSim.Editor.Furniture
 			}
 		}
 
-		private static void PlacePart(Transform parent, PartSpec part)
+		private static bool IsCollapsed(GameObject prefab)
+		{
+			Vector3 size = BoundsOf(prefab).size;
+
+			return Mathf.Max(size.x, size.y, size.z) < CollapsedSize;
+		}
+
+		private static bool IsBackToFront(GameObject prefab, ItemSpec item)
+		{
+			Transform model = prefab.transform.Find(ModelName);
+
+			for (int index = 0; index < item.Parts.Length; index++)
+			{
+				PartSpec part = item.Parts[index];
+
+				if (!part.FacesAway || model == null || index >= model.childCount)
+				{
+					continue;
+				}
+
+				GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(part.ModelPath);
+
+				if (Quaternion.Angle(model.GetChild(index).localRotation, asset.transform.localRotation) < 1f)
+				{
+					return true;
+				}
+			}
+
+			return false;
+		}
+
+		private static void RestoreModel(ItemSpec item)
+		{
+			GameObject root = PrefabUtility.LoadPrefabContents(PrefabPath(item.Id));
+
+			try
+			{
+				Transform model = root.transform.Find(ModelName);
+				Transform anchors = root.transform.Find(AnchorsName);
+
+				if (model == null || anchors == null || model.childCount != item.Parts.Length)
+				{
+					throw new InvalidOperationException("Furniture prefab was changed by hand and will not be corrected: " + item.Id);
+				}
+
+				model.localPosition = Vector3.zero;
+
+				for (int index = 0; index < item.Parts.Length; index++)
+				{
+					PlacePart(model.GetChild(index).gameObject, item.Parts[index]);
+				}
+
+				Bounds local = CenterModel(model.gameObject);
+
+				foreach (AnchorSpec anchor in item.Anchors)
+				{
+					Pose pose = anchor.Place(local);
+					anchors.Find(AnchorPrefix + anchor.Role).SetLocalPositionAndRotation(pose.position, pose.rotation);
+				}
+
+				PrefabUtility.SaveAsPrefabAsset(root, PrefabPath(item.Id));
+			}
+			finally
+			{
+				PrefabUtility.UnloadPrefabContents(root);
+			}
+		}
+
+		private static Bounds CenterModel(GameObject model)
+		{
+			Bounds bounds = BoundsOf(model);
+			model.transform.localPosition = new Vector3(-bounds.center.x, -bounds.min.y, -bounds.center.z);
+
+			return BoundsOf(model);
+		}
+
+		private static GameObject InstantiatePart(Transform parent, PartSpec part)
 		{
 			GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(part.ModelPath);
 
@@ -469,8 +576,20 @@ namespace LifeSim.Editor.Furniture
 				throw new InvalidOperationException("Model not found: " + part.ModelPath);
 			}
 
-			GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(asset, parent);
-			instance.transform.localScale = part.LocalScale;
+			return (GameObject)PrefabUtility.InstantiatePrefab(asset, parent);
+		}
+
+		private static void PlacePart(GameObject instance, PartSpec part)
+		{
+			GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(part.ModelPath);
+
+			if (asset == null)
+			{
+				throw new InvalidOperationException("Model not found: " + part.ModelPath);
+			}
+
+			instance.transform.localScale = Vector3.Scale(asset.transform.localScale, part.LocalScale);
+			instance.transform.localRotation = part.FacesAway ? FacingBack * asset.transform.localRotation : asset.transform.localRotation;
 			instance.transform.localPosition = Vector3.zero;
 			Bounds bounds = BoundsOf(instance);
 			instance.transform.localPosition = new Vector3(part.Offset.x - bounds.center.x, part.Offset.y - bounds.min.y, part.Offset.z - bounds.center.z);

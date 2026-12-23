@@ -1,4 +1,7 @@
-﻿using LifeSim.Presentation.Interaction;
+﻿using System;
+using System.Collections.Generic;
+using LifeSim.Presentation.Characters;
+using LifeSim.Presentation.Interaction;
 using LifeSim.Presentation.UI.Common;
 using LifeSim.Presentation.UI.Interaction;
 using UnityEngine;
@@ -10,6 +13,7 @@ namespace LifeSim.Presentation.Input
 	public sealed class WorldPointerInput : MonoBehaviour
 	{
 		private const float DragThreshold = 6f;
+		private const int MaxHits = 32;
 
 		[SerializeField] private Camera _camera;
 		[SerializeField] private InteractionController _controller;
@@ -17,6 +21,9 @@ namespace LifeSim.Presentation.Input
 		[SerializeField, Min(1f)] private float _maxRayDistance = 200f;
 
 		private readonly Plane _ground = new Plane(Vector3.up, Vector3.zero);
+		private readonly RaycastHit[] _hits = new RaycastHit[MaxHits];
+		private IWorldCommands _commands;
+		private Predicate<Vector3> _isSeeThrough;
 		private IPointerBlocker _blocker;
 		private WorldInputContext _input;
 		private UiRouter _router;
@@ -32,8 +39,23 @@ namespace LifeSim.Presentation.Input
 			_router = router;
 		}
 
+		public void Bind(Camera viewCamera, IWorldCommands commands, InteractionHudView hud, Predicate<Vector3> isSeeThrough)
+		{
+			_camera = viewCamera;
+			_commands = commands;
+			_hud = hud;
+			_isSeeThrough = isSeeThrough;
+			_hud.BindCamera(_camera);
+		}
+
 		private void Start()
 		{
+			if (_commands != null || _controller == null)
+			{
+				return;
+			}
+
+			_commands = _controller;
 			_hud.BindCamera(_camera);
 		}
 
@@ -44,7 +66,7 @@ namespace LifeSim.Presentation.Input
 
 		private void Update()
 		{
-			if (_input == null)
+			if (_input == null || _commands == null)
 			{
 				return;
 			}
@@ -92,21 +114,53 @@ namespace LifeSim.Presentation.Input
 			_hud.HideMenu();
 			Ray ray = _camera.ScreenPointToRay(screenPosition);
 
-			if (Physics.Raycast(ray, out RaycastHit hit, _maxRayDistance))
+			InteractionPoint point = PointUnder(ray);
+
+			if (point != null)
 			{
-				InteractionPoint point = hit.collider.GetComponentInParent<InteractionPoint>();
+				_commands.OpenMenu(point, screenPosition);
 
-				if (point != null)
-				{
-					_controller.OpenMenu(point, screenPosition);
-
-					return;
-				}
+				return;
 			}
 
 			if (_ground.Raycast(ray, out float distance))
 			{
-				_controller.RequestMove(ray.GetPoint(distance));
+				_commands.RequestMove(ray.GetPoint(distance));
+			}
+		}
+
+		private InteractionPoint PointUnder(Ray ray)
+		{
+			int count = Physics.RaycastNonAlloc(ray, _hits, _maxRayDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
+			Array.Sort(_hits, 0, count, HitDistanceComparer.Instance);
+
+			for (int index = 0; index < count; index++)
+			{
+				InteractionPoint point = _hits[index].collider.GetComponentInParent<InteractionPoint>();
+
+				if (point != null)
+				{
+					return point;
+				}
+
+				bool isPerson = _hits[index].collider.GetComponentInParent<CharacterView>() != null;
+
+				if (!isPerson && (_isSeeThrough == null || !_isSeeThrough(_hits[index].point)))
+				{
+					return null;
+				}
+			}
+
+			return null;
+		}
+
+		private sealed class HitDistanceComparer : IComparer<RaycastHit>
+		{
+			public static readonly HitDistanceComparer Instance = new HitDistanceComparer();
+
+			public int Compare(RaycastHit left, RaycastHit right)
+			{
+				return left.distance.CompareTo(right.distance);
 			}
 		}
 	}

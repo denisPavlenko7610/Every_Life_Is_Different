@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using LifeSim.Presentation.Housing;
 using LifeSim.Presentation.Interaction;
 using UnityEditor;
 using UnityEngine;
@@ -8,12 +10,15 @@ namespace LifeSim.Editor.World
 {
 	public sealed class TownPropLibrary
 	{
+		private const float DoorWidth = 1.2f;
 		public const float FencePanelLength = 2f;
 
 		private const string NatureFolder = "Assets/ThirdPartyAssets/Packs/Stylized Nature MegaKit[Standard]/FBX (Unity)/";
 		private const int White = 0xF4F1E8;
 		private const int DarkMetal = 0x3F474C;
 		private const int WarmWood = 0xB98E68;
+
+		private static readonly string[] PlantPrefabs = { "TreeFresh", "TreeDeep", "TreeBlossom", "Pine", "Bush", "BushFlowers" };
 
 		private readonly string _folder;
 		private readonly TownMaterialLibrary _library;
@@ -68,32 +73,84 @@ namespace LifeSim.Editor.World
 		{
 			return SavePrefab(name, root =>
 			{
-				Part(root, "Body", name + "_Body", model.Body);
-				Part(root, "Roof", name + "_Roof", model.Roof);
+				if (!model.Body.IsEmpty)
+				{
+					Part(root, "Body", name + "_Body", model.Body);
+				}
+
+				if (!model.Roof.IsEmpty)
+				{
+					Part(root, "Roof", name + "_Roof", model.Roof);
+				}
 
 				for (int index = 0; index < model.Doors.Count; index++)
 				{
 					AddDoor(root, name + "_Door" + index, model.Doors[index].hinge, model.Doors[index].leaf);
 				}
 
-				AddBlockers(root, model.Blockers);
+				if (model.Home == null)
+				{
+					AddBlockers(root, model.Blockers);
+				}
+				else
+				{
+					AddHome(root, name, model);
+				}
 			});
+		}
+
+		private void AddHome(Transform root, string name, TownBuildingModel model)
+		{
+			TownHomeModel home = model.Home;
+			GameObject porch = new GameObject("Porch");
+			porch.transform.SetParent(root, false);
+			Part(porch.transform, "Base", name + "_PorchBase", home.PorchBase);
+			Renderer porchRoof = Part(porch.transform, "Roof", name + "_PorchRoof", home.PorchRoof).GetComponent<Renderer>();
+			AddBlockers(porch.transform, model.Blockers);
+			root.gameObject.AddComponent<HouseCutaway>();
+			HomeBuilding building = root.gameObject.AddComponent<HomeBuilding>();
+			home.Style.Plants = Array.ConvertAll(PlantPrefabs, plant => _prefabs[plant]);
+			building.Configure(home.Origin, home.Plan, home.Style, porchRoof, porch, home.PorchArea);
+			int doors = 0;
+
+			foreach (MeshFilter part in building.Structure.GetComponentsInChildren<MeshFilter>())
+			{
+				if (AssetDatabase.Contains(part.sharedMesh))
+				{
+					continue;
+				}
+
+				string meshName = part.transform.parent == building.Structure ? part.name : "Door" + doors++;
+				part.sharedMesh = SaveMesh(name + "_Home" + meshName, part.sharedMesh);
+			}
+		}
+
+		private Mesh SaveMesh(string name, Mesh source)
+		{
+			string path = _folder + "/Meshes/" + name + ".asset";
+			Mesh mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+			source.name = name;
+
+			if (mesh == null)
+			{
+				AssetDatabase.CreateAsset(source, path);
+
+				return source;
+			}
+
+			EditorUtility.CopySerialized(source, mesh);
+			UnityEngine.Object.DestroyImmediate(source);
+
+			return mesh;
 		}
 
 		private void AddDoor(Transform root, string name, Vector3 position, MeshSketch leaf)
 		{
-			GameObject door = new GameObject("Door") { layer = LayerMask.NameToLayer("Ignore Raycast") };
+			GameObject door = new GameObject("Door");
 			door.transform.SetParent(root, false);
 			door.transform.SetLocalPositionAndRotation(position, Quaternion.LookRotation(Vector3.back));
 			GameObject hinge = Part(door.transform, "Leaf", name, leaf);
-			BoxCollider sensor = door.AddComponent<BoxCollider>();
-			sensor.isTrigger = true;
-			sensor.center = new Vector3(0.6f, 1f, 0f);
-			sensor.size = new Vector3(1.6f, 2f, 3.4f);
-			Rigidbody body = door.AddComponent<Rigidbody>();
-			body.isKinematic = true;
-			body.useGravity = false;
-			door.AddComponent<ProximityDoor>().Configure(hinge.transform);
+			ProximityDoor.Attach(door, hinge.transform, DoorWidth);
 		}
 
 		private GameObject SavePrefab(string name, Action<Transform> compose)
@@ -216,6 +273,7 @@ namespace LifeSim.Editor.World
 					sketch.Box(metal, new Vector3(side, 0.4f, 0.07f), new Vector3(0.07f, 0.06f, 0.45f));
 				}
 			}, Block(0f, 0.05f, 1.8f, 0.9f, 0.55f));
+			Prop("SoilPatch", sketch => sketch.Box(soil, new Vector3(0f, 0.035f, 0f), new Vector3(1f, 0.07f, 1f)));
 			PatioSet("PatioRed", 0xE06A55);
 			PatioSet("PatioTeal", 0x3FA7A0);
 			PatioSet("PatioYellow", 0xF0BD4F);

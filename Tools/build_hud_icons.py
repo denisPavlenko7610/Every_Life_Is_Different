@@ -46,6 +46,20 @@ ICONS = {
     "zoom-in": "magnifying-glass-plus",
     "zoom-out": "magnifying-glass-minus",
     "caret": "caret-down",
+    "walls": "wall",
+    "build": "hammer",
+    "room": "bounding-box",
+    "floor": "checkerboard",
+    "window": "grid-four",
+    "demolish": "trash",
+    "fence": "barricade",
+    "gate": "door",
+    "path": "path",
+    "pool": "swimming-pool",
+    "tree": "tree",
+    "undo": "arrow-u-up-left",
+    "redo": "arrow-u-up-right",
+    "done": "check-fat",
 }
 RIBBON_STOPS = ((0.0, (138, 75, 224)), (0.55, (212, 72, 146)), (1.0, (236, 98, 74)))
 RIBBON_SIZE = (512, 8)

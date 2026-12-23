@@ -6,6 +6,7 @@ using LifeSim.Gameplay.AI;
 using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Economy;
+using LifeSim.Gameplay.Housing;
 using LifeSim.Gameplay.Kitchen;
 using LifeSim.Gameplay.Knowledge;
 using LifeSim.Gameplay.Needs;
@@ -18,7 +19,7 @@ namespace LifeSim.Application.Session
 {
 	public sealed class GameSession : IDisposable
 	{
-		public const int SaveSchemaVersion = 4;
+		public const int SaveSchemaVersion = 7;
 		public const string LoadPauseOwnerId = "save.load";
 
 		private string _controlledActorId;
@@ -28,6 +29,7 @@ namespace LifeSim.Application.Session
 			GameDataCatalog catalog,
 			GameClock clock,
 			Ledger ledger,
+			HomeBuildService homes,
 			Pantry pantry,
 			KitchenService kitchen,
 			CharacterRegistry characters,
@@ -48,6 +50,7 @@ namespace LifeSim.Application.Session
 			Catalog = catalog;
 			Clock = clock;
 			Ledger = ledger;
+			Homes = homes;
 			Pantry = pantry;
 			Kitchen = kitchen;
 			Characters = characters;
@@ -79,6 +82,8 @@ namespace LifeSim.Application.Session
 		public GameClock Clock { get; }
 
 		public Ledger Ledger { get; }
+
+		public HomeBuildService Homes { get; }
 
 		public Pantry Pantry { get; }
 
@@ -271,8 +276,9 @@ namespace LifeSim.Application.Session
 			}
 
 			SimulationRunner runner = new SimulationRunner(new GameClockDriver(clock), new SimulationStepper(characters, actions, queue));
+			HomeBuildService homes = new HomeBuildService(ledger, () => clock.Tick);
 
-			return new GameSession(settings, catalog, clock, ledger, pantry, kitchen, characters, relationships, worldFacts, knowledge, memory, objects, actions, socialActions, queue, randomStreams, utilityPlanner, runner, travelRouteProvider);
+			return new GameSession(settings, catalog, clock, ledger, homes, pantry, kitchen, characters, relationships, worldFacts, knowledge, memory, objects, actions, socialActions, queue, randomStreams, utilityPlanner, runner, travelRouteProvider);
 		}
 
 		public GameSessionSnapshot CaptureSnapshot(SaveMetadata metadata)
@@ -320,6 +326,7 @@ namespace LifeSim.Application.Session
 				Knowledge = Knowledge.CaptureSnapshot(),
 				Memory = Memory.CaptureSnapshot(),
 				Ledger = Ledger.CaptureSnapshot(),
+				Homes = Homes.CaptureSnapshot(),
 				Objects = Objects.CaptureSnapshot(),
 				Pantry = Pantry.CaptureSnapshot(),
 				Kitchen = Kitchen.CaptureSnapshot(),
@@ -342,7 +349,7 @@ namespace LifeSim.Application.Session
 			if (catalog == null || snapshot == null || !IsValidHeader(snapshot.Header)
 				|| snapshot.Clock == null || snapshot.Characters == null || snapshot.Characters.Characters == null
 				|| snapshot.Relationships == null || snapshot.WorldFacts == null || snapshot.Knowledge == null || snapshot.Memory == null
-				|| snapshot.Ledger == null || snapshot.Objects == null
+				|| snapshot.Ledger == null || snapshot.Homes == null || snapshot.Objects == null
 				|| snapshot.Pantry == null || snapshot.Pantry.Storages == null
 				|| snapshot.Kitchen == null || snapshot.Kitchen.Carried == null || snapshot.Actions == null || snapshot.Queue == null
 				|| snapshot.Header.gameTick != snapshot.Clock.Tick || snapshot.Header.controlledActorId != snapshot.ControlledActorId)
@@ -436,6 +443,13 @@ namespace LifeSim.Application.Session
 					{
 						return false;
 					}
+				}
+
+				HomeBuildService homes = new HomeBuildService(ledger, () => clock.Tick);
+
+				if (!homes.TryRestoreSnapshot(snapshot.Homes))
+				{
+					return false;
 				}
 
 				foreach (PantryStorageSnapshot storage in snapshot.Pantry.Storages)
@@ -552,7 +566,7 @@ namespace LifeSim.Application.Session
 				}
 
 				SimulationRunner runner = new SimulationRunner(new GameClockDriver(clock), new SimulationStepper(characters, actions, queue));
-				session = new GameSession(settings, catalog, clock, ledger, pantry, kitchen, characters, relationships, worldFacts, knowledge, memory, objects, actions, socialActions, queue, randomStreams, utilityPlanner, runner, travelRouteProvider)
+				session = new GameSession(settings, catalog, clock, ledger, homes, pantry, kitchen, characters, relationships, worldFacts, knowledge, memory, objects, actions, socialActions, queue, randomStreams, utilityPlanner, runner, travelRouteProvider)
 				{
 					_controlledActorId = snapshot.ControlledActorId
 				};

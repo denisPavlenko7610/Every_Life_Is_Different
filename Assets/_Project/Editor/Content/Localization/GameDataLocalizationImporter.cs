@@ -5,6 +5,9 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using LifeSim.Editor.Content;
+using LifeSim.Editor.Furniture;
+using LifeSim.Gameplay.Content;
+using LifeSim.Presentation.Housing;
 using LifeSim.Presentation.Interaction;
 using LifeSim.Presentation.UI.Interaction;
 using UnityEditor;
@@ -733,7 +736,28 @@ namespace LifeSim.Editor.Content.Localization
 				}
 			}
 
+			AddHomeCatalogueKeys(keys);
+
 			return new List<string>(keys);
+		}
+
+		private static void AddHomeCatalogueKeys(SortedSet<string> keys)
+		{
+			HomeGoodsAsset catalogue = AssetDatabase.LoadAssetAtPath<HomeGoodsAsset>(HomeCatalogueBuilder.AssetPath);
+
+			if (catalogue == null)
+			{
+				return;
+			}
+
+			keys.Add(ContentTextKeys.Name("item", PoolLane.DefinitionId));
+			keys.Add(catalogue.Swim.LabelKey);
+
+			foreach (HomeGoodsAsset.Entry entry in catalogue.Entries)
+			{
+				keys.Add(entry.NameKey);
+				keys.Add(entry.DescriptionKey);
+			}
 		}
 
 		private static void ValidateExistingCollection(List<GameDataLocalizationIssue> issues)

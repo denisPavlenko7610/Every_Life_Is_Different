@@ -11,14 +11,14 @@
 ### Быстрые ссылки
 
 - [TASK-000](#task-000) · [Roadmap и gates](#roadmap-gates) · продуктовый
-  scope: [GDD](Docs/Docs/GDD.md), [FUNCTIONAL_SPEC](Docs/Docs/FUNCTIONAL_SPEC.md).
+  scope: [GDD](Docs/GDD.md), [FUNCTIONAL_SPEC](Docs/FUNCTIONAL_SPEC.md).
 - [Level Design: LD-006–LD-019](#level-design-tasks) · пространственный
-  контракт: [LEVEL_DESIGN](Docs/Docs/LEVEL_DESIGN.md), архитектура: [ARCHITECTURE](Docs/Docs/ARCHITECTURE.md), аудит
-  ресурсов: [WORLD_ASSET_AUDIT](Docs/Docs/WORLD_ASSET_AUDIT.md).
-- [UI/UX: UI-09–UI-21](#ui-ux-tasks) · визуальный контракт: [UI_DESIGN](Docs/Docs/UI_DESIGN.md),
-  UI-конвенции: [UI_UX](Docs/Docs/UI_UX.md), тестирование: [TESTING](Docs/Docs/TESTING.md).
-- [Карта документации](Docs/Docs/DOCUMENT_INDEX.md) · фактические статусы и
-  проверки: [PROJECT_STATUS](Docs/Docs/PROJECT_STATUS.md).
+  контракт: [LEVEL_DESIGN](Docs/LEVEL_DESIGN.md), архитектура: [ARCHITECTURE](Docs/ARCHITECTURE.md), аудит
+  ресурсов: [WORLD_ASSET_AUDIT](Docs/WORLD_ASSET_AUDIT.md).
+- [UI/UX: UI-09–UI-21](#ui-ux-tasks) · визуальный контракт: [UI_DESIGN](Docs/UI_DESIGN.md),
+  UI-конвенции: [UI_UX](Docs/UI_UX.md), тестирование: [TESTING](Docs/TESTING.md).
+- [Карта документации](Docs/DOCUMENT_INDEX.md) · фактические статусы и
+  проверки: [PROJECT_STATUS](Docs/PROJECT_STATUS.md).
 
 ### Ближайшая очередь
 
@@ -35,6 +35,39 @@
    Task 033 также требует утверждения планировки владельцем.
 
 ---
+
+## Кому какая задача
+
+Метка стоит в каждой открытой задаче. Поиск: `` · `Junie Lite / Luna` ``. Строка «Решение:» в карточке уже принята, спрашивать не нужно.
+
+| Метка | Кому | Что подходит |
+|---|---|---|
+| `Junie Lite / Luna` | JetBrains Junie, бесплатная модель Lite | Готовая таска: названы файлы, точные шаги, что не трогать и консольная проверка. Без решений и работы в Unity Editor, до 5 файлов |
+| `Sonnet / Sol` | Средняя модель | Функция по существующему образцу в нескольких файлах, с тестами; контент с понятными критериями |
+| `Opus / Astra` | Сильная модель | Архитектура, сохранения и миграции, симуляция и экономика, баланс, крупный рефакторинг, визуальный дизайн, gate |
+| `Владелец` | Человек | Только то, что агенту нельзя: деньги, аккаунты и секреты, финальная кнопка публикации, приглашение живых тестеров |
+
+В метке сначала модель Claude или Junie, затем аналог GPT: задачу может взять любая из двух. Аналоги выбраны по списку моделей Codex на 23.12.2026: Astra — самая
+сильная, Sol — основная для кода, Luna — для простых задач. GPT Terra (картинки и управление компьютером) подходит для задач `Sonnet / Sol`, где главное — проверка экранов.
+
+- Бери первую открытую незаблокированную задачу со своей меткой. Метка не отменяет порядок этапов, зависимости и gate.
+- Junie Lite берёт только `Junie Lite / Luna`. Sonnet берёт `Sonnet / Sol`, при их отсутствии `Junie Lite / Luna`. Opus берёт `Opus / Astra` и всё, что застряло.
+- Junie Lite работает по карточке буквально. Нет файла, шага или проверки — карточка не для неё, метка `Sonnet / Sol`.
+- Если для приёмки нужен Unity, а запустить его нельзя, Junie Lite оставляет `[ ]`, ставит метку `Sonnet / Sol` и дописывает «Правка сделана, осталось: …».
+- Sonnet и Opus выделяют из своих задач готовые карточки для Junie Lite: одна карточка — одна механическая правка.
+- Решения по продукту, дизайну, коду, документам и удалению неиспользуемых файлов из Git принимает Opus и пишет строкой «Решение:». Владельца не ждём.
+- Проверку без живых тестеров или устройства так и называть. Выдавать её за отзыв людей или запуск на телефоне нельзя.
+- Если Junie Lite или Sonnet дважды не прошли проверку, вышли за названные файлы или должны выбрать решение, работа останавливается: вернуть свои правки,
+  повысить метку на уровень и записать причину в карточке.
+- Новая задача сразу получает метку. Сомневаешься между двумя — ставь более сильную. Смешанную задачу дели: решение — `Opus / Astra`, повторяющаяся часть — `Junie Lite / Luna`.
+
+Ближайшие задачи. Порядок задаёт «Ближайшая очередь», статус — в карточках.
+
+| Метка | Задачи |
+|---|---|
+| `Junie Lite / Luna` | AUD-31, JL-001–JL-098 |
+| `Sonnet / Sol` | VIS-03, VIS-07, AUD-01, AUD-02, AUD-03, AUD-04, AUD-06, AUD-07, AUD-09, AUD-10, AUD-12, AUD-13, AUD-14, AUD-15, AUD-16, AUD-17, AUD-18, AUD-19, AUD-21, AUD-24, AUD-25, AUD-26, AUD-27, AUD-28, AUD-32, 116, 117, 118, 119, 120, 121, 122, 102.2, 102.3, 102.4, 102.5, 103.2, 103.3, 103.4, 104.2, 104.3, 107.4, 108, 109, 110, 111, 124, 127, 128, 129, 130, 132, 135, 137, 138, 139, 141, 142 |
+| `Opus / Astra` | VIS-02, VIS-05, VIS-06, AUD-05, AUD-11, AUD-20, AUD-22, AUD-23, 021, 114, 030, AUD-33, 115, 101.1, 101.2, 101.3, 102.1, 103.1, 104.1, 105, 106.1, 106.2, 106.3, 106.4, 107.1, 107.2, 107.3, 112, 123, 125, 126, 131, 133, 134, 136, 140, 143 |
 
 ## 1. Как пользоваться
 
@@ -149,15 +182,15 @@
 ## 6. Этапы и gates
 
 Крупные этапы и gates собраны в разделе «Roadmap и gates» этого файла; продуктовый объём — в [
-`GDD.md`](Docs/Docs/GDD.md). Подробные зависимости и приёмка остаются в блоках задач ниже.
+`GDD.md`](Docs/GDD.md). Подробные зависимости и приёмка остаются в блоках задач ниже.
 
 ---
 
 ## 7. Основа текущей реализации
 
 В проекте используются слои Gameplay, Application, Infrastructure, Presentation и Bootstrap; фактические границы и
-реализованные системы описаны в [`PROJECT_STATUS.md`](Docs/Docs/PROJECT_STATUS.md), [
-`ACTION_SYSTEM.md`](Docs/Docs/ACTION_SYSTEM.md) и [`IMPLEMENTATION_STATUS.md`](Docs/Docs/IMPLEMENTATION_STATUS.md).
+реализованные системы описаны в [`PROJECT_STATUS.md`](Docs/PROJECT_STATUS.md), [
+`ACTION_SYSTEM.md`](Docs/ACTION_SYSTEM.md) и [`IMPLEMENTATION_STATUS.md`](Docs/IMPLEMENTATION_STATUS.md).
 
 ## Этап V — Визуальный срез (D40–D43)
 
@@ -167,30 +200,23 @@
 
 ### VIS-02 · Эталонный дом в Willowbrook
 
-`L` · Зависит: VIS-01 · Прочитать: `LEVEL_DESIGN`, `ART_BIBLE`, `WORLD_ASSET_AUDIT`, критерии LD-007
+`L` · `Opus / Astra` · Зависит: VIS-01 · Прочитать: `LEVEL_DESIGN`, `ART_BIBLE`, `WORLD_ASSET_AUDIT`, критерии LD-007
 
 - **Сделать:** один дом из имеющихся модулей: окна, мебель с точками взаимодействия, двор, деревья, соседний фасад.
 - **Приёмка:** бытовые действия выполняются в доме без застреваний; кадры дома и улицы приняты.
-- **Владелец:** приёмка стиля до тиражирования на другие участки.
+- **Решение (23.12.2026):** стиль принимает Opus по кадрам и `ART_BIBLE`; кадры показать в отчёте, тиражирование не ждёт ответа.
 
 ### VIS-03 · Свет по игровым часам
 
-`M` · Зависит: VIS-02 · Прочитать: `ART_BIBLE`, часть LD-016
+`M` · `Sonnet / Sol` · Зависит: VIS-02 · Прочитать: `ART_BIBLE`, часть LD-016
 
 - **Сделать:** солнце и ambient по `GameClock`, тёплые лампы и окна вечером, небо, профиль постобработки для
   Willowbrook; второго clock нет.
 - **Приёмка:** кадры утра, дня, вечера и ночи без пересвета; герой и двери читаются ночью.
 
-### VIS-04 · Режимы стен и крыш
-
-`M` · Зависит: VIS-02 · Прочитать: `LEVEL_DESIGN`, часть LD-009
-
-- **Сделать:** стены целые, срезанные, опущенные; крыши скрываются в режиме дома; меняются только рендереры.
-- **Приёмка:** коллизии, NavMesh, доступ и слоты не меняются (тест); чужие интерьеры не раскрываются.
-
 ### VIS-05 · HUD в духе Sims
 
-`L` · Зависит: VIS-01 · Прочитать: `UI_DESIGN §3–4`, `UI_UX`
+`L` · `Opus / Astra` · Зависит: VIS-01 · Прочитать: `UI_DESIGN §3–4`, `UI_UX`
 
 - **Сделать:** 3D-портрет героя; статус только из реальных фактов (эмоции — задача 050); потребности и очередь
   иконками; веер действий у объекта со списком для клавиатуры; вкладки справа только для работающих систем.
@@ -198,20 +224,25 @@
 
 ### VIS-06 · Жизнь в кадре
 
-`L` · Зависит: VIS-02, VIS-05 · Прочитать: `CHARACTER_SOCIAL §3`, `ANIMATION_CATALOG`, критерии 045
+`L` · `Opus / Astra` · Зависит: VIS-02, VIS-05 · Прочитать: `CHARACTER_SOCIAL §3`, `ANIMATION_CATALOG`, критерии 045
 
 - **Сделать:** вывести существующие социальные действия в интерфейс, жесты разговора и облачка; отдельные анимации
   готовки, еды и умывания из импортированных наборов.
 - **Приёмка:** два персонажа разговаривают по команде игрока; отказ и отмена видимы; тесты действий PASS.
-- **Владелец:** выбор ассета, если подходящей анимации нет.
+- **Решение (23.12.2026):** ассет выбирает Opus из имеющихся; скачивать только бесплатные с разрешённым коммерческим использованием.
 
 ### VIS-07 · Одна игровая сцена
 
-`M` · Зависит: VIS-02, VIS-03, VIS-04 · Прочитать: `SCENES_PREFABS`, `DECISIONS D42`
+`M` · `Sonnet / Sol` · Зависит: VIS-02, VIS-03, VIS-04 · Прочитать: `SCENES_PREFABS`, `DECISIONS D42`
 
 - **Сделать:** «Новая жизнь» открывает Willowbrook с домом героя; сцена в Build Settings; переключение между
   взрослыми домохозяйства; `InteractionPrototype` остаётся тестовой сценой.
 - **Приёмка:** меню → новая жизнь → дом → меню → новая жизнь без старого состояния; PlayMode PASS.
+
+## Этап S — Свободное строительство (D45)
+
+Правила и модель — `HOUSING_BUILD` §3.1. Этапы идут по порядку; S1 сделан вместе с VIS-04 и AUD-08
+(`PROJECT_STATUS`); у VIS-02 осталась приёмка владельца.
 
 ## Этап A — Долги по аудиту 22.12.2026
 
@@ -221,7 +252,7 @@
 
 #### AUD-01 · Зафиксировать накопленные изменения
 
-`S` · Зависит: — · Прочитать: `GIT_WORKFLOW`
+`S` · `Sonnet / Sol` · Зависит: — · Прочитать: `GIT_WORKFLOW`
 
 - **Сделать:** в рабочей копии около 1000 незакоммиченных файлов; разложить их на тематические коммиты в `master`, секреты и сборки не брать.
 - **Приёмка:** `git status` чист или оставшееся объяснено; проект открывается и компилируется.
@@ -229,106 +260,99 @@
 
 #### AUD-02 · Встроенный com.unity.pipeline
 
-`S` · Зависит: — · Прочитать: `Task021_Report`, `Packages/manifest.json`
+`S` · `Sonnet / Sol` · Зависит: — · Прочитать: `Task021_Report`, `Packages/manifest.json`
 
 - **Сделать:** в `Packages/com.unity.pipeline` лежит встроенная копия (сотни файлов в индексе), а manifest и статус говорят о registry 1.2.0; выбрать один вариант.
 - **Приёмка:** один источник пакета; компиляция и `unity status` PASS.
-- **Владелец:** согласие на удаление копии.
+- **Решение (23.12.2026):** источник — registry-версия из manifest. Копию удалить, если сравнение с пакетом не нашло своих правок; иначе сначала описать их.
 
 #### AUD-03 · Изменения в стороннем DynamicWeatherSystem
 
-`S` · Зависит: — · Прочитать: `ASSET_PIPELINE`, `ASSET_REGISTER.csv`
+`S` · `Sonnet / Sol` · Зависит: — · Прочитать: `ASSET_PIPELINE`, `ASSET_REGISTER.csv`
 
 - **Сделать:** в `ThirdPartyAssets` изменены около 45 файлов, хотя оригиналы не редактируются; выяснить, что изменилось, вернуть или вынести правки в `_Project`.
 - **Приёмка:** сторонний пакет совпадает с оригиналом либо отклонение записано с причиной.
-- **Владелец:** решение, чьи это правки.
+- **Решение (23.12.2026):** вернуть оригинал; нужные игре правки вынести в `_Project`, причину записать.
 
 #### AUD-04 · Зелёный EditMode: статус действия flirt
 
-`S` · Зависит: — · Прочитать: `CONTENT_PIPELINE`, `GameData/Texts/Actions.csv`
+`S` · `Sonnet / Sol` · Зависит: — · Прочитать: `CONTENT_PIPELINE`, `GameData/Texts/Actions.csv`
 
 - **Сделать:** тест `ContentAvailabilityTests...CsvStatusIsTheOnlyThing...` падает: `flirt` допускается вопреки ожиданию; исправить каталог или тест по правилу D-решений.
 - **Приёмка:** весь EditMode PASS.
-- **Владелец:** должен ли флирт быть доступен.
+- **Решение (23.12.2026):** флирт доступен, как указано в каталоге, но только взрослым и с проверкой согласия. Если такой проверки в коде нет, до её появления действие закрыть.
 
 #### AUD-05 · Полный PlayMode одним прогоном
 
-`M` · Зависит: — · Прочитать: `TESTING`
+`M` · `Opus / Astra` · Зависит: — · Прочитать: `TESTING`
 
 - **Сделать:** по классам все тесты проходят (131/131), а общий прогон обрывается: во время тестов редактор перекомпилирует сборки (в логе `RD.Menus changed`), Player останавливается. Найти, кто меняет общие модули (открытые соседние проекты, `*.gen.csproj` в junction-папках).
 - **Приёмка:** полный PlayMode одним запуском проходит дважды подряд, с фокусом Editor и без.
 
 #### AUD-06 · Предупреждения UAL0010/0013 о статиках
 
-`S` · Зависит: — · Прочитать: `CODE_CONVENTIONS`
+`S` · `Sonnet / Sol` · Зависит: — · Прочитать: `CODE_CONVENTIONS`
 
 - **Сделать:** разметить статические поля для входа в Play Mode без перезагрузки домена (без `partial` там, где он не нужен; модули UnityTemplates — отдельно).
 - **Приёмка:** в коде `LifeSim.*` этих предупреждений нет; повторный Play не тащит старое состояние.
 
 #### AUD-07 · Автоматическая проверка одной командой
 
-`M` · Зависит: AUD-04, AUD-05 · Прочитать: `BUILD_PIPELINE`, `TESTING`
+`M` · `Sonnet / Sol` · Зависит: AUD-04, AUD-05 · Прочитать: `BUILD_PIPELINE`, `TESTING`
 
 - **Сделать:** скрипт в `Tools/`: компиляция, EditMode, PlayMode, валидация CSV, сводный результат; CI-файл только по решению владельца.
 - **Приёмка:** скрипт возвращает ненулевой код при любом падении.
-- **Владелец:** нужен ли внешний CI.
+- **Решение (23.12.2026):** внешний CI пока не нужен, только локальный скрипт.
 
 ### A2. Разрывы между системами и игрой
 
-#### AUD-08 · Интерактивные точки в Willowbrook
-
-`M` · Зависит: VIS-02 · Прочитать: `LEVEL_DESIGN`, `ACTION_SYSTEM`
-
-- **Сделать:** в `Willowbrook.unity` нет ни одной точки взаимодействия: перенести рабочий набор из `InteractionPrototype` в дом героя.
-- **Приёмка:** сон, еда, душ и отдых выполняются в Willowbrook; PlayMode PASS. Входит в приёмку VIS-02.
-
 #### AUD-09 · Social-действия в интерфейсе
 
-`M` · Зависит: — · Прочитать: `CHARACTER_SOCIAL §3`, критерии 045
+`M` · `Sonnet / Sol` · Зависит: — · Прочитать: `CHARACTER_SOCIAL §3`, критерии 045
 
 - **Сделать:** в Presentation нет вызова социальных действий: меню по NPC, подтверждение, отказ, отмена. Часть VIS-06, делать вместе.
 - **Приёмка:** игрок начинает разговор из меню; PlayMode на согласие, отказ и отмену PASS.
 
 #### AUD-10 · Кухня: выбор продавца и блюда
 
-`M` · Зависит: — · Прочитать: `SIMULATION`, критерии UI-11
+`M` · `Sonnet / Sol` · Зависит: — · Прочитать: `SIMULATION`, критерии UI-11
 
 - **Сделать:** покупка и готовка проверены только кодом; дать минимальный выбор товара и понятные причины отказа. Основа UI-11.
 - **Приёмка:** купить, приготовить и съесть из интерфейса; баланс и запас сходятся.
 
 #### AUD-11 · Сохранение и загрузка из игры
 
-`M` · Зависит: — · Прочитать: `SAVE_PERSISTENCE`
+`M` · `Opus / Astra` · Зависит: — · Прочитать: `SAVE_PERSISTENCE`
 
 - **Сделать:** `SaveSlotStore` никем не вызывается: быстрое сохранение/загрузка через сессию, автосохранение при выходе в меню. Основа UI-09.
 - **Приёмка:** сохранить, выйти, загрузить: состояние совпадает; повреждённый файл даёт понятную ошибку.
 
 #### AUD-12 · Состояние мебели в сохранении
 
-`S` · Зависит: AUD-11 · Прочитать: `SAVE_PERSISTENCE §7`
+`S` · `Sonnet / Sol` · Зависит: AUD-11 · Прочитать: `SAVE_PERSISTENCE §7`
 
 - **Сделать:** `RoomFurnitureLayout` не входит в snapshot `GameSession`; добавить с миграцией схемы.
 - **Приёмка:** перестановка переживает загрузку; тест миграции PASS.
 
 #### AUD-13 · Подключить звук к сцене
 
-`S` · Зависит: — · Прочитать: `AUDIO`
+`S` · `Sonnet / Sol` · Зависит: — · Прочитать: `AUDIO`
 
 - **Сделать:** код аудио есть, в игровой сцене источников и каталога сигналов не видно; подключить имеющиеся клипы к действиям и UI. Контент — задача 088.
 - **Приёмка:** клик, начало и конец действия, ambience слышны; громкости из настроек работают.
-- **Владелец:** выбор клипов.
+- **Решение (23.12.2026):** клипы выбирает исполнитель из имеющихся в проекте.
 
 #### AUD-14 · Недостающие бытовые анимации
 
-`M` · Зависит: — · Прочитать: `ANIMATION_CATALOG`
+`M` · `Sonnet / Sol` · Зависит: — · Прочитать: `ANIMATION_CATALOG`
 
 - **Сделать:** нет клипов еды, душа, готовки, чтения, работы; лежание — удержание кадра. Проверить импортированные наборы, предложить 2–4 варианта.
 - **Приёмка:** каждое действие узнаётся визуально.
-- **Владелец:** выбор ассета до загрузки.
+- **Решение (23.12.2026):** выбирает Opus; скачивать только бесплатные с разрешённым коммерческим использованием.
 
 #### AUD-15 · HUD для других персонажей
 
-`S` · Зависит: VIS-05 · Прочитать: `UI_DESIGN §3`
+`S` · `Sonnet / Sol` · Зависит: VIS-05 · Прочитать: `UI_DESIGN §3`
 
 - **Сделать:** показывать имя и текущее действие NPC при наведении; кристалл только у управляемого.
 - **Приёмка:** наведение на NPC даёт имя и действие без раскрытия скрытых знаний.
@@ -337,46 +361,46 @@
 
 #### AUD-16 · Приёмка нового HUD
 
-`M` · Зависит: VIS-05 · Прочитать: `UI_DESIGN §3–4`
+`M` · `Sonnet / Sol` · Зависит: VIS-05 · Прочитать: `UI_DESIGN §3–4`
 
 - **Сделать:** проверить 720p, 1080p, 1440p, 21:9, масштаб UI, клавиатуру, 13 локалей; исправить обрезания (известно: значок «!!» в zh_cn).
 - **Приёмка:** кадры по каждому разрешению; PlayMode HUD PASS.
 
 #### AUD-17 · Меню, настройки и карта в новой палитре
 
-`S` · Зависит: VIS-05 · Прочитать: `UI_DESIGN §2`
+`S` · `Sonnet / Sol` · Зависит: VIS-05 · Прочитать: `UI_DESIGN §2`
 
 - **Сделать:** общая палитра изменила эти экраны, их вид не проверен; выровнять под стиль D44.
 - **Приёмка:** кадры всех экранов приняты владельцем.
-- **Владелец:** приёмка вида.
+- **Решение (23.12.2026):** вид принимает Opus по D44 и кадрам.
 
 #### AUD-18 · Кристаллы состояния: приёмка
 
-`S` · Зависит: — · Прочитать: `UI_DESIGN §4`
+`S` · `Sonnet / Sol` · Зависит: — · Прочитать: `UI_DESIGN §4`
 
 - **Сделать:** проверить высоту, размер и свечение на всех дистанциях камеры, у стен и мебели, в режиме «меньше движения».
 - **Приёмка:** кристалл не закрывает голову и не уходит в геометрию; кадры приняты.
-- **Владелец:** приёмка вида.
+- **Решение (23.12.2026):** вид принимает Opus по кадрам на всех дистанциях.
 
 #### AUD-19 · Веер действий на реальных данных
 
-`S` · Зависит: — · Прочитать: `UI_DESIGN §4.1`
+`S` · `Sonnet / Sol` · Зависит: — · Прочитать: `UI_DESIGN §4.1`
 
 - **Сделать:** у предметов по 1–2 действия, поэтому дуга из выбранного варианта почти не видна; добавить уместные существующие действия предметам.
 - **Приёмка:** минимум у трёх предметов 3+ действия; тесты меню PASS.
-- **Владелец:** какие действия уместны.
+- **Решение (23.12.2026):** добавлять только существующие действия, подходящие предмету по смыслу; баланс не менять.
 
 #### AUD-20 · Спокойный фон и свет комнаты
 
-`M` · Зависит: VIS-03 · Прочитать: `ART_BIBLE`
+`M` · `Opus / Astra` · Зависит: VIS-03 · Прочитать: `ART_BIBLE`
 
 - **Сделать:** красный пол и пестрота спорят с персонажем и UI, фон вокруг комнаты плоский серый; варианты материалов в `_Project/Art`.
 - **Приёмка:** кадры до и после; персонаж читается с дальнего плана.
-- **Владелец:** выбор варианта.
+- **Решение (23.12.2026):** вариант выбирает Opus по кадрам до и после.
 
 #### AUD-21 · Подсказки первого запуска
 
-`S` · Зависит: VIS-05 · Прочитать: критерии 073
+`S` · `Sonnet / Sol` · Зависит: VIS-05 · Прочитать: критерии 073
 
 - **Сделать:** показать три подсказки: камера, выбор предмета, скорость времени; все тексты в 13 локалях. Ранняя часть 073.
 - **Приёмка:** новый игрок выполняет первое действие без объяснений.
@@ -385,37 +409,37 @@
 
 #### AUD-22 · Разделить InteractionHudView
 
-`M` · Зависит: VIS-05 · Прочитать: `ARCHITECTURE`, `CODE_CONVENTIONS`
+`M` · `Opus / Astra` · Зависит: VIS-05 · Прочитать: `ARCHITECTURE`, `CODE_CONVENTIONS`
 
 - **Сделать:** класс около 900 строк: меню, статус, уведомления, кристалл — в отдельные presenter-ы без изменения поведения.
 - **Приёмка:** тесты HUD и меню PASS; публичный контракт сохранён.
 
 #### AUD-23 · Разделить SocialActionHandler и ActionService
 
-`L` · Зависит: AUD-04 · Прочитать: `ACTION_SYSTEM`
+`L` · `Opus / Astra` · Зависит: AUD-04 · Прочитать: `ACTION_SYSTEM`
 
 - **Сделать:** обе части около 1200 строк; выделить проверки, эффекты и snapshots, без новых абстракций впрок.
 - **Приёмка:** весь EditMode PASS, формат сохранения не меняется.
 
 #### AUD-24 · Судьба VisualPrototype и крупных builder-ов
 
-`S` · Зависит: VIS-07 · Прочитать: `SCENES_PREFABS`
+`S` · `Sonnet / Sol` · Зависит: VIS-07 · Прочитать: `SCENES_PREFABS`
 
 - **Сделать:** решить, нужна ли сцена `VisualPrototype`; `SharedModularWorldKitBuilder` (2400 строк) разделить при следующей правке.
 - **Приёмка:** нет неиспользуемых сцен в проверках; решение записано.
-- **Владелец:** удалять ли сцену.
+- **Решение (23.12.2026):** удалить сцену, если на неё нет ссылок и её проверки покрыты другой сценой.
 
 #### AUD-25 · Замер производительности HUD и сцены
 
-`S` · Зависит: — · Прочитать: критерии 091
+`S` · `Sonnet / Sol` · Зависит: — · Прочитать: критерии 091
 
 - **Сделать:** портрет рендерится 20 раз в секунду, HUD обновляется по расписанию: замерить кадр, аллокации и draw calls в dev-сборке.
 - **Приёмка:** цифры записаны; регрессии выше бюджета заведены задачами.
-- **Владелец:** целевой ПК.
+- **Решение (23.12.2026):** ориентир: 4 ядра, 8 ГБ, видеокарта уровня GTX 1050 Ti, 1080p, 60 fps. Измерять на имеющемся ПК и писать его характеристики.
 
 #### AUD-26 · Release-настройки редакторных зависимостей
 
-`S` · Зависит: — · Прочитать: `BUILD_PIPELINE`
+`S` · `Sonnet / Sol` · Зависит: — · Прочитать: `BUILD_PIPELINE`
 
 - **Сделать:** убедиться, что `unity-mcp` и Pipeline не попадают в релизный player и зафиксированы по версии.
 - **Приёмка:** обычная сборка без их runtime-кода.
@@ -424,24 +448,382 @@
 
 #### AUD-27 · Сверить статусы с фактом
 
-`S` · Зависит: AUD-01 · Прочитать: `IMPLEMENTATION_STATUS`, `PROJECT_STATUS`
+`S` · `Sonnet / Sol` · Зависит: AUD-01 · Прочитать: `IMPLEMENTATION_STATUS`, `PROJECT_STATUS`
 
 - **Сделать:** часть записей устарела (ортографическая камера, удалённый Pipeline, меню без выбора языка); обновить по коду и тестам.
 - **Приёмка:** каждый статус имеет проверяемое подтверждение.
 
 #### AUD-28 · Сократить PROJECT_STATUS и отчёты
 
-`S` · Зависит: AUD-27 · Прочитать: `AGENTS.md`
+`S` · `Sonnet / Sol` · Зависит: AUD-27 · Прочитать: `AGENTS.md`
 
 - **Сделать:** длинные строки-абзацы читать трудно, в `Docs/Docs` десятки отчётов; оставить сводку, старое перенести в архив только с согласия.
 - **Приёмка:** сводка помещается на пару экранов; ссылки не битые.
-- **Владелец:** можно ли архивировать отчёты.
+- **Решение (23.12.2026):** перенести отчёты в `Docs/Archive` через `git mv`, ничего не удалять, ссылки обновить.
+
+#### AUD-31 · Неиспользуемые начертания шрифтов
+
+`S` · `Junie Lite / Luna` · Зависит: —
+
+- **Файлы:** `static`-начертания и вариативные файлы без ссылок в `Assets/_Project/Art/Fonts/Noto_Sans,Nunito,Nunito_Sans` (ожидается 92) с `.meta`. Лицензии `OFL.txt` не трогать.
+- **Сделать:** 1) Unity закрыт, иначе остановиться. 2) Для каждого `.ttf` взять `guid` из `.meta` и выполнить `git grep -n "GUID" -- Assets ProjectSettings`.
+  3) Нет ссылок, кроме своего `.meta`, — удалить файл и `.meta` командой `git rm`. Есть ссылка — оставить. Неотслеживаемые Git файлы не удалять.
+- **Решение (23.12.2026):** удаление разрешено, файлы есть в истории Git.
+- **Приёмка:** в `git status` прибавились только удаления в этой папке; в Unity текст во всех 13 локалях отображается, ошибок Console нет.
+
+### A6. Таски для Junie Lite (23.12.2026)
+
+Находки проверены поиском: метод не вызывается ни в одном тесте или отказ не проверен. Размер каждой — `S`, зависимостей нет. Брать по одной, сверху вниз.
+
+#### Порядок для тасок «Тесты»
+
+1. Открой файл из «Код», найди метод и прочитай условие. Код игры не меняй.
+2. Открой файл из «Тесты» в `Assets/_Project/Tests/EditMode`. Если его нет, создай; `using`, `namespace LifeSim.EditModeTests` и вид класса возьми из `LedgerTests.cs`.
+3. На каждый отказ из таски напиши проверку `Assert.Throws<Исключение>(() => ...)`: один аргумент нарушает условие, остальные правильные.
+   Значения и вспомогательные методы бери из соседних тестов. Если отказ уже проверен или до условия нельзя дойти, пропусти его и назови в ответе.
+4. Метод без теста: вызови с обычными данными и на границе. Ожидаемый результат выведи из правил и кода. Похоже на ошибку в коде — остановись и опиши её.
+5. Имена тестов и сообщения на английском, табы, явные типы, без комментариев.
+6. Проверка: `unity command asset refresh --wait --project-path .`, затем `unity command test run --mode editor --filter ИМЯ_КЛАССА_ТЕСТОВ --project-path .`.
+   Все тесты класса проходят, в `git status` из кода изменён только файл тестов. Новый `.meta` создаёт Unity, руками его не писать.
+   Unity закрыт — действуй по общему правилу про недоступный Unity.
+
+#### Список
+
+- [ ] `Junie Lite / Luna` **JL-001 — Тесты `NpcRandomStreams`.**
+  Код: `Assets/_Project/Runtime/Gameplay/AI/NpcRandomStreams.cs`. Тесты: `NpcUtilityPlannerTests.cs`.
+  Отказы: конструктор `NpcRandomStreams(long seed, IEnumerable<string> actorIds)`: `actorIds == null` → `ArgumentNullException`; `string.IsNullOrWhiteSpace(actorId) || _byActor.ContainsKey(actorId)` → `ArgumentException` ("Actor ids must be non-empty and unique."). `ForActor(string actorId)`: `actorId == null || !_byActor.TryGetValue(actorId, out NpcRandomStream stream)` → `KeyNotFoundException` ("NPC random stream for actor '").
+- [ ] `Junie Lite / Luna` **JL-002 — Тесты `NpcRandomStream`.**
+  Код: `Assets/_Project/Runtime/Gameplay/AI/NpcRandomStreams.cs`. Тесты: `NpcRandomStreamTests.cs` (создать).
+  Отказы: конструктор `NpcRandomStream(long seed, string actorId)`: `string.IsNullOrWhiteSpace(actorId)` → `ArgumentException` ("Actor id must not be empty."). `NextIndex(int exclusiveMaximum)`: `exclusiveMaximum <= 0` → `ArgumentOutOfRangeException`.
+  Ни один тест не вызывает: `NextIndex(int exclusiveMaximum)`, `TryRestoreState(long state)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-003 — Тесты `NpcRoutineSchedule`.**
+  Код: `Assets/_Project/Runtime/Gameplay/AI/NpcRoutineSchedule.cs`. Тесты: `NpcRoutineScheduleTests.cs`.
+  Отказы: `Score(Character actor, string actionId, IReadOnlyList<ActionEffect> effects, long currentTick)`: `actor == null` → `ArgumentNullException`; `string.IsNullOrWhiteSpace(actionId)` → `ArgumentException` ("Action id must not be empty."); `currentTick < 0` → `ArgumentOutOfRangeException`.
+- [ ] `Junie Lite / Luna` **JL-004 — Тесты `NpcUtilityPlanner`, часть 1.**
+  Код: `Assets/_Project/Runtime/Gameplay/AI/NpcUtilityPlanner.cs`. Тесты: `NpcUtilityPlannerTests.cs`.
+  Отказы: конструктор `NpcUtilityPlanner(catalog, characters, objects, actions, ledger, randomStreams, edition, weights, repetitionCooldownTicks, foodValueOf, utilityEffectsOf, durationOf, travelRouteProvider)`: `catalog == null` → `ArgumentNullException`; `characters == null` → `ArgumentNullException`; `objects == null` → `ArgumentNullException`; `actions == null` → `ArgumentNullException`; `ledger == null` → `ArgumentNullException`; `randomStreams == null` → `ArgumentNullException`; `!Enum.IsDefined(typeof(GameEdition), edition)` → `ArgumentOutOfRangeException`; `weights == null` → `ArgumentNullException`; `repetitionCooldownTicks < 0` → `ArgumentOutOfRangeException`.
+- [ ] `Junie Lite / Luna` **JL-005 — Тесты `NpcUtilityPlanner`, часть 2.**
+  Код: `Assets/_Project/Runtime/Gameplay/AI/NpcUtilityPlanner.cs`. Тесты: `NpcUtilityPlannerTests.cs`.
+  Отказы: `Choose(string actorId, long currentTick)`: `string.IsNullOrWhiteSpace(actorId)` → `ArgumentException` ("Actor id must not be empty."); `currentTick < 0` → `ArgumentOutOfRangeException`; `!_characters.TryGet(actorId, out Character actor)` → `KeyNotFoundException` ("Actor '").
+- [ ] `Junie Lite / Luna` **JL-006 — Тесты `NpcUtilitySnapshotValue`.**
+  Код: `Assets/_Project/Runtime/Gameplay/AI/NpcUtilityWeights.cs`. Тесты: `NpcUtilitySnapshotValueTests.cs` (создать).
+  Ни один тест не вызывает: `Encode(decimal value)`, `Decode(long value)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-007 — Тесты `NpcUtilityWeights`.**
+  Код: `Assets/_Project/Runtime/Gameplay/AI/NpcUtilityWeights.cs`. Тесты: `NpcUtilityWeightsTests.cs` (создать).
+  Отказы: конструктор `NpcUtilityWeights(need, goal, schedule, trait, social, emotion, time, repetition, risk)`: `need + goal + schedule + trait + social + emotion + time + repetition + risk <= 0m` → `ArgumentException` ("At least one utility weight must be positive.").
+- [ ] `Junie Lite / Luna` **JL-008 — Тесты `ActionCommand`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Actions/ActionCommand.cs`. Тесты: `InteractionCoreTests.cs`.
+  Отказы: `CreateSocial(string actorId, IEnumerable<ActionReservation> reservations, string actionId, SocialActionRequest socialActionRequest)`: `socialActionRequest == null` → `ArgumentNullException`.
+  Ни один тест не вызывает: `CreateSocial(string actorId, IEnumerable<ActionReservation> reservations, string actionId, SocialActionRequest socialActionRequest)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-009 — Тесты `ActionReservation`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Actions/ActionCommand.cs`. Тесты: `InteractionCoreTests.cs`.
+  Отказы: конструктор `ActionReservation(string targetId, string slotId)`: `string.IsNullOrWhiteSpace(targetId)` → `ArgumentException` ("Target id must not be empty."); `string.IsNullOrWhiteSpace(slotId)` → `ArgumentException` ("Slot id must not be empty.").
+- [ ] `Junie Lite / Luna` **JL-010 — Тесты `ActionExecution`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Actions/ActionExecution.cs`. Тесты: `InteractionCoreTests.cs`.
+  Отказы: `Fail(ActionFailure failure, bool retainReservations)`: `failure == ActionFailure.None || !Enum.IsDefined(typeof(ActionFailure), failure)` → `ArgumentOutOfRangeException`.
+- [ ] `Junie Lite / Luna` **JL-011 — Тесты `ActionQueueService`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Actions/ActionQueueService.cs`. Тесты: `ActionQueueTests.cs`.
+  Ни один тест не вызывает: `RunPendingNow(string actorId, int itemId)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-012 — Тесты `ActionServiceDebugRecord`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Actions/ActionService.cs`. Тесты: `ActionServiceDebugRecordTests.cs` (создать).
+  Ни один тест не вызывает: `FromSubmissionFailure(ActionCommand command, ActionFailure failure)`, `FromExecution(ActionExecution execution)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-013 — Тесты `ActionService`, часть 1.**
+  Код: `Assets/_Project/Runtime/Gameplay/Actions/ActionService.cs`. Тесты: `InteractionCoreTests.cs`.
+  Ни один тест не вызывает: `ReleaseAllPresentationReservations()`, `GetAutonomousSocialCandidates(string actorId)`, `SocialFitOf(ActionCommand command)`, `TryGetSocialEffects(ActionCommand command, out IReadOnlyList<ActionEffect> effects)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-014 — Тесты `ActionService`, часть 2.**
+  Код: `Assets/_Project/Runtime/Gameplay/Actions/ActionService.cs`. Тесты: `InteractionCoreTests.cs`.
+  Ни один тест не вызывает: `TryGetTravelTicks(ActionCommand command, out int travelTicks)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-015 — Тесты `ActionEffectLedger`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Actions/Effects/ActionEffectLedger.cs`. Тесты: `ActionEffectsTests.cs`.
+  Ни один тест не вызывает: `IsCommitted(string runId)`, `TryCommit(string runId)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-016 — Тесты `ActionEffectParser`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Actions/Effects/ActionEffectParser.cs`. Тесты: `ActionEffectsTests.cs`.
+  Ни один тест не вызывает: `TryParse(string effectText, decimal? foodValue, out IReadOnlyList<ActionEffect> effects)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-017 — Тесты `ActionEffectRun`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Actions/Effects/ActionEffectRun.cs`. Тесты: `ActionEffectsTests.cs`.
+  Отказы: конструктор `ActionEffectRun(runId, effects, durationTicks, needs, ledger)`: `string.IsNullOrWhiteSpace(runId)` → `ArgumentException` ("Run id must not be empty."); `durationTicks <= 0` → `ArgumentOutOfRangeException`; `durationTicks <= 0) throw new ArgumentOutOfRangeException(nameof(durationTicks), "Duration must be positive."); } ` → `ArgumentNullException`; `durationTicks <= 0) throw new ArgumentOutOfRangeException(nameof(durationTicks), "Duration must be positive."); } _effects = effects ?? throw new …` → `ArgumentNullException`; `ledger.IsCommitted(runId)` → `InvalidOperationException` ("Run '").
+- [ ] `Junie Lite / Luna` **JL-018 — Тесты `FoodActionHandler`, часть 1.**
+  Код: `Assets/_Project/Runtime/Gameplay/Actions/FoodActionHandler.cs`. Тесты: `KitchenTests.cs`.
+  Отказы: конструктор `FoodActionHandler(catalog, kitchen, characters, objects, edition, gameTick)`: `catalog == null` → `ArgumentNullException`; `kitchen == null` → `ArgumentNullException`; `characters == null` → `ArgumentNullException`; `objects == null` → `ArgumentNullException`; `gameTick == null` → `ArgumentNullException`. `EffectsFor(FoodActionPlan plan)`: `plan == null` → `ArgumentNullException`.
+  Ни один тест не вызывает: `IsRecipePreparationActionId(string actionId)`, `TryCreatePlan(ActionCommand command, out FoodActionPlan plan)`, `EffectsFor(FoodActionPlan plan)`, `UtilityEffectsOf(ActionCommand command)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-019 — Тесты `FoodActionHandler`, часть 2.**
+  Код: `Assets/_Project/Runtime/Gameplay/Actions/FoodActionHandler.cs`. Тесты: `KitchenTests.cs`.
+  Ни один тест не вызывает: `DurationOf(ActionCommand command)`, `Begin(string executionId, ActionCommand command, FoodActionPlan plan)`, `ValidateActive(FoodActionPlan plan, ActionCommand command, string executionId, int performedTicks)`, `CanCommit(FoodActionPlan plan, ActionCommand command, string executionId, int performedTicks)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-020 — Тесты `FoodActionHandler`, часть 3.**
+  Код: `Assets/_Project/Runtime/Gameplay/Actions/FoodActionHandler.cs`. Тесты: `KitchenTests.cs`.
+  Ни один тест не вызывает: `TryRestorePlan(snapshot, command, executionId, performedTicks, plan)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-021 — Тесты `FoodActionPlan`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Actions/FoodActionPlan.cs`. Тесты: `FoodActionPlanTests.cs` (создать).
+  Отказы: конструктор `FoodActionPlan(kind, actionId, foodId, recipeId, storageId, durationTicks, skillLevel, equipmentIds, purchaseRequest)`: `!Enum.IsDefined(typeof(FoodActionKind), kind)` → `ArgumentOutOfRangeException`; `string.IsNullOrWhiteSpace(actionId) || durationTicks <= 0 || skillLevel < 0` → `ArgumentException` ("Food action plan values are invalid."); `kind != FoodActionKind.BuyFood && purchaseRequest != null` → `ArgumentException` ("Only food purchase plans can carry a purchase request."); `purchaseRequest == null` → `ArgumentNullException`.
+- [ ] `Junie Lite / Luna` **JL-022 — Тесты `HouseholdActionHandler`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Actions/HouseholdActionHandler.cs`. Тесты: `HouseholdActionHandlerTests.cs` (создать).
+  Отказы: конструктор `HouseholdActionHandler(GameDataCatalog catalog, WorldObjectRegistry objects)`: `catalog == null` → `ArgumentNullException`; `objects == null` → `ArgumentNullException`.
+  Ни один тест не вызывает: `Handles(string actionId)`, `TryCreateEffects(ActionCommand command, ActionDefinition action, out IReadOnlyList<ActionEffect> effects)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-023 — Тесты `QueuedAction`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Actions/QueuedAction.cs`. Тесты: `QueuedActionTests.cs` (создать).
+  Отказы: конструктор `QueuedAction(int id, ActionCommand command, QueueSource source, long slotWaitStartedAtTick)`: `id <= 0` → `ArgumentOutOfRangeException`; `slotWaitStartedAtTick < 0` → `ArgumentOutOfRangeException`.
+- [ ] `Junie Lite / Luna` **JL-024 — Тесты `SocialActionHandler`, часть 1.**
+  Код: `Assets/_Project/Runtime/Gameplay/Actions/SocialActionHandler.cs`. Тесты: `SocialActionTests.cs`.
+  Отказы: конструктор `SocialActionHandler(catalog, characters, objects, relationships, facts, knowledge, edition, currentTick)`: `catalog == null` → `ArgumentNullException`; `characters == null` → `ArgumentNullException`; `objects == null` → `ArgumentNullException`; `relationships == null` → `ArgumentNullException`; `facts == null` → `ArgumentNullException`; `knowledge == null` → `ArgumentNullException`; `currentTick == null` → `ArgumentNullException`; `!Enum.IsDefined(typeof(GameEdition), edition)` → `ArgumentOutOfRangeException`.
+- [ ] `Junie Lite / Luna` **JL-025 — Тесты `SocialActionHandler`, часть 2.**
+  Код: `Assets/_Project/Runtime/Gameplay/Actions/SocialActionHandler.cs`. Тесты: `SocialActionTests.cs`.
+  Отказы: `ConversationSlotId(string actorId)`: `string.IsNullOrWhiteSpace(actorId)` → `ArgumentException` ("Actor id must not be empty."). `CreateConversationCommand(string actorId, string actionId, SocialActionRequest request)`: `request == null` → `ArgumentNullException`; `!IsConversationActionId(actionId)` → `ArgumentException` ("A conversation command requires a social conversation action."). `CreateMessageCommand(string actorId, string slotId, SocialActionRequest request)`: `request == null` → `ArgumentNullException`; `request.PhoneInstanceId == null` → `ArgumentException` ("A message request requires a phone instance."). `Commit(SocialActionPlan plan, string executionId)`: `plan == null || string.IsNullOrWhiteSpace(executionId) || gameTick < 0` → `ArgumentException` ("A valid completed social action is required.").
+- [ ] `Junie Lite / Luna` **JL-026 — Тесты `SocialActionHandler`, часть 3.**
+  Код: `Assets/_Project/Runtime/Gameplay/Actions/SocialActionHandler.cs`. Тесты: `SocialActionTests.cs`.
+  Ни один тест не вызывает: `IsSocialActionId(string actionId)`, `IsConversationActionId(string actionId)`, `ConversationSlotId(string actorId)`, `SupportsDefinition(string actionId, string effectHint)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-027 — Тесты `SocialActionHandler`, часть 4.**
+  Код: `Assets/_Project/Runtime/Gameplay/Actions/SocialActionHandler.cs`. Тесты: `SocialActionTests.cs`.
+  Ни один тест не вызывает: `TryPrepare(command, definition, effects, plan, remainingDurationTicks)`, `TryCreateEffects(ActionDefinition definition, out IReadOnlyList<ActionEffect> effects)`, `TryGetConversationTargetPosition(ActionCommand command, out WorldPosition position)`, `SocialFitOf(ActionCommand command)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-028 — Тесты `SocialActionHandler`, часть 5.**
+  Код: `Assets/_Project/Runtime/Gameplay/Actions/SocialActionHandler.cs`. Тесты: `SocialActionTests.cs`.
+  Ни один тест не вызывает: `CreateAutonomousCandidates(string actorId)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-029 — Тесты `SocialActionRequest`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Actions/SocialActionRequest.cs`. Тесты: `SocialActionTests.cs`.
+  Отказы: конструктор `SocialActionRequest(targetActorIds, factId, consentFactId, phoneInstanceId, response, helpNeed, helpResourceId, invitationLocationId, invitationTick)`: `targetActorIds == null` → `ArgumentNullException`; `!Enum.IsDefined(typeof(SocialActionResponse), response)` → `ArgumentOutOfRangeException`; `helpNeed.HasValue && !Enum.IsDefined(typeof(NeedKind), helpNeed.Value)` → `ArgumentOutOfRangeException`; `invitationTick.HasValue && invitationTick.Value < 0` → `ArgumentOutOfRangeException`; `(invitationLocationId == null) != !invitationTick.HasValue` → `ArgumentException` ("Invitation location and time must be provided together."); `target == null || !uniqueTargets.Add(target)` → `ArgumentException` ("Target actor ids must be non-empty and unique."); `targets.Count == 0` → `ArgumentException` ("At least one target actor is required.").
+- [ ] `Junie Lite / Luna` **JL-030 — Тесты `Character`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Characters/Character.cs`. Тесты: `CharacterTests.cs` (создать).
+  Отказы: конструктор `Character(CharacterDefinition definition, CharacterControl control, CharacterState state)`: `definition == null` → `ArgumentNullException`; `state == null` → `ArgumentNullException`.
+- [ ] `Junie Lite / Luna` **JL-031 — Тесты `CharacterRegistry`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Characters/CharacterRegistry.cs`. Тесты: `InteractionCoreTests.cs`.
+  Отказы: конструктор `CharacterRegistry(NeedsRules needsRules)`: `needsRules == null` → `ArgumentNullException`.
+- [ ] `Junie Lite / Luna` **JL-032 — Тесты `CharacterState`, часть 1.**
+  Код: `Assets/_Project/Runtime/Gameplay/Characters/CharacterState.cs`. Тесты: `CharacterStateTests.cs` (создать).
+  Отказы: конструктор `CharacterState(string accountId, NeedsState needs)`: `string.IsNullOrWhiteSpace(accountId)` → `ArgumentException` ("Account id must not be empty."); `string.IsNullOrWhiteSpace(accountId)) throw new ArgumentException("Account id must not be empty.", nameof(accountId)); } AccountId = accountId;` → `ArgumentNullException`. `SetHome(string homeId)`: `homeId != null && string.IsNullOrWhiteSpace(homeId)` → `ArgumentException` ("Home id must be null or a non-empty id."). `SetNextObligation(long dueTick)`: `dueTick < 0` → `ArgumentOutOfRangeException`. `RecordAutonomyAction(string actionId, string targetId, string slotId, long tick)`: `string.IsNullOrWhiteSpace(actionId) || string.IsNullOrWhiteSpace(targetId) || string.IsNullOrWhiteSpace(slotId)` → `ArgumentException` ("Action, target and slot ids must not be empty."); `tick < 0` → `ArgumentOutOfRangeException`. `RecordAutonomyEvaluation(long tick)`: `tick < 0` → `ArgumentOutOfRangeException`.
+- [ ] `Junie Lite / Luna` **JL-033 — Тесты `CharacterState`, часть 2.**
+  Код: `Assets/_Project/Runtime/Gameplay/Characters/CharacterState.cs`. Тесты: `CharacterStateTests.cs`.
+  Ни один тест не вызывает: `RecordAutonomyAction(string actionId, string targetId, string slotId, long tick)`, `RecordAutonomyEvaluation(long tick)`, `ResetAutonomyEvaluation()`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-034 — Тесты `ActionDefinition`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Content/ActionDefinition.cs`. Тесты: `NpcUtilityPlannerTests.cs`.
+  Отказы: конструктор `ActionDefinition(id, minutes, effectHint, requirementHint, conditionHint, skillId, target, animationHint, edition, status, requiredFundsMinorUnits, preferredTraitId)`: `requiredFundsMinorUnits < 0` → `ArgumentOutOfRangeException`.
+- [ ] `Junie Lite / Luna` **JL-035 — Тесты `GameDataCatalog`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Content/GameDataCatalog.cs`. Тесты: `NpcUtilityPlannerTests.cs`.
+  Отказы: `GetAvailableActionsForItem(string itemId, GameEdition edition)`: `!_items.TryGetValue(itemId, out ItemDefinition item)` → `KeyNotFoundException` ("Item '").
+  Ни один тест не вызывает: `TryGetFood(string id, out FoodDefinition definition)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-036 — Тесты `ParameterDefinition`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Content/ParameterDefinition.cs`. Тесты: `SavePersistenceTests.cs`.
+  Отказы: конструктор `ParameterDefinition(system, key, value, unit, status, valueType, minimum, maximum, edition, integrationStatus)`: `minimum.HasValue && maximum.HasValue && minimum.Value > maximum.Value` → `ArgumentException` ("Minimum must not exceed maximum."); `minimum.HasValue && value < minimum.Value` → `ArgumentOutOfRangeException`; `maximum.HasValue && value > maximum.Value` → `ArgumentOutOfRangeException`.
+- [ ] `Junie Lite / Luna` **JL-037 — Тесты `ParameterSet`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Content/ParameterSet.cs`. Тесты: `ParameterSetTests.cs` (создать).
+  Отказы: конструктор `ParameterSet(IEnumerable<ParameterDefinition> parameters)`: `parameters == null` → `ArgumentNullException`; `parameter == null` → `ArgumentException` ("Parameters must not contain null values."); `indexed.ContainsKey(id)` → `ArgumentException` ("Duplicate parameter ID '").
+- [ ] `Junie Lite / Luna` **JL-038 — Тесты `RecipeDefinition`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Content/RecipeDefinition.cs`. Тесты: `KitchenTests.cs`.
+  Отказы: конструктор `RecipeDefinition(id, ingredients, outputs, minimumSkillLevel, minutes, equipmentIds, edition, status, actionId)`: `Outputs.Count == 0` → `ArgumentException` ("A recipe must produce at least one food definition.").
+- [ ] `Junie Lite / Luna` **JL-039 — Тесты `EconomyRules`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Economy/EconomyRules.cs`. Тесты: `LedgerTests.cs`.
+  Отказы: конструктор `EconomyRules(Money startingBalance)`: `startingBalance.IsNegative` → `ArgumentOutOfRangeException`.
+- [ ] `Junie Lite / Luna` **JL-040 — Тесты `FurnitureMoveService`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Housing/FurnitureMoveService.cs`. Тесты: `FurnitureMoveServiceTests.cs` (создать).
+  Отказы: конструктор `FurnitureMoveService(RoomFurnitureLayout layout, WorldObjectRegistry objects, ActionService actions)`: `layout == null` → `ArgumentNullException`; `objects == null` → `ArgumentNullException`; `actions == null` → `ArgumentNullException`. `TryMove(instanceId, currentPlacement, replacement, approachPosition, failure)`: `currentPlacement == null` → `ArgumentNullException`; `replacement == null` → `ArgumentNullException`; `!_layout.TryReplace(replacement, currentPlacement, out RoomFurnitureLayout.PlacementRejectionReason _)` → `InvalidOperationException` ("Furniture move rollback failed.").
+- [ ] `Junie Lite / Luna` **JL-041 — Тесты `FurniturePlacement`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Housing/FurniturePlacement.cs`. Тесты: `FurniturePlacementTests.cs`.
+  Отказы: конструктор `FurniturePlacement(instanceId, definition, cellX, cellZ, quarterTurns, gridCellSizeMeters)`: `definition == null` → `ArgumentNullException`; `!string.Equals(definition.Placement, "floor", StringComparison.Ordinal)` → `ArgumentException` ("Only floor items can be placed in this layout."); `definition.FootprintWidthMeters <= 0m || definition.FootprintDepthMeters <= 0m` → `ArgumentException` ("Furniture must have a positive footprint."); `quarterTurns < 0 || quarterTurns > 3` → `ArgumentOutOfRangeException`.
+- [ ] `Junie Lite / Luna` **JL-042 — Тесты `HomeBuildService`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomeBuildService.cs`. Тесты: `HomeBuildTests.cs`.
+  Отказы: конструктор `HomeBuildService(Ledger ledger, Func<long> tick)`: `ledger == null` → `ArgumentNullException`; `tick == null` → `ArgumentNullException`.
+- [ ] `Junie Lite / Luna` **JL-043 — Тесты `HomeEditor`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomeEditor.cs`. Тесты: `BuildToolRulesTests.cs`.
+  Отказы: `TryEdit(HomePlan source, HomeEdit edit, out HomePlan result)`: `source == null` → `ArgumentNullException`.
+- [ ] `Junie Lite / Luna` **JL-044 — Тесты `HomePlan`, часть 1.**
+  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomePlan.cs`. Тесты: `HomeBuildTests.cs`.
+  Отказы: конструктор `HomePlan(int width, int depth)`: `width <= 0 || width > MaxCells` → `ArgumentOutOfRangeException`; `depth <= 0 || depth > MaxCells` → `ArgumentOutOfRangeException`. `AddWall(HomeEdge edge)`: `!ContainsEdge(edge)` → `ArgumentOutOfRangeException`. `SetFence(HomeEdge edge, HomeFence fence)`: `!ContainsEdge(edge) || _walls.Contains(edge)` → `ArgumentOutOfRangeException`. `SetPlant(int x, int z, HomePlant plant)`: `!ContainsNode(x, z)` → `ArgumentOutOfRangeException`. `SetFloor(int x, int z, HomeFloor floor)`: `!ContainsCell(x, z)` → `ArgumentOutOfRangeException`. `SetGround(int x, int z, HomeGround ground)`: `!ContainsCell(x, z)` → `ArgumentOutOfRangeException`.
+  Ни один тест не вызывает: `SortedWalls()`, `SortedFences()`, `TryGetPlant(int x, int z, out HomePlant plant)`, `HasBarrierAt(int nodeX, int nodeZ)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-045 — Тесты `HomePlan`, часть 2.**
+  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomePlan.cs`. Тесты: `HomeBuildTests.cs`.
+  Ни один тест не вызывает: `IsBarrier(HomeEdge edge)`, `ContainsCell(int x, int z)`, `ContainsEdge(HomeEdge edge)`, `Clone()`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-046 — Тесты `HomePlan`, часть 3.**
+  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomePlan.cs`. Тесты: `HomeBuildTests.cs`.
+  Ни один тест не вызывает: `AddWall(HomeEdge edge)`, `RemoveWall(HomeEdge edge)`, `SetFence(HomeEdge edge, HomeFence fence)`, `RemoveFence(HomeEdge edge)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-047 — Тесты `HomePlan`, часть 4.**
+  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomePlan.cs`. Тесты: `HomeBuildTests.cs`.
+  Ни один тест не вызывает: `SetPlant(int x, int z, HomePlant plant)`, `ContainsNode(int x, int z)`, `AddOpening(HomeOpening opening)`, `SetFloor(int x, int z, HomeFloor floor)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-048 — Тесты `HomePlan`, часть 5.**
+  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomePlan.cs`. Тесты: `HomeBuildTests.cs`.
+  Ни один тест не вызывает: `SetGround(int x, int z, HomeGround ground)`, `OpeningsAreClear()`, `TryRestore(HomePlanSnapshot snapshot, out HomePlan plan)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-049 — Тесты `HomePrices`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomePrices.cs`. Тесты: `HomeYardTests.cs`.
+  Отказы: `CostOf(HomePlan before, HomePlan after)`: `before == null || after == null` → `ArgumentNullException`. `PriceOf(HomeOpeningKind kind)`: «kind» → `ArgumentOutOfRangeException`. `PriceOf(HomeFence fence)`: «fence» → `ArgumentOutOfRangeException`. `PriceOf(HomePlant plant)`: «plant» → `ArgumentOutOfRangeException`. `PriceOf(HomeGround ground)`: «ground» → `ArgumentOutOfRangeException`. `PriceOf(HomeFloor floor)`: «floor» → `ArgumentOutOfRangeException`.
+  Ни один тест не вызывает: `CostOf(HomePlan before, HomePlan after)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-050 — Тесты `HomeRooms`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomeRooms.cs`. Тесты: `HomeBuildTests.cs`.
+  Отказы: конструктор `HomeRooms(HomePlan plan)`: `plan == null` → `ArgumentNullException`.
+  Ни один тест не вызывает: `RoomAt(int x, int z)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-051 — Тесты `HomeSiteRules`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomeSiteRules.cs`. Тесты: `HomeSiteRulesTests.cs` (создать).
+  Отказы: `Check(HomePlan before, HomePlan after, HomeSurroundings surroundings)`: `before == null || after == null || surroundings == null` → `ArgumentNullException`.
+- [ ] `Junie Lite / Luna` **JL-052 — Тесты `HomeSurroundings`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomeSurroundings.cs`. Тесты: `HomeYardTests.cs`.
+  Отказы: конструктор `HomeSurroundings(HomePoint entry, IReadOnlyList<HomePoint> destinations, IReadOnlyList<HomeObstacle> obstacles)`: `destinations == null` → `ArgumentNullException`; `obstacles == null` → `ArgumentNullException`.
+- [ ] `Junie Lite / Luna` **JL-053 — Тесты `HomeYardRules`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Housing/HomeYardRules.cs`. Тесты: `HomeYardRulesTests.cs` (создать).
+  Отказы: `Settle(HomePlan plan)`: `plan == null` → `ArgumentNullException`. `FindConflict(HomePlan plan)`: `plan == null` → `ArgumentNullException`.
+- [ ] `Junie Lite / Luna` **JL-054 — Тесты `RoomFurnitureLayout`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Housing/RoomFurnitureLayout.cs`. Тесты: `FurniturePlacementTests.cs`.
+  Отказы: конструктор `RoomFurnitureLayout(int widthCells, int depthCells, decimal gridCellSizeMeters)`: `widthCells <= 0` → `ArgumentOutOfRangeException`; `depthCells <= 0` → `ArgumentOutOfRangeException`; `gridCellSizeMeters <= 0m` → `ArgumentOutOfRangeException`. `CheckPlacement(FurniturePlacement placement)`: `placement == null` → `ArgumentNullException`. `TryReplace(FurniturePlacement currentPlacement, FurniturePlacement replacement, out PlacementRejectionReason rejectionReason)`: `currentPlacement == null` → `ArgumentNullException`; `replacement == null` → `ArgumentNullException`.
+  Ни один тест не вызывает: `TryReplace(FurniturePlacement currentPlacement, FurniturePlacement replacement, out PlacementRejectionReason rejectionReason)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-055 — Тесты `CookingRun`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Kitchen/CookingRun.cs`. Тесты: `CookingRunTests.cs` (создать).
+  Ни один тест не вызывает: `IsOwnedBy(KitchenService owner)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-056 — Тесты `FoodStock`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Kitchen/FoodStock.cs`. Тесты: `KitchenTests.cs`.
+  Ни один тест не вызывает: `HasAll(IReadOnlyCollection<KeyValuePair<string, int>> quantities)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-057 — Тесты `KitchenService`, часть 1.**
+  Код: `Assets/_Project/Runtime/Gameplay/Kitchen/KitchenService.cs`. Тесты: `KitchenTests.cs`.
+  Отказы: конструктор `KitchenService(GameDataCatalog catalog, Ledger ledger, Pantry pantry)`: `catalog == null` → `ArgumentNullException`; `ledger == null` → `ArgumentNullException`; `pantry == null` → `ArgumentNullException`. `TakeFood(string actorId, string storageId, string foodId)`: `string.IsNullOrWhiteSpace(actorId)` → `ArgumentException` ("Actor id must not be empty."). `CanBeginCook(recipeId, storageId, skillLevel, equipment, edition)`: `recipe.Minutes != decimal.Truncate(recipe.Minutes) || recipe.Minutes <= 0m` → `FormatException` ("Recipe '"). `BeginCook(runId, recipeId, storageId, skillLevel, equipment, edition)`: `string.IsNullOrWhiteSpace(runId)` → `ArgumentException` ("Run id must not be empty."). `CommitCook(CookingRun run, int performedTicks)`: `run == null` → `ArgumentNullException`.
+- [ ] `Junie Lite / Luna` **JL-058 — Тесты `KitchenService`, часть 2.**
+  Код: `Assets/_Project/Runtime/Gameplay/Kitchen/KitchenService.cs`. Тесты: `KitchenTests.cs`.
+  Отказы: `CancelCook(CookingRun run)`: `run == null` → `ArgumentNullException`.
+  Ни один тест не вызывает: `CancelAllActiveRuns()`, `CanPutBackCarried(string actorId, string storageId)`, `WashDishes()`, `CanBeginCook(recipeId, storageId, skillLevel, equipment, edition)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-059 — Тесты `KnowledgeService`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Knowledge/KnowledgeService.cs`. Тесты: `KnowledgeServiceTests.cs`.
+  Отказы: конструктор `KnowledgeService(CharacterRegistry characters, WorldFactRegistry facts)`: `characters == null` → `ArgumentNullException`; `facts == null` → `ArgumentNullException`.
+- [ ] `Junie Lite / Luna` **JL-060 — Тесты `MemoryEntry`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Knowledge/MemoryService.cs`. Тесты: `MemoryEntryTests.cs` (создать).
+  Отказы: `ImportanceAt(long gameTick)`: `gameTick < CreatedAtTick` → `ArgumentOutOfRangeException`.
+- [ ] `Junie Lite / Luna` **JL-061 — Тесты `MemoryService`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Knowledge/MemoryService.cs`. Тесты: `MemoryServiceTests.cs` (создать).
+  Отказы: конструктор `MemoryService(CharacterRegistry characters, WorldFactRegistry facts, KnowledgeService knowledge)`: `characters == null` → `ArgumentNullException`; `facts == null` → `ArgumentNullException`; `knowledge == null` → `ArgumentNullException`. `Remember(actorId, factId, gameTick, importance, decayPerTick)`: `gameTick < _entries[index].CreatedAtTick` → `ArgumentOutOfRangeException`.
+- [ ] `Junie Lite / Luna` **JL-062 — Тесты `WorldFact`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Knowledge/WorldFactRegistry.cs`. Тесты: `KnowledgeServiceTests.cs`.
+  Ни один тест не вызывает: `IsValidShareability(KnowledgeShareability shareability)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-063 — Тесты `WorldFactRegistry`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Knowledge/WorldFactRegistry.cs`. Тесты: `KnowledgeServiceTests.cs`.
+  Отказы: конструктор `WorldFactRegistry(CharacterRegistry characters)`: `characters == null` → `ArgumentNullException`.
+- [ ] `Junie Lite / Luna` **JL-064 — Тесты `NeedKinds`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Needs/NeedKinds.cs`. Тесты: `NeedKindsTests.cs` (создать).
+  Отказы: `ParameterName(NeedKind need)`: «need» → `ArgumentOutOfRangeException`.
+  Ни один тест не вызывает: `ParameterName(NeedKind need)`, `Index(NeedKind need)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-065 — Тесты `NeedsRules`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Needs/NeedsRules.cs`. Тесты: `NeedsTests.cs`.
+  Отказы: конструктор `NeedsRules(decimal[] decayPerAwakeHour, decimal warningThreshold, decimal criticalThreshold, decimal initialPoints)`: `decayPerAwakeHour == null || decayPerAwakeHour.Length != NeedKinds.Count` → `ArgumentException` ("A decay rate is required for every need."); `criticalThreshold > warningThreshold` → `ArgumentException` ("The critical threshold must not exceed the warning threshold.").
+- [ ] `Junie Lite / Luna` **JL-066 — Тесты `NeedsState`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Needs/NeedsState.cs`. Тесты: `NeedsTests.cs`.
+  Отказы: конструктор `NeedsState(NeedsRules rules)`: `rules == null` → `ArgumentNullException`.
+  Ни один тест не вызывает: `RestoreSnapshot(NeedsStateSnapshot snapshot)`, `ChangeUnits(NeedKind need, long deltaUnits)`, `ChangeComfort(int delta)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-067 — Тесты `RelationshipService`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Relationships/RelationshipService.cs`. Тесты: `RelationshipServiceTests.cs`.
+  Отказы: конструктор `RelationshipService(CharacterRegistry characters)`: `characters == null` → `ArgumentNullException`.
+- [ ] `Junie Lite / Luna` **JL-068 — Тесты `GameCalendar`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Simulation/Clock/GameCalendar.cs`. Тесты: `GameClockTests.cs`.
+  Отказы: `RequireDayOfWeek(GameDayOfWeek dayOfWeek)`: `!Enum.IsDefined(typeof(GameDayOfWeek), dayOfWeek)` → `ArgumentOutOfRangeException`.
+  Ни один тест не вызывает: `IsHourBoundary(long tick)`, `IsDayBoundary(long tick)`, `RequireDayOfWeek(GameDayOfWeek dayOfWeek)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-069 — Тесты `GameClock`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Simulation/Clock/GameClock.cs`. Тесты: `GameClockTests.cs`.
+  Отказы: `RestoreSnapshot(GameClockSnapshot snapshot, string pauseOwnerId)`: `snapshot == null` → `ArgumentNullException`; `string.IsNullOrWhiteSpace(pauseOwnerId)` → `ArgumentException` ("Pause owner must not be empty."); «Clock snapshot is invalid or incompatible with the current settings.» → `ArgumentException`.
+  Ни один тест не вызывает: `RestoreSnapshot(GameClockSnapshot snapshot, string pauseOwnerId)`, `TryStep(out ClockStep step)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-070 — Тесты `SimulationStepper`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Simulation/SimulationStepper.cs`. Тесты: `SimulationStepperTests.cs`.
+  Отказы: конструктор `SimulationStepper(CharacterRegistry characters, ActionService service, ActionQueueService queue)`: `characters == null` → `ArgumentNullException`; `service == null` → `ArgumentNullException`; `queue == null` → `ArgumentNullException`.
+- [ ] `Junie Lite / Luna` **JL-071 — Тесты `WorldPosition`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Simulation/TravelRoute.cs`. Тесты: `FurnitureMoveTests.cs`.
+  Отказы: конструктор `WorldPosition(float x, float y, float z)`: `float.IsNaN(x) || float.IsInfinity(x) || float.IsNaN(y) || float.IsInfinity(y) || float.IsNaN(z) || float.IsInfinity(z)` → `ArgumentOutOfRangeException`. `DistanceTo(WorldPosition other)`: `distance > float.MaxValue` → `ArgumentOutOfRangeException`.
+  Ни один тест не вызывает: `Lerp(WorldPosition from, WorldPosition to, float amount)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-072 — Тесты `TravelRoute`.**
+  Код: `Assets/_Project/Runtime/Gameplay/Simulation/TravelRoute.cs`. Тесты: `TravelRouteTests.cs`.
+  Отказы: `PositionAtTick(int tick)`: `tick < 0` → `ArgumentOutOfRangeException`.
+- [ ] `Junie Lite / Luna` **JL-073 — Тесты `WorldLayoutId`.**
+  Код: `Assets/_Project/Runtime/Gameplay/World/CityDefinition.cs`. Тесты: `WorldLayoutIdTests.cs` (создать).
+  Отказы: `Append(string parent, string localId)`: `localId.Contains(".")` → `ArgumentException` ("Local layout IDs cannot contain a dot.").
+- [ ] `Junie Lite / Luna` **JL-074 — Тесты `WorldObjectRegistry`.**
+  Код: `Assets/_Project/Runtime/Gameplay/World/WorldObjectRegistry.cs`. Тесты: `KitchenTests.cs`.
+  Ни один тест не вызывает: `TryUpdateApproachPosition(string instanceId, WorldPosition approachPosition)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-075 — Тесты `PlayerActionQueue`.**
+  Код: `Assets/_Project/Runtime/Application/Actions/PlayerActionQueue.cs`. Тесты: `PlayerActionQueueTests.cs` (создать).
+  Ни один тест не вызывает: `RunNow(string actorId, int itemId)`, `ReportStroll(string actorId, WorldPosition position)`, `Pending()`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-076 — Тесты `GameSession`.**
+  Код: `Assets/_Project/Runtime/Application/Session/GameSession.cs`. Тесты: `GameSessionTests.cs`.
+  Отказы: `StartNewWithRouteProvider(GameSessionSettings settings, GameDataCatalog catalog, ITravelRouteProvider travelRouteProvider)`: `settings == null` → `ArgumentNullException`; `catalog == null` → `ArgumentNullException`. `CaptureSnapshot(SaveMetadata metadata)`: `metadata == null` → `ArgumentNullException`; `metadata.Seed != Settings.Seed` → `ArgumentException` ("Save metadata seed must match the session seed.").
+- [ ] `Junie Lite / Luna` **JL-077 — Тесты `GameSessionSettings`.**
+  Код: `Assets/_Project/Runtime/Application/Session/GameSessionSettings.cs`. Тесты: `SavePersistenceTests.cs`.
+  Ни один тест не вызывает: `IsNpcActor(string actorId)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-078 — Тесты `SaveMetadata`.**
+  Код: `Assets/_Project/Runtime/Application/Session/GameSessionSnapshot.cs`. Тесты: `NpcUtilityPlannerTests.cs`.
+  Отказы: конструктор `SaveMetadata(seed, generatorVersion, contentVersion, buildVersion, saveId, displayName)`: `string.IsNullOrWhiteSpace(generatorVersion)` → `ArgumentException` ("Generator version must not be empty."); `string.IsNullOrWhiteSpace(contentVersion)` → `ArgumentException` ("Content version must not be empty."); `string.IsNullOrWhiteSpace(buildVersion)` → `ArgumentException` ("Build version must not be empty."); `string.IsNullOrWhiteSpace(saveId)` → `ArgumentException` ("Save id must not be empty."); `string.IsNullOrWhiteSpace(displayName)` → `ArgumentException` ("Display name must not be empty.").
+- [ ] `Junie Lite / Luna` **JL-079 — Тесты `FixedTickAccumulator`.**
+  Код: `Assets/_Project/Runtime/Application/Simulation/FixedTickAccumulator.cs`. Тесты: `InteractionCoreTests.cs`.
+  Ни один тест не вызывает: `Reset()`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-080 — Тесты `LiveTimeControls`.**
+  Код: `Assets/_Project/Runtime/Application/Simulation/LiveTimeControls.cs`. Тесты: `LiveTimeControlsTests.cs` (создать).
+  Ни один тест не вызывает: `TogglePause()`, `SelectSpeed(GameSpeed speed)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-081 — Тесты `SimulationRunner`.**
+  Код: `Assets/_Project/Runtime/Application/Simulation/SimulationRunner.cs`. Тесты: `SimulationStepperTests.cs`.
+  Отказы: конструктор `SimulationRunner(GameClockDriver driver, SimulationStepper stepper)`: `driver == null` → `ArgumentNullException`; `stepper == null` → `ArgumentNullException`.
+- [ ] `Junie Lite / Luna` **JL-082 — Тесты `TextService`.**
+  Код: `Assets/_Project/Runtime/Application/Text/TextService.cs`. Тесты: `LocalizationTests.cs`.
+  Отказы: `ToPseudo(string template)`: `template == null` → `ArgumentNullException`.
+- [ ] `Junie Lite / Luna` **JL-083 — Тесты `TownVisits`.**
+  Код: `Assets/_Project/Runtime/Application/World/TownVisits.cs`. Тесты: `TownVisitsTests.cs`.
+  Ни один тест не вызывает: `TargetLabelKey(string entranceId)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-084 — Тесты `CityLayoutData`.**
+  Код: `Assets/_Project/Runtime/Infrastructure/Content/CityLayoutAsset.cs`. Тесты: `CityLayoutTests.cs`.
+  Ни один тест не вызывает: `ToEntrances(Func<string, string, WorldPosition> arrivalAt)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-085 — Тесты `LayoutRectangle`.**
+  Код: `Assets/_Project/Runtime/Infrastructure/Content/CityLayoutAsset.cs`. Тесты: `LayoutRectangleTests.cs` (создать).
+  Ни один тест не вызывает: `ToBounds()`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-086 — Тесты `LayoutEntrance`.**
+  Код: `Assets/_Project/Runtime/Infrastructure/Content/CityLayoutAsset.cs`. Тесты: `LayoutEntranceTests.cs` (создать).
+  Ни один тест не вызывает: `Corridor(LayoutRectangle lot)`, `Connects(LayoutRectangle entrance, LayoutRectangle road)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-087 — Тесты `GameDataDefinitionField`.**
+  Код: `Assets/_Project/Runtime/Infrastructure/Content/GameDataDefinitionsAsset.cs`. Тесты: `GameDataDefinitionFieldTests.cs` (создать).
+  Отказы: конструктор `GameDataDefinitionField(string name, string value)`: `string.IsNullOrWhiteSpace(name)` → `ArgumentException` ("Field name must not be empty.").
+- [ ] `Junie Lite / Luna` **JL-088 — Тесты `GameDataDefinitionRow`.**
+  Код: `Assets/_Project/Runtime/Infrastructure/Content/GameDataDefinitionsAsset.cs`. Тесты: `ContentAvailabilityTests.cs`.
+  Отказы: конструктор `GameDataDefinitionRow(GameDataCatalogKind catalog, string id, IEnumerable<GameDataDefinitionField> fields)`: `string.IsNullOrWhiteSpace(id)` → `ArgumentException` ("Definition ID must not be empty."); `fields == null` → `ArgumentNullException`; `field == null || !names.Add(field.Name)` → `ArgumentException` ("Fields must be non-null and unique.").
+- [ ] `Junie Lite / Luna` **JL-089 — Тесты `LanguagePreference`.**
+  Код: `Assets/_Project/Runtime/Infrastructure/Localization/LanguagePreference.cs`. Тесты: `SettingsStorageTests.cs`.
+  Ни один тест не вызывает: `TryLoad(out string language)`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-090 — Тесты `PhysicalSaveFileSystem`.**
+  Код: `Assets/_Project/Runtime/Infrastructure/Persistence/SaveFileSystem.cs`. Тесты: `PhysicalSaveFileSystemTests.cs` (создать).
+  Отказы: `ReadAllText(string path, int maximumBytes)`: `stream.Length > maximumBytes` → `InvalidDataException` ("Save file exceeds the configured size limit.").
+- [ ] `Junie Lite / Luna` **JL-091 — Тесты `SaveMigrationRunner`.**
+  Код: `Assets/_Project/Runtime/Infrastructure/Persistence/SaveMigrationRunner.cs`. Тесты: `SavePersistenceTests.cs`.
+  Отказы: конструктор `SaveMigrationRunner(IEnumerable<ISaveMigration> migrations)`: `migrations == null` → `ArgumentNullException`; `migration == null || migration.ToVersion != migration.FromVersion + 1 || _migrations.ContainsKey(migration.FromVersion)` → `ArgumentException` ("Migrations must form unique, consecutive schema steps.").
+- [ ] `Junie Lite / Luna` **JL-092 — Тесты `SaveSlotStore`.**
+  Код: `Assets/_Project/Runtime/Infrastructure/Persistence/SaveSlotStore.cs`. Тесты: `SavePersistenceTests.cs`.
+  Отказы: конструктор `SaveSlotStore(rootPath, catalog, generatorVersion, contentVersion, fileSystem, migrations)`: `string.IsNullOrWhiteSpace(rootPath)` → `ArgumentException` ("Save root path must not be empty."); `catalog == null` → `ArgumentNullException`; `string.IsNullOrWhiteSpace(generatorVersion) || string.IsNullOrWhiteSpace(contentVersion)` → `ArgumentException` ("Current generator and content versions must not be empty."); `fileSystem == null` → `ArgumentNullException`.
+- [ ] `Junie Lite / Luna` **JL-093 — Тесты `SettingsKeyValueStore`.**
+  Код: `Assets/_Project/Runtime/Infrastructure/Settings/SettingsKeyValueStore.cs`. Тесты: `SettingsStorageTests.cs`.
+  Отказы: конструктор `SettingsKeyValueStore(IKeyValueStore inner, LanguagePreference language, string languageKey)`: `inner == null` → `ArgumentNullException`; `language == null` → `ArgumentNullException`; «Language key must not be empty.» → `ArgumentException`.
+  Ни один тест не вызывает: `Flush()`. Проверить обычный результат и границу.
+- [ ] `Junie Lite / Luna` **JL-094 — Пустые строки между блоками, часть 1.**
+  Файлы: `Assets/_Project/Editor/Content/Localization/GameDataLocalizationImporter.cs`, `Assets/_Project/Editor/Simulation/HeadlessSimulationRunner.cs`, `Assets/_Project/Editor/World/WillowbrookGrayboxBuilder.cs`.
+  Вставить пустую строку перед `return` и после закрывающей `}` блока, если её нет и дальше идёт код. Больше ничего не менять.
+  Проверка: `git diff --ignore-blank-lines -- ФАЙЛ` ничего не показывает.
+- [ ] `Junie Lite / Luna` **JL-095 — Пустые строки между блоками, часть 2.**
+  Файлы: `Assets/_Project/Runtime/Application/Session/GameSession.cs`, `Assets/_Project/Runtime/Presentation/Audio/AudioActionSignalBridge.cs`, `Assets/_Project/Runtime/Presentation/Audio/AudioClipDefinition.cs`.
+  Вставить пустую строку перед `return` и после закрывающей `}` блока, если её нет и дальше идёт код. Больше ничего не менять.
+  Проверка: `git diff --ignore-blank-lines -- ФАЙЛ` ничего не показывает.
+- [ ] `Junie Lite / Luna` **JL-096 — Пустые строки между блоками, часть 3.**
+  Файлы: `Assets/_Project/Runtime/Presentation/Cameras/PrototypeCameraController.cs`, `Assets/_Project/Runtime/Presentation/Characters/CharacterView.cs`, `Assets/_Project/Runtime/Presentation/Input/WorldPointerInput.cs`.
+  Вставить пустую строку перед `return` и после закрывающей `}` блока, если её нет и дальше идёт код. Больше ничего не менять.
+  Проверка: `git diff --ignore-blank-lines -- ФАЙЛ` ничего не показывает.
+- [ ] `Junie Lite / Luna` **JL-097 — Неиспользуемые члены, часть 1.**
+  Файлы в `Assets/_Project/Runtime`: `Gameplay/Actions/ActionQueueService.cs` (`ModeOf`), `Gameplay/Actions/SlotReservations.cs` (`IsAvailableFor`), `Gameplay/Content/ContentTextKeys.cs` (`DescriptionField`), `Presentation/Audio/AudioMixerBuses.cs` (`MasterGroupPath`, `VolumeParameter`).
+  Для каждого имени выполнить `git grep -nw "ИМЯ" -- Assets/_Project`. Только объявление — удалить член и поле, которое больше нигде не читается. Есть другое место — оставить и назвать.
+  Проверка: проект компилируется, `ActionQueueTests` и `AudioPresentationTests` проходят.
+- [ ] `Junie Lite / Luna` **JL-098 — Неиспользуемые члены, часть 2.**
+  Файлы в `Assets/_Project/Runtime`: `Presentation/Cameras/PrototypeCameraController.cs` (`IsOrbiting`), `Presentation/Characters/CharacterView.cs` (`IsBound`), `Presentation/Navigation/CharacterMover.cs` (`BaseSpeed`), `Presentation/UI/Settings/SettingsScreenView.cs` (`SelectedSection`).
+  Для каждого имени выполнить `git grep -nw "ИМЯ" -- Assets/_Project`. Только объявление — удалить член и поле, которое больше нигде не читается. Есть другое место — оставить и назвать.
+  Проверка: проект компилируется, `PrototypeCameraRulesTests` и `SettingsStorageTests` проходят.
+
+#### AUD-32 · Тесты правил показа
+
+`M` · `Sonnet / Sol` · Зависит: —
+
+- **Сделать:** в `Runtime/Presentation` есть классы без `MonoBehaviour`, которых не касается ни один тест. Составить список и покрыть правила: выбор состояния, границы, форматирование.
+- **Приёмка:** у каждого класса с правилами есть EditMode-тест; отрисовка в него не входит.
+
+#### AUD-33 · Недостижимые проверки
+
+`S` · `Opus / Astra` · Зависит: таски «Тесты» из A6
+
+- **Сделать:** разобрать проверки, которые Junie Lite назвал недостижимыми: удалить лишние или исправить порядок условий.
+- **Приёмка:** EditMode проходит, поведение команд не изменилось.
 
 ## 8. Этап 1 — Бытовой срез (ROADMAP 002–003)
 
 ### 021 · Gate: игровой день без застреваний
 
-`S` · Зависит: 011, 013, 015, 019, 020
+`S` · `Opus / Astra` · Зависит: 011, 013, 015, 019, 020
 
 - **Сделать:** прогнать и замерить игровой день: длительности действий, скорость ходьбы, расход потребностей, время
   дом–улица; сравнить с `Parameters.csv`, внести Q06 в `DECISIONS`; сценарий производительности A (квартира + 2
@@ -461,7 +843,7 @@
 
 ### 114 · Runtime Pipeline в Instrumented Player
 
-`S` · Зависит: — · Прочитать: `Task021_Report`
+`S` · `Opus / Astra` · Зависит: — · Прочитать: `Task021_Report`
 
 - **Сделать:** устранить 55 ошибок компиляции `IlInterpreter` при Development + Runtime Pipeline + `Instrumented`; не
   менять Unity и пакеты без разрешения.
@@ -473,7 +855,7 @@
 
 ### 030 · Gate: неделя без ручного управления NPC
 
-`S` · Зависит: 021, 025, 026
+`S` · `Opus / Astra` · Зависит: 021, 025, 026
 
 - **Сделать:** 3–6 NPC и бездействующий игрок: 7 дней визуально и 30 дней headless; метрики — застрявшие агенты, частота
   критических потребностей, отмены, конфликты слотов; исправить найденное.
@@ -486,7 +868,7 @@
 
 ### 031 · Seed, RNG-потоки, мир, стабильные ID
 
-`M` · Зависит: 030 · Прочитать: `SIMULATION §1`, `WORLD_GENERATION §1`, `DATA_MODEL`
+`M` · `Opus / Astra` · Зависит: 030 · Прочитать: `SIMULATION §1`, `WORLD_GENERATION §1`, `DATA_MODEL`
 
 - **Сделать:** стабильный алгоритм RNG с версией и независимыми потоками (Population, Households, Jobs, Market,
   Relationships, Director, DialoguePresentation + потоки NPC); ID из seed + пространство имён + последовательность;
@@ -496,7 +878,7 @@
 
 ### 032 · WorldDefinition: карта и ID
 
-`M` · Зависит: 031 · Прочитать: `LEVEL_DESIGN «Техническая раскладка»`, `SCENES_PREFABS «Иерархия»`, `HOUSING_BUILD §1`
+`M` · `Sonnet / Sol` · Зависит: 031 · Прочитать: `LEVEL_DESIGN «Техническая раскладка»`, `SCENES_PREFABS «Иерархия»`, `HOUSING_BUILD §1`
 
 - **Сделать:** авторские определения здание → квартира → комната: входы, этаж, границы, вместимость, доступ
   (публичный/частный/по приглашению), группы рендера, связи навигации, якоря взаимодействия; компонент привязки сцены с
@@ -505,18 +887,18 @@
 
 ### 033 · Greybox района для Proof of fun
 
-`L` · Зависит: 032 · Прочитать: `LEVEL_DESIGN`, `SCENES_PREFABS`, `ART_BIBLE`
+`L` · `Opus / Astra` · Зависит: 032 · Прочитать: `LEVEL_DESIGN`, `SCENES_PREFABS`, `ART_BIBLE`
 
 - **Сделать:** локальный срез Willowbrook для Proof of fun: тестовые жилища, кафе/точка работы, двор и улица; сначала
   greybox, замеры реальных размеров и времени пути дом–кафе (ориентир 15–40 с), ширина проходов, радиус агента; NavMesh
   и проверка двух встречных агентов; четыре угла камеры; запись Q03 в `DECISIONS`; `LEVEL_DESIGN.md` обновить
   измеренными числами.
 - **Приёмка:** все маршруты проходимы, приватные входы закрыты, нет тупиков.
-- **Владелец:** утверждение планировки.
+- **Решение (23.12.2026):** планировку утверждает Opus по измеренным расстояниям и времени пути.
 
 ### 034 · Генератор I: домохозяйства и жильё
 
-`M` · Зависит: 031, 032, 007 · Прочитать: `WORLD_GENERATION §2`, `Housing.csv`, `Names.csv`, `StartingConditions.csv`
+`M` · `Opus / Astra` · Зависит: 031, 032, 007 · Прочитать: `WORLD_GENERATION §2`, `Housing.csv`, `Names.csv`, `StartingConditions.csv`
 
 - **Сделать:** `GenerationRequest` (seed, версии, сложность, интенсивность, карта, конфигурация игрока); проверка карты
   и контента; параметры мира в ограниченных диапазонах; домохозяйства и распределение жилья по вместимости, средствам и
@@ -525,7 +907,7 @@
 
 ### 035 · Генератор II: личности
 
-`M` · Зависит: 034 · Прочитать: `CHARACTER_SOCIAL §1`, `Traits.csv`, `Values.csv`, `Interests.csv`, `Skills.csv`
+`M` · `Sonnet / Sol` · Зависит: 034 · Прочитать: `CHARACTER_SOCIAL §1`, `Traits.csv`, `Values.csv`, `Interests.csv`, `Skills.csv`
 
 - **Сделать:** черты (8 для демо), ценности (4), интересы, навыки (4), бюджеты; согласованные корреляции вместо
   независимых бросков; запрет несовместимых черт (`Traits.conflicts`).
@@ -533,7 +915,7 @@
 
 ### 036 · Генератор III: работодатели, позиции, занятость
 
-`M` · Зависит: 035 · Прочитать: `ECONOMY_CAREERS §2`, `Careers.csv`, `Employers.csv`, `WORLD_GENERATION §3`
+`M` · `Sonnet / Sol` · Зависит: 035 · Прочитать: `ECONOMY_CAREERS §2`, `Careers.csv`, `Employers.csv`, `WORLD_GENERATION §3`
 
 - **Сделать:** работодатели и позиции (2 семейства для демо + внешний абстрактный источник), распределение занятости с
   оставленными вакансиями и безработными; **гарантии игрока:** стартовое жильё, хотя бы один осуществимый источник
@@ -542,7 +924,7 @@
 
 ### 037 · Генератор IV: соцграф, знания, цели
 
-`M` · Зависит: 036 · Прочитать: `WORLD_GENERATION §2 п.7–9`, `CHARACTER_SOCIAL §3`, `Goals.csv`
+`M` · `Opus / Astra` · Зависит: 036 · Прочитать: `WORLD_GENERATION §2 п.7–9`, `CHARACTER_SOCIAL §3`, `Goals.csv`
 
 - **Сделать:** связи из соседства, работы и интересов (не случайные пары); согласованные статусы с двух сторон;
   начальные факты и знания, ссылающиеся на реальные сущности; минимум знакомств у игрока; необязательный headless
@@ -551,7 +933,7 @@
 
 ### 038 · Валидация генерации и Seed Explorer
 
-`M` · Зависит: 037 · Прочитать: `WORLD_GENERATION §3–5`, `QA_PLAYTEST` (G01, G02)
+`M` · `Sonnet / Sol` · Зависит: 037 · Прочитать: `WORLD_GENERATION §3–5`, `QA_PLAYTEST` (G01, G02)
 
 - **Сделать:** ограниченный детерминированный повтор этапа, безопасный шаблон-запас, лог генерации; manifest (seed,
   версии, предупреждения, fingerprint, метрики); окно Seed Explorer (seed/конфиг → пересоздать → время, население,
@@ -561,7 +943,7 @@
 
 ### 039 · Экономика I: аренда, долги, защита от тупиков
 
-`M` · Зависит: 012, 034 · Прочитать: `ECONOMY_BALANCE «Защита от тупиков»`, `HOUSING_BUILD §1`, `ECONOMY_CAREERS §1,4`
+`M` · `Opus / Astra` · Зависит: 012, 034 · Прочитать: `ECONOMY_BALANCE «Защита от тупиков»`, `HOUSING_BUILD §1`, `ECONOMY_CAREERS §1,4`
 
 - **Сделать:** аренда (первый платёж день 8, 08:00: 300 + 35 коммунальных), предупреждение за 48 ч, 3 дня отсрочки, долг
   отдельной сущностью (баланс не уходит в минус), предложение дешёвого жилья и подработки перед выселением, временное
@@ -570,7 +952,7 @@
 
 ### 040 · Занятость: вакансии, заявки, договоры
 
-`L` · Зависит: 036, 039 · Прочитать: `ECONOMY_CAREERS §2`, `SIMULATION §7`, `GAMEPLAY_RULES GR-10`
+`L` · `Opus / Astra` · Зависит: 036, 039 · Прочитать: `ECONOMY_CAREERS §2`, `SIMULATION §7`, `GAMEPLAY_RULES GR-10`
 
 - **Сделать:** `Position`, `Vacancy`, `Application`, `Offer`, `EmploymentContract`; цикл Open → Apply → Evaluate →
   Offer → Accept/Decline/Expire → Filled/Closed; жёсткие фильтры, затем
@@ -580,7 +962,7 @@
 
 ### 041 · Рабочая смена и оплата
 
-`M` · Зависит: 040, 023 · Прочитать: `ECONOMY_BALANCE «Доходы»`, `ECONOMY_CAREERS §2`, `Careers.csv`
+`M` · `Sonnet / Sol` · Зависит: 040, 023 · Прочитать: `ECONOMY_BALANCE «Доходы»`, `ECONOMY_CAREERS §2`, `Careers.csv`
 
 - **Сделать:** действие Work в рабочем слоте; оплата по фактически отработанным минутам (Q07) с уникальным ID расчёта и
   переносом дробного остатка; пропуск смены влияет на надёжность; отмена смены — расчёт по факту; одно правило для
@@ -589,7 +971,7 @@
 
 ### 042 · Фриланс (удалённые заказы)
 
-`M` · Зависит: 018, 041 · Прочитать: `ECONOMY_CAREERS §3`, `ECONOMY_BALANCE «Проекты»`, `Projects.csv`
+`M` · `Sonnet / Sol` · Зависит: 018, 041 · Прочитать: `ECONOMY_CAREERS §3`, `ECONOMY_BALANCE «Проекты»`, `Projects.csv`
 
 - **Сделать:** `ProjectDefinition/State`, заказ `remote_data`: прогресс = часы × оборудование × навык × состояние;
   качество по формуле; оплата при принятии, дедлайн, отказ по договору; внешние заказы до 2 в день с нижней ставкой 60;
@@ -598,7 +980,7 @@
 
 ### 043 · Рынок и тренды
 
-`M` · Зависит: 039, 040 · Прочитать: `ECONOMY_CAREERS §4`, `ECONOMY_BALANCE «Цены»`, `Trends.csv`
+`M` · `Opus / Astra` · Зависит: 039, 040 · Прочитать: `ECONOMY_CAREERS §4`, `ECONOMY_BALANCE «Цены»`, `Trends.csv`
 
 - **Сделать:** индексы (`economicActivity`, `costOfLiving`, `sectorDemand`, `techAvailability`, `housingPressure`),
   плавный дрейф `clamp(prev + (target−prev)·rate + шум)` с отдельным потоком Market; цены, ставки новых контрактов и
@@ -608,7 +990,7 @@
 
 ### 045 · Социальные действия
 
-`L` · Зависит: 026, 024 · Прочитать: `CHARACTER_SOCIAL §3`, `SocialActions.csv`, `GDD §6.2`
+`L` · `Sonnet / Sol` · Зависит: 026, 024 · Прочитать: `CHARACTER_SOCIAL §3`, `SocialActions.csv`, `GDD §6.2`
 
 - **Сделать:** 8–12 действий демо из 21: Greet, Chat, ShareNews, Introduce, OfferHelp, Invite, Apologize, Promise, Flirt
   (взрослые, согласие) и др.; условия — контакт, согласие, знание; реакция из характера и совместимости; отказ — норма,
@@ -617,7 +999,7 @@
 
 ### 046 · Знания, память, приватность
 
-`M` · Прочитать: `SIMULATION §5`, `CHARACTER_SOCIAL §5`, `GAMEPLAY_RULES GR-06`
+`M` · `Opus / Astra` · Прочитать: `SIMULATION §5`, `CHARACTER_SOCIAL §5`, `GAMEPLAY_RULES GR-06`
 
 - **Сделать:** слои `WorldFact`, `KnowledgeEntry` (источник, время, достоверность, допустимость передачи), `MemoryEntry`
   (значимость, угасание); каналы: участие, наблюдение, прямое сообщение, разговор, публичная новость; честный ответ «не
@@ -630,7 +1012,7 @@
 
 ### 047 · Журнал событий и причинность
 
-`M` · Зависит: 046 · Прочитать: `SIMULATION §6`, `STORY_EVENTS §2`, `GAMEPLAY_RULES GR-08`
+`M` · `Opus / Astra` · Зависит: 046 · Прочитать: `SIMULATION §6`, `STORY_EVENTS §2`, `GAMEPLAY_RULES GR-08`
 
 - **Сделать:** неизменяемый факт (ID, тик, последовательность, тип, участники, payload, `causeIds`, важность,
   видимость); различие Cause / Context / Correlation; DAG только назад; политика сжатия, не удаляющая ссылаемые причины;
@@ -639,7 +1021,7 @@
 
 ### 048 · Обещания, встречи, календарь
 
-`M` · Зависит: 047, 045 · Прочитать: `CHARACTER_SOCIAL §4`, `GDD §6.3–6.4`, `STORY_EVENTS §4`
+`M` · `Sonnet / Sol` · Зависит: 047, 045 · Прочитать: `CHARACTER_SOCIAL §4`, `GDD §6.3–6.4`, `STORY_EVENTS §4`
 
 - **Сделать:** `Agreement` (стороны, тип, условия, срок, статус); перенос по согласию не нарушение; приглашение как
   запланированная возможность (место, время, вместимость); решение прийти принимает каждый NPC; отмена обновляет
@@ -648,7 +1030,7 @@
 
 ### 049 · Рекомендация → найм (первая причинная цепочка)
 
-`M` · Зависит: 040, 047, 045 · Прочитать: `STORY_EVENTS §2,6`, `ECONOMY_BALANCE «Вакансии»`, `QA_PLAYTEST R01`
+`M` · `Opus / Astra` · Зависит: 040, 047, 045 · Прочитать: `STORY_EVENTS §2,6`, `ECONOMY_BALANCE «Вакансии»`, `QA_PLAYTEST R01`
 
 - **Сделать:** `RecommendCandidate` (знание вакансии, статус, отношение, доступ) повышает оценку, но не назначает
   победителя; ограничение и дедупликация; причинная ссылка записывается только если фактор реально повлиял;
@@ -658,7 +1040,7 @@
 
 ### 050 · Эмоции и цели
 
-`M` · Зависит: 024, 047 · Прочитать: `GDD §5.2–5.3`, `CHARACTER_SOCIAL §2`, `Emotions.csv`, `Goals.csv`
+`M` · `Opus / Astra` · Зависит: 024, 047 · Прочитать: `GDD §5.2–5.3`, `CHARACTER_SOCIAL §2`, `Emotions.csv`, `Goals.csv`
 
 - **Сделать:** эмоция — эффект с источником, величиной, сроком, затуханием в ограниченном диапазоне; модификатор оценок
   и продуктивности; цели из потребностей и ценностей, только достижимые, приостановка в кризис.
@@ -666,7 +1048,7 @@
 
 ### 051 · Навыки и прогресс
 
-`S` · Зависит: 010, 041 · Прочитать: `GDD §5.3`, `Skills.csv`, `ECONOMY_BALANCE «XP»`
+`S` · `Sonnet / Sol` · Зависит: 010, 041 · Прочитать: `GDD §5.3`, `Skills.csv`, `ECONOMY_BALANCE «XP»`
 
 - **Сделать:** 4 навыка демо (кулинария, общение, логика, компьютеры) 0–10, практика с замедлением повторов; открывает
   рецепты, вакансии, проекты; влияет на качество действий.
@@ -674,7 +1056,7 @@
 
 ### 052 · Долгосрочный контур ИИ
 
-`L` · Зависит: 039, 040, 050 · Прочитать: `SIMULATION §4`, `GAMEPLAY_RULES GR-11`, `HOUSING_BUILD §1`
+`L` · `Opus / Astra` · Зависит: 039, 040, 050 · Прочитать: `SIMULATION §4`, `GAMEPLAY_RULES GR-11`, `HOUSING_BUILD §1`
 
 - **Сделать:** несколько раз в день и при важных событиях — накопления, переезд в свободную квартиру (вместимость,
   согласие, деньги, фиксация освобождения), смена работы по известному предложению; предложения совместной аренды —
@@ -684,7 +1066,7 @@
 
 ### 053 · Минимальные панели для Proof of fun
 
-`M` · Зависит: 040, 047 · Прочитать: `UI_UX §2,4`, `QA_PLAYTEST §4`
+`M` · `Sonnet / Sol` · Зависит: 040, 047 · Прочитать: `UI_UX §2,4`, `QA_PLAYTEST §4`
 
 - **Сделать:** UI Toolkit: список реальных вакансий, список знакомых с описательными ступенями отношений, «журнал-лайт»
   из известных фактов с причинами; ровно столько, чтобы тестер играл без пояснений; не финальный дизайн.
@@ -692,7 +1074,7 @@
 
 ### 054 · Gate: Proof of fun
 
-`M` · Зависит: 038, 043, 048, 049, 051, 052, 053 · Прочитать: `ROADMAP «Proof of fun»`, `MVP_SCOPE «Gate уникальности»`,
+`M` · `Opus / Astra` · Зависит: 038, 043, 048, 049, 051, 052, 053 · Прочитать: `ROADMAP «Proof of fun»`, `MVP_SCOPE «Gate уникальности»`,
 `QA_PLAYTEST §4–5`
 
 - **Сделать:** срез: 3 квартиры, 6 жителей, 2 источника дохода, 1–2 вакансии, 8 черт, 6–10 социальных действий, 6
@@ -701,6 +1083,7 @@
   затем 5–8 человек играют без объяснений архитектуры; анкета из `QA_PLAYTEST §5`.
 - **Gate:** истории читаются. Если нет — исправлять механику и подачу, **не добавлять профессии**; карта и контент не
   расширяются, пока Gate не пройден.
+- **Решение (23.12.2026):** Gate закрывают прогоны A–D и проход Opus без знания кода. Живые люди — только 078; этот прогон их отзывом не считать.
 
 ---
 
@@ -708,7 +1091,7 @@
 
 ### 055 · Life Feed: новости как проекция фактов
 
-`M` · Зависит: 054 · Прочитать: `SIMULATION §9`, `STORY_EVENTS §5`, `NewsTemplates.csv`, `GDD §10.1`
+`M` · `Sonnet / Sol` · Зависит: 054 · Прочитать: `SIMULATION §9`, `STORY_EVENTS §5`, `NewsTemplates.csv`, `GDD §10.1`
 
 - **Сделать:** `NewsEntry` (ровно одно из `factId` / `scheduledOpportunityId`, аудитория, время, срок, категория,
   приоритет, ключ шаблона, статус); создаётся только после commit факта; закрытие вакансии и отмена встречи обновляют
@@ -718,7 +1101,7 @@
 
 ### 056 · Телефон: Life Feed UI
 
-`M` · Зависит: 055, 015 · Прочитать: `UI_UX §4`
+`M` · `Sonnet / Sol` · Зависит: 055, 015 · Прочитать: `UI_UX §4`
 
 - **Сделать:** вкладки Мир / Район / Личное / Вакансии; карточка (заголовок, время, источник, смысл, статус, доступное
   действие); вакансия открывает реальную позицию; истёкшие остаются в истории; состояния пустого списка, ошибки,
@@ -727,7 +1110,7 @@
 
 ### 057 · Story Director v1
 
-`L` · Зависит: 054, 055 · Прочитать: `STORY_EVENTS §3–4`, `SIMULATION §8`, `EventRules.csv`, `GAMEPLAY_RULES GR-12`
+`L` · `Opus / Astra` · Зависит: 054, 055 · Прочитать: `STORY_EVENTS §3–4`, `SIMULATION §8`, `EventRules.csv`, `GAMEPLAY_RULES GR-12`
 
 - **Сделать:** `DirectorRule` (ID, предпосылки, вес, cooldown на правило и цель, конфликты, стоимость интенсивности,
   фабрика команды, срок, ключ объяснения); оценка раз в несколько игровых часов или по триггеру: фильтр → бюджет → отбор
@@ -740,7 +1123,7 @@
 
 ### 058 · Диалоги: намерения, шаблоны, выбор текста
 
-`L` · Зависит: 046, 047, 014 · Прочитать: `DIALOGUE_LOCALIZATION`, `DialogueTemplates.csv`, `SIMULATION §9`,
+`L` · `Opus / Astra` · Зависит: 046, 047, 014 · Прочитать: `DIALOGUE_LOCALIZATION`, `DialogueTemplates.csv`, `SIMULATION §9`,
 `GameData/TEXT_RULES`
 
 - **Сделать:** `DialogueContext`, 15 намерений демо; каталог шаблонов (111 строк): фильтр по намерению, исходу, фактам →
@@ -751,7 +1134,7 @@
 
 ### 059 · Диалоговый UI
 
-`M` · Зависит: 058, 056 · Прочитать: `UI_UX §3`, `DIALOGUE_LOCALIZATION §4`
+`M` · `Sonnet / Sol` · Зависит: 058, 056 · Прочитать: `UI_UX §3`, `DIALOGUE_LOCALIZATION §4`
 
 - **Сделать:** выбор намерения, ответ NPC, показ ожидаемого намерения и риска без гарантии исхода; история недавних
   вариантов; клавиатурная навигация; ключи локализации.
@@ -759,7 +1142,7 @@
 
 ### 060 · Журнал жизни
 
-`M` · Зависит: 047, 055 · Прочитать: `GDD §10.3`, `UI_UX §4`
+`M` · `Sonnet / Sol` · Зависит: 047, 055 · Прочитать: `GDD §10.3`, `UI_UX §4`
 
 - **Сделать:** read model известных значимых фактов и цепочек; группировка по дню и категории; фильтр «связано со мной»;
   различимые подписи «известная причина», «сопутствующее обстоятельство», «со слов …»; переход к связанным известным
@@ -769,7 +1152,7 @@
 
 ### 061 · Soak: 100 seed × 365 дней
 
-`M` · Зависит: 057 · Прочитать: `QA_PLAYTEST §3`, `ECONOMY_BALANCE «Баланс для проверки»`, `SIMULATION §10`
+`M` · `Sonnet / Sol` · Зависит: 057 · Прочитать: `QA_PLAYTEST §3`, `ECONOMY_BALANCE «Баланс для проверки»`, `SIMULATION §10`
 
 - **Сделать:** ночной локальный прогон, ежедневные инварианты (конечные значения, уникальные ID, вместимость, занятость,
   ссылки, деньги, граф причин, прогресс действий), метрики (безработица, вакансии, медианный cash, доступность аренды и
@@ -780,11 +1163,12 @@
 
 ### 062 · Gate: игрок понимает причины
 
-`S` · Зависит: 059, 060, 061
+`S` · `Opus / Astra` · Зависит: 059, 060, 061
 
 - **Сделать:** плейтест 5–8 человек (стартовая вводная «Начни новую жизнь и делай, что хочется»); измерить время до
   первого значимого выбора и способность объяснить хотя бы одну цепочку без debug-инспектора; исправить подачу.
 - **Gate:** большинство тестеров называют одну причинную цепочку; часть пробует другой seed добровольно.
+- **Решение (23.12.2026):** оценивает Opus по тому, что видно на экране; живые люди — 078.
 
 ---
 
@@ -792,7 +1176,7 @@
 
 ### 063 · Bootstrap, главное меню, SceneFlow, жизненный цикл сессии
 
-`L` · Зависит: 062 · Прочитать: `SCENES_PREFABS «Жизненный цикл»`, `PROJECT_STRUCTURE §2`, `Core/SceneFlow`,
+`L` · `Sonnet / Sol` · Зависит: 062 · Прочитать: `SCENES_PREFABS «Жизненный цикл»`, `PROJECT_STRUCTURE §2`, `Core/SceneFlow`,
 `Core/Startup`
 
 - **Сделать:** сцены Bootstrap, MainMenu, Neighborhood; единый `LifetimeScope` в Bootstrap; переходы через один
@@ -803,7 +1187,7 @@
 
 ### 064 · New Life: создание жизни
 
-`M` · Зависит: 063, 038 · Прочитать: `GDD §2.1`, `UI_UX §2`, `DEMO_DESIGN §2`
+`M` · `Sonnet / Sol` · Зависит: 063, 038 · Прочитать: `GDD §2.1`, `UI_UX §2`, `DEMO_DESIGN §2`
 
 - **Сделать:** экран: случайный мир или seed (показ и копирование), интенсивность историй и сложность бюджета раздельно,
   имя, готовые внешности, 2 черты, 2 интереса, необязательная мечта; стартовая сводка известных условий без секретов;
@@ -812,27 +1196,27 @@
 
 ### 065 · Внешность и одежда
 
-`L` · Зависит: 022, 064 · Прочитать: `CHARACTER_APPEARANCE`, `Clothing.csv`
+`L` · `Sonnet / Sol` · Зависит: 022, 064 · Прочитать: `CHARACTER_APPEARANCE`, `Clothing.csv`
 
 - **Сделать:** аудит реальных модульных частей персонажей; слоты, допустимые сочетания, проверка пересечений (clipping);
   генерация внешности NPC; действие смены одежды при наличии гардероба; редактор в New Life.
 - **Приёмка:** матрица проверки после импорта; ни одной названной модели, которой нет в проекте.
-- **Владелец:** дополнительные паки одежды, если модулей не хватит.
+- **Решение (23.12.2026):** обойтись имеющимися модулями, платных паков не покупать.
 - **Статус (11.12.2026):** BLOCKED по решению владельца до Task 064 (New Life). Аудит подтверждает imported modular
   character packs, но part-compatibility/clipping и UI не проверялись; код/ассеты не менялись.
 
 ### 066 · Финальный район: арт-проход
 
-`L` · Зависит: 033, 054 · Прочитать: `ART_BIBLE`, `ART_ASSETS`, `LEVEL_DESIGN`
+`L` · `Opus / Astra` · Зависит: 033, 054 · Прочитать: `ART_BIBLE`, `ART_ASSETS`, `LEVEL_DESIGN`
 
 - **Сделать:** заменить greybox проверенными моделями; освещение и смена дня и ночи по игровому времени (URP volumes);
   единая палитра; реальные скриншоты с четырёх углов камеры.
 - **Приёмка:** нет розовых материалов и пропавших ссылок; маршруты не изменились.
-- **Владелец:** утверждение стиля улицы.
+- **Решение (23.12.2026):** стиль утверждает Opus по `ART_BIBLE`.
 
 ### 067 · Камера и видимость: финал
 
-`M` · Зависит: 066 · Прочитать: `GDD §4`, `SCENES_PREFABS «Камера, скрытие стен»`
+`M` · `Opus / Astra` · Зависит: 066 · Прочитать: `GDD §4`, `SCENES_PREFABS «Камера, скрытие стен»`
 
 - **Сделать:** доводка перспективной камеры VIS-01 (вращение, масштаб, панорама, кнопка фокуса), выбор этажа; скрытие стен
   и крыш группами рендера без изменения коллизий и логического доступа; фильтр выбора по этажу; камера работает на
@@ -841,7 +1225,7 @@
 
 ### 068 · Интерьеры: квартиры, кафе, магазин-стойка
 
-`L` · Зависит: 066, 018, 032 · Прочитать: `LEVEL_DESIGN`, `HOUSING_BUILD §2`, `SCENES_PREFABS`
+`L` · `Opus / Astra` · Зависит: 066, 018, 032 · Прочитать: `LEVEL_DESIGN`, `HOUSING_BUILD §2`, `SCENES_PREFABS`
 
 - **Сделать:** первые 3–4 жилища как образцы для 14 жилищ Willowbrook, с безопасными вариантами мебели; интерьер кафе;
   стойка-каталог магазина; якоря взаимодействия, слоты и зоны свободного прохода; проверка масштабов на реальных
@@ -849,20 +1233,9 @@
 - **Приёмка:** декор не закрывает двери, окна и якоря; демо-набор мебели в пределах 30–50 предметов по реальным
   привязкам.
 
-### 069 · Build & Buy v1
-
-`L` · Зависит: 068, 012, 020 · Прочитать: `HOUSING_BUILD §3–5`, `GDD §8.1`, `Strategy/BuildingPlacement`
-
-- **Сделать:** каталог по категориям (сначала только «пол»), призрак-превью без коллайдера и расхода, поворот 90°,
-  проверки границ, пересечений, свободных зон, доступа и слотов, подтверждение цены, повторная проверка в домене,
-  атомарная покупка + размещение, перемещение без повторной покупки, продажа (возврат 60–70 %), отмена; режим на паузе с
-  корректным владением; локальное обновление NavMesh; сохранение позиций.
-- **Приёмка:** B01 (недостаточно денег — нет предмета; недоступное место — нет списания); дверь перекрыть нельзя;
-  перемещение занятой кровати отклоняется.
-
 ### 070 · Магазин и покупки
 
-`M` · Зависит: 069, 043 · Прочитать: `ECONOMY_CAREERS`, `Services.csv`, `Items.csv`
+`M` · `Sonnet / Sol` · Зависит: 069, 043 · Прочитать: `ECONOMY_CAREERS`, `Services.csv`, `Items.csv`
 
 - **Сделать:** магазин-стойка: продукты и мебель с ценой по индексу, доставка в квартиру, квитанция; объявления
   подержанных вещей — только связанные с реальными предметами продавца (необязательно).
@@ -870,7 +1243,7 @@
 
 ### 071 · Кафе: работа и социальное пространство
 
-`M` · Зависит: 068, 041, 045 · Прочитать: `BUSINESS_DESIGN «Операционный цикл»`, `LEVEL_DESIGN «Кафе»`
+`M` · `Sonnet / Sol` · Зависит: 068, 041, 045 · Прочитать: `BUSINESS_DESIGN «Операционный цикл»`, `LEVEL_DESIGN «Кафе»`
 
 - **Сделать:** должности и рабочие слоты, места для посетителей, часы работы, расписание персонала, очередь и приём еды,
   место для встреч и знакомств.
@@ -878,7 +1251,7 @@
 
 ### 072 · Панели: Персонаж, Люди, Карьера и финансы, Календарь
 
-`L` · Зависит: 053, 048, 051 · Прочитать: `UI_UX §2,5,6`
+`L` · `Sonnet / Sol` · Зависит: 053, 048, 051 · Прочитать: `UI_UX §2,5,6`
 
 - **Сделать:** четыре панели UI Toolkit по read model: черты/навыки/цели; известные контакты с описательными
   отношениями; работа, смены, заявки, прогноз платежей, долги; список обещаний и встреч; состояния
@@ -887,7 +1260,7 @@
 
 ### 073 · Онбординг
 
-`S` · Зависит: 072 · Прочитать: `DEMO_DESIGN §2`, `Framework/Tutorials`
+`S` · `Sonnet / Sol` · Зависит: 072 · Прочитать: `DEMO_DESIGN §2`, `Framework/Tutorials`
 
 - **Сделать:** контекстные подсказки (выбрать предмет, поставить действие, ускорить время, телефон, вакансия, поговорить
   с соседом); можно пропустить; запасные реальные варианты, если вакансия занята; никаких фиктивных NPC или работ ради
@@ -896,7 +1269,7 @@
 
 ### 074 · Настройки, доступность и управление
 
-`M` · Зависит: 015 · Прочитать: `UI_UX §6`, `Core/Settings`, `Core/Input`
+`M` · `Sonnet / Sol` · Зависит: 015 · Прочитать: `UI_UX §6`, `Core/Settings`, `Core/Input`
 
 - **Сделать:** громкости (Master/Music/Ambience/SFX/UI), графика, переназначение клавиатуры и геймпада через Input
   System, масштаб UI 100–150 %, reduced motion, режим без различения цветов, язык, покачивание камеры; настройки
@@ -910,7 +1283,7 @@
 
 ### 075 · Интерфейс сохранений
 
-`M` · Зависит: 020, 063 · Прочитать: `SAVE_PERSISTENCE §2,6`, `DEMO_DESIGN §4`
+`M` · `Sonnet / Sol` · Зависит: 020, 063 · Прочитать: `SAVE_PERSISTENCE §2,6`, `DEMO_DESIGN §4`
 
 - **Сделать:** список слотов с метаданными, Continue, автосохранение с объединением записей (один писатель на слот),
   экран ошибки с Retry/Export, восстановление из `.bak`, подтверждение загрузки.
@@ -918,7 +1291,7 @@
 
 ### 076 · Уведомления и автопауза
 
-`S` · Зависит: 056, 015 · Прочитать: `UI_UX §4`, `Presentation/Notifications`
+`S` · `Sonnet / Sol` · Зависит: 056, 015 · Прочитать: `UI_UX §4`, `Presentation/Notifications`
 
 - **Сделать:** категории с отключением, тихие агрегируются, важные — toast, требующие ответа — карточка со сроком;
   автопауза на важных событиях как опция; агрегация при ×10.
@@ -926,7 +1299,7 @@
 
 ### 077 · Контентный проход демо
 
-`L` · Зависит: 068, 058, 057 · Прочитать: `GDD §13`, `MVP_SCOPE`, `CONTENT_PIPELINE`
+`L` · `Sonnet / Sol` · Зависит: 068, 058, 057 · Прочитать: `GDD §13`, `MVP_SCOPE`, `CONTENT_PIPELINE`
 
 - **Сделать:** сверить фактическое содержимое с бюджетом демо: 6–8 NPC, общая сцена Willowbrook (14 жилищ на 12
   участках, наполнение LD-011–012), 30–50 предметов, 15–25 бытовых и 8–12 социальных действий, 8 черт, 4 ценности, 4
@@ -936,11 +1309,75 @@
 
 ### 078 · Gate: люди проходят 7 игровых дней
 
-`M` · Зависит: 073–077
+`M` · `Владелец` · Зависит: 073–077
 
 - **Сделать:** внешний плейтест по `DEMO_DESIGN §7`; медиана реального времени, потери, причины скуки и повторов.
 - **Gate (цели, не измерения):** 8 из 10 называют изменение мира и его причину; 6 из 10 хотят продолжить или начать
   заново; прохождение обучения ≥ 80 %; 0 известных ошибок P0.
+- **Решение (23.12.2026):** единственная задача с живыми тестерами: владелец даёт демо людям, агент готовит сборку и анкету и разбирает ответы. До неё работа не останавливается.
+
+---
+
+### Дополнение к этапам 3–7 по сверке с GDD (23.12.2026)
+
+Возможности демо из GDD, для которых задач не было. 115–121 закончить до Gate 078, 122 — до Gate 099.
+
+### 115 · Автономность героя
+
+`M` · `Opus / Astra` · Зависит: 052, 074 · Прочитать: `GDD §4, §4.1`, `SIMULATION §4`
+
+- **Сделать:** переключатель: герой сам ест, спит и отдыхает при низких потребностях через тот же планировщик, что и NPC. Команды игрока важнее. Без спроса не покупать, не занимать, не обещать, не соглашаться на работу и отношения.
+- **Приёмка:** сутки без команд проходят без критических потребностей; тест подтверждает, что деньги и договоры не меняются; настройка сохраняется.
+
+### 116 · Досуг и совместные занятия
+
+`M` · `Sonnet / Sol` · Зависит: 045, 048, 068 · Прочитать: `GDD §5.5`, `Activities.csv`, `Interests.csv`
+
+- **Сделать:** чтение, компьютер, телевизор, прогулка и 2–3 занятия вдвоём через общую встречу (время, место, участники). Общий интерес повышает шанс согласия и даёт тему разговора.
+- **Приёмка:** занятие вдвоём не начинается без второго участника и слота; отмена освобождает обоих; эффект даётся за занятие, а не за приглашение.
+
+### 117 · Жители сами обращаются к игроку
+
+`M` · `Sonnet / Sol` · Зависит: 048, 057, 058 · Прочитать: `GDD §6.6`, `STORY_EVENTS §4`
+
+- **Сделать:** NPC начинает разговор, благодарит, приглашает или просит о помощи по реальному поводу. Игрок отвечает, откладывает или предлагает другое время. Лимит обращений в день и защита от повторов.
+- **Приёмка:** каждое обращение ссылается на факт; отсутствие ответа не создаёт обязательства; отказ сам по себе не портит отношения.
+
+### 118 · Опоздание, неполная смена и просьбы на работе
+
+`M` · `Sonnet / Sol` · Зависит: 041, 048, 071 · Прочитать: `GDD §7.1, §7.4`, `ECONOMY_CAREERS §2`
+
+- **Сделать:** единые правила опоздания, ухода раньше и пропуска; до смены видны маршрут и расписание, после — за что начислены деньги. Просьбы коллег: подменить, помочь новичку, взять ещё смену.
+- **Приёмка:** граничные тесты минут и оплаты; просьба создаёт обычное обещание; увольнению предшествует понятное предупреждение.
+
+### 119 · Личная цель игрока
+
+`M` · `Sonnet / Sol` · Зависит: 050, 064, 072 · Прочитать: `GDD §5.3, §8.2, §8.5`, `Goals.csv`
+
+- **Сделать:** выбрать мечту при создании жизни или позже; показать 3–5 проверяемых этапов и ближайший доступный шаг; цель можно сменить или убрать.
+- **Приёмка:** этапы закрываются только фактами мира; цель не даёт денег и бонусов; недостижимая цель объясняет причину.
+
+### 120 · Завершить жизнь и сохранить её историю
+
+`S` · `Sonnet / Sol` · Зависит: 060, 075 · Прочитать: `GDD §2.4, §10.3`
+
+- **Сделать:** действие «Завершить эту жизнь»: сводка из реальных фактов, архив только для чтения с seed, начало новой жизни в другом слоте.
+- **Приёмка:** архив открывается после перезапуска и не продолжает симуляцию; прежний слот не перезаписан.
+
+### 121 · Отчёт об ошибке из игры
+
+`S` · `Sonnet / Sol` · Зависит: 063, 075 · Прочитать: `QA_PLAYTEST §6`, `RELEASE_CHECKLIST`
+
+- **Сделать:** кнопка в меню и на экране сбоя собирает локальный архив: версия, редакция, seed, лог и копия сохранения. Ничего не отправляет сама. Нужен до 078.
+- **Приёмка:** архив создаётся и при повреждённом сохранении; в нём нет имени пользователя Windows и полных путей.
+
+### 122 · Языки демо
+
+`M` · `Sonnet / Sol` · Зависит: 077, 092 · Прочитать: `DIALOGUE_LOCALIZATION`, `GDD §13.1`
+
+- **Сделать:** для выпускаемых языков проверить шрифты, подстановки, склонения имён и переносы на всех экранах; выбор языка показывает только проверенные.
+- **Приёмка:** снимки каждого экрана на каждом языке без квадратов и обрезки; тест падает на пустой строке активного контента.
+- **Решение (23.12.2026):** демо выходит на en, ru и uk. Остальные 10 подготовленных языков — в задаче 137.
 
 ---
 
@@ -950,7 +1387,7 @@
 
 ### 079 · Конфигурация и политика редакций
 
-`M` · Зависит: 078, 003 (Q13) · Прочитать: `GAME_EDITIONS §2–3,7`, `PROJECT_STRUCTURE`
+`M` · `Opus / Astra` · Зависит: 078, 003 (Q13) · Прочитать: `GAME_EDITIONS §2–3,7`, `PROJECT_STRUCTURE`
 
 - **Сделать:** `GameEdition` Demo | Full (неизменна в процессе), `EditionConfig` (ID каталога, профиль генерации,
   возможности, пространство сохранений, лимит минут, заготовки App ID без выдуманных значений), иммутабельная политика
@@ -961,7 +1398,7 @@
 
 ### 080 · Лимит демо: 7 игровых дней
 
-`M` · Зависит: 079, 008 · Прочитать: `DEMO_DESIGN §4`, `GAME_EDITIONS §7`
+`M` · `Sonnet / Sol` · Зависит: 079, 008 · Прочитать: `DEMO_DESIGN §4`, `GAME_EDITIONS §7`
 
 - **Сделать:** счёт 7×1440 игровых минут от момента передачи управления; пауза и меню не расходуют; раннер не
   перепрыгивает границу на ×10, во сне и батч-тиках; состояния Playing → LimitReached → FinalizingSave → Summary (или
@@ -971,7 +1408,7 @@
 
 ### 081 · Финальный экран демо и платформенный порт
 
-`M` · Зависит: 080, 060 · Прочитать: `DEMO_DESIGN §5`, `STEAM_INTEGRATION §2`
+`M` · `Sonnet / Sol` · Зависит: 080, 060 · Прочитать: `DEMO_DESIGN §5`, `STEAM_INTEGRATION §2`
 
 - **Сделать:** хроника 3–6 известных событий, изменения навыков/дома/работы, открытые возможности; кнопки Start Another
   Life / View Journal / Save-Export / View Full Game / Main Menu; порт `IPlatformServices` и офлайн-адаптер; без
@@ -980,7 +1417,7 @@
 
 ### 082 · Каталоги редакций и проверка зависимостей
 
-`M` · Зависит: 079, 077 · Прочитать: `ASSET_PIPELINE «Edition packaging»`, `GAME_EDITIONS`
+`M` · `Sonnet / Sol` · Зависит: 079, 077 · Прочитать: `ASSET_PIPELINE «Edition packaging»`, `GAME_EDITIONS`
 
 - **Сделать:** разметка Shared / DemoAllowed / FullOnly; отдельный каталог на редакцию со ссылками на одни и те же
   определения; резолвер не возвращает запрещённое; валидатор: FullOnly недостижим из demo-сцен, `Resources`, Preloaded
@@ -989,7 +1426,7 @@
 
 ### 083 · Сборочный конвейер
 
-`L` · Зависит: 082 · Прочитать: `BUILD_PIPELINE`, `BUILD_RELEASE`
+`L` · `Sonnet / Sol` · Зависит: 082 · Прочитать: `BUILD_PIPELINE`, `BUILD_RELEASE`
 
 - **Сделать:** `BuildEntryPoint` (меню и batchmode); профили Windows_Development, Windows_Demo_Test, Windows_Demo_Steam,
   Windows_Full_Steam (проверить фактический API Build Profiles в `7000.0.0a23`); проверки версии, редакции, каталогов,
@@ -998,11 +1435,11 @@
   manifest сборки; smoke-тест.
 - **Приёмка:** две сборки из одного коммита дают разные артефакты нужных редакций; повторная сборка не меняет исходники
   и GUID.
-- **Владелец:** выбор Mono или IL2CPP.
+- **Решение (23.12.2026):** релиз — IL2CPP, разработка — Mono.
 
 ### 084 · Перенос сохранений Demo → Full
 
-`L` · Зависит: 079, 020, 075, 003 (Q13) · Прочитать: `DEMO_SAVE_TRANSFER`, `GAME_EDITIONS §5`
+`L` · `Opus / Astra` · Зависит: 079, 020, 075, 003 (Q13) · Прочитать: `DEMO_SAVE_TRANSFER`, `GAME_EDITIONS §5`
 
 - **Сделать:** раздельные пространства сохранений; поля header (`sourceEdition`, `CityId`, `layoutVersion`,
   `worldGenerationProfileId`, `startGameMinute`, `importedFromSaveId`); импорт: проверка размера/схемы/ID/путей,
@@ -1014,7 +1451,7 @@
 
 ### 085 · Интеграция Steam
 
-`L` · Зависит: 081, 083, 003 (Q15) · Прочитать: `STEAM_INTEGRATION`, `RELEASE_CHECKLIST`
+`L` · `Opus / Astra` · Зависит: 081, 083, 003 (Q15) · Прочитать: `STEAM_INTEGRATION`, `RELEASE_CHECKLIST`
 
 - **Сделать:** (после твоего выбора SDK или обёртки) Steam-адаптер `IPlatformServices` в Infrastructure; инициализация и
   завершение один раз; офлайн-поведение; CTA на Full через оверлей и запасная кнопка; шаблоны SteamPipe для Demo и Full
@@ -1025,7 +1462,7 @@
 
 ### 086 · Автоматизация матрицы тестов редакций
 
-`M` · Зависит: 083, 084 · Прочитать: `EDITION_TEST_MATRIX`
+`M` · `Sonnet / Sol` · Зависит: 083, 084 · Прочитать: `EDITION_TEST_MATRIX`
 
 - **Сделать:** автоматические проверки: тот же seed и ввод до лимита — те же факты; лимит демо не обойти; у Full лимита
   нет; FullOnly нет в демо-сборке; офлайн-запуск; перенос сохраняет ID, деньги, отношения, RNG, события; Full → Demo
@@ -1038,17 +1475,17 @@
 
 ### 088 · Аудио-контент
 
-`M` · Зависит: 087 · Прочитать: `AUDIO_VFX §2`, `SUPPORT_ASSETS`
+`M` · `Sonnet / Sol` · Зависит: 087 · Прочитать: `AUDIO_VFX §2`, `SUPPORT_ASSETS`
 
 - **Сделать:** варианты источников (название, URL, лицензия, размер) → после твоего выбора импорт: UI 6–10, шаги по 3
   поверхностям, дом 12–18, социальные 4–6, ambience 3–5, вехи 3–4, музыка 4–6; реестр лицензий по каждому файлу;
   проверка клиппинга, тишины в начале, щелчков в петле.
 - **Приёмка:** у каждого файла автор, источник, лицензия; без записи — файл не уходит в релиз.
-- **Владелец:** выбор музыки и звуковых паков.
+- **Решение (23.12.2026):** музыку и звуки выбирает Opus: только CC0 или лицензия с коммерческим использованием, запись по каждому файлу.
 
 ### 090 · Анимационный полиш
 
-`M` · Зависит: 017, 068 · Прочитать: `ANIMATION_CATALOG`, `SCENES_PREFABS`
+`M` · `Sonnet / Sol` · Зависит: 017, 068 · Прочитать: `ANIMATION_CATALOG`, `SCENES_PREFABS`
 
 - **Сделать:** якоря поз на предметах, переходы, ориентация при подходе, обзор каждого демо-действия на реальных клипах
   и запасных позах; синхронизация с симуляцией.
@@ -1056,18 +1493,18 @@
 
 ### 091 · Производительность
 
-`M` · Зависит: 077 · Прочитать: `PERFORMANCE_BUDGET`, `ARCHITECTURE «Presentation и производительность»`
+`M` · `Opus / Astra` · Зависит: 077 · Прочитать: `PERFORMANCE_BUDGET`, `ARCHITECTURE «Presentation и производительность»`
 
 - **Сделать:** сценарии A–F (квартира, район, ×10 и конец дня, перестройка мебели, лента и журнал, save/load после
   долгой жизни); standalone dev- и release-сборки; p50/p95/p99 кадра, аллокации на тик, GC, пик памяти, размер
   сохранения, скорость headless; правки по результатам; обновить `PERFORMANCE_BUDGET.md` измеренными числами; кандидат
   системных требований.
 - **Приёмка:** замеры не в Editor и не под Deep Profile; цель 60 fps на согласованном ПК подтверждена или пересмотрена.
-- **Владелец:** целевой ПК.
+- **Решение (23.12.2026):** тот же ориентир, что в AUD-25.
 
 ### 092 · Аудит UI и доступности
 
-`M` · Зависит: 074, 072 · Прочитать: `UI_UX §6`, `QA_PLAYTEST U01–U02`
+`M` · `Sonnet / Sol` · Зависит: 074, 072 · Прочитать: `UI_UX §6`, `QA_PLAYTEST U01–U02`
 
 - **Сделать:** 1280×720, 1920×1080, 2560×1440, 16:10, оконный и полноэкранный режимы; длинные строки
   (псевдолокализация), контраст, видимый фокус, цвет не единственный сигнал, reduced motion, масштаб текста,
@@ -1076,7 +1513,7 @@
 
 ### 094 · Проход по балансу
 
-`M` · Зависит: 061, 078 · Прочитать: `ECONOMY_BALANCE`, `BALANCE_GUIDE`, `OPEN_QUESTIONS Q06, C5`
+`M` · `Opus / Astra` · Зависит: 061, 078 · Прочитать: `ECONOMY_BALANCE`, `BALANCE_GUIDE`, `OPEN_QUESTIONS Q06, C5`
 
 - **Сделать:** подстройка `Parameters.csv` по плейтестам и 100 seed; первое полезное улучшение за 1–3 дня, первый
   компьютер за 3–14 дней; семь дней с работой, без работы и с конкуренцией; решение C5 (демо без первой аренды);
@@ -1085,18 +1522,18 @@
 
 ### 095 · Лицензии, уведомления, реестр AI-контента
 
-`M` · Зависит: 088, 077 · Прочитать: `THIRD_PARTY_NOTICES`, `ASSET_PIPELINE «Обновление и удаление»`,
+`M` · `Sonnet / Sol` · Зависит: 088, 077 · Прочитать: `THIRD_PARTY_NOTICES`, `ASSET_PIPELINE «Обновление и удаление»`,
 `RELEASE_CHECKLIST §3`
 
 - **Сделать:** заполнить уведомления только по реально используемым файлам; подтвердить или заменить Sushi Restaurant
   Kit, Phosphor Icons, Human Basic Motions FREE, Dynamic Weather System; экран титров; реестр AI-контента и подготовка
   ответов Steam Content Survey; исключить непроверенные файлы из релиза.
 - **Приёмка:** в shipping-файлах нет `UNVERIFIED` лицензий.
-- **Владелец:** подтверждения на страницах авторов.
+- **Решение (23.12.2026):** агент сам проверяет страницы авторов и сохраняет ссылку и дату; без подтверждения файл заменить.
 
 ### 096 · QA-проход перед публичным демо
 
-`M` · Зависит: 083, 092, 095 · Прочитать: `RELEASE_CHECKLIST §3`, `QA_PLAYTEST §6`
+`M` · `Sonnet / Sol` · Зависит: 083, 092, 095 · Прочитать: `RELEASE_CHECKLIST §3`, `QA_PLAYTEST §6`
 
 - **Сделать:** разбор P0/P1; чистая установка на тестовой машине; офлайн-запуск; восстановление после битого сохранения;
   New Game / Load / Save / pause / restart seed / Exit / Settings на standalone; нет розовых материалов, пропавших
@@ -1105,24 +1542,24 @@
 
 ### 097 · Раунды плейтестов
 
-`M` · Зависит: 096 · Прочитать: `QA_PLAYTEST §5`, `DEMO_DESIGN §7`
+`M` · `Opus / Astra` · Зависит: 096 · Прочитать: `QA_PLAYTEST §5`, `DEMO_DESIGN §7`
 
 - **Сделать:** шаблон отчёта, локальный сбор без телеметрии по умолчанию, вопросы из документа, свод по раундам, список
   исправлений; максимум 2–3 раунда.
-- **Владелец:** организация тестеров.
+- **Решение (23.12.2026):** анкету, сбор и разбор готовит агент; людей приглашает владелец один раз, в 078.
 
 ### 098 · Материалы страницы Steam
 
-`M` · Зависит: 096 · Прочитать: `STEAM_PAGE`, `RELEASE_CHECKLIST §2`
+`M` · `Opus / Astra` · Зависит: 096 · Прочитать: `STEAM_PAGE`, `RELEASE_CHECKLIST §2`
 
 - **Сделать:** фоторежим или инструмент съёмки реальных кадров; съёмка двух исходов одной ситуации для трейлера; список
   скриншотов; черновики честного описания и тегов; требования к капсуле. Только настоящий геймплей, без концепт-арта,
   выдаваемого за игру.
-- **Владелец:** юридическая проверка названия (Q11), арт капсулы.
+- **Решение (23.12.2026):** капсулу и тексты готовит Opus; агент проверяет занятость названия, окончательное название — в 113.
 
 ### 099 · Gate: публичное демо, go/no-go
 
-`S` · Зависит: 097, 098, 086
+`S` · `Владелец` · Зависит: 097, 098, 086
 
 - **Сделать:** пройти `RELEASE_CHECKLIST §2–3`, критерии `QA_PLAYTEST`, `DEMO_DESIGN §7`, сигналы бизнеса; сводка
   рисков.
@@ -1137,99 +1574,412 @@
 
 ### 100 · Второй город
 
-`L` · Прочитать: `LEVEL_DESIGN`, `MVP_SCOPE`
+`L` · `Opus / Astra` · Прочитать: `LEVEL_DESIGN`, `MVP_SCOPE`
 
 - После приёмки общего Willowbrook (LD-017) реализовать Cedar Hills для Full по LD-018: авторская карта, стабильные ID,
   навигация, замеры и выбор города при New Game.
 
 ### 101 · Население 20–24
 
-`L` · Зависит: 100 · Прочитать: `GDD §3.1`, `PERFORMANCE_BUDGET`
+Сводная задача, закрывается подзадачами · Зависит: 100 · Прочитать: `GDD §3.1`, `PERFORMANCE_BUDGET`
 
 - Масштабирование генератора и экономики; ограниченный приток и отъезд с сохранением связей; оптимизация симуляции вне
   камеры; повтор soak и замеров.
 
+### 101.1 · Генератор на 20–24 жителя
+
+`M` · `Opus / Astra` · Зависит: 100 · Прочитать: `GDD §3.1`, `WORLD_GENERATION`
+
+- **Сделать:** расширить население, работодателей, жильё и связи; объявить внешнее жильё и внешнюю работу там, где мест в городе нет.
+- **Приёмка:** 100 seed без нарушений; у каждого есть жильё и источник дохода.
+
+### 101.2 · Приток и отъезд жителей
+
+`M` · `Opus / Astra` · Зависит: 101.1 · Прочитать: `GDD §3.1`
+
+- **Сделать:** редкий переезд в город и из него; связи, договоры и факты уехавшего сохраняются.
+- **Приёмка:** население держится в границах; никто не исчезает из-за бедности; журнал не теряет ссылок.
+
+### 101.3 · Скорость большого общества
+
+`M` · `Opus / Astra` · Зависит: 101.2 · Прочитать: `PERFORMANCE_BUDGET`
+
+- **Сделать:** упрощённая симуляция вне камеры; повторить soak 061 и замеры 091 на 24 жителях.
+- **Приёмка:** результат действий одинаков в камере и вне её; бюджет кадра и тика измерен в сборке.
+
 ### 102 · Карьеры: 5–6 семейств
 
-`L` · Зависит: 100 · Прочитать: `ECONOMY_CAREERS`, `Careers.csv`
+Сводная задача, закрывается подзадачами · Зависит: 100 · Прочитать: `ECONOMY_CAREERS`, `Careers.csv`
 
 - Позиции, собеседования, повышения только на реальных должностях, офисные интерьеры; карьерные лестницы не единые для
   всех профессий.
 
+### 102.1 · Рост, смена сферы и увольнение
+
+`M` · `Opus / Astra` · Зависит: 100 · Прочитать: `GDD §7.1, §7.5`, `ECONOMY_CAREERS`
+
+- **Сделать:** повышение только на свободную должность, собеседование, переход в другую сферу, уход по желанию.
+- **Приёмка:** без вакансии повышения нет; опыт из прошлой сферы не пропадает; деньги и договоры не дублируются.
+
+### 102.2 · Карьеры: сервис
+
+`M` · `Sonnet / Sol` · Зависит: 102.1, 135 · Прочитать: `Careers.csv` (`service`), `Employers.csv`
+
+- **Сделать:** активировать 6–8 согласованных должностей: работодатель, график, навык, рабочий слот и общая анимация.
+- **Приёмка:** каждая должность проходит путь «вакансия → смена → оплата» для игрока и NPC; остальные строки выключены.
+
+### 102.3 · Карьеры: IT
+
+`M` · `Sonnet / Sol` · Зависит: 102.1, 124 · Прочитать: `Careers.csv` (`it`), `Employers.csv`
+
+- **Сделать:** то же для 6–8 должностей у компьютера в офисе и удалённо.
+- **Приёмка:** то же, плюс запрет смены без доступного компьютера.
+
+### 102.4 · Карьеры: творчество
+
+`M` · `Sonnet / Sol` · Зависит: 102.1, 124 · Прочитать: `Careers.csv` (`creative`), `Employers.csv`
+
+- **Сделать:** то же для 6–8 должностей с навыком творчества.
+- **Приёмка:** то же; доход не выше сопоставимых сфер по прогону баланса.
+
+### 102.5 · Карьеры: управление
+
+`M` · `Sonnet / Sol` · Зависит: 102.2, 102.3 · Прочитать: `Careers.csv` (`management`), `Employers.csv`
+
+- **Сделать:** должности, на которые приходят ростом из других сфер.
+- **Приёмка:** стартовый персонаж их не получает; освобождённая прежняя позиция становится вакансией.
+
 ### 103 · Самозанятость: блог, игры, книги
 
-`L` · Зависит: 042, 043 · Прочитать: `ECONOMY_BALANCE «Проекты»`, `Projects.csv`
+Сводная задача, закрывается подзадачами · Зависит: 042, 043 · Прочитать: `ECONOMY_BALANCE «Проекты»`, `Projects.csv`
 
 - Общая модель проектов: публикации с профилем доходов (25 % в день релиза, остаток за 30 дней), спрос и тренды,
   конкуренция; без встроенных редакторов видео и игр.
 
+### 103.1 · Модель публикации
+
+`M` · `Opus / Astra` · Зависит: 042, 043 · Прочитать: `GDD §7.6`, `ECONOMY_BALANCE «Проекты»`
+
+- **Сделать:** черновик → публикация → продажи: 25 % в день релиза, остаток за 30 дней, спрос, тренды, конкуренция, репутация.
+- **Приёмка:** продажи конечны; save/load и ×10 не удваивают выплаты.
+
+### 103.2 · Блог
+
+`M` · `Sonnet / Sol` · Зависит: 103.1 · Прочитать: `Projects.csv` (`media`, `writing`)
+
+- **Сделать:** 6–10 проектов: темы, требования, название, аудитория.
+- **Приёмка:** путь от идеи до результата проходит тестом и на экране.
+
+### 103.3 · Игры
+
+`M` · `Sonnet / Sol` · Зависит: 103.1, 124 · Прочитать: `Projects.csv` (`games`)
+
+- **Сделать:** 6–10 проектов с навыками логики, компьютера и творчества.
+- **Приёмка:** то же; длительные проекты переживают сохранение.
+
+### 103.4 · Книги
+
+`M` · `Sonnet / Sol` · Зависит: 103.1, 124 · Прочитать: `Projects.csv` (`writing`)
+
+- **Сделать:** 6–10 проектов с долгим трудом и отложенным доходом.
+- **Приёмка:** то же; доход не гарантирован.
+
 ### 104 · Социальная глубина
 
-`L` · Зависит: 058, 048 · Прочитать: `DIALOGUE_LOCALIZATION`, `CHARACTER_SOCIAL`
+Сводная задача, закрывается подзадачами · Зависит: 058, 048 · Прочитать: `DIALOGUE_LOCALIZATION`, `CHARACTER_SOCIAL`
 
 - 40–60 намерений, 300–600 вариантов текста, групповые события (новоселье, ужин), выводимые группы, читаемый социальный
   граф.
 
+### 104.1 · Намерения разговоров до 40–60
+
+`M` · `Opus / Astra` · Зависит: 058, 048 · Прочитать: `DIALOGUE_LOCALIZATION`, `GDD §10.5`
+
+- **Сделать:** выбрать намерения, условия, исходы и нужные факты; не добавлять текст, меняющий смысл.
+- **Приёмка:** у каждого намерения есть согласие, отказ и нейтральный запасной ответ.
+
+### 104.2 · Тексты разговоров до 300–600
+
+`M` · `Sonnet / Sol` · Зависит: 104.1 · Прочитать: `DialogueTemplates.csv`, `TEXT_RULES`
+
+- **Сделать:** активировать готовые шаблоны партиями по 50, исправить тон и подстановки, дописать недостающее.
+- **Приёмка:** валидатор проходит; за 7 дней одна реплика не повторяется подряд.
+
+### 104.3 · Компании друзей и граф связей
+
+`M` · `Sonnet / Sol` · Зависит: 104.1, 133 · Прочитать: `GDD §6.4`, `CHARACTER_SOCIAL`
+
+- **Сделать:** группа выводится из общих встреч, работы и интересов; игрок видит только известные ему связи.
+- **Приёмка:** скрытая связь не видна; распад и появление группы имеют причину.
+
 ### 105 · Романтика (расширенная)
 
-`M` · Зависит: 104 · Прочитать: `GDD §6.1–6.2`
+`M` · `Opus / Astra` · Зависит: 104 · Прочитать: `GDD §6.1–6.2`
 
 - Свидания, соглашение пары, согласие и отказ без вражды, только взрослые.
 
 ### 106 · Совместное проживание и семья
 
-`L` · Зависит: 105, 052 · Прочитать: `FAMILY_DESIGN`, `HOUSING_BUILD §1`
+Сводная задача, закрывается подзадачами · Зависит: 105, 052 · Прочитать: `FAMILY_DESIGN`, `HOUSING_BUILD §1`
 
 - Домохозяйства, общий или раздельный бюджет, переговоры о переезде, брак и расставание по прозрачным правилам владения;
   без детей и поколений.
 
+### 106.1 · Совместное жильё
+
+`M` · `Opus / Astra` · Зависит: 105, 134 · Прочитать: `FAMILY_DESIGN`, `GDD §6.8`
+
+- **Сделать:** предложение, согласие, проверка мест и договора, переезд; работает и для друзей.
+- **Приёмка:** отказ ничего не меняет; вместимость и доступ верны после загрузки.
+
+### 106.2 · Общие расходы
+
+`M` · `Opus / Astra` · Зависит: 106.1 · Прочитать: `GDD §6.5, §6.8`
+
+- **Сделать:** согласованные взносы на аренду и еду, раздельные личные деньги.
+- **Приёмка:** чужие деньги без согласия не списываются; сумма взносов равна платежу.
+
+### 106.3 · Брак и расставание
+
+`M` · `Opus / Astra` · Зависит: 106.2 · Прочитать: `FAMILY_DESIGN`
+
+- **Сделать:** статус брака с небольшим событием; расставание по правилам владения и жилья.
+- **Приёмка:** никто не остаётся без жилья и своих вещей; договоры и планы закрыты один раз.
+
+### 106.4 · Переключение между членами домохозяйства
+
+`M` · `Opus / Astra` · Зависит: 106.1, 115 · Прочитать: `DECISIONS D42`, `GDD §6.5`
+
+- **Сделать:** управлять любым взрослым своего дома, остальные автономны; HUD, очередь и камера переходят к выбранному. Исправить UI-14: там сейчас запрещено то, что решено в D42.
+- **Приёмка:** команды и автопауза относятся к выбранному; очередь прежнего героя сохраняется; выбор переживает загрузку.
+
 ### 107 · Бизнес: кафе
 
-`L` · Зависит: 071, 101 · Прочитать: `BUSINESS_DESIGN`, `ECONOMY_BALANCE «Бизнес Full»`
+Сводная задача, закрывается подзадачами · Зависит: 071, 101 · Прочитать: `BUSINESS_DESIGN`, `ECONOMY_BALANCE «Бизнес Full»`
 
 - Покупка только при реальном предложении; меню, наценка, закупки, штат из NPC, зарплаты, аренда, спрос и репутация,
   делегирование; заморозка найма при убытках; прибыль не гарантирована.
 
+### 107.1 · Получить кафе в управление
+
+`M` · `Opus / Astra` · Зависит: 071, 101.3 · Прочитать: `BUSINESS_DESIGN`, `GDD §7.7`
+
+- **Сделать:** реальное предложение, договор, отдельный счёт бизнеса, добровольный выход.
+- **Приёмка:** личные и деловые деньги не смешиваются; отказ и нехватка денег ничего не меняют.
+
+### 107.2 · Меню, закупки и спрос
+
+`M` · `Opus / Astra` · Зависит: 107.1 · Прочитать: `ECONOMY_BALANCE «Бизнес Full»`
+
+- **Сделать:** блюда, цены, запас, часы работы, качество и репутация.
+- **Приёмка:** цена и качество меняют спрос; товар не продаётся без запаса.
+
+### 107.3 · Персонал и делегирование
+
+`M` · `Opus / Astra` · Зависит: 107.2 · Прочитать: `BUSINESS_DESIGN`
+
+- **Сделать:** найм NPC, смены, зарплата, управляющий, уход сотрудника.
+- **Приёмка:** без владельца кафе работает по назначенным правилам; найм ограничен местами и бюджетом.
+
+### 107.4 · Отчёт и убытки
+
+`M` · `Sonnet / Sol` · Зависит: 107.3 · Прочитать: `BUSINESS_DESIGN`, UI-19
+
+- **Сделать:** выручка, закупки, зарплаты, аренда и итог; предупреждение и способы сократить расходы или закрыться.
+- **Приёмка:** отчёт сходится с журналом операций; долг без согласия не появляется.
+
 ### 108 · Build & Buy: расширение
 
-`M` · Зависит: 069 · Прочитать: `HOUSING_BUILD`
+`M` · `Sonnet / Sol` · Зависит: 069 · Прочитать: `HOUSING_BUILD`
 
 - Настенные и настольные размещения, цвета, продажа и перенос между квартирами, варианты планировок для NPC; без
   редактора стен.
 
 ### 109 · Тренды, техника, погода
 
-`M` · Зависит: 043, 057 · Прочитать: `STORY_EVENTS §4`
+`M` · `Sonnet / Sol` · Зависит: 043, 057 · Прочитать: `STORY_EVENTS §4`
 
 - `tech_release` с реальными моделями и характеристиками, `business_change`; дождь и погода (Dynamic Weather System) —
   по желанию, без роста нагрузки.
 
 ### 110 · Дополнительные возможности (выбирать по одной)
 
-`M` каждая · Прочитать: `ROADMAP «Что сокращать»`
+`M` · `Sonnet / Sol` каждая · Прочитать: `ROADMAP «Что сокращать»`
 
 - Изменение ценностей со временем; искажённые слухи; автофото в журнале; экспорт seed и сравнение жизней; расширенный
   социальный граф. Не вводить без решения владельца.
 
 ### 111 · Достижения и Steam Cloud
 
-`M` · Зависит: 085, 003 (Q16) · Прочитать: `STEAM_INTEGRATION`, `DEMO_SAVE_TRANSFER «Cloud»`
+`M` · `Sonnet / Sol` · Зависит: 085, 003 (Q16) · Прочитать: `STEAM_INTEGRATION`, `DEMO_SAVE_TRANSFER «Cloud»`
 
 - Достижения только в Full; Cloud после реального теста двух приложений, правила конфликтов; локальный импорт остаётся
   запасным путём.
 
 ### 112 · Сохранения 1.0: миграции и долгие прогоны
 
-`M` · Зависит: 100–107 · Прочитать: `SAVE_PERSISTENCE §5–6`, `QA_PLAYTEST §3`
+`M` · `Opus / Astra` · Зависит: 100–107 · Прочитать: `SAVE_PERSISTENCE §5–6`, `QA_PLAYTEST §3`
 
 - Миграции N→N+1 с фикстурами, политика сжатия журнала, бюджет размера сейва, ночные прогоны 100 seed × 365 дней.
 
+#### Дополнение по сверке с GDD §13 (23.12.2026)
+
+Ниже — объём версии 1.0, для которого задач не было. Строки CSV включать только после проверки обработчика, модели и текста.
+
+### 123 · Распорядки
+
+`M` · `Opus / Astra` · Зависит: 115 · Прочитать: `GDD §4.1`
+
+- **Сделать:** блоки «утро», «работа», «вечер» с предпочтениями и пределом расходов; при конфликте показать выбор.
+- **Приёмка:** распорядок не создаёт обязательств и не тратит сверх предела; команды игрока важнее.
+
+### 124 · Навыки с 4 до 8
+
+`M` · `Sonnet / Sol` · Зависит: 051 · Прочитать: `GDD §5.3`, `Skills.csv`
+
+- **Сделать:** творчество, бизнес, физическая форма, бытовое мастерство: практика, открытия и показ. Старые сохранения получают уровень 0.
+- **Приёмка:** каждый навык развивается хотя бы двумя действиями и открывает хотя бы одно; миграция проверена.
+
+### 125 · Черты с 8 до 16–20 и ценности с 4 до 8
+
+`M` · `Opus / Astra` · Зависит: 035, 050 · Прочитать: `GDD §5.2`, `Traits.csv`, `Values.csv`
+
+- **Сделать:** выбрать строки, связать их с типизированными оценками, задать конфликты.
+- **Приёмка:** каждая черта меняет выбор NPC в парном тесте; несовместимые не выпадают вместе.
+
+### 126 · Выбрать бытовые действия версии 1.0
+
+`S` · `Opus / Astra` · Зависит: 100 · Прочитать: `GDD §5.1, §13`, `Actions.csv`
+
+- **Сделать:** отобрать 25–35 действий из каталога к действиям демо: эффект, предмет, слот, анимация, партии по 8.
+- **Приёмка:** у каждого есть подтверждённый предмет и поза; список записан в задаче 127.
+
+### 127 · Добавить бытовые действия
+
+`L` · `Sonnet / Sol` · Зависит: 126 · Прочитать: `ACTION_SYSTEM`, `Actions.csv`, `ANIMATION_CATALOG`
+
+- **Сделать:** подключать партиями из 126 через общий исполнитель; каждую партию проверять отдельно.
+- **Приёмка:** запуск, отмена, занятый слот и сохранение проверены для каждой партии; всего 40–60 действий.
+
+### 128 · Социальные действия до 20–30
+
+`L` · `Sonnet / Sol` · Зависит: 104.1, 105 · Прочитать: `SocialActions.csv`, `GDD §6.2, §6.7`
+
+- **Сделать:** поддержка, примирение, планы, деньги в долг с условиями и другое; начать с 14 строк без обработчика и 11 с расхождением данных.
+- **Приёмка:** согласие, отказ, повтор и знание проверены; двойного выполнения с `Actions.csv` нет.
+
+### 129 · Мебель до 80–120 предметов
+
+`L` · `Sonnet / Sol` · Зависит: 108 · Прочитать: `Items.csv`, `AssetBindings.csv`, `HOUSING_BUILD`
+
+- **Сделать:** выбрать предметы с проверенной моделью и лицензией по группам: сон, кухня, работа, общение, отдых, декор.
+- **Приёмка:** размер, проход, слоты, цена и иконка проверены валидатором; один предмет каждой группы — в сцене.
+
+### 130 · Мировые правила до 20–30 и новости
+
+`M` · `Sonnet / Sol` · Зависит: 057, 109 · Прочитать: `EventRules.csv`, `NewsTemplates.csv`, `STORY_EVENTS §4`
+
+- **Сделать:** подключить правила экономики, работы и района с командой, сроком, откатом и новостью.
+- **Приёмка:** без предпосылки правило не срабатывает; не больше одного крупного потрясения за 7 дней.
+
+### 131 · Личные истории до 40–60 правил
+
+`L` · `Opus / Astra` · Зависит: 104.1, 106.3 · Прочитать: `EventRules.csv`, `GDD §9.5`
+
+- **Сделать:** собрать истории из готовых систем: работа, жильё, дружба, проекты, помощь; разные мотивы и исходы.
+- **Приёмка:** R02 на трёх seed даёт разные истории; пропуск игроком не считается провалом.
+
+### 132 · Стартовые сценарии
+
+`S` · `Sonnet / Sol` · Зависит: 064, 100 · Прочитать: `GDD §2.7`, `StartingConditions.csv`
+
+- **Сделать:** 8–12 готовых происхождений в New Life: деньги, аренда, навык и описание.
+- **Приёмка:** сценарий меняет только старт; все проходят гарантии генератора.
+
+### 133 · Домашние встречи и гости
+
+`L` · `Opus / Astra` · Зависит: 048, 116 · Прочитать: `GDD §6.4`, `Activities.csv`
+
+- **Сделать:** ужин, новоселье и свидание: гости, вместимость, еда, поведение гостей, ранний уход.
+- **Приёмка:** гости приходят по своему решению; доступ в дом действует только на время встречи; отмена обновляет календари.
+
+### 134 · Игрок переезжает в другое жильё
+
+`M` · `Opus / Astra` · Зависит: 039, 052, 069 · Прочитать: `HOUSING_BUILD §1`, `GDD §8.4`, UI-17
+
+- **Сделать:** объявления о реальных свободных квартирах, условия, согласие, перенос вещей и ключей, расчёт аренды.
+- **Приёмка:** транзакция целиком или никак; занятая квартира недоступна; вещи не пропадают и не удваиваются.
+
+### 135 · Офис и магазин как рабочие места
+
+`M` · `Sonnet / Sol` · Зависит: 070, 071 · Прочитать: `GDD §3.3, §13`, `LEVEL_DESIGN`, LD-012
+
+- **Сделать:** довести публичные места до четырёх: часы работы, доступ, персонал, посетители и слоты.
+- **Приёмка:** закрытое место не обслуживает и не выглядит открытым; закрытие не застаёт людей в тупике.
+
+### 136 · Баланс версии 1.0
+
+`M` · `Opus / Astra` · Зависит: 101.3, 102.5, 103.4, 107.4 · Прочитать: `BALANCE_GUIDE`, `ECONOMY_BALANCE`
+
+- **Сделать:** прогоны всех пяти путей из GDD §7.5 на 100 seed и 365 днях; правка только данных.
+- **Приёмка:** ни один путь не доминирует по деньгам и свободному времени; безвыходных жизней нет.
+
+### 137 · Остальные языки
+
+`L` · `Sonnet / Sol` · Зависит: 104.2, 122 · Прочитать: `DIALOGUE_LOCALIZATION`, `GDD §13.1`
+
+- **Сделать:** 10 языков партиями: шрифты для китайского, японского и корейского, длина строк, вычитка активного текста.
+- **Приёмка:** язык появляется в выборе только после снимков и вычитки; остальные скрыты.
+
+### 138 · Альбом воспоминаний
+
+`S` · `Sonnet / Sol` · Зависит: 060 · Прочитать: `GDD §10.6`
+
+- **Сделать:** текстовые карточки важных фактов с датой, именами и иконкой; закрепление. Без автофото.
+- **Приёмка:** карточка ведёт к факту журнала; бонусов нет.
+
+### 139 · Обучение и курсы
+
+`S` · `Sonnet / Sol` · Зависит: 124 · Прочитать: `GDD §7.5, §9.5`, `Services.csv` (`education`)
+
+- **Сделать:** 3–5 платных курсов со временем и опытом; NPC пользуются ими для смены профессии.
+- **Приёмка:** деньги и опыт начисляются один раз; отмена следует показанным условиям.
+
+### 140 · Необычные истории: основа и две первые
+
+`L` · `Opus / Astra` · Зависит: 131 · Прочитать: `UNUSUAL_EVENTS_DESIGN`, `GDD §9.6`
+
+- **Сделать:** режимы Off и Grounded, один бросок в сутки, стадии, сроки, доска объявлений и две реалистичные истории. Не блокирует 113.
+- **Приёмка:** при Off ничего не запускается; стадии переживают сохранение; участие необязательно.
+
+### 141 · Ещё три реалистичные необычные истории
+
+`M` · `Sonnet / Sol` · Зависит: 140 · Прочитать: `UnusualEvents.csv`, `UnusualEventChoices.csv`
+
+- **Сделать:** подключить оставшиеся истории режима Grounded. Mystery и Fantasy — после релиза. Не блокирует 113.
+- **Приёмка:** все выборы и истечение срока проверены; пакет CSV не меняется.
+
+### 142 · QA версии 1.0
+
+`M` · `Sonnet / Sol` · Зависит: 112, 136, 137 · Прочитать: `RELEASE_CHECKLIST §4`, `QA_PLAYTEST`
+
+- **Сделать:** матрица редакций, чистая установка, обновление с демо, длинные жизни, все экраны и языки, геймпад.
+- **Приёмка:** P0 и P1 закрыты; каждая строка PASS, FAIL или NOT RUN.
+
+### 143 · Страница и материалы версии 1.0
+
+`M` · `Opus / Astra` · Зависит: 142 · Прочитать: `STEAM_PAGE`, `RELEASE_CHECKLIST §4`
+
+- **Сделать:** новые скриншоты, трейлер, описание и список возможностей только по работающей игре.
+- **Приёмка:** каждое обещание страницы подтверждено сборкой.
+
 ### 113 · Gate: релиз 1.0
 
-`L` · Зависит: 100–112 · Прочитать: `RELEASE_CHECKLIST §4`, `BUILD_PIPELINE «Release branch и hotfix»`
+`L` · `Владелец` · Зависит: 100–112, 123–139, 142, 143 · Прочитать: `RELEASE_CHECKLIST §4`, `BUILD_PIPELINE «Release branch и hotfix»`
 
 - Полный QA, долгие прохождения, отсутствие искусственных тупиков, откат сборки, процесс баг-репортов; страница Steam
   честно описывает реализованное. Решение о релизе — владельца.
+- **Решение (23.12.2026):** агент готовит всё до кнопки; за владельцем название, цена и публикация.
 
 ---
 
@@ -1247,7 +1997,7 @@
 
 ## 17. Вне 1.0
 
-Мультиплеер, управляемые автомобили, открытая карта города, свободное строительство, дети и старение, животные,
+Мультиплеер, управляемые автомобили, открытая карта города, дети и старение, животные,
 реалистичная мимика, живой LLM и облачные сервисы, десятки мини-игр профессий, глобальная экономика, произвольный ввод
 диалогов. Сроков DLC не обещать.
 
@@ -1260,10 +2010,10 @@
 
 ## 19. Level Design — LD-006–LD-019
 
-География и авторские решения описаны в [LEVEL_DESIGN.md](Docs/Docs/LEVEL_DESIGN.md); открытые задачи, зависимости и
+География и авторские решения описаны в [LEVEL_DESIGN.md](Docs/LEVEL_DESIGN.md); открытые задачи, зависимости и
 критерии LD ведутся только здесь. Технические и архитектурные контракты см.
-в [ARCHITECTURE](Docs/Docs/ARCHITECTURE.md), [ACTION_SYSTEM](Docs/Docs/ACTION_SYSTEM.md)
-и [TESTING](Docs/Docs/TESTING.md). Зависимость A07/T22 проверена в [Task000_Report.md](Docs/Task000_Report.md).
+в [ARCHITECTURE](Docs/ARCHITECTURE.md), [ACTION_SYSTEM](Docs/ACTION_SYSTEM.md)
+и [TESTING](Docs/TESTING.md). Зависимость A07/T22 проверена в [Task000_Report.md](Docs/Task000_Report.md).
 
 | ID     | Задача                                          | Зависимости                          | Основная приёмка                                                                                                                              |
 |--------|-------------------------------------------------|--------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
@@ -1296,9 +2046,9 @@
 
 ## 20. UI/UX — UI-09–UI-21
 
-Визуальные правила и спецификации описаны в [UI_DESIGN.md](Docs/Docs/UI_DESIGN.md) и [UI_UX.md](Docs/Docs/UI_UX.md);
+Визуальные правила и спецификации описаны в [UI_DESIGN.md](Docs/UI_DESIGN.md) и [UI_UX.md](Docs/UI_UX.md);
 UI-задачи, зависимости и критерии ведутся только здесь. Общие
-контракты: [ACTION_SYSTEM](Docs/Docs/ACTION_SYSTEM.md), [локализация и контент](Docs/Docs/CONTENT_PIPELINE.md), [тестирование](Docs/Docs/TESTING.md).
+контракты: [ACTION_SYSTEM](Docs/ACTION_SYSTEM.md), [локализация и контент](Docs/CONTENT_PIPELINE.md), [тестирование](Docs/TESTING.md).
 UI использует UI Toolkit, общий action/session/input/localization contract и не создаёт игровые данные в presenter. Если
 backend не готов, задача остаётся BLOCKED/preview-only; mock UI не считается интеграцией.
 
@@ -1361,7 +2111,7 @@ task IDs; GDD и status/evidence документы сохраняют спец�
 ## 22. Расширенные критерии Level Design — LD-006–LD-019
 
 Полные LD-критерии и матрица находятся здесь; исходная очередь сведена в этот
-раздел. [LEVEL_DESIGN.md](Docs/Docs/LEVEL_DESIGN.md) — пространственная спецификация, не очередь. Перед каждой задачей
+раздел. [LEVEL_DESIGN.md](Docs/LEVEL_DESIGN.md) — пространственная спецификация, не очередь. Перед каждой задачей
 проверить актуальный статус TASK-000, инструкции, Unity, пакеты, незакоммиченные изменения, сцены и уже имеющиеся
 системы. Для интеграции не строить дублирующие игровые системы; если TASK-000 блокирует работу, выполнить только
 независимую авторскую/аудиторскую часть и записать blocker. Сцены/префабы создавать через Editor API или существующие
@@ -1369,6 +2119,8 @@ task IDs; GDD и status/evidence документы сохраняют спец�
 текстовую схему готовой сценой.
 
 ### LD-006 — Shared Modular World Kit
+
+`Sonnet / Sol`
 
 - Из проверенных бесплатных ресурсов создать project prefab wrappers для стен/углов/окон/дверей, пола/крыши,
   дорог/тротуаров, оград/ворот, травы/растительности, фонарей/лавок; проверить размеры, pivot, rotation, materials и
@@ -1386,6 +2138,8 @@ task IDs; GDD и status/evidence документы сохраняют спец�
 
 ### LD-007 — Residential Visual Benchmark
 
+`Opus / Astra`
+
 - Оформить h01/h02 реальной улицей, травой, дорожками, entrances, деревьями/забором/декором. h01 — базовый A, h02
   показывает вариативность фасада/двора. Использовать только проверенные bindings; не приписывать функциональность
   декору.
@@ -1397,6 +2151,8 @@ task IDs; GDD и status/evidence документы сохраняют спец�
   не принят.
 
 ### LD-008 — House Kits A, B, C, D
+
+`Sonnet / Sol`
 
 - Сделать A 7×6, B 9×7, C 12×8, D 13×6 по §4: стены/двери/окна/roof groups/rooms/circulation/yard interfaces. Измерить
   площадь и сопоставить с HousingDefinitionId; расхождения согласовать, цены в prefab не менять.
@@ -1411,6 +2167,8 @@ task IDs; GDD и status/evidence документы сохраняют спец�
 
 ### LD-009 — Roofs, Cutaway Walls & Interior Visibility
 
+`Opus / Astra`
+
 - Один Presentation механизм переключает roof/wall/floor render groups по lot, высоте камеры, yaw и visibility mode;
   Town — крыши включены, выбранный доступный дом — roof/front cutaway; режимы walls up/down/cutaway. Кешировать refs,
   обновлять при смене режима/сектора, не считать каждый материал каждый кадр.
@@ -1423,6 +2181,8 @@ task IDs; GDD и status/evidence документы сохраняют спец�
   colliders/NavMesh/reservations неизменны; повторное открытие идемпотентно.
 
 ### LD-010 — Pedestrian Navigation & Entrances
+
+`Opus / Astra`
 
 - Использовать существующие CharacterMover/Navigation adapter после TASK-000 и поддерживаемые установленной Unity/AI
   Navigation NavMeshSurface; не добавлять pathfinding. Одна общая сцена/surface; визуальная и navigation geometry
@@ -1439,6 +2199,8 @@ task IDs; GDD и status/evidence документы сохраняют спец�
 
 ### LD-011 — Populate Willowbrook & Reusable Yard Decoration
 
+`Sonnet / Sol`
+
 - Заменить объёмы 12 жилых lots экземплярами A–D; три фасадные темы, 3–4 шаблона дворов
   (скромный/ухоженный/садовый/терраса). На каждом — grass, path, читаемый адрес/mailbox, 1–3 дерева/кусты и проход.
   Bounds/IDs/entrances не менять без migration; оставить Build & Buy пространство.
@@ -1452,6 +2214,8 @@ task IDs; GDD и status/evidence документы сохраняют спец�
   имеют проходы, нет летающих растений и пустых краёв; сверить с LD-007.
 
 ### LD-012 — Public Places & Community Spaces
+
+`Sonnet / Sol`
 
 - Café 12×9 м + terrace 8×5: стойка с 2 рабочими slots, кухня/служебный вход по необходимости, 4 столика×2, 4 внешних
   места, restroom, queue/exit/privacy. Только реальные bindings/poses, не бизнес-logic в prefab.
@@ -1468,6 +2232,8 @@ task IDs; GDD и status/evidence документы сохраняют спец�
   business integration может ждать своих задач.
 
 ### LD-013 — World Interactables, Slots & Access Integration
+
+`Sonnet / Sol`
 
 - Сверить действующие ActionDefinition/Request/Execution/Queue/SlotReservations/Content/AssetBindings; не возвращать
   двойные definitions и не копировать price/duration из CSV в InteractionPointAsset. В prefab только visual binding и
@@ -1489,6 +2255,8 @@ task IDs; GDD и status/evidence документы сохраняют спец�
 
 ### LD-014 — Population, Housing & Daily Life in Town
 
+`Opus / Astra`
+
 - Зависит от уже готовых регистраций, needs, clock, actions, минимальной autonomy и housing. Если их нет — только
   authored spawn/house bindings, без параллельного AI.
 - Создать стартовую session с CityId/layoutVersion/seed, домом игрока и реальными DwellingIds. Население по
@@ -1508,6 +2276,8 @@ task IDs; GDD и status/evidence документы сохраняют спец�
 
 ### LD-015 — Build & Buy: Interiors and Yard Regions
 
+`Opus / Astra`
+
 - Сверить Housing/RoomFurnitureLayout/Money/Ledger/inventory; не вводить второй ledger/ownership. Определить buildable
   interior и допустимый двор, сетка 0.5 м или согласованная, rotation 90°, preview/ghost и validation. Lot/Unit
   определяются реальным правом собственности/аренды.
@@ -1525,6 +2295,8 @@ task IDs; GDD и status/evidence документы сохраняют спец�
 
 ### LD-016 — Day/Night, Landscape, Audio & Polish
 
+`Opus / Astra`
+
 - Использовать один GameClock для Presentation light profile: day/evening/night curves, color/intensity/ambient,
   restrained tonemapping, читаемые персонажи. Не добавлять clock; pause не меняет world time, camera/UI независимы;
   ускорение/load отображают корректное время.
@@ -1540,6 +2312,8 @@ task IDs; GDD и status/evidence документы сохраняют спец�
   соответствуют benchmark; тяжелые эффекты можно отключить; метрики — LD-017.
 
 ### LD-017 — Town Acceptance, Performance & Demo/Full Parity
+
+`Opus / Astra`
 
 - Проверить scenes/prefab links/GUID/missing
   scripts/materials/shaders/NavMesh/IDs/definitions/bindings/localization/house capacity/handlers. Validator различает
@@ -1558,6 +2332,8 @@ task IDs; GDD и status/evidence документы сохраняют спец�
   без Unity/persistence готовности — blocker; LD-018 только после принятия города.
 
 ### LD-018 — Cedar Hills: Second Full City
+
+`Opus / Astra`
 
 - Создать `town_cedar_hills` layout/scene по LEVEL_DESIGN §6.1: active area 232×232, U/ring route X=-38, Z=-58/+48, X=
   +82; 12 residential lots, park, garden, cafe, shop, office. Проверить coordinate table/entrances, не вести через
@@ -1578,11 +2354,14 @@ task IDs; GDD и status/evidence документы сохраняют спец�
 
 ### LD-019 — Maple Junction (optional)
 
+`Opus / Astra`
+
 Только после принятия LD-018 и отдельного решения владельца. Active area 208×208, торговая улица Z=0, поперечные X=±42;
 перед graybox подготовить точный список 10–12 residential и 5 public lots и проверить entrances/roads. Тёплая кирпичная
 палитра, уличные столики, короткие paths. Повторно использовать общие системы, не добавлять уникальный gameplay. Пройти
 graybox→benchmark→populate→navigation→integration→LD-017; если затраты чрезмерны — явно DEFERRED, два завершённых города
 лучше трёх незаконченных.
+- **Решение (23.12.2026):** DEFERRED: для 1.0 достаточно двух городов.
 
 **Полная WT-01–WT-28 матрица:** WT-01 layout validation (17 unique lots/no road overlaps); 02 одинаковые prefab (разные
 Object/Slot/Unit IDs); 03 duplex independence; 04 повторный graybox export (GUID/manual objects сохраняются); 05
@@ -1606,6 +2385,8 @@ reuse без gameplay copies; 28 license audit. Для отсутствующи�
 
 ### UI-09 — Main Menu, Pause & Saves
 
+`Sonnet / Sol`
+
 MainMenu в оригинальном стиле с реальным world frame или собственным placeholder; RD.Menus сохранять если подходит.
 Continue/New life/Load/Settings/Credits/Quit; latest compatible slot по настоящим metadata; переходы через GameFlow,
 busy/error/return; credits по лицензиям, реальные Steam links. Pause menu владеет собственным pause reason. Slot list
@@ -1615,6 +2396,8 @@ New Life валиден до UI-10, save/load когда API готов, пер�
 sessions независимы. Без Save API — только menu/pause подэтап, slots blocked.
 
 ### UI-10 — New Life Wizard
+
+`Sonnet / Sol`
 
 Четыре шага City/World options, Appearance, Personality, Review; stable draft + local/Application validation. City cards
 из CityDefinition и edition policy; Willowbrook одинаков, Full-only cities скрыты в Demo. Seed randomize/copy,
@@ -1628,6 +2411,8 @@ generator блокирует задачу.
 
 ### UI-11 — Inventory, Food, Shop & Recipes
 
+`Sonnet / Sol`
+
 Общий grid/list/filter по category/storage, selection stack/item IDs, quantity/details/commands;
 определения/labels/icons из каталога, не UXML. Fridge context открывает picker с реальным
 stock/ingredients/equipment/time; не создавать неизвестный storage при чтении. Purchase показывает
@@ -1639,6 +2424,8 @@ Reservations/cancel согласованы; virtualize list/cache thumbnails; un
 durability feature.
 
 ### UI-12 — Build & Buy
+
+`Opus / Astra`
 
 Зависит от LevelDesign placement/navigation/access и Application transactions. Отдельный build context/pause owner;
 camera/walls state сохраняются; top balance bar, bottom collapsible catalog, category/grid/detail, drawer на 720p.
@@ -1652,6 +2439,8 @@ cancel убирает ghost без mutation; после commit UI читает a
 
 ### UI-13 — Profile, Skills, Goals & Mood
 
+`Sonnet / Sol`
+
 Переиспользовать life dock/cards. Profile name/avatar/traits/interests/values/known status; editing только при наличии
 команды. Skills 0–10/progress/real unlock; goals/pin/progress только по фактам, без invented percentages; mood —
 фактические emotion sources/time или action status до backend. Queries only, не локальные XP counters; только активные
@@ -1660,15 +2449,19 @@ definitions, CSV draft не активировать. **Приёмка:** skill 
 
 ### UI-14 — Relations & Household
 
+`Sonnet / Sol`
+
 Contacts по known data с фильтрами и деталями/совместными фактами, access knowledge policy. Call/invite/meet/discuss —
 social intent; место/время из реальных options, календарь общий ID. World menu общий с [контекстным меню](Docs/TaskUI-05_Report.md). Accepted/declined/cancel —
 только actual result; не раскрывать internal scores/secrets. Full household page только при backend:
-membership/budget/permissions, move/marriage/separation с согласием, не переключать управляемого actor; children/family
+membership/budget/permissions, move/marriage/separation с согласием, переключение управляемого взрослого — по D42 в 106.4; children/family
 generation вне scope. **Приёмка:** новый contact после знакомства, приглашение имеет реальный ответ, rejected не
 accepted, скрытые отношения не видны, stale/relocation/expiry безопасны; Full операции только по согласованному use
 case; отсутствующие подсистемы blocked.
 
 ### UI-15 — Career, Vacancies, Freelance & Projects
+
+`Sonnet / Sol`
 
 Career dock реальная job/unemployment/schedule/pay/shift; список/деталь вакансии по
 salary/time/skill/status/deadline/role/employer/location. Apply/respond/quit с typed results, edition/availability из
@@ -1681,6 +2474,8 @@ offer.
 
 ### UI-16 — Phone, Life Feed, Messages & Calendar
 
+`Sonnet / Sol`
+
 Phone drawer с общей route stack и только доступными modules. Deep links используют единственные views/model. Feed cards
 содержат category/title/body/time/known participants/actual CTA/expired reason; filters/read state; порядок по принятой
 policy. Messages — known threads и templated replies, accept/decline/reschedule, без free chat/LLM. Calendar — ближайшие
@@ -1691,6 +2486,8 @@ message/calendar один раз; unread корректен, threads разде�
 Back/privacy/compact/long text.
 
 ### UI-17 — Finance, Home & Housing Listings
+
+`Sonnet / Sol`
 
 Finance отображает actual balance, ближайший платёж, income/expense totals, ledger categories/date/amount/cause/account;
 filter не пересчитывает balance; Money formatter/read model. Payments через Application и typed result. Home
@@ -1703,6 +2500,8 @@ budget только по разрешённому agreement; личные NPC ac
 
 ### UI-18 — Journal, Dialogue & Story Choices
 
+`Sonnet / Sol`
+
 Journal показывает known facts и реальные causal edges, различает cause/context/correlation; read model учитывает
 knowledge. Participants/location/time/related facts/pin/album только если поддерживаются. Dialogue bubbles локализованы
 по реальным templates/outcomes и ограничены количеством. StoryChoice имеет story instance/stage IDs, localized
@@ -1714,6 +2513,8 @@ events/pause/session switch; отсутствующий story engine — blocker
 
 ### UI-19 — Business & Publications (Full)
 
+`Sonnet / Sol`
+
 Projects содержит real publication quality/demand/revenue/units/history/actions, не generated UI metrics. Business
 drawer сначала cafe; owner/permissions use cases; staff hire/fire/shift, price/procurement, source account,
 personal/business ledgers. Reuse shared components, not screen per BusinessTypes; Demo не показывает пустой функционал.
@@ -1721,6 +2522,8 @@ personal/business ledgers. Reuse shared components, not screen per BusinessTypes
 автономны; если feature исключена из 1.0, перенести задачу и не показывать fake button.
 
 ### UI-20 — Tutorial & Demo Summary
+
+`Sonnet / Sol`
 
 Переиспользовать tutorial module, stable element/target IDs и actual action events. Шаги только по доступным features;
 skip/replay/context help; invalid/missing targets не блокируют ввод; overlays сохраняют focus/input/resize, без endless
@@ -1731,6 +2534,8 @@ demo modal. **Приёмка:** разные seeds, skip/replay, удалённ�
 locale/reopen без duplicate; экспорт только при поддержке; UI-only counter не доказывает limit.
 
 ### UI-21 — Polish, Performance & Regression
+
+`Opus / Astra`
 
 Аудировать активные экраны, убрать debug/temp/orphan assets только после reference checks; единые
 icons/spacing/focus/states. Сравнить с UI-00 в одинаковом мире. Профилировать 1/24 NPC, ×1/×10, фактический каталог +

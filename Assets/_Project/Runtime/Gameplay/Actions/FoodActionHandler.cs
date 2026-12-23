@@ -498,6 +498,11 @@ namespace LifeSim.Gameplay.Actions
 
 				foreach (string storageId in storageIds)
 				{
+					if (!_objects.Contains(storageId))
+					{
+						continue;
+					}
+
 					CookFailure failure;
 
 					try

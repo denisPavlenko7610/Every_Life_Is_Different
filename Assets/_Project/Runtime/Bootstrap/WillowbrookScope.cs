@@ -4,19 +4,23 @@ using LifeSim.Application.Session;
 using LifeSim.Application.Simulation;
 using LifeSim.Application.World;
 using LifeSim.Gameplay.Content;
+using LifeSim.Gameplay.Kitchen;
 using LifeSim.Gameplay.Simulation;
 using LifeSim.Infrastructure.Content;
 using LifeSim.Presentation.Cameras;
 using LifeSim.Presentation.Characters;
+using LifeSim.Presentation.Housing;
 using LifeSim.Presentation.Input;
 using LifeSim.Presentation.Interaction;
 using LifeSim.Presentation.Navigation;
 using LifeSim.Presentation.SceneFlow;
+using LifeSim.Presentation.UI.Build;
 using LifeSim.Presentation.UI.Common;
 using LifeSim.Presentation.UI.HUD;
 using LifeSim.Presentation.UI.Interaction;
 using LifeSim.Presentation.UI.Map;
 using LifeSim.Presentation.Audio;
+using LifeSim.Presentation.Vfx;
 using UnityEngine;
 using UnityEngine.UIElements;
 using UnityEngine.Audio;
@@ -25,6 +29,7 @@ using LifeSim.Presentation.UI.Settings;
 using LifeSim.Application.Text;
 using RD.DependencyInjection;
 using RD.Audio;
+using Unity.AI.Navigation;
 
 namespace LifeSim.Bootstrap
 {
@@ -38,7 +43,9 @@ namespace LifeSim.Bootstrap
 		[SerializeField] private InteractionHudView _interactionHud;
 		[SerializeField] private LiveHudView _liveHud;
 		[SerializeField] private VisualTreeAsset _mapLayout;
+		[SerializeField] private VisualTreeAsset _buildLayout;
 		[SerializeField] private GameDataDefinitionsAsset _definitions;
+		[SerializeField] private HomeGoodsAsset _homeGoods;
 		[SerializeField] private AudioMixer _audioMixer;
 		[SerializeField] private AudioClipDefinition[] _audioDefinitions;
 		[SerializeField] private CityLayoutAsset _city;
@@ -56,7 +63,7 @@ namespace LifeSim.Bootstrap
 
 		protected override void Configure(ContainerBuilder builder)
 		{
-			if (_definitions == null || _audioMixer == null || _city == null || _hudDocument == null || _mapLayout == null || _locations == null
+			if (_definitions == null || _homeGoods == null || _audioMixer == null || _city == null || _hudDocument == null || _mapLayout == null || _buildLayout == null || _locations == null
 				|| _cameraRig == null || _playerPrefab == null)
 			{
 				throw new InvalidOperationException("WillowbrookScope is missing scene references; run LifeSim/World/Configure Willowbrook Session.");
@@ -69,6 +76,26 @@ namespace LifeSim.Bootstrap
 			_session = GameSession.StartNewWithRouteProvider(settings, catalog, travelRouteProvider);
 			TownVisits visits = new TownVisits(_session, layout.ToDefinition(), layout.ToEntrances(ArrivalAt), _homeDwellingId);
 			AudioCueCatalog audioCatalog = new AudioCueCatalog(_audioDefinitions);
+			HomeBuilding home = transform.parent.GetComponentInChildren<HomeBuilding>();
+
+			if (home == null)
+			{
+				throw new InvalidOperationException("Willowbrook has no furnished home; run LifeSim/World/Dress Willowbrook.");
+			}
+
+			InteractionPointRegistry interactionPoints = new InteractionPointRegistry();
+			HomeFurnishings furnishings = new HomeFurnishings(home, _homeGoods, _session, interactionPoints, _homeDwellingId);
+			_session.Homes.UseGoods(furnishings.Goods);
+			_session.Homes.Register(_homeDwellingId, _playerAccountId, home.CreateInitialPlan());
+			furnishings.Show(_session.Homes.PlanOf(_homeDwellingId));
+
+			foreach (string storageId in _session.Pantry.StorageIds)
+			{
+				_session.Kitchen.AddStartingStock(storageId, StartingStock.Standard);
+			}
+
+			ActionVfxPresenter vfx = CreateChild<ActionVfxPresenter>("Action Vfx");
+			WorldPointerInput pointer = CreateChild<WorldPointerInput>("World Pointer");
 
 			builder.RegisterInstance(TextServiceFactory.Create());
 			builder.RegisterFactory<GameSettings>(resolver => new GameSettings(new SettingsKeyValueStore(GameSettings.LanguageId), resolver.Resolve<TextService>(), _audioMixer), Lifetime.Singleton);
@@ -92,7 +119,16 @@ namespace LifeSim.Bootstrap
 			builder.RegisterEntryPoint<UiShellView>().AsSelf();
 			builder.RegisterInstance(_session);
 			builder.RegisterInstance(travelRouteProvider);
-			builder.RegisterInstance(new InteractionPointRegistry());
+			builder.RegisterInstance(interactionPoints);
+			builder.RegisterInstance(home.Cutaway);
+			builder.RegisterInstance(home);
+			builder.RegisterInstance(furnishings);
+			builder.RegisterInstance(new HomeSite(home, _locations.Find(ArrivalPath(_homeDwellingId))));
+			builder.RegisterInstance(transform.parent.GetComponent<NavMeshSurface>());
+			builder.RegisterInstance(_homeDwellingId).Keyed("homeId");
+			builder.RegisterInstance(_buildLayout).Keyed("buildLayout");
+			builder.RegisterComponent(vfx);
+			builder.RegisterComponent(pointer);
 			builder.RegisterInstance(_session.Catalog);
 			builder.RegisterInstance(_session.Clock);
 			builder.Register<LiveTimeControls>(Lifetime.Singleton);
@@ -113,6 +149,13 @@ namespace LifeSim.Bootstrap
 				resolver.Resolve<InteractionPointRegistry>(),
 				transform
 			), Lifetime.Singleton);
+			builder.RegisterEntryPoint<HomeViewController>().AsSelf();
+			builder.RegisterEntryPoint<WallViewButton>();
+			builder.RegisterEntryPoint<HomeNavigation>().AsSelf();
+			builder.RegisterEntryPoint<HomeConstruction>().AsSelf();
+			builder.RegisterEntryPoint<BuildModeController>().AsSelf();
+			builder.RegisterEntryPoint<BuildModeView>();
+			builder.RegisterEntryPoint<TownInteractionController>().AsSelf();
 			builder.RegisterEntryPoint<WillowbrookPlayerSpawner>();
 			builder.RegisterEntryPoint<TownMapView>();
 			builder.RegisterEntryPoint<SimulationTicker>();
@@ -139,6 +182,21 @@ namespace LifeSim.Bootstrap
 					}
 				}
 			}
+		}
+
+		private T CreateChild<T>(string childName) where T : Component
+		{
+			GameObject child = new GameObject(childName);
+			child.transform.SetParent(transform, false);
+
+			return child.AddComponent<T>();
+		}
+
+		private static string ArrivalPath(string dwellingId)
+		{
+			int separator = dwellingId.LastIndexOf('.');
+
+			return dwellingId.Substring(0, separator) + "/entrance_" + dwellingId.Substring(separator + 1) + "/Inside";
 		}
 
 		private WorldPosition ArrivalAt(string lotId, string entranceId)
