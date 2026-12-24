@@ -66,8 +66,8 @@
 
 | Метка | Задачи |
 |---|---|
-| `Junie Lite / Luna` | AUD-31, JL-100, JL-101 |
-| `Sonnet / Sol` | VIS-03, VIS-07, AUD-06, AUD-07, AUD-09, AUD-10, AUD-12, AUD-13, AUD-14, AUD-15, AUD-16, AUD-17, AUD-18, AUD-19, AUD-21, AUD-24, AUD-25, AUD-26, AUD-27, AUD-28, AUD-32, AUD-36, AUD-39, AUD-40, AUD-43, AUD-44, BLD-05, BLD-06, JL-001, JL-002, JL-006, JL-030, JL-040, 116, 117, 118, 119, 120, 121, 122, 102.2, 102.3, 102.4, 102.5, 103.2, 103.3, 103.4, 104.2, 104.3, 107.4, 108, 109, 110, 111, 124, 127, 128, 129, 130, 132, 135, 137, 138, 139, 141, 142, 145, 146 |
+| `Junie Lite / Luna` | — |
+| `Sonnet / Sol` | VIS-03, VIS-07, AUD-06, AUD-07, AUD-09, AUD-10, AUD-12, AUD-13, AUD-14, AUD-15, AUD-16, AUD-17, AUD-18, AUD-19, AUD-21, AUD-24, AUD-25, AUD-26, AUD-27, AUD-28, AUD-31, AUD-32, AUD-36, AUD-39, AUD-40, AUD-43, AUD-44, BLD-05, BLD-06, JL-001, JL-002, JL-006, JL-030, JL-040, 116, 117, 118, 119, 120, 121, 122, 102.2, 102.3, 102.4, 102.5, 103.2, 103.3, 103.4, 104.2, 104.3, 107.4, 108, 109, 110, 111, 124, 127, 128, 129, 130, 132, 135, 137, 138, 139, 141, 142, 145, 146 |
 | `Opus / Astra` | VIS-06, VIS-08, AUD-05, AUD-11, AUD-20, AUD-22, AUD-23, AUD-34, AUD-35, AUD-37, AUD-38, AUD-41, AUD-42, AUD-45, BLD-04, 021, 114, 030, AUD-33, 115, 101.1, 101.2, 101.3, 102.1, 103.1, 104.1, 105, 106.1, 106.2, 106.3, 106.4, 107.1, 107.2, 107.3, 112, 123, 125, 126, 131, 133, 134, 136, 140, 143, 144, 147, 148, 149 |
 
 ## 1. Как пользоваться
@@ -461,12 +461,13 @@
 
 #### AUD-31 · Неиспользуемые начертания шрифтов
 
-`S` · `Junie Lite / Luna` · Зависит: —
+`S` · `Sonnet / Sol` · Зависит: —
 
 - **Файлы:** `static`-начертания и вариативные файлы без ссылок в `Assets/_Project/Art/Fonts/Noto_Sans,Nunito,Nunito_Sans` (ожидается 92) с `.meta`. Лицензии `OFL.txt` не трогать.
 - **Сделать:** 1) Unity закрыт, иначе остановиться. 2) Для каждого `.ttf` взять `guid` из `.meta` и выполнить `git grep -n "GUID" -- Assets ProjectSettings`.
   3) Нет ссылок, кроме своего `.meta`, — удалить файл и `.meta` командой `git rm`. Есть ссылка — оставить. Неотслеживаемые Git файлы не удалять.
 - **Решение (23.12.2026):** удаление разрешено, файлы есть в истории Git.
+- **Правка сделана, осталось (24.12.2026):** удалены 94 пары `.ttf`/`.meta` без внешних GUID-ссылок (в папках было 94 файла вместо ожидаемых 92). Проверка в Unity отображения во всех 13 локалях и ошибок Console — NOT RUN; оставить задачу открытой до её выполнения.
 - **Приёмка:** в `git status` прибавились только удаления в этой папке; в Unity текст во всех 13 локалях отображается, ошибок Console нет.
 
 ### A6. Таски для Junie Lite (23.12.2026)
@@ -508,16 +509,6 @@
   Код: `Assets/_Project/Runtime/Gameplay/Housing/FurnitureMoveService.cs`. Тесты: `FurnitureMoveServiceTests.cs` (создать).
   Отказы: конструктор `FurnitureMoveService(RoomFurnitureLayout layout, WorldObjectRegistry objects, ActionService actions)`: `layout == null` → `ArgumentNullException`; `objects == null` → `ArgumentNullException`; `actions == null` → `ArgumentNullException`. `TryMove(instanceId, currentPlacement, replacement, approachPosition, failure)`: `currentPlacement == null` → `ArgumentNullException`; `replacement == null` → `ArgumentNullException`; `!_layout.TryReplace(replacement, currentPlacement, out RoomFurnitureLayout.PlacementRejectionReason _)` → `InvalidOperationException` ("Furniture move rollback failed.").
   - **Передано 23.12.2026:** добавлены тесты доступных constructor/null-placement guards (9/9); rollback failure не воспроизводится без конкурентной мутации между успешным lookup и update concrete `WorldObjectRegistry`.
-
-- [ ] `Junie Lite / Luna` **JL-100 — Тесты `HomeFenceRuns`.**
-  Код: `Assets/_Project/Runtime/Presentation/Housing/HomeFenceRuns.cs`. Тесты: `HomeFenceRunsTests.cs` (создать). Образец плана: `HomeYardTests.cs`, `new HomePlan(20, 20)` и `plan.SetFence(edge, HomeFence.Picket)`.
-  Ни один тест не вызывает: `RunsOf(HomePlan plan)`. Проверить: план без забора — пустой список; три ребра подряд (`start`, `start.Step(1)`, `start.Step(2)`) одного вида — один отрезок с `Length == 3` и `IsGate == false`;
-  соседние рёбра двух разных видов `HomeFence` — два отрезка с `Length == 1`; два ребра одного вида с пустым ребром между ними — два отрезка. Калитку не проверять.
-- [ ] `Junie Lite / Luna` **JL-101 — Тесты `InteractionPointRegistry`.**
-  Код: `Assets/_Project/Runtime/Presentation/Interaction/InteractionPointRegistry.cs`. Тесты: `InteractionPointRegistryTests.cs` (создать).
-  Точку создать так: `new GameObject("point").AddComponent<InteractionPoint>()`, затем `Configure(targetId, definitionId, slotId, transform, transform, new ActionDefinitionAsset[0])`; каждый `GameObject` удалить в `[TearDown]` через `Object.DestroyImmediate`.
-  Отказы `Register`: `null` → `ArgumentNullException`; пустой `targetId` или `slotId` → `ArgumentException`; второй раз тот же `targetId` и `slotId` → `InvalidOperationException`.
-  Проверить также: `TryGet` находит точку, для неизвестных и `null` ID возвращает `false`; `Remove` возвращает `true` один раз, повторно и для `null` — `false`; две точки одной цели с разными слотами не мешают друг другу.
 
 #### AUD-32 · Тесты правил показа
 
