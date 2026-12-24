@@ -25,7 +25,6 @@ Name the documents and sections actually read in the task report. The package wa
 - Design reference (owner update, 2026-12-22, D40): The Sims 4 is the reference for the interface and character behaviour; inZOI is the reference for light and presentation of the world. The camera is perspective with a narrow field of view (D41). Take structure and UX conventions, recombine them into our own layouts, naming, icons and palette; never copy their art, icons, fonts, logos, sounds or exact screen layouts (see `Docs/Docs/SUPPORT_ASSETS.md`). The 3D art family stays as set in `Docs/Docs/ART_ASSETS.md` unless the owner changes it.
 - For editor tooling, make generation idempotent, validate inputs, never silently overwrite hand-edited assets/scenes. Prefer explicit editor menu invocation. Put editor-only APIs in Editor assemblies/folders. Save generated changes only inside approved project directories.
 - Test task-specific behaviors; run available Unity EditMode/PlayMode or build checks when possible. If Unity is unavailable, give exact manual steps and mark tests NOT RUN, not passed. Do not invent verification or screenshots.
-- End each task with changes, files, verification results, remaining blockers, decisions, manual steps and a narrow proposed next task. Update task status/decision log if necessary, not the entire GDD without approval.
 
 ## Documentation v0.4 (structure and editions)
 Map of all documents: `Docs/Docs/DOCUMENT_INDEX.md`. When organizing the project also use `Docs/Docs/PROJECT_STRUCTURE.md`, `CODE_CONVENTIONS.md`, `SCENES_PREFABS.md`, `ASSET_PIPELINE.md` and `GIT_WORKFLOW.md` (same folder). They are proposed baselines; apply them gradually, only inside the current task, and never as a reason for a mass reorganization of existing files (that needs the owner's agreement, a separate commit and preserved GUIDs/.meta).
@@ -37,12 +36,10 @@ Map of all documents: `Docs/Docs/DOCUMENT_INDEX.md`. When organizing the project
 | asmdef `LifeSim.Tests.EditMode` / `PlayMode` | `LifeSim.EditModeTests` / `LifeSim.PlayModeTests` |
 | XML docs and comments, `CancellationToken` | no comments, `Awaitable` |
 | no DI until agreed | `RD.DependencyInjection` (owner decision) |
-| `Docs/AGENTS.md`: do not assume Unity 7 | the project runs Unity 7 `7000.0.0b2` |
 | `LifeSim.Domain`, `LifeSim.Interaction`, `Features/` | removed; the layer is `LifeSim.Gameplay` (D30); feature = folder inside a layer |
 
 - Demo and Full are built from one Unity project and one codebase (`GAME_EDITIONS.md`, `DEMO_DESIGN.md`, `DEMO_SAVE_TRANSFER.md`, `BUILD_PIPELINE.md`, `STEAM_INTEGRATION.md`, `EDITION_TEST_MATRIX.md`). Do not implement editions, build profiles, Steam integration or demo-save transfer unless the current task says so. Until then: no `if (demo)` or edition define symbols in simulation rules, no global `Resources` catalogs, no static singletons, the game clock, random streams and world state owned by one session that can be disposed and recreated.
 - `Docs/Docs/GameData/` (v0.5, start at its `README.md` and `CATALOG_INDEX.md`) holds preliminary CSV catalogs and balance rules: proposals for playtests, not an import-ready or production dataset. Use it only when the current task says so, never import it into Unity or copy its numbers into code on your own.
-- `Docs/Tasks.md` is the only task source for TASK-000, tasks 003–113, and the level-design/UI queues. Take the task named by the owner, or if none is named, take the next open unblocked task in list order. Read its "Прочитать" line first, work one task at a time, and stop at "Владелец:" items or ambiguous blocked/gate situations instead of guessing.
 - Do not create empty modules, folders or asmdefs to match the target structure.
 - After each task record the real changes and check results in `Docs/Docs/PROJECT_STATUS.md` and in the chat reply; use `PASS`/`FAIL`/`NOT RUN`. An architectural decision goes to `DECISIONS.md` only after the owner agrees.
 
@@ -80,17 +77,16 @@ Tools/                          # PowerShell/Python helpers
 - Download only the option the user chooses, and say filename, source and size before downloading. Keep the archive outside the repository, import it under `Assets/ThirdPartyAssets/Packs/<Pack>/` with its license file and `.meta` files, never commit archives, then record it in `Docs/Docs/ASSET_REGISTER.csv` and the asset audit. Never download paid content.
 
 ## Reusing UnityTemplates
-- `../UnityTemplates` (sibling checkout, `MODULES.md`, per-module `README.md`) is the shared library for reusable systems. Before writing any generic system (timers, pause, save, settings, input and rebinding, scene flow, startup, audio, localization, tutorials, state machines, stats, wallet, inventory, quests, interaction, NavMesh movement, cameras, UI helpers) read its module README and reuse the module. If a module does not fit, say why in the task report and implement a project-specific version; do not fork it into this repository.
+- `../UnityTemplates` (sibling checkout, `MODULES.md`, per-module `README.md`) is the shared library for reusable systems. Before writing any generic system (timers, pause, save, settings, input and rebinding, scene flow, startup, audio, localization, tutorials, state machines, stats, wallet, inventory, quests, interaction, NavMesh movement, cameras, UI helpers) scan `../UnityTemplates/Assets/UnityTemplates/Documentation/ModulesCatalog.md`, read the module README and reuse the module. If a module does not fit, say why in the task report and implement a project-specific version; do not fork it into this repository.
 - Link modules only through `../UnityTemplates/Tools/Link-UnityTemplates.ps1`: add the unit (for example `Modules/Core/Save`) to `UnityTemplates.txt` in the project root and run the script with Unity closed. It links each unit's `Runtime` and `Editor` folders and their dependencies as Windows junctions under `Assets/UnityTemplates/`, removes links no longer listed and adds the ignore lines to `.gitignore`; the adjacent `.meta` files are versioned. On a fresh checkout run the script before opening Unity.
 - Linked files are the UnityTemplates working tree. Never edit them from this project unless the task is explicitly a template change; then say so in the report. Never copy template sources into `Assets/_Project`.
-- Reference template assemblies by name from our asmdefs (`RD.Foundation`, ...) and add a template package requirement to the manifest only with authorization. Linked today: `Foundation` (`RD.Foundation`, `RD.Pause`, `RD.Timers`, `RD.Foundation.Spatial`); it compiles with zero errors in the project's Unity 7 Editor, but no `LifeSim.*` assembly references it yet (the prototype camera rules are self-contained).
-- Templates and this project both run Unity 7 (`7000.0.0b2`); check that the sibling Editor version matches before linking. Verify that a newly linked unit compiles with zero errors in this Editor before building on it, and report incompatibilities.
+- Reference template assemblies by name from our asmdefs (`RD.Foundation`, ...) and add a template package requirement to the manifest only with authorization. `UnityTemplates.txt` lists what is linked today.
+- UnityTemplates targets Unity 6000.0 LTS and this project runs Unity 7 (`7000.0.0b2`). Verify that a newly linked unit compiles with zero errors in this Editor before building on it, and report incompatibilities.
 
 ## Technology stack
 Owner decision, 2026-12-07; it overrides the older package docs where they differ.
 - Unity 7 and its current features first: prefer the modern built-in API over legacy or deprecated ones (for example `FindAnyObjectByType`/`FindObjectsByType` without sort mode, URP volume overrides for shadows and exposure, Awaitable, UI Toolkit). When an API is marked obsolete in the Editor, use its replacement.
 - UI is UI Toolkit everywhere: UXML + USS + `UIDocument`, localization keys for text, runtime and editor tools alike. No new uGUI/Canvas/TextMeshPro screens, no IMGUI. Pointer-over-UI checks for camera and world input must query UI Toolkit panels, not `EventSystem.IsPointerOverGameObject`.
-- Async is `Awaitable`; UniTask is not used.
 - Dependency injection uses `RD.DependencyInjection`: each prototype scene owns its `LifetimeScope` in `Runtime/Bootstrap`; use constructor injection and avoid service locators or static service state. The linked module is sourced from the sibling `../RD.DependencyInjection` checkout.
 
 ## Code style
@@ -99,7 +95,7 @@ Owner decision, 2026-12-07; it overrides the older package docs where they diffe
 - Use the Input System package already installed (`Active Input Handling` is `Input System Package (New)`); do not call `UnityEngine.Input`.
 
 ## Task list
-- Plan of work until release: `Docs/Tasks.md`. Take tasks in list order, one at a time; do nothing from the next task while the current one is in progress.
+- `Docs/Tasks.md` is the only task list until release (numbered, AUD, VIS, BLD, JL, LD and UI tasks): keep new tasks there, not in other docs. Take the task named by the owner, otherwise the next open unblocked one in list order. Read its "Прочитать" line first and work on one task at a time.
 - After a task is done and reported in the chat reply (`PROJECT_STATUS.md` updated), continue with the next open unblocked task from `Docs/Tasks.md` unless the owner specified a different task. Skip blocked tasks, unresolved failed Gates, and "Владелец:" decisions that are not yet made; if the next task is ambiguous, stop and ask the owner.
 - Keep only open tasks in `Tasks.md`. After recording a completed task's acceptance in `PROJECT_STATUS.md`, remove its task entry and retain the stable ID in project history.
 - Do not delete a task that has a failed or NOT RUN acceptance item the owner has not accepted; a Gate task is deleted only when it passed.
@@ -110,23 +106,13 @@ Owner decision, 2026-12-07; it overrides the older package docs where they diffe
 2. Decide which layer and which owner holds the state; keep the asmdef direction. State has one owner; views read and send commands.
 3. Implement only the requested scope: no unrelated refactors, new dependencies or placeholder classes. On conflicting requirements, state the conflict and take the smallest reversible decision or stop that part.
 4. Add or update regression tests for the contract, expected failures and lifecycle (cancel, repeat, stale callback). Run the available checks; never report an unrun check as passed.
-5. Update the docs of the changed contract (`ACTION_SYSTEM`, `SIMULATION`, `PROJECT_STRUCTURE`, `IMPLEMENTATION_STATUS`, `TESTING`, `PROJECT_STATUS`) and the roadmap if needed. A significant architectural decision goes to `DECISIONS.md` after the owner agrees; do not change the architecture silently.
-6. Final report: what was done, changed paths, compile and test results, manual checks and what stayed unchecked, remaining debt. A CSV row or a class declaration is not a finished mechanic.
+5. Update the docs of the changed contract (`ACTION_SYSTEM`, `SIMULATION`, `PROJECT_STRUCTURE`, `IMPLEMENTATION_STATUS`, `TESTING`, `PROJECT_STATUS`) and the roadmap if needed. A significant architectural decision goes to `DECISIONS.md` after the owner agrees; do not change the architecture silently or rewrite the GDD without approval.
+6. Final report: what was done, changed paths, compile and test results, manual checks and steps, what stayed unchecked, blockers, decisions, remaining debt and a narrow proposed next task. A CSV row or a class declaration is not a finished mechanic.
 Contracts to know before touching them: [ARCHITECTURE](Docs/Docs/ARCHITECTURE.md), [PROJECT_STRUCTURE](Docs/Docs/PROJECT_STRUCTURE.md) §0, [ACTION_SYSTEM](Docs/Docs/ACTION_SYSTEM.md), [SIMULATION](Docs/Docs/SIMULATION.md), [CONTENT_PIPELINE](Docs/Docs/CONTENT_PIPELINE.md), [SAVE_PERSISTENCE](Docs/Docs/SAVE_PERSISTENCE.md) §7, [TESTING](Docs/Docs/TESTING.md), [IMPLEMENTATION_STATUS](Docs/Docs/IMPLEMENTATION_STATUS.md).
 
 ## Unity workflow
 - Drive the open Editor with the `unity` CLI (skill `unity-cli`: `unity status`, `unity command console status`, `unity command script eval --file ...`, `unity command test run`); do not hand-edit scene or prefab YAML or invent GUIDs. If the Editor is busy importing it reports `unreachable`: wait, do not kill it.
 - A task is verified only by what was actually run: compile state, console errors, EditMode/PlayMode results, scene inspection. Everything else is `NOT RUN`.
-
-## Check UnityTemplates first
-
-- Before writing reusable code (parsing, saves, settings, audio, input, navigation, UI helpers, timers, localization, startup, state machines, stats, wallet, inventory, quests, cameras and so on), look in the sibling `../UnityTemplates` for an existing module or kit. Scan `../UnityTemplates/Assets/UnityTemplates/Documentation/ModulesCatalog.md` (every package in one line with its dependencies), then read the module `README.md`.
-- Reuse or adapt a fitting module. Write own code only when nothing fits, and say why in the task report. Never copy or fork module sources into this project.
-- Link a module by adding its unit to `UnityTemplates.txt` and running `../UnityTemplates/Tools/Link-UnityTemplates.ps1` with Unity closed.
-
-## Tasks come from Tasks.md
-
-- Always take the next task from `Docs/Tasks.md` first. It is the single task list: keep new tasks there, not in other docs, and mark a task done there only after its acceptance criterion holds.
 
 ## Task difficulty labels
 
@@ -141,6 +127,10 @@ Contracts to know before touching them: [ARCHITECTURE](Docs/Docs/ARCHITECTURE.md
   other decision, including removing unused files that are in Git, and records it in the task as "Решение:".
 - Split mixed tasks: the decision goes to `Opus / Astra`, the mechanical part becomes a `Junie Lite / Luna` task.
 - Take the first open, unblocked task with your own label. A label never overrides task order between stages, dependencies or gates.
+- Name what a task waits for by ID inside its card, in the line under its heading: `Зависит: 031–034, AUD-35, 101.1, 101.2` Use exact IDs or ranges (list subtasks one by one). The task counter reads only this form
+  (dependency tables with an `ID` column work too), so a blocker described only in prose counts as free.
+- `Docs/Tasks.md` starts with hidden `<!-- stage-order: ... -->` lines: `Gate 021 = 021 → Gate 030 = 030` means that the next stage waits until every open task of the
+  previous one is closed. Update them in the same edit that adds an ID prefix, a stage or a gate, or changes their order.
 - After two failed checks, or when the task needs a decision or files it does not name, a weaker model stops, reverts its own edits,
   raises the label by one level and records why. If only a Unity check is left, Junie Lite keeps its edits and sets the label to `Sonnet / Sol`.
 - Never present a check without live testers or a real device as feedback from people or a device run.
