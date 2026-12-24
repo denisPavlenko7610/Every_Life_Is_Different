@@ -141,3 +141,4 @@ Contracts to know before touching them: [ARCHITECTURE](Docs/Docs/ARCHITECTURE.md
 ## No side branches
 
 - Commit directly to `master`. Do not create feature or task branches unless the user asks for one.
+- Do not create git worktrees either, unless the user asks for one.
