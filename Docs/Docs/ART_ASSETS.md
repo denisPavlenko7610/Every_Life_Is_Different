@@ -48,6 +48,17 @@ Kenney: прямое открытие сайта при проверке огр�
 | [Cars Pack](https://quaternius.com/packs/cars.html) | CC0, только декоративный транспорт |
 | [Universal Base Characters](https://quaternius.com/packs/universalbasecharacters.html) | Частично бесплатный; резерв, если есть подходящая одежда и rig; не смешивать со стартовыми персонажами |
 
+### Кандидаты для режима «Выживание» (не скачаны)
+
+| Набор | Размер по странице | Для чего |
+|---|---|---|
+| [Ultimate Modular Ruins](https://quaternius.com/packs/ultimatemodularruins.html) | 90 моделей, CC0 | Залы и станции |
+| [Survival Pack](https://quaternius.com/packs/survival.html) | 53 модели, CC0 | Лагерь и инструменты |
+| [Pirate Kit](https://quaternius.com/packs/piratekit.html) | 71 модель, CC0 | Берег, плот, обломки; пальмы не подтверждены |
+| [Ultimate Nature](https://quaternius.com/packs/ultimatenature.html) | 150 моделей, CC0 | Растения других климатов |
+
+Страницы прочитаны 24.12.2026, списков моделей на них нет. Состав, совместимость со Stylized Nature и выбор — задача SUR-02.
+
 ## 5. Проверка бесплатной редакции и лицензий
 
 Каталог автора: https://quaternius.com/ · FAQ: https://quaternius.com/faq.html · QAL: https://quaternius.com/license.html. На проверенных основных страницах указана CC0. Не распространять QAL-ассеты как самостоятельный набор; не считать лицензию одной страницы лицензией всех дополнительных скачанных файлов. CC0 не означает отсутствие прав третьих лиц на сторонние элементы, если они есть. Сохранять оригинальные LICENSE/README и URL. Не добавлять Patreon/Source-эксклюзивы, платные демонстрационные сцены, шейдеры и модели в бюджет.
