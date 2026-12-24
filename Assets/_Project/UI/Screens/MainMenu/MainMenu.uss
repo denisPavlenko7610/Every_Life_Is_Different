@@ -34,6 +34,13 @@
     margin-bottom: var(--space-2);
 }
 
+.main-menu__message {
+    margin-top: var(--space-3);
+    white-space: normal;
+    -unity-font-style: bold;
+    color: var(--color-text);
+}
+
 .morning {
     overflow: hidden;
     background-color: #A7E3FF;

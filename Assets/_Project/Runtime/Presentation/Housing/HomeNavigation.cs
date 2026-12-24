@@ -36,6 +36,15 @@ namespace LifeSim.Presentation.Housing
 			_isStale = true;
 		}
 
+		public void Rebuild()
+		{
+			Physics.SyncTransforms();
+			_surface.BuildNavMesh();
+			UnityEngine.Object.Destroy(_data);
+			_data = _surface.navMeshData;
+			_isStale = false;
+		}
+
 		public void Tick()
 		{
 			if (_update != null)

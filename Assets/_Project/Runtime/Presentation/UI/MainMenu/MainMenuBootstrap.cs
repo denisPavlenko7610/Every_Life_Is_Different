@@ -1,7 +1,9 @@
 ﻿using System;
+using LifeSim.Application.Session;
 using LifeSim.Application.Text;
 using LifeSim.Presentation.SceneFlow;
 using LifeSim.Presentation.UI.Common;
+using LifeSim.Presentation.UI.Saves;
 using LifeSim.Presentation.UI.Settings;
 using RD.Menus;
 using UnityEngine;
@@ -15,6 +17,9 @@ namespace LifeSim.Presentation.UI.MainMenu
 	{
 		private const string MainMenuId = "main-menu";
 		private const string MainMenuTitleKey = "menu.main_menu";
+		private const string ContinueEntryId = "continue";
+		private const string ContinueLabelKey = "menu.continue";
+		private const string MessageClass = "main-menu__message";
 		private const string PlayEntryId = "play";
 		private const string PlayLabelKey = "menu.new_game";
 		private const string SettingsEntryId = "settings";
@@ -34,10 +39,15 @@ namespace LifeSim.Presentation.UI.MainMenu
 		private UiPreferences _preferences;
 		private Menu _menu;
 		private MenuView _menuView;
+		private ISavedGames _saves;
+		private Label _message;
+		private string _messageKey;
+		private bool _hasSave;
 
 		[Inject]
-		public void Construct(TextService text, GameSettings settings)
+		public void Construct(TextService text, GameSettings settings, ISavedGames saves)
 		{
+			_saves = saves;
 			_text = text;
 			_settings = settings;
 		}
@@ -74,7 +84,14 @@ namespace LifeSim.Presentation.UI.MainMenu
 				throw new InvalidOperationException("MainMenuBootstrap requires a game scene name.");
 			}
 
+			if (_saves == null)
+			{
+				throw new InvalidOperationException("MainMenuBootstrap requires injected ISavedGames (MainMenuScope).");
+			}
+
+			_hasSave = _saves.HasSave;
 			_menu = new Menu(MainMenuId, MainMenuTitleKey);
+			_menu.Add(ContinueEntryId, ContinueLabelKey, Continue, isVisible: () => _hasSave, isEnabled: () => !_navigator.IsLoading);
 			_menu.Add(PlayEntryId, PlayLabelKey, Play, isEnabled: () => !_navigator.IsLoading);
 			_menu.Add(SettingsEntryId, SettingsLabelKey, OpenSettings, isEnabled: () => !_navigator.IsLoading);
 			if (MenuProfiles.CanQuit)
@@ -89,6 +106,9 @@ namespace LifeSim.Presentation.UI.MainMenu
 				button.AddToClassList("button");
 			}
 
+			_message = new Label { style = { display = DisplayStyle.None } };
+			_message.AddToClassList(MessageClass);
+			_document.rootVisualElement.Q("menu-entries").parent.Add(_message);
 			_document.rootVisualElement.Q<Button>("entry-quit")?.AddToClassList("button--secondary");
 			_document.rootVisualElement.Q<Button>("entry-settings")?.AddToClassList("button--secondary");
 			_settingsView = new SettingsScreenView(_document.rootVisualElement.Q("settings-host"), _settings, _text);
@@ -107,6 +127,14 @@ namespace LifeSim.Presentation.UI.MainMenu
 			root.Q<Label>("menu-title").text = _text.Get(MainMenuTitleKey);
 			root.Q<Button>("entry-play").text = _text.Get(PlayLabelKey);
 			root.Q<Button>("entry-settings").text = _text.Get(SettingsLabelKey);
+			_message.text = _messageKey == null ? string.Empty : _text.Get(_messageKey);
+			Button resume = root.Q<Button>("entry-continue");
+
+			if (resume != null)
+			{
+				resume.text = _text.Get(ContinueLabelKey);
+			}
+
 			Button quit = root.Q<Button>("entry-quit");
 
 			if (quit != null)
@@ -139,6 +167,37 @@ namespace LifeSim.Presentation.UI.MainMenu
 		private Awaitable Play()
 		{
 			return _navigator.LoadAsync(_gameSceneName);
+		}
+
+		private async Awaitable Continue()
+		{
+			ShowMessage(null);
+			string failureKey = SaveMessages.FailureKeyOf(_saves.PrepareLoad());
+
+			if (failureKey != null)
+			{
+				ShowMessage(failureKey);
+
+				return;
+			}
+
+			try
+			{
+				await _navigator.LoadAsync(_saves.SceneName);
+			}
+			catch (Exception exception)
+			{
+				Debug.LogException(exception);
+				_saves.CancelLoad();
+				ShowMessage(SaveMessages.FailureKeyOf(LoadOutcome.Failed));
+			}
+		}
+
+		private void ShowMessage(string key)
+		{
+			_messageKey = key;
+			_message.text = key == null ? string.Empty : _text.Get(key);
+			_message.style.display = key == null ? DisplayStyle.None : DisplayStyle.Flex;
 		}
 
 		private void OpenSettings()

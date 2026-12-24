@@ -66,6 +66,22 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void RestoredSessionKeepsItsEntrancesAndCanBeVisitedAgain()
+		{
+			SaveMetadata metadata = new SaveMetadata(_session.Settings.Seed, "generator", "content", "build", "life", "Life");
+			GameSessionSnapshot snapshot = _session.CaptureSnapshot(metadata);
+			Assert.IsTrue(GameSession.TryCreateFromSnapshot(Catalog(), snapshot, out GameSession restored));
+
+			using (restored)
+			{
+				TownVisits visits = new TownVisits(restored, CityOf(), Entrances(), HomeDwelling);
+
+				Assert.AreEqual(ActionFailure.None, visits.Visit(ParkPlace, ParkEntrance).Failure);
+				Assert.AreEqual(ActionFailure.Unavailable, visits.Visit(CafePlace, CafeEntrance).Failure);
+			}
+		}
+
+		[Test]
 		public void PrivateClosedMismatchedAndUnknownVisitsAreRefusedWithoutQueueing()
 		{
 			Assert.AreEqual(ActionFailure.Unavailable, _visits.Visit("town_test.h02.home", NeighbourEntrance).Failure);

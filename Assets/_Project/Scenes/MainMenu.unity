@@ -220,13 +220,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3ace36fac7101804d958511c4d57b782, type: 3}
   m_Name: 
   m_EditorClassIdentifier: LifeSim.Bootstrap::LifeSim.Bootstrap.MainMenuScope
-  parentReference:
-    TypeName: 
-  autoRun: 1
-  autoInjectGameObjects:
-  - {fileID: 725990629}
+  _autoBuild: 1
+  _parent: {fileID: 0}
+  _parentType: 
+  _injectHierarchy: 1
   _audioMixer: {fileID: 24100000, guid: 079e4d3dc3f8ad545bd7f3fbebc30c9e, type: 2}
   _audioDefinitions: []
+  _definitions: {fileID: 11400000, guid: 1c779c097ae69c04b95900fc40e6b264, type: 2}
 --- !u!4 &1094366454
 Transform:
   m_ObjectHideFlags: 0

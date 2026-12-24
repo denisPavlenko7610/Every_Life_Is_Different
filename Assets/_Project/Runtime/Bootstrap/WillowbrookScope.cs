@@ -7,6 +7,7 @@ using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Kitchen;
 using LifeSim.Gameplay.Simulation;
 using LifeSim.Infrastructure.Content;
+using LifeSim.Infrastructure.Persistence;
 using LifeSim.Presentation.Cameras;
 using LifeSim.Presentation.Characters;
 using LifeSim.Presentation.Housing;
@@ -19,6 +20,7 @@ using LifeSim.Presentation.UI.Common;
 using LifeSim.Presentation.UI.HUD;
 using LifeSim.Presentation.UI.Interaction;
 using LifeSim.Presentation.UI.Map;
+using LifeSim.Presentation.UI.Saves;
 using LifeSim.Presentation.Audio;
 using LifeSim.Presentation.Vfx;
 using UnityEngine;
@@ -70,11 +72,10 @@ namespace LifeSim.Bootstrap
 			}
 
 			CityLayoutData layout = _city.ReadLayout();
-			GameSessionSettings settings = new GameSessionSettings(_playerActorId, _playerAccountId, StartHour, SceneEdition, AutonomyCooldownTicks,
-				Guid.NewGuid().GetHashCode());
 			NavMeshTravelRouteProvider travelRouteProvider = new NavMeshTravelRouteProvider();
-			GameDataCatalog catalog = GameDataDefinitionLoader.Load(_definitions, TownVisits.EntranceItem(), TownVisits.VisitAction());
-			_session = GameSession.StartNewWithRouteProvider(settings, catalog, travelRouteProvider);
+			GameDataCatalog catalog = SavedGames.LoadCatalog(_definitions);
+			SessionOrigin origin = OpenSession(catalog, travelRouteProvider, out bool isLoaded);
+			SaveSlotStore saveStore = SavedGames.CreateStore(catalog);
 			TownVisits visits = new TownVisits(_session, layout.ToDefinition(), layout.ToEntrances(ArrivalAt), _homeDwellingId);
 			AudioCueCatalog audioCatalog = new AudioCueCatalog(_audioDefinitions);
 			HomeBuilding home = transform.parent.GetComponentInChildren<HomeBuilding>();
@@ -87,12 +88,20 @@ namespace LifeSim.Bootstrap
 			InteractionPointRegistry interactionPoints = new InteractionPointRegistry();
 			HomeFurnishings furnishings = new HomeFurnishings(home, _homeGoods, _session, interactionPoints, _homeDwellingId);
 			_session.Homes.UseGoods(furnishings.Goods);
-			_session.Homes.Register(_homeDwellingId, _playerAccountId, home.CreateInitialPlan());
+
+			if (!_session.Homes.Contains(_homeDwellingId))
+			{
+				_session.Homes.Register(_homeDwellingId, _playerAccountId, home.CreateInitialPlan());
+			}
+
 			furnishings.Show(_session.Homes.PlanOf(_homeDwellingId));
 
-			foreach (string storageId in _session.Pantry.StorageIds)
+			if (!isLoaded)
 			{
-				_session.Kitchen.AddStartingStock(storageId, StartingStock.Standard);
+				foreach (string storageId in _session.Pantry.StorageIds)
+				{
+					_session.Kitchen.AddStartingStock(storageId, StartingStock.Standard);
+				}
 			}
 
 			ActionVfxPresenter vfx = CreateChild<ActionVfxPresenter>("Action Vfx");
@@ -118,6 +127,10 @@ namespace LifeSim.Bootstrap
 			builder.Register<WorldInputContext>(Lifetime.Singleton);
 			builder.Register<SceneNavigator>(Lifetime.Singleton);
 			builder.RegisterEntryPoint<UiShellView>().AsSelf();
+			builder.RegisterInstance(origin);
+			builder.RegisterInstance<ISessionSaver>(new SessionSaver(_session, saveStore, origin));
+			builder.RegisterInstance<ISavedGames>(new SavedGames(saveStore, origin.LifeId));
+			builder.RegisterEntryPoint<SaveMenuView>();
 			builder.RegisterEntryPoint<TooltipView>();
 			builder.RegisterInstance(_session);
 			builder.RegisterInstance(travelRouteProvider);
@@ -184,6 +197,30 @@ namespace LifeSim.Bootstrap
 					}
 				}
 			}
+		}
+
+		private SessionOrigin OpenSession(GameDataCatalog catalog, NavMeshTravelRouteProvider travelRouteProvider, out bool isLoaded)
+		{
+			isLoaded = PendingLoad.TryTake(out GameSessionSnapshot snapshot, out bool isFromOlderSave);
+
+			if (!isLoaded)
+			{
+				GameSessionSettings settings = new GameSessionSettings(_playerActorId, _playerAccountId, StartHour, SceneEdition, AutonomyCooldownTicks,
+					Guid.NewGuid().GetHashCode());
+				_session = GameSession.StartNewWithRouteProvider(settings, catalog, travelRouteProvider);
+
+				return new SessionOrigin(LifeSlots.NewLifeId(), false);
+			}
+
+			if (!GameSession.TryCreateFromSnapshot(catalog, snapshot, out _session, travelRouteProvider))
+			{
+				throw new InvalidOperationException("The checked save could not be restored.");
+			}
+
+			_session.Clock.RequestPause(LiveTimeControls.PauseOwnerId);
+			_session.Clock.ReleasePause(GameSession.LoadPauseOwnerId);
+
+			return new SessionOrigin(snapshot.Header.saveId, isFromOlderSave);
 		}
 
 		private T CreateChild<T>(string childName) where T : Component

@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Text;
 
@@ -20,6 +21,10 @@ namespace LifeSim.Infrastructure.Persistence
 		void Replace(string sourcePath, string destinationPath, string backupPath);
 
 		void Delete(string path);
+
+		string[] DirectoryNames(string path);
+
+		DateTime LastWriteUtc(string path);
 	}
 
 	public sealed class PhysicalSaveFileSystem : ISaveFileSystem
@@ -82,6 +87,28 @@ namespace LifeSim.Infrastructure.Persistence
 			{
 				File.Delete(path);
 			}
+		}
+
+		public string[] DirectoryNames(string path)
+		{
+			if (!Directory.Exists(path))
+			{
+				return Array.Empty<string>();
+			}
+
+			string[] names = Directory.GetDirectories(path);
+
+			for (int index = 0; index < names.Length; index++)
+			{
+				names[index] = Path.GetFileName(names[index]);
+			}
+
+			return names;
+		}
+
+		public DateTime LastWriteUtc(string path)
+		{
+			return File.GetLastWriteTimeUtc(path);
 		}
 	}
 }

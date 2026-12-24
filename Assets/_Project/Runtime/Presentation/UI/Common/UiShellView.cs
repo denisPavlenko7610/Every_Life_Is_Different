@@ -10,6 +10,8 @@ namespace LifeSim.Presentation.UI.Common
 {
 	public sealed class UiShellView : IStartable, IDisposable
 	{
+		public const string LossQuestionKey = "menu.leave_confirm";
+
 		private const string DropdownPopupClass = "unity-base-dropdown";
 
 		private readonly UIDocument _document;
@@ -35,6 +37,9 @@ namespace LifeSim.Presentation.UI.Common
 		private Focusable _returnFocus;
 		private bool _wasBlocking;
 		private UiRoute _focusRoute;
+		private string _questionKey = LossQuestionKey;
+		private Button _askedFrom;
+		private Action _onConfirmed;
 
 		public UiShellView(UIDocument document, TextService text, UiRouter routes, SceneNavigator navigator, GameSettings settings,
 			[InjectKey("menuScene")] string menuSceneName)
@@ -46,6 +51,10 @@ namespace LifeSim.Presentation.UI.Common
 			_navigator = navigator ?? throw new ArgumentNullException(nameof(navigator));
 			_menuSceneName = string.IsNullOrWhiteSpace(menuSceneName) ? throw new ArgumentException("Menu scene name must not be empty.", nameof(menuSceneName)) : menuSceneName;
 		}
+
+		public string LeaveQuestionKey { get; set; } = LossQuestionKey;
+
+		public Func<bool> BeforeLeave { get; set; }
 
 		public void Start()
 		{
@@ -68,7 +77,7 @@ namespace LifeSim.Presentation.UI.Common
 			_resume.clicked += Resume;
 			_mainMenu.clicked += AskToLeave;
 			_leaveCancel.clicked += CancelLeave;
-			_leaveConfirm.clicked += ConfirmLeave;
+			_leaveConfirm.clicked += Confirm;
 			_root.RegisterCallback<FocusInEvent>(KeepFocusInside, TrickleDown.TrickleDown);
 			_text.LanguageChanged += RefreshText;
 			_routes.Changed += RefreshRoute;
@@ -102,7 +111,7 @@ namespace LifeSim.Presentation.UI.Common
 			_resume.clicked -= Resume;
 			_mainMenu.clicked -= AskToLeave;
 			_leaveCancel.clicked -= CancelLeave;
-			_leaveConfirm.clicked -= ConfirmLeave;
+			_leaveConfirm.clicked -= Confirm;
 			_root = null;
 		}
 
@@ -134,6 +143,20 @@ namespace LifeSim.Presentation.UI.Common
 
 		private void AskToLeave()
 		{
+			Ask(LeaveQuestionKey, _mainMenu, Leave);
+		}
+
+		public void Ask(string questionKey, Button askedFrom, Action confirmed)
+		{
+			if (_routes.Current != UiRoute.Pause)
+			{
+				return;
+			}
+
+			_questionKey = questionKey;
+			_askedFrom = askedFrom;
+			_onConfirmed = confirmed;
+			_pause.Q<Label>("leave-title").text = _text.Get(_questionKey);
 			_routes.Open(UiRoute.LeaveConfirm);
 		}
 
@@ -142,26 +165,45 @@ namespace LifeSim.Presentation.UI.Common
 			_routes.Close(UiRoute.LeaveConfirm);
 		}
 
-		private void ConfirmLeave()
+		private void Confirm()
 		{
-			_ = LeaveAsync();
+			if (_routes.Current == UiRoute.LeaveConfirm)
+			{
+				_onConfirmed?.Invoke();
+			}
 		}
 
-		private async Awaitable LeaveAsync()
+		private void Leave()
+		{
+			if (BeforeLeave != null && !BeforeLeave())
+			{
+				_routes.Close(UiRoute.LeaveConfirm);
+
+				return;
+			}
+
+			_ = TravelAsync(_menuSceneName);
+		}
+
+		public async Awaitable<bool> TravelAsync(string sceneName)
 		{
 			if (_navigator.IsLoading || !_routes.Open(UiRoute.Loading))
 			{
-				return;
+				return false;
 			}
 
 			try
 			{
-				await _navigator.LoadAsync(_menuSceneName);
+				await _navigator.LoadAsync(sceneName);
+
+				return true;
 			}
 			catch (Exception exception)
 			{
 				Debug.LogException(exception);
 				_routes.Close(UiRoute.Loading);
+
+				return false;
 			}
 		}
 
@@ -171,7 +213,7 @@ namespace LifeSim.Presentation.UI.Common
 			_resume.text = _text.Get("menu.resume");
 			_mainMenu.text = _text.Get("menu.main_menu");
 			_openSettings.text = _text.Get("menu.settings");
-			_pause.Q<Label>("leave-title").text = _text.Get("menu.leave_confirm");
+			_pause.Q<Label>("leave-title").text = _text.Get(_questionKey);
 			_leaveCancel.text = _text.Get("common.no");
 			_leaveConfirm.text = _text.Get("common.yes");
 			_loading.Q<Label>("loading-title").text = _text.Get("common.loading");
@@ -200,7 +242,7 @@ namespace LifeSim.Presentation.UI.Common
 			_pauseCard.EnableInClassList("hidden", leaving || configuring);
 			_leaveCard.EnableInClassList("hidden", !leaving);
 			_returnFocus = route != UiRoute.Pause ? null
-				: _focusRoute == UiRoute.LeaveConfirm ? _mainMenu
+				: _focusRoute == UiRoute.LeaveConfirm ? _askedFrom
 				: _focusRoute == UiRoute.Settings ? _openSettings : null;
 			_loading.EnableInClassList("hidden", route != UiRoute.Loading);
 			_confirmationScrim.EnableInClassList("hidden", route != UiRoute.Modal);

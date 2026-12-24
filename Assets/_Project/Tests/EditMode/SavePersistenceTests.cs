@@ -808,6 +808,54 @@ namespace LifeSim.Tests
 			return new GameDataCatalog(new[] { bed }, new[] { bread, meal }, new[] { recipe }, new[] { sleep, longSleep }, parameters);
 		}
 
+		[Test]
+		public void SlotsByNewest_OrdersReadableSlotsAndSkipsForeignFolders()
+		{
+			string root = Path.Combine(Path.GetTempPath(), "LifeSimSaveTests");
+			DateTime start = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+			PutSlot(root, "older", SaveSlotStore.MainFileName, start);
+			PutSlot(root, "newest", SaveSlotStore.MainFileName, start.AddHours(2));
+			PutSlot(root, "backup-only", SaveSlotStore.BackupFileName, start.AddHours(1));
+			PutSlot(root, "bad name", SaveSlotStore.MainFileName, start.AddHours(3));
+			PutSlot(root, "unfinished", SaveSlotStore.TemporaryFileName, start.AddHours(4));
+
+			Assert.That(_store.SlotsByNewest(), Is.EqualTo(new[] { "newest", "backup-only", "older" }));
+		}
+
+		[Test]
+		public void SlotsByNewest_IsEmptyWithoutASavesFolder()
+		{
+			string root = Path.Combine(Path.GetTempPath(), "LifeSimMissing-" + Guid.NewGuid().ToString("N"));
+			SaveSlotStore store = new SaveSlotStore(root, _catalog, GeneratorVersion, ContentVersion, new PhysicalSaveFileSystem());
+
+			Assert.That(store.SlotsByNewest(), Is.Empty);
+			Assert.That(Directory.Exists(root), Is.False);
+		}
+
+		[Test]
+		public void LifeSlots_KeepLivesApartAndUseValidNames()
+		{
+			string first = LifeSlots.NewLifeId();
+			string second = LifeSlots.NewLifeId();
+
+			Assert.That(first, Is.Not.EqualTo(second));
+			Assert.That(LifeSlots.ManualOf(first), Is.Not.EqualTo(LifeSlots.AutosaveOf(first)));
+
+			foreach (string slot in new[] { LifeSlots.ManualOf(first), LifeSlots.AutosaveOf(first) })
+			{
+				Assert.That(SaveSlotStore.IsValidSlotId(slot), Is.True, slot);
+				Assert.That(LifeSlots.BelongsTo(slot, first), Is.True, slot);
+				Assert.That(LifeSlots.BelongsTo(slot, second), Is.False, slot);
+			}
+		}
+
+		private void PutSlot(string root, string slotId, string fileName, DateTime savedAt)
+		{
+			string path = Path.Combine(Path.GetFullPath(root), slotId, fileName);
+			_fileSystem.Put(path, "{}");
+			_fileSystem.WriteTimes[path] = savedAt;
+		}
+
 		private sealed class MemorySaveFileSystem : ISaveFileSystem
 		{
 			private readonly Dictionary<string, string> _files = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -879,6 +927,31 @@ namespace LifeSim.Tests
 			public void Delete(string path)
 			{
 				_files.Remove(path);
+			}
+
+			public Dictionary<string, DateTime> WriteTimes { get; } = new Dictionary<string, DateTime>(StringComparer.Ordinal);
+
+			public string[] DirectoryNames(string path)
+			{
+				HashSet<string> names = new HashSet<string>(StringComparer.Ordinal);
+
+				foreach (string file in _files.Keys)
+				{
+					if (file.StartsWith(path, StringComparison.Ordinal))
+					{
+						names.Add(Path.GetFileName(Path.GetDirectoryName(file)));
+					}
+				}
+
+				string[] result = new string[names.Count];
+				names.CopyTo(result);
+
+				return result;
+			}
+
+			public DateTime LastWriteUtc(string path)
+			{
+				return WriteTimes.TryGetValue(path, out DateTime time) ? time : DateTime.MinValue;
 			}
 
 			public void Put(string path, string contents)

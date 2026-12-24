@@ -135,8 +135,11 @@
                 <ui:VisualElement name="pause-card" class="ui-dialog pause-card">
                     <ui:Label name="pause-title" class="ui-header" />
                     <ui:Button name="resume" class="button" />
+                    <ui:Button name="save-game" class="button button--secondary hidden" />
+                    <ui:Button name="load-game" class="button button--secondary hidden" />
                     <ui:Button name="open-settings" class="button button--secondary" />
                     <ui:Button name="main-menu" class="button button--secondary" />
+                    <ui:Label name="save-status" class="save-status hidden" />
                 </ui:VisualElement>
                 <ui:VisualElement name="leave-card" class="ui-dialog pause-card hidden">
                     <ui:Label name="leave-title" class="ui-header" />

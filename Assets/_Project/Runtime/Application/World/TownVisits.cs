@@ -29,6 +29,12 @@ namespace LifeSim.Application.World
 			foreach (TownEntrance entrance in _entrances)
 			{
 				bool accessible = entrance.IsPublic || entrance.DwellingId != null && entrance.DwellingId == _homeDwellingId;
+
+				if (_session.Objects.Contains(entrance.Id))
+				{
+					continue;
+				}
+
 				_session.Objects.Register(entrance.Id, EntranceDefinitionId, new[] { entrance.SlotId },
 					accessible ? WorldObjectAccess.Accessible : WorldObjectAccess.Inaccessible, entrance.Arrival);
 			}

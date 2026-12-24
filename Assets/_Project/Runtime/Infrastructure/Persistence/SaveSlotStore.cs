@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using LifeSim.Application.Session;
@@ -274,6 +275,55 @@ namespace LifeSim.Infrastructure.Persistence
 			}
 
 			return new SaveSlotLoadResult(SaveLoadStatus.Corrupt, errorCode: "save.file.corrupt");
+		}
+
+		public IReadOnlyList<string> SlotsByNewest()
+		{
+			List<KeyValuePair<DateTime, string>> slots = new List<KeyValuePair<DateTime, string>>();
+
+			try
+			{
+				foreach (string slotId in _fileSystem.DirectoryNames(_rootPath))
+				{
+					if (IsValidSlotId(slotId) && TryGetSavedTime(slotId, out DateTime savedAt))
+					{
+						slots.Add(new KeyValuePair<DateTime, string>(savedAt, slotId));
+					}
+				}
+			}
+			catch (IOException)
+			{
+				return Array.Empty<string>();
+			}
+			catch (UnauthorizedAccessException)
+			{
+				return Array.Empty<string>();
+			}
+
+			slots.Sort((first, second) => first.Key == second.Key
+				? string.CompareOrdinal(first.Value, second.Value)
+				: second.Key.CompareTo(first.Key));
+
+			return slots.ConvertAll(slot => slot.Value);
+		}
+
+		private bool TryGetSavedTime(string slotId, out DateTime savedAt)
+		{
+			savedAt = default;
+
+			foreach (string fileName in new[] { MainFileName, BackupFileName })
+			{
+				string path = Path.Combine(GetSlotDirectory(slotId), fileName);
+
+				if (_fileSystem.Exists(path))
+				{
+					savedAt = _fileSystem.LastWriteUtc(path);
+
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		public static bool IsValidSlotId(string slotId)

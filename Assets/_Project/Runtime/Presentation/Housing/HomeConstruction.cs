@@ -40,6 +40,13 @@ namespace LifeSim.Presentation.Housing
 		{
 			_homes.Changed += OnChanged;
 			ShowPlan();
+			HomePlan plan = Plan;
+
+			if (!plan.HasSameContent(_building.CreateInitialPlan()))
+			{
+				_site.ClearPlants(plan, _furnishings.Goods);
+				_navigation.Rebuild();
+			}
 		}
 
 		public void Dispose()
