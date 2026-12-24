@@ -62,6 +62,7 @@ namespace LifeSim.Editor.Content
 		public bool ChecksEditionLeak { get; }
 	}
 
+	[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 	internal static class GameDataSchema
 	{
 		public const string EditionColumn = "edition";

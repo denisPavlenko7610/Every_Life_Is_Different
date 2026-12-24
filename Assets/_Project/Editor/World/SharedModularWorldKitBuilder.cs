@@ -11,6 +11,7 @@ using UnityEngine.SceneManagement;
 
 namespace LifeSim.Editor.World
 {
+	[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 	public static class SharedModularWorldKitBuilder
 	{
 		public const string MenuPath = "LifeSim/World/Build Shared Modular World Kit";

@@ -5,6 +5,7 @@ using UnityEngine;
 
 namespace LifeSim.Editor.Food
 {
+	[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 	public static class FoodPrefabBuilder
 	{
 		public const string MenuPath = "LifeSim/Food/Build Demo Food Prefabs";

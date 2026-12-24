@@ -10,6 +10,7 @@ using UnityEngine.Audio;
 
 namespace LifeSim.Presentation.UI.Settings
 {
+	[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 	public sealed class GameSettings : IDisposable
 	{
 		public const string DisplaySection = "display";

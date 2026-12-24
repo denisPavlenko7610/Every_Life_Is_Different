@@ -6,6 +6,7 @@ using NUnit.Framework;
 
 namespace LifeSim.EditModeTests
 {
+	[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 	public sealed class HomeGoodsTests
 	{
 		private const string HomeId = "town.h01.home";

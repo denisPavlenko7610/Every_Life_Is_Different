@@ -15,6 +15,7 @@ using UnityEngine.SceneManagement;
 
 namespace LifeSim.Editor.World
 {
+	[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 	public static class WillowbrookDressingBuilder
 	{
 		public const string DressingRoot = "__GeneratedByWillowbrookDressingBuilder";

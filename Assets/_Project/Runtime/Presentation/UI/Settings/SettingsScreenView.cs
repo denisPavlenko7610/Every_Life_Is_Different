@@ -7,6 +7,7 @@ using UnityEngine.UIElements;
 
 namespace LifeSim.Presentation.UI.Settings
 {
+	[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 	public sealed class SettingsScreenView : IDisposable
 	{
 		public const float DisplayConfirmSeconds = 15f;

@@ -4,7 +4,7 @@ namespace LifeSim.Gameplay.Kitchen
 {
 	public static class StartingStock
 	{
-		public static IReadOnlyList<KeyValuePair<string, int>> Standard { get; } = new List<KeyValuePair<string, int>>
+		public static IReadOnlyList<KeyValuePair<string, int>> Standard => new List<KeyValuePair<string, int>>
 		{
 			new KeyValuePair<string, int>("bread", 1),
 			new KeyValuePair<string, int>("cheese", 1),

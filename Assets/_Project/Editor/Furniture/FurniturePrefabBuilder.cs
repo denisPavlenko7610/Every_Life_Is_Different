@@ -5,6 +5,7 @@ using UnityEngine;
 
 namespace LifeSim.Editor.Furniture
 {
+	[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 	public static class FurniturePrefabBuilder
 	{
 		public const string MenuPath = "LifeSim/Furniture/Build Demo Household Prefabs";

@@ -53,9 +53,9 @@ namespace LifeSim.Gameplay.Housing
 
 	public sealed class HomeSurroundings
 	{
-		private static readonly string[] NothingInUse = new string[0];
+		private static string[] NothingInUse => System.Array.Empty<string>();
 
-		public static readonly HomeSurroundings Empty = new HomeSurroundings(new HomePoint(0f, 0f), new HomePoint[0], new HomeObstacle[0]);
+		public static HomeSurroundings Empty => new HomeSurroundings(new HomePoint(0f, 0f), new HomePoint[0], new HomeObstacle[0]);
 
 		public HomeSurroundings(HomePoint entry, IReadOnlyList<HomePoint> destinations, IReadOnlyList<HomeObstacle> obstacles,
 			IReadOnlyCollection<string> inUse = null)

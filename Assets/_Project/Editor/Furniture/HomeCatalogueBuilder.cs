@@ -11,6 +11,7 @@ using UnityEngine.SceneManagement;
 
 namespace LifeSim.Editor.Furniture
 {
+	[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 	public static class HomeCatalogueBuilder
 	{
 		public const string MenuPath = "LifeSim/Furniture/Build Home Catalogue";

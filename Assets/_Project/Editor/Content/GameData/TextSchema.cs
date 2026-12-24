@@ -16,6 +16,7 @@ namespace LifeSim.Editor.Content
 		public string[] Fields { get; }
 	}
 
+	[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 	internal static class TextSchema
 	{
 		public const string DirectoryName = "Texts";

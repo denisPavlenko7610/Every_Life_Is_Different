@@ -160,6 +160,7 @@ namespace LifeSim.Presentation.Input
 			return null;
 		}
 
+		[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 		private sealed class HitDistanceComparer : IComparer<RaycastHit>
 		{
 			public static readonly HitDistanceComparer Instance = new HitDistanceComparer();

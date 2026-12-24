@@ -5,6 +5,7 @@ using NUnit.Framework;
 
 namespace LifeSim.Tests
 {
+	[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 	public sealed class GameDataValidatorTests
 	{
 		private const string ValidGuid = "4ea05d6c2fbbb844394ef5ec9cd0718b";

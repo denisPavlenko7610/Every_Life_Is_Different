@@ -9,6 +9,7 @@ using UnityEngine.UIElements;
 
 namespace LifeSim.Presentation.UI.Build
 {
+	[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 	public sealed class BuildModeView : IStartable, ITickable, IDisposable
 	{
 		private const string Hidden = "hidden";

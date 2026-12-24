@@ -5,7 +5,7 @@ namespace LifeSim.Gameplay.Housing
 {
 	public sealed class HomeGoods
 	{
-		public static readonly HomeGoods Empty = new HomeGoods(new HomeGood[0]);
+		public static HomeGoods Empty => new HomeGoods(new HomeGood[0]);
 
 		private readonly Dictionary<string, HomeGood> _byId = new Dictionary<string, HomeGood>(StringComparer.Ordinal);
 		private readonly List<HomeGood> _ordered = new List<HomeGood>();

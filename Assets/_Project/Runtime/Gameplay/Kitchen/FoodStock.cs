@@ -7,7 +7,7 @@ namespace LifeSim.Gameplay.Kitchen
 	{
 		public const int Unlimited = int.MaxValue;
 
-		private static readonly IReadOnlyCollection<KeyValuePair<string, int>> NoChanges = new KeyValuePair<string, int>[0];
+		private static IReadOnlyCollection<KeyValuePair<string, int>> NoChanges => System.Array.Empty<KeyValuePair<string, int>>();
 
 		private readonly Dictionary<string, int> _quantities = new Dictionary<string, int>(StringComparer.Ordinal);
 

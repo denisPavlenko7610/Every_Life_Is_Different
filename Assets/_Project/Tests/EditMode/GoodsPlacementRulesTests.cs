@@ -5,6 +5,7 @@ using UnityEngine;
 
 namespace LifeSim.EditModeTests
 {
+	[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 	public sealed class GoodsPlacementRulesTests
 	{
 		private static readonly HomeGood Shelf = new HomeGood("shelf", HomeGoodCategory.Fun, 100,

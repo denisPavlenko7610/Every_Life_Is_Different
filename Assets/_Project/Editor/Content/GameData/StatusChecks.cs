@@ -6,6 +6,7 @@ using LifeSim.Infrastructure.Content;
 
 namespace LifeSim.Editor.Content
 {
+	[Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
 	internal static class StatusChecks
 	{
 		private const string ActionsCatalog = "Actions";
