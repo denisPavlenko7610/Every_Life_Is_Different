@@ -11,7 +11,7 @@ namespace LifeSim.PlayModeTests
 {
 	public static class TestCharacterViews
 	{
-		public const string PrefabPath = "Assets/_Project/Prefabs/Characters/character_women_casual.prefab";
+		public const string PrefabPath = "Assets/_Project/Prefabs/Characters/character_female_adult_17.prefab";
 
 		public static CharacterView SpawnNearPlayer(Character character)
 		{

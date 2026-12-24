@@ -45,13 +45,13 @@ namespace LifeSim.Editor.Furniture
 
 		private static readonly GoodSpec[] Goods =
 		{
-			new GoodSpec("sofa_basic", HomeGoodCategory.Seating, "Sit", "Relax") { Approach = new Vector2(0f, 0.9f), Yaw = FrontApproach, Pose = 0.12f, Seat = HomeSeatKind.Lounge },
-			new GoodSpec("armchair_basic", HomeGoodCategory.Seating, "Sit", "Relax") { Approach = new Vector2(0f, 0.9f), Yaw = FrontApproach, Pose = 0.12f, Seat = HomeSeatKind.Lounge },
-			new GoodSpec("chair_padded", HomeGoodCategory.Seating, "Sit", "Eat") { Approach = new Vector2(-0.65f, 0f), Yaw = SideApproach, Pose = 0.15f, Seat = HomeSeatKind.Chair },
-			new GoodSpec("chair_office", HomeGoodCategory.Seating, "Sit") { Approach = new Vector2(0.8f, 0f), Yaw = -SideApproach, Pose = 0.15f, Seat = HomeSeatKind.Chair },
+			new GoodSpec("sofa_basic", HomeGoodCategory.Seating, "Sit", "Relax") { Approach = new Vector2(0f, 0.9f), Yaw = FrontApproach, Pose = 0.09f, PoseForward = 0.27f, Seat = HomeSeatKind.Lounge },
+			new GoodSpec("armchair_basic", HomeGoodCategory.Seating, "Sit", "Relax") { Approach = new Vector2(0f, 0.9f), Yaw = FrontApproach, Pose = 0.01f, PoseForward = 0.2f, Seat = HomeSeatKind.Lounge },
+			new GoodSpec("chair_padded", HomeGoodCategory.Seating, "Sit", "Eat") { Approach = new Vector2(-0.65f, 0f), Yaw = SideApproach, Pose = -0.02f, PoseForward = 0.05f, Seat = HomeSeatKind.Chair },
+			new GoodSpec("chair_office", HomeGoodCategory.Seating, "Sit") { Approach = new Vector2(0.8f, 0f), Yaw = -SideApproach, Pose = -0.02f, PoseForward = 0.05f, Seat = HomeSeatKind.Chair },
 			new GoodSpec("bed_basic", HomeGoodCategory.Bedroom, "Sleep", "Nap")
 			{
-				Parts = new[] { new PartSpec("bed_comfort", Vector3.zero, "bed_basic") }, Approach = new Vector2(-0.95f, 0.36f), Yaw = SideApproach, Pose = 0.45f, NeedsRoof = true
+				Parts = new[] { new PartSpec("bed_comfort", Vector3.zero, "bed_basic") }, Approach = new Vector2(-0.95f, 0.36f), Yaw = SideApproach, Pose = 0.43f, NeedsRoof = true
 			},
 			new GoodSpec("nightstand", HomeGoodCategory.Bedroom),
 			new GoodSpec("dresser", HomeGoodCategory.Bedroom),
@@ -139,6 +139,7 @@ namespace LifeSim.Editor.Furniture
 				Approach = spec.Approach,
 				ApproachYaw = spec.Yaw,
 				PoseHeight = spec.Pose,
+				PoseForward = spec.PoseForward,
 				NeedsRoof = spec.NeedsRoof,
 				IsFlat = spec.IsFlat,
 				Seat = spec.Seat,
@@ -342,6 +343,7 @@ namespace LifeSim.Editor.Furniture
 			public Vector2 Approach;
 			public float Yaw;
 			public float Pose;
+			public float PoseForward;
 			public bool NeedsRoof;
 			public bool IsFlat;
 			public HomeSeatKind Seat;

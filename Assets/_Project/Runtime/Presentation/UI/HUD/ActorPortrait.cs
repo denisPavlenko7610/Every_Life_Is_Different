@@ -19,11 +19,11 @@ namespace LifeSim.Presentation.UI.HUD
 		private const float CameraDrop = 0.02f;
 		private const float FarClip = 6f;
 		private const float NearClip = 0.1f;
-		private const float FillLightIntensity = 2.2f;
+		private const float FillLightIntensity = 3.2f;
 		private const float FillLightRange = 6f;
 		private static readonly Vector3 StagePosition = new Vector3(0f, -500f, 0f);
 		private static readonly Vector3 CameraDirection = new Vector3(0.28f, 0f, 1f).normalized;
-		private static readonly Vector3 FillLightOffset = new Vector3(-0.9f, 0.7f, 1.4f);
+		private static readonly Vector3 FillLightOffset = new Vector3(0.3f, 0.5f, 1.4f);
 		private static readonly CustomStyleProperty<Material> OutlineMaterialProperty = new CustomStyleProperty<Material>("--portrait-outline-material");
 
 		private readonly VisualElement _image;

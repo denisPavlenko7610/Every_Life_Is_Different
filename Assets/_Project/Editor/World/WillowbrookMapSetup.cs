@@ -1,5 +1,6 @@
 using System;
 using LifeSim.Bootstrap;
+using LifeSim.Editor.Characters;
 using LifeSim.Editor.Furniture;
 using LifeSim.Infrastructure.Content;
 using LifeSim.Presentation.Cameras;
@@ -58,7 +59,7 @@ namespace LifeSim.Editor.World
 
 			CityLayoutAsset layout = Require<CityLayoutAsset>(WillowbrookGrayboxBuilder.ManifestPath);
 			GameDataDefinitionsAsset definitions = Require<GameDataDefinitionsAsset>("Assets/_Project/Content/Definitions/GameDataDefinitions.asset");
-			GameObject actor = Require<GameObject>("Assets/_Project/Prefabs/Characters/character_women_casual.prefab");
+			GameObject actor = Require<GameObject>(CharacterPrefabBuilder.PrefabPath(CharacterPrefabBuilder.DefaultWoman));
 			VisualTreeAsset hud = Require<VisualTreeAsset>(HudPath + "Hud.uxml");
 			PanelSettings settings = Require<PanelSettings>(HudPath + "HudPanelSettings.asset");
 			VisualTreeAsset map = Require<VisualTreeAsset>(MapPath);

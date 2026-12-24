@@ -1,4 +1,7 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
+using LifeSim.Editor.Characters;
 using UnityEditor;
 using UnityEngine;
 
@@ -6,16 +9,16 @@ namespace LifeSim.Editor.Animation
 {
 	public static class HouseholdAnimationBuilder
 	{
-		public const string MenuPath = "LifeSim/Animation/Build Household Clips and Avatars";
+		public const string MenuPath = "LifeSim/Animation/Build Household Clips";
 		public const string OutputFolder = "Assets/_Project/Art/Animation/Household";
 
 		private const string ScratchFolder = "Assets/_Project/Art/Animation/_HouseholdScratch";
 		private const string LibraryOne = "Assets/ThirdPartyAssets/Animations/Universal Animation Library[Standard]/Unity/UAL1_Standard.fbx";
 		private const string LibraryTwo = "Assets/ThirdPartyAssets/Animations/Universal Animation Library 2[Standard]/Unity/UAL2_Standard.fbx";
-		private const string MenCasual = "Assets/ThirdPartyAssets/Characters/Ultimate Modular Men- Feb 2022-20261207T115237Z-1-001/Ultimate Modular Men- Feb 2022/Humanoid Rig/Individual Characters/FBX/Casual.fbx";
-		private const string WomenCasual = "Assets/ThirdPartyAssets/Characters/Ultimate Modular Women - April 2022-20261207T115250Z-1-001/Ultimate Modular Women - April 2022/Humanoid Rigs/Individual Characters/FBX/Casual.fbx";
+		private const string RocketboxFolder = "Assets/ThirdPartyAssets/Animations/Microsoft Rocketbox/";
+		private const string MaleSuffix = "_male";
 		private const string ClipPrefix = "Household_";
-		private const string AvatarPrefix = "Avatar_";
+		private const string PreviewPrefix = "__preview__";
 		private const string SourceClipPrefix = "Armature|";
 		private const float BakeFrameRate = 30f;
 		private const float HoldSeconds = 1f / BakeFrameRate;
@@ -51,8 +54,8 @@ namespace LifeSim.Editor.Animation
 
 		private static readonly ClipSpec[] Specs =
 		{
-			new ClipSpec("idle", LibraryOne, "Idle_Loop", true, Variant.Direct),
-			new ClipSpec("walk", LibraryOne, "Walk_Loop", true, Variant.Direct),
+			new ClipSpec("idle", RocketboxFolder + "f_idle_breathe_01.fbx", null, true, Variant.Direct),
+			new ClipSpec("walk", RocketboxFolder + "f_walk_neutral.fbx", null, true, Variant.Direct),
 			new ClipSpec("interact", LibraryOne, "Interact", true, Variant.Direct),
 			new ClipSpec("sit_enter", LibraryOne, "Sitting_Enter", false, Variant.Direct),
 			new ClipSpec("sit_loop", LibraryOne, "Sitting_Idle_Loop", true, Variant.Direct),
@@ -64,20 +67,28 @@ namespace LifeSim.Editor.Animation
 			new ClipSpec("swim_idle", LibraryOne, "Swim_Idle_Loop", true, Variant.Direct, SwimLift)
 		};
 
-		private static readonly (string Name, string Source)[] AvatarSources =
+		private static readonly ClipSpec[] MaleSpecs =
 		{
-			("Men_Casual", MenCasual),
-			("Women_Casual", WomenCasual)
+			new ClipSpec("idle" + MaleSuffix, RocketboxFolder + "m_idle_breathe_01.fbx", null, true, Variant.Direct),
+			new ClipSpec("walk" + MaleSuffix, RocketboxFolder + "m_walk_neutral.fbx", null, true, Variant.Direct)
 		};
+
+		public static string ClipPath(string key, bool isMale)
+		{
+			foreach (ClipSpec spec in MaleSpecs)
+			{
+				if (isMale && spec.Key == key + MaleSuffix)
+				{
+					return ClipPath(spec.Key);
+				}
+			}
+
+			return ClipPath(key);
+		}
 
 		public static string ClipPath(string key)
 		{
 			return OutputFolder + "/" + ClipPrefix + key + ".anim";
-		}
-
-		public static string AvatarPath(string name)
-		{
-			return OutputFolder + "/" + AvatarPrefix + name + ".asset";
 		}
 
 		public static IReadOnlyList<string> ClipKeys()
@@ -109,7 +120,6 @@ namespace LifeSim.Editor.Animation
 			try
 			{
 				BuildClips();
-				BuildAvatars();
 			}
 			finally
 			{
@@ -123,7 +133,7 @@ namespace LifeSim.Editor.Animation
 		{
 			Dictionary<string, string> scratchByLibrary = new Dictionary<string, string>();
 
-			foreach (ClipSpec spec in Specs)
+			foreach (ClipSpec spec in Specs.Concat(MaleSpecs))
 			{
 				if (AssetDatabase.LoadAssetAtPath<AnimationClip>(ClipPath(spec.Key)) != null)
 				{
@@ -142,34 +152,13 @@ namespace LifeSim.Editor.Animation
 			}
 		}
 
-		private static void BuildAvatars()
-		{
-			foreach ((string name, string source) in AvatarSources)
-			{
-				if (AssetDatabase.LoadAssetAtPath<Avatar>(AvatarPath(name)) != null)
-				{
-					continue;
-				}
-
-				string scratchPath = ImportHumanoidCopy(source, "Avatar" + name);
-				Avatar avatar = FindAvatar(scratchPath);
-
-				if (avatar == null || !avatar.isValid || !avatar.isHuman)
-				{
-					throw new System.InvalidOperationException("No valid humanoid avatar could be built from " + source);
-				}
-
-				AssetDatabase.CreateAsset(Object.Instantiate(avatar), AvatarPath(name));
-			}
-		}
-
 		private static string ImportHumanoidCopy(string sourcePath, string scratchName)
 		{
 			string scratchPath = ScratchFolder + "/" + scratchName + ".fbx";
 
 			if (!AssetDatabase.CopyAsset(sourcePath, scratchPath))
 			{
-				throw new System.InvalidOperationException("Could not copy " + sourcePath);
+				throw new InvalidOperationException("Could not copy " + sourcePath);
 			}
 
 			ModelImporter importer = (ModelImporter)AssetImporter.GetAtPath(scratchPath);
@@ -177,42 +166,54 @@ namespace LifeSim.Editor.Animation
 			importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
 			importer.SaveAndReimport();
 
+			if (sourcePath.StartsWith(RocketboxFolder, StringComparison.Ordinal))
+			{
+				GameObject model = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(scratchPath));
+				model.name = scratchName;
+
+				try
+				{
+					importer.humanDescription = RocketboxRig.DescribeForImport(model);
+					importer.SaveAndReimport();
+				}
+				finally
+				{
+					UnityEngine.Object.DestroyImmediate(model);
+				}
+			}
+
 			return scratchPath;
 		}
 
 		private static AnimationClip FindClip(string path, string clipName)
 		{
-			foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
+			foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
 			{
-				if (asset is AnimationClip clip && clip.name == SourceClipPrefix + clipName)
+				if (asset is AnimationClip clip && (clipName == null ? !clip.name.StartsWith(PreviewPrefix, StringComparison.Ordinal) : clip.name == SourceClipPrefix + clipName))
 				{
 					return clip;
 				}
 			}
 
-			throw new System.InvalidOperationException("Clip " + clipName + " not found in " + path);
-		}
-
-		private static Avatar FindAvatar(string path)
-		{
-			foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
-			{
-				if (asset is Avatar avatar)
-				{
-					return avatar;
-				}
-			}
-
-			return null;
+			throw new InvalidOperationException("Clip " + clipName + " not found in " + path);
 		}
 
 		private static AnimationClip Create(AnimationClip source, ClipSpec spec)
 		{
-			AnimationClip clip = spec.Variant == Variant.Direct ? Object.Instantiate(source) : Bake(source, spec.Variant);
+			AnimationClip clip = spec.Variant == Variant.Direct ? UnityEngine.Object.Instantiate(source) : Bake(source, spec.Variant);
 			clip.name = ClipPrefix + spec.Key;
 			Lift(clip, spec.Lift);
 			AnimationClipSettings settings = AnimationUtility.GetAnimationClipSettings(clip);
 			settings.loopTime = spec.Loop;
+
+			if (spec.SourceClip == null)
+			{
+				settings.loopBlend = spec.Loop;
+				settings.loopBlendOrientation = true;
+				settings.loopBlendPositionY = true;
+				settings.keepOriginalPositionY = true;
+			}
+
 			AnimationUtility.SetAnimationClipSettings(clip, settings);
 
 			return clip;

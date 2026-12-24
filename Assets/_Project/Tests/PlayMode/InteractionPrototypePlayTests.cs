@@ -45,9 +45,9 @@ namespace LifeSim.PlayModeTests
 	public sealed class InteractionPrototypePlayTests
 	{
 		private const string ScenePath = "Assets/_Project/Scenes/Prototypes/InteractionPrototype.unity";
-		private const string MenHoodiePrefabPath = "Assets/_Project/Prefabs/Characters/character_men_casual_hoodie.prefab";
-		private const string MenCasualPrefabPath = "Assets/_Project/Prefabs/Characters/character_men_casual.prefab";
-		private const string WomenCasualPrefabPath = "Assets/_Project/Prefabs/Characters/character_women_casual.prefab";
+		private const string JacketManPrefabPath = "Assets/_Project/Prefabs/Characters/character_male_adult_04.prefab";
+		private const string ManPrefabPath = "Assets/_Project/Prefabs/Characters/character_male_adult_02.prefab";
+		private const string WomanPrefabPath = "Assets/_Project/Prefabs/Characters/character_female_adult_17.prefab";
 		private const string ActorB = "actor.b";
 		private const string BedTargetId = "bed_basic";
 		private const string FridgeTargetId = "fridge_basic";
@@ -377,9 +377,9 @@ namespace LifeSim.PlayModeTests
 			};
 			GameObject[] prefabs =
 			{
-				AssetDatabase.LoadAssetAtPath<GameObject>(MenHoodiePrefabPath),
-				AssetDatabase.LoadAssetAtPath<GameObject>(WomenCasualPrefabPath),
-				AssetDatabase.LoadAssetAtPath<GameObject>(MenCasualPrefabPath)
+				AssetDatabase.LoadAssetAtPath<GameObject>(JacketManPrefabPath),
+				AssetDatabase.LoadAssetAtPath<GameObject>(WomanPrefabPath),
+				AssetDatabase.LoadAssetAtPath<GameObject>(ManPrefabPath)
 			};
 			Vector3[] positions = { _controller.transform.position, _controller.transform.position, _controller.transform.position };
 			IReadOnlyList<CharacterView> views = null;
@@ -431,7 +431,7 @@ namespace LifeSim.PlayModeTests
 		{
 			InteractionPrototypeScope scope = UnityEngine.Object.FindAnyObjectByType<InteractionPrototypeScope>();
 			CharacterViewFactory factory = scope.Container.Resolve(typeof(CharacterViewFactory), null) as CharacterViewFactory;
-			GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(WomenCasualPrefabPath);
+			GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(WomanPrefabPath);
 			Character actor = _characters.Get(ActorB);
 			string pauseOwner = "test.character-view-rebind";
 			CharacterView view = null;
@@ -670,7 +670,7 @@ namespace LifeSim.PlayModeTests
 		{
 			InteractionPrototypeScope scope = UnityEngine.Object.FindAnyObjectByType<InteractionPrototypeScope>();
 			CharacterViewFactory factory = scope.Container.Resolve<CharacterViewFactory>();
-			GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(MenCasualPrefabPath);
+			GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ManPrefabPath);
 			CharacterView competitor = factory.Create(
 				_characters.Get(ActorB),
 				prefab,

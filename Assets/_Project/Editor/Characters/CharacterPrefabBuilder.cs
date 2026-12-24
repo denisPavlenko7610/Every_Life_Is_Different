@@ -1,12 +1,15 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using LifeSim.Editor.Animation;
+using LifeSim.Editor.Interaction;
 using LifeSim.Presentation.Animation;
 using LifeSim.Presentation.Characters;
-using LifeSim.Presentation.Navigation;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.Rendering;
 
 namespace LifeSim.Editor.Characters
 {
@@ -14,146 +17,151 @@ namespace LifeSim.Editor.Characters
 	{
 		public const string MenuPath = "LifeSim/Characters/Build Character View Prefabs";
 		public const string OutputFolder = "Assets/_Project/Prefabs/Characters";
+		public const string MaterialFolder = "Assets/_Project/Art/Materials/Characters";
+		public const string AvatarFolder = "Assets/_Project/Art/Animation/Avatars";
+		public const string DefaultWoman = "character_female_adult_17";
+		public const string DefaultMan = "character_male_adult_02";
+		public const float HairCutoff = 0.4f;
 
 		private const string GeneratedLabel = "lifesim.character-view.generated";
-		private const string MenFolder = "Assets/ThirdPartyAssets/Characters/Ultimate Modular Men- Feb 2022-20261207T115237Z-1-001/Ultimate Modular Men- Feb 2022/";
-		private const string WomenFolder = "Assets/ThirdPartyAssets/Characters/Ultimate Modular Women - April 2022-20261207T115250Z-1-001/Ultimate Modular Women - April 2022/";
+		private const string VisualName = "Visual";
+		private const string LitShader = "Universal Render Pipeline/Lit";
+		private const string TranslucentMarker = "opacity";
+		private const float AgentRadius = 0.3f;
+		private const float SkinSmoothness = 0.35f;
+		private const float ClothSmoothness = 0.15f;
+		private const float HairSmoothness = 0f;
 
-		private readonly struct PrefabSpec
+		private static readonly Dictionary<string, string> TextureAliases = new Dictionary<string, string>(StringComparer.Ordinal)
 		{
-			public readonly string Name;
-			public readonly string ModelPath;
-			public readonly string AvatarName;
+			{ "f110_A_head", "f110_head" },
+			{ "m172_equpiment", "m172_equipment" }
+		};
 
-			public PrefabSpec(string name, string modelPath, string avatarName)
-			{
-				Name = name;
-				ModelPath = modelPath;
-				AvatarName = avatarName;
-			}
+		private static readonly int BaseMap = Shader.PropertyToID("_BaseMap");
+		private static readonly int BumpMap = Shader.PropertyToID("_BumpMap");
+		private static readonly int Smoothness = Shader.PropertyToID("_Smoothness");
+		private static readonly int AlphaClip = Shader.PropertyToID("_AlphaClip");
+		private static readonly int Cutoff = Shader.PropertyToID("_Cutoff");
+		private static readonly int Cull = Shader.PropertyToID("_Cull");
+		private static readonly int SpecularHighlights = Shader.PropertyToID("_SpecularHighlights");
+		private static readonly int EnvironmentReflections = Shader.PropertyToID("_EnvironmentReflections");
+
+		public static IReadOnlyList<string> ModelPaths()
+		{
+			return AssetDatabase.FindAssets("t:Model", new[] { RocketboxImportSettings.SourceFolder })
+				.Select(AssetDatabase.GUIDToAssetPath)
+				.OrderBy(path => path, StringComparer.Ordinal)
+				.ToArray();
 		}
 
-		private static readonly PrefabSpec[] Prefabs =
+		public static string NameOf(string modelPath)
 		{
-			new PrefabSpec("character_men_casual_hoodie", MenFolder + "Individual Characters/FBX/Casual_Hoodie.fbx", null),
-			new PrefabSpec("character_men_casual", MenFolder + "Humanoid Rig/Individual Characters/FBX/Casual.fbx", "Men_Casual"),
-			new PrefabSpec("character_women_casual", WomenFolder + "Humanoid Rigs/Individual Characters/FBX/Casual.fbx", "Women_Casual")
-		};
+			return "character_" + Path.GetFileNameWithoutExtension(modelPath).ToLowerInvariant();
+		}
+
+		public static bool IsMale(string name)
+		{
+			return name.Contains("_male_");
+		}
+
+		public static string PrefabPath(string name)
+		{
+			return OutputFolder + "/" + name + ".prefab";
+		}
 
 		[MenuItem(MenuPath)]
 		public static void Build()
 		{
-			ValidateInputsAndExistingAssets();
-
-			if (!AssetDatabase.IsValidFolder(OutputFolder))
+			if (EditorApplication.isPlayingOrWillChangePlaymode)
 			{
-				AssetDatabase.CreateFolder("Assets/_Project/Prefabs", "Characters");
+				Debug.LogError("Character prefabs cannot be built in Play mode.");
+
+				return;
 			}
 
-			foreach (PrefabSpec spec in Prefabs)
+			Build(ModelPaths());
+		}
+
+		public static void Build(IReadOnlyList<string> modelPaths)
+		{
+			if (modelPaths.Count == 0)
 			{
-				string prefabPath = PrefabPath(spec);
+				throw new InvalidOperationException("No character models found in " + RocketboxImportSettings.SourceFolder);
+			}
 
-				if (AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) == null)
-				{
-					BuildPrefab(spec, prefabPath);
-				}
+			foreach (string modelPath in modelPaths)
+			{
+				string prefabPath = PrefabPath(NameOf(modelPath));
+				GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
 
-				if (spec.AvatarName != null)
+				if (existing != null && Array.IndexOf(AssetDatabase.GetLabels(existing), GeneratedLabel) < 0)
 				{
-					EnsureAnimated(spec, prefabPath);
+					throw new InvalidOperationException("Existing character prefab is not a builder output and will not be overwritten: " + prefabPath);
 				}
+			}
+
+			EnsureFolder(OutputFolder);
+			EnsureFolder(MaterialFolder);
+			EnsureFolder(AvatarFolder);
+
+			foreach (string modelPath in modelPaths)
+			{
+				BuildPrefab(modelPath);
 			}
 
 			AssetDatabase.SaveAssets();
-			AssetDatabase.Refresh();
-			Debug.Log("Character view prefab generation completed.");
+			Debug.Log("Character view prefabs built: " + modelPaths.Count);
 		}
 
-		private static void ValidateInputsAndExistingAssets()
+		private static void BuildPrefab(string modelPath)
 		{
-			foreach (PrefabSpec spec in Prefabs)
-			{
-				GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(spec.ModelPath);
-
-				if (model == null)
-				{
-					throw new InvalidOperationException("Character model is missing: " + spec.ModelPath);
-				}
-
-				Renderer[] renderers = model.GetComponentsInChildren<Renderer>(true);
-
-				if (renderers.Length == 0)
-				{
-					throw new InvalidOperationException("Character model has no renderers: " + spec.ModelPath);
-				}
-
-				foreach (Renderer renderer in renderers)
-				{
-					foreach (Material material in renderer.sharedMaterials)
-					{
-						if (material == null)
-						{
-							throw new InvalidOperationException("Character model has a missing material: " + spec.ModelPath);
-						}
-					}
-				}
-
-				GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath(spec));
-
-				if (existing != null && !IsGeneratedPrefab(existing, spec))
-				{
-					throw new InvalidOperationException("Existing character prefab is not a verified builder output and will not be overwritten: " + PrefabPath(spec));
-				}
-			}
-		}
-
-		private static void BuildPrefab(PrefabSpec spec, string prefabPath)
-		{
-			GameObject root = new GameObject(spec.Name);
+			string name = NameOf(modelPath);
+			GameObject root = new GameObject(name);
 
 			try
 			{
 				NavMeshAgent agent = root.AddComponent<NavMeshAgent>();
 				root.AddComponent<CharacterView>();
 				CapsuleCollider selectionCollider = root.GetComponent<CapsuleCollider>();
-				GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(spec.ModelPath);
-				GameObject visual = PrefabUtility.InstantiatePrefab(model, root.transform) as GameObject;
+				GameObject visual = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(modelPath), root.transform);
+				visual.name = VisualName;
+				visual.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+				SkinnedMeshRenderer renderer = visual.GetComponentInChildren<SkinnedMeshRenderer>(true);
 
-				if (visual == null)
+				if (renderer == null)
 				{
-					throw new InvalidOperationException("Could not instantiate character model: " + spec.ModelPath);
+					throw new InvalidOperationException("Character model has no skinned mesh: " + modelPath);
 				}
 
-				visual.name = "Visual";
-				visual.transform.localPosition = Vector3.zero;
-				visual.transform.localRotation = Quaternion.identity;
-				visual.transform.localScale = Vector3.one;
-				Bounds bounds = GetBounds(visual, spec.ModelPath);
-				float height = bounds.size.y;
+				renderer.sharedMaterials = renderer.sharedMaterials.Select(material => EnsureMaterial(modelPath, material)).ToArray();
+				float height = renderer.bounds.max.y;
+				Animator animator = visual.TryGetComponent(out Animator existing) ? existing : visual.AddComponent<Animator>();
+				animator.avatar = SaveAvatar(name, RocketboxRig.BuildAvatar(visual));
+				animator.applyRootMotion = false;
+				animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+				MapClips(visual.AddComponent<CharacterClipPlayer>(), IsMale(name));
 
-				if (height <= 0f || float.IsNaN(height) || float.IsInfinity(height))
+				if (!PersonNavMeshAgentType.TryFindId(out int agentType))
 				{
-					throw new InvalidOperationException("Character model has invalid bounds: " + spec.ModelPath);
+					throw new InvalidOperationException("NavMesh agent type " + PersonNavMeshAgentType.Name + " is not registered.");
 				}
 
-				visual.transform.localPosition = Vector3.up * -bounds.min.y;
+				agent.agentTypeID = agentType;
 				agent.height = height;
-				agent.radius = 0.3f;
+				agent.radius = AgentRadius;
 				agent.baseOffset = 0f;
 				selectionCollider.height = height;
-				selectionCollider.radius = 0.3f;
+				selectionCollider.radius = AgentRadius;
 				selectionCollider.center = Vector3.up * (height * 0.5f);
+				GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath(name), out bool saved);
 
-				bool saved;
-				GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, prefabPath, out saved);
-
-				if (!saved || prefab == null)
+				if (!saved)
 				{
-					throw new InvalidOperationException("Could not save character prefab: " + prefabPath);
+					throw new InvalidOperationException("Could not save character prefab: " + PrefabPath(name));
 				}
 
-				AssetDatabase.SetLabels(prefab, new[] { GeneratedLabel, SourceLabel(spec) });
+				AssetDatabase.SetLabels(prefab, new[] { GeneratedLabel });
 			}
 			finally
 			{
@@ -161,111 +169,134 @@ namespace LifeSim.Editor.Characters
 			}
 		}
 
-		private static void EnsureAnimated(PrefabSpec spec, string prefabPath)
+		private static Avatar SaveAvatar(string name, Avatar avatar)
 		{
-			CharacterClipPlayer current = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath).GetComponentInChildren<CharacterClipPlayer>(true);
+			string path = AvatarFolder + "/" + name + ".asset";
+			avatar.name = name;
+			Avatar existing = AssetDatabase.LoadAssetAtPath<Avatar>(path);
 
-			if (current != null && HouseholdAnimationBuilder.ClipKeys().All(current.Has))
+			if (existing == null)
+			{
+				AssetDatabase.CreateAsset(avatar, path);
+
+				return avatar;
+			}
+
+			EditorUtility.CopySerialized(avatar, existing);
+			EditorUtility.SetDirty(existing);
+
+			return existing;
+		}
+
+		private static void MapClips(CharacterClipPlayer player, bool isMale)
+		{
+			SerializedObject serialized = new SerializedObject(player);
+			SerializedProperty entries = serialized.FindProperty("_entries");
+			IReadOnlyList<string> keys = HouseholdAnimationBuilder.ClipKeys();
+			entries.arraySize = keys.Count;
+
+			for (int index = 0; index < keys.Count; index++)
+			{
+				AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(HouseholdAnimationBuilder.ClipPath(keys[index], isMale));
+
+				if (clip == null)
+				{
+					throw new InvalidOperationException("Household clip is missing: " + keys[index]);
+				}
+
+				SerializedProperty entry = entries.GetArrayElementAtIndex(index);
+				entry.FindPropertyRelative("Key").stringValue = keys[index];
+				entry.FindPropertyRelative("Clip").objectReferenceValue = clip;
+				entry.FindPropertyRelative("OverridePlacement").boolValue = false;
+			}
+
+			serialized.ApplyModifiedPropertiesWithoutUndo();
+		}
+
+		private static Material EnsureMaterial(string modelPath, Material source)
+		{
+			if (source == null)
+			{
+				throw new InvalidOperationException("Character model has a missing material: " + modelPath);
+			}
+
+			string path = MaterialFolder + "/" + source.name + ".mat";
+			Material material = AssetDatabase.LoadAssetAtPath<Material>(path);
+
+			if (material != null)
+			{
+				return material;
+			}
+
+			string folder = Path.GetDirectoryName(modelPath).Replace('\\', '/');
+			string textureName = TextureAliases.TryGetValue(source.name, out string alias) ? alias : source.name;
+			Texture2D color = FindTexture(folder, textureName, "_color");
+
+			if (color == null)
+			{
+				throw new InvalidOperationException("No color texture for material " + source.name + " of " + modelPath);
+			}
+
+			material = new Material(Shader.Find(LitShader));
+			material.SetTexture(BaseMap, color);
+			Texture2D normal = FindTexture(folder, textureName, "_normal");
+
+			if (normal != null)
+			{
+				material.SetTexture(BumpMap, normal);
+				material.EnableKeyword("_NORMALMAP");
+			}
+
+			bool isTranslucent = color.name.IndexOf(TranslucentMarker, StringComparison.OrdinalIgnoreCase) >= 0;
+			bool isHead = source.name.IndexOf("head", StringComparison.OrdinalIgnoreCase) >= 0;
+			material.SetFloat(Smoothness, isTranslucent ? HairSmoothness : isHead ? SkinSmoothness : ClothSmoothness);
+
+			if (isTranslucent)
+			{
+				material.SetFloat(AlphaClip, 1f);
+				material.SetFloat(Cutoff, HairCutoff);
+				material.SetFloat(Cull, (float)CullMode.Off);
+				material.EnableKeyword("_ALPHATEST_ON");
+				material.SetFloat(SpecularHighlights, 0f);
+				material.SetFloat(EnvironmentReflections, 0f);
+				material.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+				material.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+				material.doubleSidedGI = true;
+				material.renderQueue = (int)RenderQueue.AlphaTest;
+			}
+
+			AssetDatabase.CreateAsset(material, path);
+
+			return material;
+		}
+
+		private static Texture2D FindTexture(string folder, string name, string kind)
+		{
+			string[] candidates = AssetDatabase.FindAssets("t:Texture2D", new[] { folder })
+				.Select(AssetDatabase.GUIDToAssetPath)
+				.Where(path => IsTextureOf(Path.GetFileNameWithoutExtension(path), name, kind))
+				.OrderBy(path => path.Length)
+				.ToArray();
+
+			return candidates.Length == 0 ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(candidates[0]);
+		}
+
+		private static bool IsTextureOf(string textureName, string name, string kind)
+		{
+			return textureName.StartsWith(name + "_", StringComparison.OrdinalIgnoreCase)
+				&& textureName.IndexOf(kind, name.Length, StringComparison.OrdinalIgnoreCase) >= 0;
+		}
+
+		private static void EnsureFolder(string path)
+		{
+			if (AssetDatabase.IsValidFolder(path))
 			{
 				return;
 			}
 
-			Avatar avatar = AssetDatabase.LoadAssetAtPath<Avatar>(HouseholdAnimationBuilder.AvatarPath(spec.AvatarName));
-
-			if (avatar == null)
-			{
-				throw new InvalidOperationException("Household avatar is missing; run " + HouseholdAnimationBuilder.MenuPath + ".");
-			}
-
-			GameObject root = PrefabUtility.LoadPrefabContents(prefabPath);
-
-			try
-			{
-				GameObject visual = root.transform.Find("Visual").gameObject;
-				Animator animator = visual.TryGetComponent(out Animator existing) ? existing : visual.AddComponent<Animator>();
-				animator.avatar = avatar;
-				animator.applyRootMotion = false;
-				animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-				SerializedObject player = new SerializedObject(visual.TryGetComponent(out CharacterClipPlayer clips) ? clips : visual.AddComponent<CharacterClipPlayer>());
-				SerializedProperty entries = player.FindProperty("_entries");
-
-				foreach (string key in HouseholdAnimationBuilder.ClipKeys())
-				{
-					if (clips != null && clips.Has(key))
-					{
-						continue;
-					}
-
-					AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(HouseholdAnimationBuilder.ClipPath(key));
-
-					if (clip == null)
-					{
-						throw new InvalidOperationException("Household clip is missing: " + key);
-					}
-
-					entries.arraySize++;
-					SerializedProperty entry = entries.GetArrayElementAtIndex(entries.arraySize - 1);
-					entry.FindPropertyRelative("Key").stringValue = key;
-					entry.FindPropertyRelative("Clip").objectReferenceValue = clip;
-					entry.FindPropertyRelative("OverridePlacement").boolValue = false;
-				}
-
-				player.ApplyModifiedPropertiesWithoutUndo();
-				PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
-			}
-			finally
-			{
-				PrefabUtility.UnloadPrefabContents(root);
-			}
-		}
-
-		private static Bounds GetBounds(GameObject model, string modelPath)
-		{
-			Renderer[] renderers = model.GetComponentsInChildren<Renderer>(true);
-
-			if (renderers.Length == 0)
-			{
-				throw new InvalidOperationException("Character model has no renderers: " + modelPath);
-			}
-
-			Bounds bounds = renderers[0].bounds;
-
-			for (int index = 1; index < renderers.Length; index++)
-			{
-				bounds.Encapsulate(renderers[index].bounds);
-			}
-
-			return bounds;
-		}
-
-		private static bool IsGeneratedPrefab(GameObject prefab, PrefabSpec spec)
-		{
-			string[] labels = AssetDatabase.GetLabels(prefab);
-			Transform visual = prefab.transform.Find("Visual");
-
-			if (Array.IndexOf(labels, GeneratedLabel) < 0 || Array.IndexOf(labels, SourceLabel(spec)) < 0
-				|| prefab.GetComponent<CharacterView>() == null
-				|| prefab.GetComponent<CharacterMover>() == null
-				|| prefab.GetComponent<NavMeshAgent>() == null
-				|| prefab.GetComponent<CapsuleCollider>() == null
-				|| visual == null)
-			{
-				return false;
-			}
-
-			UnityEngine.Object source = PrefabUtility.GetCorrespondingObjectFromSource(visual.gameObject);
-
-			return AssetDatabase.GetAssetPath(source) == spec.ModelPath;
-		}
-
-		private static string PrefabPath(PrefabSpec spec)
-		{
-			return OutputFolder + "/" + spec.Name + ".prefab";
-		}
-
-		private static string SourceLabel(PrefabSpec spec)
-		{
-			return "source." + AssetDatabase.AssetPathToGUID(spec.ModelPath);
+			int split = path.LastIndexOf('/');
+			EnsureFolder(path.Substring(0, split));
+			AssetDatabase.CreateFolder(path.Substring(0, split), path.Substring(split + 1));
 		}
 	}
 }

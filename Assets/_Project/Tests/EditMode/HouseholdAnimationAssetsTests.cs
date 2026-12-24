@@ -13,7 +13,6 @@ namespace LifeSim.Tests
 		private const string ScenePath = "Assets/_Project/Scenes/Prototypes/InteractionPrototype.unity";
 		private static readonly string[] LoopingKeys = { "idle", "walk", "interact", "sit_loop", "lie_loop" };
 		private static readonly string[] OneShotKeys = { "sit_enter", "sit_exit", "lie_enter", "lie_exit" };
-		private static readonly string[] AvatarNames = { "Men_Casual", "Women_Casual" };
 
 		[Test]
 		public void EverySemanticKeyHasAHumanoidClip()
@@ -54,18 +53,6 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
-		public void AvatarsAreValidHumanoid()
-		{
-			foreach (string name in AvatarNames)
-			{
-				Avatar avatar = AssetDatabase.LoadAssetAtPath<Avatar>(HouseholdAnimationBuilder.AvatarPath(name));
-
-				Assert.IsNotNull(avatar, name);
-				Assert.IsTrue(avatar.isValid && avatar.isHuman, name);
-			}
-		}
-
-		[Test]
 		public void PrototypeCharactersMapEveryKeyToItsClipAndUseHumanoidAvatars()
 		{
 			Scene scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
@@ -90,7 +77,7 @@ namespace LifeSim.Tests
 							string key = entry.FindPropertyRelative("Key").stringValue;
 							Object clip = entry.FindPropertyRelative("Clip").objectReferenceValue;
 
-							Assert.AreEqual(HouseholdAnimationBuilder.ClipPath(key), AssetDatabase.GetAssetPath(clip), key);
+							Assert.That(AssetDatabase.GetAssetPath(clip), Is.EqualTo(HouseholdAnimationBuilder.ClipPath(key, false)).Or.EqualTo(HouseholdAnimationBuilder.ClipPath(key, true)), key);
 						}
 					}
 				}

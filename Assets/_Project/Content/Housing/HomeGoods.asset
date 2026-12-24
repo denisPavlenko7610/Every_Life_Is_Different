@@ -35,7 +35,8 @@ MonoBehaviour:
     KeepsAccess: 1
     Approach: {x: 0, y: 0.9}
     ApproachYaw: 180
-    PoseHeight: 0.12
+    PoseHeight: 0.09
+    PoseForward: 0.27
     NeedsRoof: 0
     IsFlat: 0
     Seat: 2
@@ -65,7 +66,8 @@ MonoBehaviour:
     KeepsAccess: 1
     Approach: {x: 0, y: 0.9}
     ApproachYaw: 180
-    PoseHeight: 0.12
+    PoseHeight: 0.01
+    PoseForward: 0.2
     NeedsRoof: 0
     IsFlat: 0
     Seat: 2
@@ -95,7 +97,8 @@ MonoBehaviour:
     KeepsAccess: 1
     Approach: {x: -0.65, y: 0}
     ApproachYaw: 90
-    PoseHeight: 0.15
+    PoseHeight: -0.02
+    PoseForward: 0.05
     NeedsRoof: 0
     IsFlat: 0
     Seat: 1
@@ -124,7 +127,8 @@ MonoBehaviour:
     KeepsAccess: 1
     Approach: {x: 0.8, y: 0}
     ApproachYaw: -90
-    PoseHeight: 0.15
+    PoseHeight: -0.02
+    PoseForward: 0.05
     NeedsRoof: 0
     IsFlat: 0
     Seat: 1
@@ -154,7 +158,8 @@ MonoBehaviour:
     KeepsAccess: 1
     Approach: {x: -0.95, y: 0.36}
     ApproachYaw: 90
-    PoseHeight: 0.45
+    PoseHeight: 0.43
+    PoseForward: 0
     NeedsRoof: 1
     IsFlat: 0
     Seat: 0
@@ -183,6 +188,7 @@ MonoBehaviour:
     Approach: {x: 0, y: 0}
     ApproachYaw: 0
     PoseHeight: 0
+    PoseForward: 0
     NeedsRoof: 0
     IsFlat: 0
     Seat: 0
@@ -211,6 +217,7 @@ MonoBehaviour:
     Approach: {x: 0, y: 0}
     ApproachYaw: 0
     PoseHeight: 0
+    PoseForward: 0
     NeedsRoof: 0
     IsFlat: 0
     Seat: 0
@@ -241,6 +248,7 @@ MonoBehaviour:
     Approach: {x: 0, y: 0.7}
     ApproachYaw: 180
     PoseHeight: 0
+    PoseForward: 0
     NeedsRoof: 1
     IsFlat: 0
     Seat: 0
@@ -270,6 +278,7 @@ MonoBehaviour:
     Approach: {x: 0, y: 0.64}
     ApproachYaw: 180
     PoseHeight: 0
+    PoseForward: 0
     NeedsRoof: 1
     IsFlat: 0
     Seat: 0
@@ -299,6 +308,7 @@ MonoBehaviour:
     Approach: {x: 0, y: 0.64}
     ApproachYaw: 180
     PoseHeight: 0
+    PoseForward: 0
     NeedsRoof: 1
     IsFlat: 0
     Seat: 0
@@ -327,6 +337,7 @@ MonoBehaviour:
     Approach: {x: 0, y: 0}
     ApproachYaw: 0
     PoseHeight: 0
+    PoseForward: 0
     NeedsRoof: 0
     IsFlat: 0
     Seat: 0
@@ -356,6 +367,7 @@ MonoBehaviour:
     Approach: {x: 0, y: 0.86}
     ApproachYaw: 180
     PoseHeight: 0
+    PoseForward: 0
     NeedsRoof: 1
     IsFlat: 0
     Seat: 0
@@ -385,6 +397,7 @@ MonoBehaviour:
     Approach: {x: 0, y: 0.82}
     ApproachYaw: 180
     PoseHeight: 0
+    PoseForward: 0
     NeedsRoof: 1
     IsFlat: 0
     Seat: 0
@@ -414,6 +427,7 @@ MonoBehaviour:
     Approach: {x: 0, y: 0.62}
     ApproachYaw: 180
     PoseHeight: 0
+    PoseForward: 0
     NeedsRoof: 1
     IsFlat: 0
     Seat: 0
@@ -449,6 +463,7 @@ MonoBehaviour:
     Approach: {x: 0, y: 0.7}
     ApproachYaw: 180
     PoseHeight: 0
+    PoseForward: 0
     NeedsRoof: 1
     IsFlat: 0
     Seat: 0
@@ -484,6 +499,7 @@ MonoBehaviour:
     Approach: {x: 0, y: 0.7}
     ApproachYaw: 180
     PoseHeight: 0
+    PoseForward: 0
     NeedsRoof: 1
     IsFlat: 0
     Seat: 0
@@ -555,6 +571,7 @@ MonoBehaviour:
     Approach: {x: 0, y: 0.6}
     ApproachYaw: 180
     PoseHeight: 0
+    PoseForward: 0
     NeedsRoof: 1
     IsFlat: 0
     Seat: 0
@@ -583,6 +600,7 @@ MonoBehaviour:
     Approach: {x: 0, y: 0}
     ApproachYaw: 0
     PoseHeight: 0
+    PoseForward: 0
     NeedsRoof: 0
     IsFlat: 0
     Seat: 0
@@ -611,6 +629,7 @@ MonoBehaviour:
     Approach: {x: 0, y: 0}
     ApproachYaw: 0
     PoseHeight: 0
+    PoseForward: 0
     NeedsRoof: 0
     IsFlat: 0
     Seat: 0
@@ -639,6 +658,7 @@ MonoBehaviour:
     Approach: {x: 0, y: 0}
     ApproachYaw: 0
     PoseHeight: 0
+    PoseForward: 0
     NeedsRoof: 0
     IsFlat: 1
     Seat: 0

@@ -5,6 +5,7 @@ v0.3 · этот документ не является финальными cre
 | Семейство | Источник | Что проверить | Статус |
 |---|---|---|---|
 | Quaternius | https://quaternius.com/ | Лицензию каждого архива (CC0/QAL), free tier, ограничения redistribution | CANDIDATE |
+| Microsoft Rocketbox | https://github.com/microsoft/Microsoft-Rocketbox | MIT: при выпуске включить в credits текст лицензии и строку авторских прав | VERIFIED: 115 персонажей и 4 анимации, тексты в `Characters/Microsoft Rocketbox/LICENSE.md` и `Animations/Microsoft Rocketbox/LICENSE.md` |
 | Kenney | https://kenney.nl/assets | Лицензию конкретного набора и оригинальный текст | CANDIDATE |
 | Phosphor | https://phosphoricons.com/ | MIT notices для реально используемого пакета | CANDIDATE |
 | Nunito / Nunito Sans | https://fonts.google.com/ | OFL, family/version и notice | CANDIDATE |

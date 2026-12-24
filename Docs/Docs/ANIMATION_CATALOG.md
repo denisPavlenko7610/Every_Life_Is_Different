@@ -68,12 +68,14 @@ KayKit выбран владельцем и скачан только для а�
 
 ## Task 017 — реестр фактических клипов (08.12.2026)
 
+**Обновление 24.12.2026 (D46).** Персонажи — Microsoft Rocketbox; старые модели и `Avatar_Men_Casual`/`Avatar_Women_Casual` удалены. Avatar каждого человека строит `RocketboxRig`, лежит в `Art/Animation/Avatars`; префабы собирает `CharacterPrefabBuilder`. Стойка и походка взяты из Rocketbox отдельно для женщин и мужчин, остальные клипы прежние. В Rocketbox есть ещё 467 клипов (сидение за столом, разговор, газета, телефон): задача AUD-57.
+
 Источник всех клипов — Universal Animation Library 1 и 2 (Quaternius, CC0 1.0, `License.txt` рядом с FBX). Получены Humanoid-ретаргетом: `LifeSim/Animation/Build Household Clips and Avatars` копирует FBX во временную папку, импортирует как Humanoid и сохраняет клипы в `Assets/_Project/Art/Animation/Household/Household_<ключ>.anim`; Avatar целевых моделей — `Avatar_Men_Casual`, `Avatar_Women_Casual` (модели «Humanoid Rig»). Root motion не используется, привязка клипов к ключам задаётся в `CharacterClipPlayer` на персонаже.
 
 | Ключ | Исходный клип | Длина, с | Loop | Статус |
 |---|---|---|---|---|
-| `idle` | UAL1 `Idle_Loop` | 2,50 | да | PASS (кадры, тесты) |
-| `walk` | UAL1 `Walk_Loop` | 1,33 | да | PASS (кадры, тесты) |
+| `idle` / `idle_male` | Rocketbox `f_idle_breathe_01` / `m_idle_breathe_01` (MIT) | 2,67 / 2,73 | да | PASS (кадры, тесты) |
+| `walk` / `walk_male` | Rocketbox `f_walk_neutral` / `m_walk_neutral` (MIT) | 1,23 / 1,07 | да | PASS (кадры, тесты) |
 | `interact` | UAL1 `Interact` | 2,00 | да | используется действием `take_food`; кадров нет |
 | `sit_enter` / `sit_loop` / `sit_exit` | UAL1 `Sitting_Enter` / `Sitting_Idle_Loop` / `Sitting_Exit` | 1,30 / 1,67 / 1,03 | нет / да / нет | PASS (диван, кадры, тест последовательности) |
 | `lie_enter` | UAL2 `LayToIdle`, развёрнутый и запечённый | 1,53 | нет | PASS (кровать) |

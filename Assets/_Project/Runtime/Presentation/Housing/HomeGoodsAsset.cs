@@ -65,6 +65,7 @@ namespace LifeSim.Presentation.Housing
 			public Vector2 Approach;
 			public float ApproachYaw;
 			public float PoseHeight;
+			public float PoseForward;
 			public bool NeedsRoof;
 			public bool IsFlat;
 			public HomeSeatKind Seat;

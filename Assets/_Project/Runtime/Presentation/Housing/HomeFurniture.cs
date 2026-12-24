@@ -88,9 +88,9 @@ namespace LifeSim.Presentation.Housing
 		{
 			Vector3 approach = new Vector3(entry.Approach.x, 0f, entry.Approach.y);
 			Quaternion facing = Quaternion.Euler(0f, entry.ApproachYaw, 0f);
-			bool isPose = entry.PoseHeight > 0f;
+			bool isPose = !Mathf.Approximately(entry.PoseHeight, 0f);
 			_approach = Marker(ApproachName, approach, facing);
-			_anchor = Marker(AnchorName, isPose ? Vector3.up * entry.PoseHeight : approach, isPose ? Quaternion.identity : facing);
+			_anchor = Marker(AnchorName, isPose ? new Vector3(0f, entry.PoseHeight, entry.PoseForward) : approach, isPose ? Quaternion.identity : facing);
 			_point = gameObject.AddComponent<InteractionPoint>();
 			_point.Configure(idPrefix + _itemId, entry.DefinitionId, idPrefix + SlotPrefix + _itemId, _approach, _anchor, entry.Actions);
 		}

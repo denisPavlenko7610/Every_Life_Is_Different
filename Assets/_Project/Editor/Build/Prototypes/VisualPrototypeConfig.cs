@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using LifeSim.Editor.Characters;
 using UnityEditor;
 using UnityEngine;
 
@@ -12,8 +13,6 @@ namespace LifeSim.Editor.Prototype
 		private const string DowntownRoot = "Assets/ThirdPartyAssets/Packs/Downtown City MegaKit[Standard]/Exports/FBX (Unity)/";
 		private const string NatureRoot = "Assets/ThirdPartyAssets/Packs/Stylized Nature MegaKit[Standard]/FBX (Unity)/";
 		private const string HouseRoot = "Assets/ThirdPartyAssets/Packs/Ultimate House Interior Pack - June 2020-20261207T115214Z-1-001/Ultimate House Interior Pack - June 2020/FBX/";
-		private const string MenRoot = "Assets/ThirdPartyAssets/Characters/Ultimate Modular Men- Feb 2022-20261207T115237Z-1-001/Ultimate Modular Men- Feb 2022/Individual Characters/FBX/";
-		private const string WomenRoot = "Assets/ThirdPartyAssets/Characters/Ultimate Modular Women - April 2022-20261207T115250Z-1-001/Ultimate Modular Women - April 2022/Individual Characters/FBX/";
 		private const string SushiTexturePath = SushiRoot + "Sushi_Atlas.png";
 
 		[Header("Interior kit")]
@@ -113,8 +112,8 @@ namespace LifeSim.Editor.Prototype
 			changed |= Fill(ref config.Bush, NatureRoot + "Bush_Common_Flowers.fbx", messages);
 			changed |= Fill(ref config.Bed, HouseRoot + "Bed_King.fbx", messages);
 			changed |= Fill(ref config.Nightstand, HouseRoot + "NightStand_1.fbx", messages);
-			changed |= Fill(ref config.CharacterA, MenRoot + "Casual_Hoodie.fbx", messages);
-			changed |= Fill(ref config.CharacterB, WomenRoot + "Casual.fbx", messages);
+			changed |= Fill(ref config.CharacterA, CharacterPrefabBuilder.PrefabPath(CharacterPrefabBuilder.DefaultMan), messages);
+			changed |= Fill(ref config.CharacterB, CharacterPrefabBuilder.PrefabPath(CharacterPrefabBuilder.DefaultWoman), messages);
 
 			if (changed)
 			{
