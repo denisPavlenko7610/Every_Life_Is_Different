@@ -1,0 +1,11 @@
+﻿id,name_ru,ingredients,station,minutes,integration_status
+craft_knife,Нож,res_stone:2;res_fiber:1,hands,20,disabled_until_implemented
+craft_axe,Топор,res_stone:2;res_stick:2;res_fiber:2,hands,30,disabled_until_implemented
+craft_rope,Верёвка,res_fiber:4,hands,20,disabled_until_implemented
+craft_flask,Фляга,res_scrap:1;res_cloth:1,workbench,30,disabled_until_implemented
+craft_torch,Факел,res_stick:1;res_cloth:1;res_resin:1,hands,10,disabled_until_implemented
+craft_shovel,Лопата,res_stick:2;res_scrap:1,workbench,30,disabled_until_implemented
+craft_rod,Удочка,res_stick:2;res_fiber:2,hands,25,disabled_until_implemented
+craft_bandage,Повязка,res_cloth:1;res_herb:1,hands,10,disabled_until_implemented
+craft_cloak,Тёплая накидка,res_cloth:4;res_fiber:2,workbench,60,disabled_until_implemented
+craft_receiver,Переносной приёмник,res_wire:2;res_scrap:1;res_battery:1,workbench,60,disabled_until_implemented

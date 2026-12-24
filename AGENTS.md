@@ -44,7 +44,7 @@ Map of all documents: `Docs/Docs/DOCUMENT_INDEX.md`. When organizing the project
 - After each task record the real changes and check results in `Docs/Docs/PROJECT_STATUS.md` and in the chat reply; use `PASS`/`FAIL`/`NOT RUN`. An architectural decision goes to `DECISIONS.md` only after the owner agrees.
 
 ## Project layout
-The layout follows the sibling game `../Planet_IO` (`Assets/_Project`, layered assemblies, `Tools/`, `Assets/UnityTemplates`). Layer names come from `Docs/Docs/ARCHITECTURE.md`. Create a folder or asmdef only when a task needs it; never add empty placeholders for future systems.
+The layout follows the sibling game `../Planet_IO` (`Assets/_Project`, layered assemblies, `Tools/`, `UnityTemplates` packages). Layer names come from `Docs/Docs/ARCHITECTURE.md`. Create a folder or asmdef only when a task needs it; never add empty placeholders for future systems.
 
 ```
 Assets/
@@ -61,7 +61,6 @@ Assets/
     Scenes/                     # prototype scenes, later production scenes
     Settings/                   # configs, rendering profiles, scene-flow data
     Tests/EditMode, Tests/PlayMode
-  UnityTemplates/               # junctions into ../UnityTemplates, generated, ignored by git except .meta
   ThirdPartyAssets/             # imported packs exactly as downloaded, with their license files; never edited
 Docs/                           # design package: README, AGENTS copy, Tasks/, Docs/*.md, asset audits and reports
 Tools/                          # PowerShell/Python helpers
@@ -78,9 +77,9 @@ Tools/                          # PowerShell/Python helpers
 
 ## Reusing UnityTemplates
 - `../UnityTemplates` (sibling checkout, `MODULES.md`, per-module `README.md`) is the shared library for reusable systems. Before writing any generic system (timers, pause, save, settings, input and rebinding, scene flow, startup, audio, localization, tutorials, state machines, stats, wallet, inventory, quests, interaction, NavMesh movement, cameras, UI helpers) scan `../UnityTemplates/Assets/UnityTemplates/Documentation/ModulesCatalog.md`, read the module README and reuse the module. If a module does not fit, say why in the task report and implement a project-specific version; do not fork it into this repository.
-- Link modules only through `../UnityTemplates/Tools/Link-UnityTemplates.ps1`: add the unit (for example `Modules/Core/Save`) to `UnityTemplates.txt` in the project root and run the script with Unity closed. It links each unit's `Runtime` and `Editor` folders and their dependencies as Windows junctions under `Assets/UnityTemplates/`, removes links no longer listed and adds the ignore lines to `.gitignore`; the adjacent `.meta` files are versioned. On a fresh checkout run the script before opening Unity.
+- Connect modules only as local packages: `com.rd.templates.*` `file:` entries in `Packages/manifest.json`, added with `../UnityTemplates/Tools/Templates.ps1 install -Project <game> -Packages <names> -Source Local -Apply`. A fresh checkout needs `UnityTemplates` cloned next to this project.
 - Linked files are the UnityTemplates working tree. Never edit them from this project unless the task is explicitly a template change; then say so in the report. Never copy template sources into `Assets/_Project`.
-- Reference template assemblies by name from our asmdefs (`RD.Foundation`, ...) and add a template package requirement to the manifest only with authorization. `UnityTemplates.txt` lists what is linked today.
+- Reference template assemblies by name from our asmdefs (`RD.Foundation`, ...) and add a template package requirement to the manifest only with authorization. `Packages/manifest.json` lists what is connected today.
 - UnityTemplates targets Unity 6000.0 LTS and this project runs Unity 7 (`7000.0.0b2`). Verify that a newly linked unit compiles with zero errors in this Editor before building on it, and report incompatibilities.
 
 ## Technology stack

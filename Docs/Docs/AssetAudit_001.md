@@ -258,3 +258,157 @@ SHA-256 Kenney: архив `CDAD90853682499B94C9FDA2F87678B24BFD8F3264E0ED323F6B
 - `Tools/Characters/prepare_rocketbox.py` переводит исходные TGA в JPG и PNG; карты блеска и морщин не взяты. Исходные архивы лежат вне репозитория.
 - Состав: 4 ребёнка, взрослые в повседневной одежде, профессии (врачи, полиция, пожарные, строители, повара, офис, спорт). Подростков, пожилых версий тех же людей и сменной одежды нет. На части одежды есть рисунки и надписи, на бренды не проверены (AUD-55).
 - Удалены Ultimate Modular Women целиком и Ultimate Modular Men, кроме `License.txt` и пяти FBX, из которых собраны 15 префабов одежды.
+
+## Режим «Выживание»: остров (SUR-02, 24.12.2026)
+
+Папки проверены по именам файлов, движения сняты в Unity, страницы авторов прочитаны 24.12.2026. Состав наборов Quaternius виден только на превью. **Ничего не скачано**: выбор за владельцем.
+
+### Лагерь и плот
+
+| Нужно (SURVIVAL_MODE §6) | Есть в проекте | Чем закрыть |
+|---|---|---|
+| Костёр | огонь и дым: `CFXR Fire`, `MediumFlames`, `SmokeEffect` | дрова: Quaternius Survival Pack |
+| Навес | — | Kenney Survival Kit: деревянные каркасы (превью) |
+| Лежак | — | Kenney Survival Kit: спальник (превью) или своя сборка |
+| Палатка, рюкзак | — | Survival Pack |
+| Верстак | `table` из Kenney Furniture не похож | Kenney Survival Kit |
+| Сборник воды, сушилка | — | **пробел**: своя сборка из брёвен, ткани, ведра |
+| Склад | `cardboardBoxClosed` не подходит | ящики и бочки Kenney Survival Kit, Pirate Kit |
+| Стол для карты | `Environment_Table` (Sushi Kit), сверить вид | — |
+| Мачта приёмника | — | **пробел**: шест и провод, своя сборка |
+| Фонарь | — | в Survival Pack ручной фонарик; старой лампы нет, **пробел** |
+| Плот по частям | — | брёвна, доски и парус Pirate Kit, своя сборка |
+| Топор, нож, лопата, факел, вёсла, компас, радио, батарейки | `radio`, `Knife` | Survival Pack |
+| Удочка | — | **пробел**: своя простая модель |
+
+### Место и станция
+
+| Нужно | Есть | Чем закрыть |
+|---|---|---|
+| Пальмы | — | Pirate Kit (3 на превью) или Ultimate Nature |
+| Камни, кусты, трава, сухие деревья | Stylized Nature MegaKit | береговые скалы: Pirate Kit |
+| Вода | шейдера нет | см. варианты |
+| Гидросамолёт и обломки | — | **пробел**: бесплатного с ясной лицензией не найдено; нужна своя модель, сразу разбитая |
+| Маяк | — | свой из модулей; запасной вариант — Arill Studio Lighthouse, FBX, CC BY 4.0 |
+| Зал и грот | — | Ultimate Modular Ruins |
+| Пульт, магнитофон, генератор, камертон | — | **пробел**: свои модели, это главные предметы сюжета |
+
+### Движения
+
+Клипы UAL 1–2 перенесены на `character_male_adult_01` и `character_female_adult_01`, по 4 кадра. Без запекания высоты тело при наклоне и посадке висит над землёй; с `loopBlendPositionY` и `keepOriginalPositionY` ступни стоят на земле. Это обязательная настройка для сборки клипов. `keepOriginalOrientation` не включать: разворачивает человека.
+
+| Действие | Клип | Итог |
+|---|---|---|
+| Рубка | `TreeChopping_Loop` | PASS; кисти разведены, хват топора подогнать |
+| Сбор с земли | `Farm_Harvest`, `Farm_PlantSeed` | PASS |
+| Ремонт, крафт, костёр | `Fixing_Kneeling` | PASS; колено чуть ниже пола |
+| Толкание балки, засова | `Push_Loop` | PASS |
+| Переноска | `Walk_Carry_Loop` | PASS; сильный наклон назад, только для тяжёлого |
+| Факел, фонарь | `Idle_Torch_Loop`, `Idle_Lantern_Loop` | PASS, поза стоя; для ходьбы нужна маска рук |
+| Взять, открыть ящик, полить | `PickUp_Table`, `Chest_Open`, `Farm_Watering` | PASS |
+| Уступ 1 м | `ClimbUp_1m` | поза PASS; подъём по высоте задаёт код |
+| Сидеть, спать, плыть | готовые клипы `Household_*` | есть |
+| Рыбалка, копание, молоток | — | **пробел**, см. варианты |
+| Гребля | — | бесплатной не найдено; плот идёт под парусом |
+
+Предметы в руках и плавность цикла в игре NOT RUN.
+
+### Звук
+
+По именам файлов; прослушивание NOT RUN.
+
+| Нужно | Есть | Пробел |
+|---|---|---|
+| Костёр, дождь, гром, ветер | Sonniss `FIREBurn_Loop`, `RAINConc`, `THUN`; DynamicWeatherSystem | — |
+| Рубка, удары, скрип, замок, рубильник | Kenney `chop`, `impactWood_*`, `creak*`, `metalLatch`, `switch_*` | — |
+| Гул маяка, механизм | Sonniss `Electricity Hum`, `MACHMech`, `MECHLtch` | — |
+| Море | только тихая вода у причала `WATRLap` | прибой |
+| Эфир | — | шум и поиск волны |
+| Пила | — | есть вариант |
+| Капли в гроте, чайки | — | капли — **пробел** без варианта; птицы есть в записи моря |
+
+### Варианты
+
+| Что | Источник | Лицензия | Размер | Закрывает |
+|---|---|---|---|---|
+| Survival Pack | https://quaternius.com/packs/survival.html | CC0 | 53 модели; архив не указан | костёр, палатка, инструменты |
+| Pirate Kit | https://quaternius.com/packs/piratekit.html | CC0 | 71 модель; архив не указан | пальмы, скалы, доски, парус |
+| Kenney Survival Kit | https://kenney-assets.itch.io/survival-kit | CC0 1.0 | более 70 моделей, 1,8 МБ | навес, верстак, ящики |
+| Ultimate Modular Ruins | https://quaternius.com/packs/ultimatemodularruins.html | CC0 | 90 моделей; архив не указан | Залы, грот |
+| Ultimate Nature | https://quaternius.com/packs/ultimatenature.html | CC0 | 150 моделей | другие пальмы, снежный лес для поздних глав |
+| Island Pack Lite | https://assetstore.unity.com/packages/3d/environments/island-pack-lite-313881 | Asset Store EULA | 1,5 МБ | запасной: пальмы и плот |
+| GanzSe FREE Camping | https://assetstore.unity.com/packages/3d/props/ganzse-free-camping-fantasy-low-poly-props-370804 | Asset Store EULA | 8,6 МБ | запасной лагерь; состав и URP не указаны |
+| Simple Stylized Water | https://assetstore.unity.com/packages/vfx/shaders/simple-stylized-water-393128 | Asset Store EULA | 5,9 МБ | вода; URP, Unity 6000.3 |
+| One Click Add Water | https://assetstore.unity.com/packages/package/305970 | Asset Store EULA | 18,3 МБ | вода; URP, Unity 6000.0 |
+| Human Crafting Animations FREE | https://assetstore.unity.com/packages/3d/animations/human-villager-animations-free-157920 | Asset Store EULA | 9,8 МБ | рыбалка, молоток, сбор |
+| KayKit Character Animations | https://kaylousberg.itch.io/kaykit-character-animations | CC0 1.0 | 14 МБ | копание, рыбалка, молоток; перенос не проверен |
+| Sea Waves with Tern Calls | https://bigsoundbank.com/sea-waves-and-seagulls-s0267.html | CC0 | OGG 1,6 МБ, 58 с | прибой и птицы |
+| radio_static | https://freesound.org/people/jascha23/sounds/161083/ | CC0 | WAV 8,8 МБ, 63 с | шум эфира |
+| Slow tune through 40 meters | https://freesound.org/s/243546/ | CC0 | WAV 9,2 МБ, 11 мин | поиск волны; слышны чужие голоса, вырезать |
+| Saw | https://bigsoundbank.com/saw-s0016.html | CC0 | OGG 273 КБ, 9 с | пила |
+
+- **Решение по стилю (владелец, 24.12.2026):** эталон — то, что сейчас в игре: дома и природа Willowbrook, люди Rocketbox. Что выбивается, не берём и ищем дальше. Первая рекомендация по моделям отменена.
+
+| Набор | Сверка с кадром Willowbrook по превью | Итог |
+|---|---|---|
+| Survival Pack, Ultimate Nature | гранёные формы, заливка без текстур; рядом с листвой MegaKit чужие | не берём |
+| Pirate Kit | мультяшные пальмы с гладкими листьями, пиратский декор | не берём |
+| Kenney Survival Kit | другая палитра и упрощённые кубические формы | не берём |
+| Ultimate Modular Ruins | игрушечная плитка подземелья | не берём |
+| Island Pack Lite, GanzSe Camping | мультяшный остров; фэнтези-лагерь, вид не подтверждён | не берём |
+| Fantasy Props MegaKit [Standard] | та же серия MegaKit, что деревья и город | **импортирован: 41 модель** |
+| Medieval Village MegaKit [Standard] | та же серия; камень, лестницы, доски, без красных крыш | **импортирован: 73 модели** |
+| Simple Stylized Water | спокойная вода без мультяшного контура | подходит по превью; добавляет владелец |
+
+- **Fantasy Props MegaKit[Standard].zip**, 143 МБ, CC0, 94 модели, https://quaternius.itch.io/fantasy-props-megakit: верстак, столы, бочки, ящики, котёл, верёвки, топор, кирка, подвесной фонарь, навес с тканью, кровать, сундук.
+- **Medieval Village MegaKit[Standard].zip**, 153 МБ, CC0, 176 моделей, https://quaternius.itch.io/medieval-village-megakit: каменные стены, арки, двери, лестницы, доски, столбы — для маяка, Зала и плота.
+- **Импорт (владелец разрешил 24.12.2026):** материалы — `Assets/_Project/Art/Materials/Survival`. 19 моделей сняты в Unity рядом с домом, деревом и человеком Willowbrook, все 130 просмотрены листом превью: единый стиль PASS. Удалены как средневековые: котёл с узором, кованый сундук, настенный фонарь, факел, кружка, свитки, арочная полка, книга с оковкой, двери с кольцами и решётками, кованый забор.
+- **Осталось по материалам:** бутылки и вазы серые — их цвет хранится в вершинах, а URP/Lit его не читает.
+- **Пальмы, палатка, рюкзак, костёр, скалы:** варианты — ниже, «Поиск недостающего (SUR-52)». Mobile Palm Pack и Palm Tree Pack Free сняты с продажи.
+- **Скачано:** море и пила с BigSoundBank (`Audio/SFX/BigSoundBank`, CC0). Два звука эфира на Freesound требуют входа в аккаунт, их не скачать без владельца.
+- Из наборов не брать оружие, скелетов, пиратов и аптечки с красным крестом (это охраняемая эмблема).
+- Работа водных шейдеров в Unity 7 не подтверждена. Ассеты Asset Store добавляет в аккаунт владелец.
+
+### Поиск недостающего (SUR-52, 24.12.2026)
+
+Сверка по превью с кадром Willowbrook. **Ничего не скачано**, вид в Unity NOT RUN. Размер моделей Sketchfab — архив glTF. Для скачивания со Sketchfab и из Asset Store нужен вход владельца; CC BY требует указать автора в титрах.
+
+| Нужно | Вариант | Лицензия | Размер | Итог |
+|---|---|---|---|---|
+| Пальмы | [Stylized palm / coconut tree pack](https://sketchfab.com/3d-models/stylized-palm-coconut-tree-pack-35e96b479cf942ad9407eb01a11ffa3a), W_illness | CC BY | 7,1 МБ, 36 186 граней | **рекомендую**: пять форм, листва того же светлого зелёного; автор советует ослабить нормали |
+| Пальмы, запас | [Stylized Palm Tree](https://sketchfab.com/3d-models/stylized-palm-tree-22c3a3d3fb7146cfa22850fa31390e5d), KrazzyElf | CC BY | 2,3 МБ, 376 граней | одна форма, для дальнего плана |
+| Палатка, рюкзак | [Demo Stylized Camping Kit](https://assetstore.unity.com/packages/3d/props/demo-stylized-camping-kit-304161), Bublisher | Asset Store EULA | 17,9 МБ; URP, Unity 2022.3 | **рекомендую**: ещё спальник, фляга и спички |
+| Рюкзак, запас | [travel time](https://sketchfab.com/3d-models/travel-time-cead797bdcf84abfb1cf91f5113b676a), Lora_o | CC BY | 1,4 МБ, 1 952 грани | рюкзак с ковриком |
+| Скалы | [Stylized Rocks Free Demo Pack](https://assetstore.unity.com/packages/3d/environments/landscapes/stylized-rocks-free-demo-pack-355500), 3DMarkus | Asset Store EULA | 150,2 МБ; URP, Unity 6 | **рекомендую**: 2 утёса, 2 группы, 3 камня, LOD и коллайдеры |
+| Скалы, запас | [Free Pack - Rocks Stylized](https://assetstore.unity.com/packages/3d/environments/free-pack-rocks-stylized-316250), PolyOne | Asset Store EULA; на Sketchfab CC BY | 8,4 МБ | 11 камней, светлее и проще |
+| Фонарь | [Storm Lantern](https://sketchfab.com/3d-models/storm-lantern-painted-oil-lamp-2e87779dfaa74a6d8358efff1561261d), martlabstudio | CC BY | 2,9 МБ, 1 502 грани | **рекомендую** |
+| Приёмник Ирис | [Field Radio](https://sketchfab.com/3d-models/field-radio-vintage-stylized-bdc91e0363c140f78afedb0bd1ef4cd6), ian.valeta | CC BY | 11,4 МБ, 20 303 грани | запас: военный вид, а приёмник семейный |
+| Костёр | своя сборка | — | — | **рекомендую**: `Pebble_Round_*`, ветки и огонь `CFXR Fire` уже есть |
+
+**Не берём:** Low Poly Coconut Palm Pack и гранёные костры — без текстур; [костёр JDGameDev](https://sketchfab.com/3d-models/campfire-focal-point-2-from-3d-scene-8d020c146a84436e9f2014b68b3c9782) — камни с фототекстурой; самолёты Stormworks — вероятно, выгружены из чужой игры; `SM_Vehicle_Air_Aircraft_Floatplane_01_A` — происхождение неясно; удочка Sea Land — в описании указана некоммерческая лицензия; магнитофоны TEAC и TASCAM — чужая марка и фотореализм; генератор edmund3d — паровая машина; пульт anais.fernandez — космическая станция; камертон The_Vague_Dragon — кубический.
+
+#### Свои модели
+
+Размеры — длина × ширина × высота в метрах, рост героя 1,8. Материалы — `Art/Materials/Survival`, гладкие формы с фасками, без чужих марок. Всё, что выглядит рабочим, работает.
+
+| Предмет | Размер | Из чего и что видно |
+|---|---|---|
+| Гидросамолёт, `seaplane` | 12 × 17 × 4 | **готов.** Салон на 8 мест, кабина с приборами, внутри можно стоять. Части: `Hull`, `Wing_Left`, `Wing_Right`, `Tail`, `Float_Left`, `Float_Right`. Двигаются: `Door` (105° вокруг `y`), `Cockpit_Door`, `Propeller`, штурвалы `Yoke_*`, `Throttle`, стрелки `Needle_Clock_Hour`, `Needle_Clock_Minute`, `Needle_Compass`, `Needle_Altimeter`; рация `Radio` вынимается |
+| Обломки, `seaplane_wreck` | 18 × 16 | **готовы.** Корпус расколот за задней стенкой салона, чтобы Тео было откуда выручать; хвост, оторванное крыло и один поплавок лежат отдельно, пробоины сквозные, одно лобовое стекло выбито. Дверь прижата балкой `Beam` с точками `beam_grip_low`, `beam_grip_high` |
+| Пульт станции, `station_console` | 2,4 × 0,9 × 1,34 | **готов.** Скошенная панель `Panel`: ручки `Knob_1`–`Knob_3`, экран с тремя волнами `Wave_1`–`Wave_3` (совпадают при местном `y` = 0), рубильник `Switch_Lever` (0° включён, 75° выключен), стрелка `Gauge_Needle`. Сверху гнездо: камертон ставится в `fork_socket`. Пусто — включить `Bolts_Loose`, занято — `Bolts_Fixed`; ключ `Wrench` лежит на столе |
+| Камертон, `station_fork_1`–`station_fork_5` | 0,15 × 0,08 × 0,6 | **готов.** Две ветви и стержень, светлый металл; пять одинаковых, различаются клеймом I–V |
+| Магнитофон, `station_tape_recorder` | 0,45 × 0,23 × 0,45 | **готов.** Катушки `Reel_Left`, `Reel_Right` вращаются; остаток плёнки — масштаб `Tape_Left`, `Tape_Right` по `x` и `y` от 0,3 до 1; кончилась — скрыть `Tape_Path`; клавиши `Key_1`–`Key_5`, пятая красная |
+| Генератор, `station_generator` | 1,4 × 0,86 × 1,0 (с кабелем) | **готов.** Мотор, бак, выхлоп, маховик `Flywheel` с рукояткой ручного пуска вращается вокруг `x`; кабель: `Cable_Loose` лежит вилкой на полу, `Cable_Plugged` входит в розетку щита, если щит стоит в точке `switchboard_spot` |
+| Щит, `station_switchboard` | 0,98 × 0,5 × 1,6 | **готов.** Напольный: розетка сбоку, рубильники `Switch_Lever_1`–`Switch_Lever_3` (0° включён, 75° выключен), над каждым лампа `Lamp_Lit_1`–`Lamp_Lit_3` (показывать, когда включён), три трубы с проводкой в пол |
+| Удочка, `camp_fishing_rod` | 1,8 × 0,07 × 0,12 | **готова.** Ветка с кольцами, леска, поплавок, крючок; хват `grip_right`. В покое `Tackle_Stowed`; при ловле `Tackle_Cast`: держать отвесно, длина лески — масштаб `Line` по `y`, `Float` двигать на ту же длину |
+| Сборник воды, `camp_water_collector` | 1,55 × 1,55 × 1,4 | **готов.** Четыре кола, ткань воронкой с настоящим отверстием, `Bucket_Wooden_1` под стоком; `Bucket/Water` двигается между `water_level_min` и `water_level_max` |
+| Сушилка, `camp_drying_rack` | 1,8 × 0,67 × 1,52 | **готова.** Две стойки, три перекладины; продукты вешаются отдельно в `hang_slot_1`–`hang_slot_9` |
+| Мачта приёмника, `camp_receiver_mast` | 2,0 × 2,3 × 5 (с растяжками) | **готова.** Шест из двух жердей, три растяжки на кольях, провод до дощечки с двумя клеммами; дальше провод тянуть от `wire_end` |
+| Навес, `camp_lean_to` | 3 × 2,5 × 2,35 | **готов.** Четыре кола и ткань; под ним можно стоять у переднего края, места `shelter_1`, `shelter_2` |
+| Плот, `raft` | 4,7 × 3 × 3,5 | **готов.** Пять частей из `STORY_ISLAND` 3.6 отдельными объектами `Part_1_Logs`–`Part_5_Rudder`: брёвна, настил, опора мачты, парус, руль. Парус поворачивается вокруг мачты до 35° в обе стороны, весло `Rudder_Oar` — до 30° |
+| Костёр, `camp_fire` | 1,0 × 1,0 × 0,5 | **готов.** Круг камней, пять веток; виды `State_Laid` (включён), `State_Burning` (пламя и свет), `State_Embers` — включать один |
+
+Готовые предметы лежат в `Prefabs/Survival`, собирает их пункт меню `LifeSim/Survival/Build Prefabs` (`Editor/Survival`). Он создаёт только недостающие префабы; чтобы пересобрать один, удалить его и запустить снова. Сетки — `Art/Survival/Meshes`, материалы — `M_Survival_Camp_*` и `M_Survival_Station_*`. Точки стоят под `Anchors`, у каждого есть `approach`. Видами и поворотами управляет игра: код для этого — SUR-10, SUR-11, SUR-12 и SUR-19.
+
+- **Модули.** Готовая система крафта или лагеря не нужна: бесплатной подходящей не найдено, а своё уже есть в `UnityTemplates` — `inventory`, `quests`, `switches` (рычаги, плиты, двери), `handling`, `interactable`, `conditions`, `building-placement`. Подключать по задачам.
+- Не прочитаны (403): kenney.nl и opengameart.org.

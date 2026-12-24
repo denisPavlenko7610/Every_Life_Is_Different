@@ -17,6 +17,106 @@
       },
       "hash": "81542a7e86292b5c4c21b1782c5af23b567f45ce"
     },
+    "com.rd.templates.audio": {
+      "version": "file:../../UnityTemplates/Assets/UnityTemplates/Modules/Core/Audio",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.rd.templates.foundation": "1.0.0",
+        "com.unity.modules.audio": "1.0.0"
+      }
+    },
+    "com.rd.templates.csv": {
+      "version": "file:../../UnityTemplates/Assets/UnityTemplates/Modules/Framework/Csv",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {}
+    },
+    "com.rd.templates.editor-tools": {
+      "version": "file:../../UnityTemplates/Assets/UnityTemplates/EditorTools",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.unity.modules.uielements": "1.0.0"
+      }
+    },
+    "com.rd.templates.foundation": {
+      "version": "file:../../UnityTemplates/Assets/UnityTemplates/Foundation",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.unity.modules.physics": "1.0.0",
+        "com.unity.modules.uielements": "1.0.0"
+      }
+    },
+    "com.rd.templates.inventory": {
+      "version": "file:../../UnityTemplates/Assets/UnityTemplates/Modules/Gameplay/Inventory",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.rd.templates.foundation": "1.0.0"
+      }
+    },
+    "com.rd.templates.localization": {
+      "version": "file:../../UnityTemplates/Assets/UnityTemplates/Modules/Framework/Localization",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.rd.templates.foundation": "1.0.0"
+      }
+    },
+    "com.rd.templates.menus": {
+      "version": "file:../../UnityTemplates/Assets/UnityTemplates/Modules/Presentation/Menus",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.rd.templates.foundation": "1.0.0",
+        "com.unity.modules.audio": "1.0.0",
+        "com.unity.modules.uielements": "1.0.0"
+      }
+    },
+    "com.rd.templates.nav-mesh-movement": {
+      "version": "file:../../UnityTemplates/Assets/UnityTemplates/Modules/AI/NavMeshMovement",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.unity.modules.ai": "1.0.0"
+      }
+    },
+    "com.rd.templates.save": {
+      "version": "file:../../UnityTemplates/Assets/UnityTemplates/Modules/Core/Save",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.rd.templates.foundation": "1.0.0",
+        "com.unity.modules.jsonserialize": "1.0.0"
+      }
+    },
+    "com.rd.templates.scene-flow": {
+      "version": "file:../../UnityTemplates/Assets/UnityTemplates/Modules/Core/SceneFlow",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.rd.templates.foundation": "1.0.0",
+        "com.unity.modules.imgui": "1.0.0"
+      }
+    },
+    "com.rd.templates.screen-navigation": {
+      "version": "file:../../UnityTemplates/Assets/UnityTemplates/Modules/Presentation/ScreenNavigation",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.rd.templates.foundation": "1.0.0"
+      }
+    },
+    "com.rd.templates.wallet": {
+      "version": "file:../../UnityTemplates/Assets/UnityTemplates/Modules/Gameplay/Wallet",
+      "depth": 0,
+      "source": "local",
+      "dependencies": {
+        "com.rd.templates.foundation": "1.0.0"
+      }
+    },
     "com.unity.addressables": {
       "version": "5.0.0",
       "depth": 0,

@@ -3,7 +3,6 @@ param([string] $Project = (Split-Path -Parent $PSScriptRoot))
 $ErrorActionPreference = 'Stop'
 $CloneDirectoryName = '.modules'
 $Modules = @(
-	@{ Name = 'UnityTemplates'; Linker = 'Tools\Link-UnityTemplates.ps1'; Mount = 'Assets\UnityTemplates' },
 	@{ Name = 'RD.DependencyInjection'; Linker = 'Tools\Link-DependencyInjection.ps1'; Mount = 'Assets\RD' }
 )
 

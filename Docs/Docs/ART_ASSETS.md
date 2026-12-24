@@ -54,10 +54,10 @@ Kenney: прямое открытие сайта при проверке огр�
 |---|---|---|
 | [Ultimate Modular Ruins](https://quaternius.com/packs/ultimatemodularruins.html) | 90 моделей, CC0 | Залы и станции |
 | [Survival Pack](https://quaternius.com/packs/survival.html) | 53 модели, CC0 | Лагерь и инструменты |
-| [Pirate Kit](https://quaternius.com/packs/piratekit.html) | 71 модель, CC0 | Берег, плот, обломки; пальмы не подтверждены |
+| [Pirate Kit](https://quaternius.com/packs/piratekit.html) | 71 модель, CC0 | Берег, плот, пальмы |
 | [Ultimate Nature](https://quaternius.com/packs/ultimatenature.html) | 150 моделей, CC0 | Растения других климатов |
 
-Страницы прочитаны 24.12.2026, списков моделей на них нет. Состав, совместимость со Stylized Nature и выбор — задача SUR-02.
+Состав сверен по превью (SUR-02): пальмы есть в Pirate Kit и Ultimate Nature, палатка, костёр и инструменты — в Survival Pack. **Решение владельца (24.12.2026): эталон — нынешний вид игры, поэтому эти четыре набора не берём.** Вместо них импортированы Fantasy Props MegaKit и Medieval Village MegaKit, см. [AssetAudit_001](AssetAudit_001.md).
 
 ## 5. Проверка бесплатной редакции и лицензий
 
