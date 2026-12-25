@@ -38,7 +38,8 @@ namespace LifeSim.Gameplay.Housing
 	public sealed class HomeGood
 	{
 		public HomeGood(string id, HomeGoodCategory category, long price, HomeObstacle footprint, HomePoint? approach = null, bool needsRoof = false,
-			bool isFlat = false, HomeSeatKind seat = HomeSeatKind.None, HomeSeatNeed seatNeed = default)
+			bool isFlat = false, HomeSeatKind seat = HomeSeatKind.None, HomeSeatNeed seatNeed = default, HomeObstacle? surface = null,
+			bool needsSurface = false)
 		{
 			if (string.IsNullOrWhiteSpace(id))
 			{
@@ -55,6 +56,11 @@ namespace LifeSim.Gameplay.Housing
 				throw new ArgumentException("A good needs a footprint.", nameof(footprint));
 			}
 
+			if (needsSurface && (surface.HasValue || approach.HasValue))
+			{
+				throw new ArgumentException("A good that stands on furniture has neither its own surface nor an approach.", nameof(needsSurface));
+			}
+
 			Id = id;
 			Category = category;
 			Price = price;
@@ -64,6 +70,8 @@ namespace LifeSim.Gameplay.Housing
 			IsFlat = isFlat;
 			Seat = seat;
 			SeatNeed = seatNeed;
+			Surface = surface;
+			NeedsSurface = needsSurface;
 		}
 
 		public string Id { get; }
@@ -84,10 +92,24 @@ namespace LifeSim.Gameplay.Housing
 
 		public HomeSeatNeed SeatNeed { get; }
 
+		public HomeObstacle? Surface { get; }
+
+		public bool NeedsSurface { get; }
+
 		public HomeObstacle AreaOf(HomeFurnishing item)
 		{
-			HomePoint first = item.PointAt(Footprint.MinX, Footprint.MinZ);
-			HomePoint second = item.PointAt(Footprint.MaxX, Footprint.MaxZ);
+			return Placed(Footprint, item);
+		}
+
+		public HomeObstacle? SurfaceOf(HomeFurnishing item)
+		{
+			return Surface.HasValue ? Placed(Surface.Value, item) : (HomeObstacle?)null;
+		}
+
+		private static HomeObstacle Placed(HomeObstacle area, HomeFurnishing item)
+		{
+			HomePoint first = item.PointAt(area.MinX, area.MinZ);
+			HomePoint second = item.PointAt(area.MaxX, area.MaxZ);
 
 			return new HomeObstacle(HomeObstacleKind.Furniture, Math.Min(first.X, second.X), Math.Min(first.Z, second.Z),
 				Math.Max(first.X, second.X), Math.Max(first.Z, second.Z));

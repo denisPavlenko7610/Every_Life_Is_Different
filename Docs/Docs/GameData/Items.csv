@@ -26,7 +26,7 @@ stove_pro,appliance,560,3,2,0.6,0.6,floor,cook,modern stove,full,,candidate_unve
 counter_basic,table,90,1,0,0.6,0.6,floor,prepare_food;place_object,kitchen counter,demo,,candidate_unverified,Рабочая поверхность для готовки.
 sink_kitchen,appliance,110,1,0,0.6,0.6,floor,wash_dishes,kitchen sink,demo,,candidate_unverified,Помогает мыть посуду.
 microwave,appliance,130,1,0,0.5,0.35,tabletop,reheat,microwave,full,,candidate_unverified,Быстро разогревает готовую еду.
-kettle,appliance,35,1,0,0.2,0.2,tabletop,make_drink,kettle,full,,candidate_unverified,Подходит для горячих напитков.
+kettle,appliance,35,1,0,0.15,0.23,tabletop,make_drink,kettle,demo,,candidate_unverified,"Собственная модель. Стоит на мебели; действие make_drink ещё не реализовано, поэтому в игре чайник пока только предмет обстановки."
 coffee_machine,appliance,240,2,2,0.3,0.4,tabletop,make_drink,coffee machine,full,,candidate_unverified,Домашний кофе и приятные паузы.
 shower_basic,appliance,150,1,0,0.9,0.9,floor,shower,shower,demo,,candidate_unverified,Восстанавливает гигиену.
 bath_basic,appliance,380,2,8,0.8,1.7,floor,bath,bathtub,full,,candidate_unverified,Позволяет расслабиться и помыться.
@@ -203,7 +203,7 @@ oven_mitts,decor,14,1,0,0.25,0.2,tabletop,,pair of oven mitts,full,,candidate_un
 soap_dispenser,decor,12,1,0,0.1,0.1,tabletop,,liquid soap dispenser,full,,candidate_unverified,"Кандидат: проверить модель, лицензию, размеры и доступность всех действий до включения в каталог."
 brush_holder,decor,10,1,0,0.12,0.12,tabletop,,toothbrush cup,full,,candidate_unverified,"Кандидат: проверить модель, лицензию, размеры и доступность всех действий до включения в каталог."
 bath_mat,decor,22,1,1,0.75,0.5,floor_overlay,,bath mat; no navigation blocking,full,,candidate_unverified,"Кандидат: проверить модель, лицензию, размеры и доступность всех действий до включения в каталог."
-towel_stack,decor,20,1,1,0.35,0.25,tabletop,,stack of folded towels,full,,candidate_unverified,"Кандидат: проверить модель, лицензию, размеры и доступность всех действий до включения в каталог."
+towel_stack,decor,20,1,1,0.15,0.23,tabletop,,stack of folded towels,demo,,candidate_unverified,"Собственная модель. Декоративный предмет, стоит на мебели."
 bath_scale,decor,32,1,0,0.32,0.32,floor,,bathroom scale; no weight simulation,full,,candidate_unverified,"Кандидат: проверить модель, лицензию, размеры и доступность всех действий до включения в каталог."
 hair_dryer,decor,45,1,0,0.25,0.12,tabletop,,hair dryer prop; no mandatory grooming requirement,full,,candidate_unverified,"Кандидат: проверить модель, лицензию, размеры и доступность всех действий до включения в каталог."
 ironing_board,decor,65,1,0,1.2,0.38,floor,,folding ironing board; ironing deferred,full,,candidate_unverified,"Кандидат: проверить модель, лицензию, размеры и доступность всех действий до включения в каталог."
@@ -526,3 +526,4 @@ photo_frame_finish_charcoal,decor,25,1,1,0.15,0.08,tabletop,,photo frame; recolo
 door_mat_finish_sand,decor,20,1,1,0.65,0.45,floor_overlay,,doormat; recolour or material variant: Sand beige; identical interaction geometry,full,door_mat,material_variant_unverified,"Косметический вариант door_mat: параметры и действия совпадают с оригиналом. Не требует отдельной модели, если материал поддерживает замену цвета. Публиковать только после проверки."
 door_mat_finish_charcoal,decor,20,1,1,0.65,0.45,floor_overlay,,doormat; recolour or material variant: Charcoal; identical interaction geometry,full,door_mat,material_variant_unverified,"Косметический вариант door_mat: параметры и действия совпадают с оригиналом. Не требует отдельной модели, если материал поддерживает замену цвета. Публиковать только после проверки."
 home_pool,world,0,1,0,0,0,authored,swim,procedural pool of the player home,demo,,candidate_unverified,"Бассейн участка: форму и цену задаёт строительство, отдельно не продаётся."
+cup_saucer,decor,8,1,1,0.15,0.15,tabletop,,cup and saucer,demo,,candidate_unverified,"Декоративный предмет, стоит на мебели. Напитков в игре пока нет."

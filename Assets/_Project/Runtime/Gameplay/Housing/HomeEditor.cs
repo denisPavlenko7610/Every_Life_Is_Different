@@ -102,13 +102,13 @@ namespace LifeSim.Gameplay.Housing
 				case HomeEditKind.RemovePlant:
 					return draft.RemovePlant(edit.FromX, edit.FromZ) ? HomeEditFailure.None : HomeEditFailure.NothingToChange;
 				case HomeEditKind.PlaceItem:
-					draft.SetItem(new HomeFurnishing(edit.Item + BoughtMark + serial, edit.Item, edit.FromX, edit.FromZ, edit.Turns));
+					draft.SetItem(new HomeFurnishing(edit.Item + BoughtMark + serial, edit.Item, edit.FromX, edit.FromZ, edit.Turns, edit.Support));
 
 					return HomeEditFailure.None;
 				case HomeEditKind.MoveItem:
 					return MoveItem(draft, edit);
 				case HomeEditKind.SellItem:
-					return draft.RemoveItem(edit.Item) ? HomeEditFailure.None : HomeEditFailure.NothingToChange;
+					return SellItem(draft, edit.Item);
 				default:
 					throw new ArgumentOutOfRangeException(nameof(edit), "Unknown home edit.");
 			}
@@ -121,9 +121,25 @@ namespace LifeSim.Gameplay.Housing
 				return HomeEditFailure.NothingToChange;
 			}
 
-			draft.SetItem(new HomeFurnishing(item.Id, item.Good, edit.FromX, edit.FromZ, edit.Turns));
+			HomeFurnishing moved = new HomeFurnishing(item.Id, item.Good, edit.FromX, edit.FromZ, edit.Turns, edit.Support);
+			draft.SetItem(moved);
+
+			foreach (HomeFurnishing carried in draft.ItemsOn(item.Id))
+			{
+				draft.SetItem(carried.CarriedBy(item, moved));
+			}
 
 			return HomeEditFailure.None;
+		}
+
+		private static HomeEditFailure SellItem(HomePlan draft, string itemId)
+		{
+			foreach (HomeFurnishing carried in draft.ItemsOn(itemId))
+			{
+				draft.RemoveItem(carried.Id);
+			}
+
+			return draft.RemoveItem(itemId) ? HomeEditFailure.None : HomeEditFailure.NothingToChange;
 		}
 
 		private static HomeEditFailure AddWalls(HomePlan draft, int fromX, int fromZ, int toX, int toZ)

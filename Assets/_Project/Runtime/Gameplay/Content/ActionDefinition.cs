@@ -16,7 +16,8 @@ namespace LifeSim.Gameplay.Content
 			EditionAvailability edition,
 			ContentStatus status,
 			long requiredFundsMinorUnits = 0,
-			string preferredTraitId = "")
+			string preferredTraitId = "",
+			bool isHeavy = false)
 		{
 			DefinitionValidation.RequireId(id, nameof(id));
 			DefinitionValidation.RequireNonNegative(minutes, nameof(minutes));
@@ -41,6 +42,7 @@ namespace LifeSim.Gameplay.Content
 			Status = status;
 			RequiredFundsMinorUnits = requiredFundsMinorUnits;
 			PreferredTraitId = preferredTraitId ?? string.Empty;
+			IsHeavy = isHeavy;
 		}
 
 		public string Id { get; }
@@ -68,6 +70,8 @@ namespace LifeSim.Gameplay.Content
 		public long RequiredFundsMinorUnits { get; }
 
 		public string PreferredTraitId { get; }
+
+		public bool IsHeavy { get; }
 
 		public bool IsPlayableIn(GameEdition edition)
 		{

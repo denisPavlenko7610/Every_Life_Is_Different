@@ -26,6 +26,10 @@ namespace LifeSim.Presentation.UI.Interaction
 					return UnreachableKey;
 				case ActionFailure.Unavailable:
 					return ActionAvailability.UnavailableReasonKey;
+				case ActionFailure.TooTired:
+					return ActionAvailability.TiredReasonKey;
+				case ActionFailure.TooHungry:
+					return ActionAvailability.HungryReasonKey;
 				default:
 					return null;
 			}
@@ -40,6 +44,10 @@ namespace LifeSim.Presentation.UI.Interaction
 				case ActionFailure.ApproachTimeout:
 				case ActionFailure.Unreachable:
 					return UnreachableHintKey;
+				case ActionFailure.TooTired:
+					return ActionAvailability.TiredHintKey;
+				case ActionFailure.TooHungry:
+					return ActionAvailability.HungryHintKey;
 				default:
 					return null;
 			}

@@ -624,6 +624,27 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void SchemaSevenMigration_KeepsFurnitureOnTheFloor()
+		{
+			const string homeId = "town.h01.home";
+			HomePlan plan = new HomePlan(20, 20);
+			plan.SetItem(new HomeFurnishing("table_basic", "table_basic", 300, 300, 1));
+			_session.Homes.Register(homeId, PlayerAccountId, plan);
+			GameSessionSnapshot snapshot = _session.CaptureSnapshot(_metadata);
+			snapshot.Header.schemaVersion = 7;
+			snapshot.Homes.Homes[0].Plan.Items[0].Support = "unknown";
+
+			Assert.That(SaveMigrationRunner.CreateDefault().TryMigrate(snapshot, GameSession.SaveSchemaVersion, out string errorCode), Is.True);
+			Assert.That(errorCode, Is.Null);
+			Assert.That(GameSession.TryCreateFromSnapshot(_catalog, snapshot, out GameSession restored), Is.True);
+
+			using (restored)
+			{
+				Assert.That(restored.Homes.PlanOf(homeId).HasSameContent(plan), Is.True);
+			}
+		}
+
+		[Test]
 		public void SaveLoad_PreservesTheBuiltHome()
 		{
 			const string homeId = "town.h01.home";

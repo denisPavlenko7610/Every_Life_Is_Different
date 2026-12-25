@@ -19,10 +19,12 @@ namespace LifeSim.Editor.Furniture
 		private const string HouseInteriorModelFolder = "Assets/ThirdPartyAssets/Packs/Ultimate House Interior Pack - June 2020-20261207T115214Z-1-001/Ultimate House Interior Pack - June 2020/FBX/";
 		private const string SushiEnvironmentModelFolder = "Assets/ThirdPartyAssets/Packs/Sushi Restaurant Kit - May 2023/Environment/FBX/";
 		private const string SushiDecorationModelFolder = "Assets/ThirdPartyAssets/Packs/Sushi Restaurant Kit - May 2023/Decoration/FBX/";
+		private const string Grab3DFoodFolder = "Assets/ThirdPartyAssets/Packs/Grab3D CC0 Food/";
 		private const string Grab3DPropsFolder = "Assets/ThirdPartyAssets/Packs/Grab3D CC0 Props/";
 		private const float QuaterniusInteriorScale = 0.5f;
 
 		private const float ApproachDistance = 0.55f;
+		private const float CupSlotDistance = 0.1f;
 		private const float SeatHeight = 0.45f;
 		private const float SeatPoseOffset = 0.3f;
 		private const float ScreenHeightFraction = 0.55f;
@@ -237,6 +239,17 @@ namespace LifeSim.Editor.Furniture
 					new AnchorSpec("hand_reach", bounds => new Pose(new Vector3(0f, bounds.max.y, bounds.max.z), FacingBack))
 				}),
 			new ItemSpec(
+				"kettle",
+				new[] { new PartSpec(KitchenwareModelBuilder.ModelPath(KitchenwareModelBuilder.Kettle), 1f, Vector3.zero) },
+				new[]
+				{
+					new AnchorSpec("approach", bounds => new Pose(new Vector3(0f, 0f, bounds.max.z + ApproachDistance), FacingBack)),
+					new AnchorSpec("cup_slot", bounds => new Pose(new Vector3(bounds.max.x + CupSlotDistance, 0f, 0f), Quaternion.identity)),
+					new AnchorSpec("hand_reach", bounds => new Pose(new Vector3(0f, bounds.max.y * 0.6f, bounds.max.z), FacingBack))
+				}),
+			new ItemSpec("cup_saucer", new[] { new PartSpec(Grab3DFoodFolder + "tea-cup.fbx", 1f, Vector3.zero) }, new AnchorSpec[0]),
+			new ItemSpec("towel_stack", new[] { new PartSpec(KitchenwareModelBuilder.ModelPath(KitchenwareModelBuilder.TowelStack), 1f, Vector3.zero) }, new AnchorSpec[0]),
+			new ItemSpec(
 				"shower_basic",
 				new[] { HousePart("Bathroom_Shower1") },
 				new[]
@@ -413,6 +426,7 @@ namespace LifeSim.Editor.Furniture
 
 			EnsureFolder("Assets/_Project/Prefabs");
 			EnsureFolder(OutputFolder);
+			KitchenwareModelBuilder.Build();
 
 			foreach (ItemSpec item in Items)
 			{

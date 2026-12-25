@@ -11,6 +11,10 @@ namespace LifeSim.Gameplay.Actions
 		public const string UnreachableHintKey = "hint.unreachable";
 		public const string MoneyReasonKey = "error.money";
 		public const string MoneyHintKey = "hint.money";
+		public const string TiredReasonKey = "error.too_tired";
+		public const string TiredHintKey = "hint.too_tired";
+		public const string HungryReasonKey = "error.too_hungry";
+		public const string HungryHintKey = "hint.too_hungry";
 
 		public ActionAvailability(string reasonKey, string hintKey)
 		{
@@ -25,6 +29,21 @@ namespace LifeSim.Gameplay.Actions
 		public string HintKey { get; }
 
 		public static ActionAvailability Available => default;
+
+		public static ActionAvailability For(ActionFailure failure)
+		{
+			switch (failure)
+			{
+				case ActionFailure.None:
+					return Available;
+				case ActionFailure.TooTired:
+					return new ActionAvailability(TiredReasonKey, TiredHintKey);
+				case ActionFailure.TooHungry:
+					return new ActionAvailability(HungryReasonKey, HungryHintKey);
+				default:
+					return new ActionAvailability(UnavailableReasonKey, null);
+			}
+		}
 
 		public static ActionAvailability Evaluate(bool isContentAvailable, bool isSlotFree, bool isReachable, Money cost, Money balance)
 		{

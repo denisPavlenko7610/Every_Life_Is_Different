@@ -9,7 +9,7 @@
 | Единый ход мира (`SimulationRunner`/`SimulationTicker`) | Verified | `SimulationStepperTests`, `GameSessionTests` (закрытый runner не продвигается), PlayMode `SessionLifecyclePlayTests` | — |
 | Жизненный цикл сессии (новая игра → загрузка → меню → новая игра) | Verified | `GameSessionTests`, `SavePersistenceTests` (8), PlayMode `SessionLifecyclePlayTests` | нет корневого Application-scope (каждая сцена строит свой scope и свою `GameSession`; решение владельца); загруженный снимок передаётся в новую сцену через `PendingLoad` (AUD-11) |
 | Персонажи (`CharacterRegistry`) | Verified | `InteractionCoreTests`, `SimulationStepperTests`, `ActionQueueTests` | визуальные представления нескольких персонажей (сцена прототипа показывает одного), удаление персонажа |
-| Потребности | Verified | `NeedsTests`, `ActionEffectsTests` | подключение всех потребностей к действиям (только бытовые) |
+| Потребности | Verified | `NeedsTests`, `ActionEffectsTests`, `ExhaustionTests` (запрет тяжёлых действий и бесплатный выход, AUD-37) | подключение всех потребностей к действиям (только бытовые) |
 | Действия: lifecycle, резервы, execution id, замена | Verified | Unity EditMode 83/83, PlayMode 16/16; `unity recompile` без ошибок | A07/T22: проверено удержание слота до выхода из позы |
 | Объекты мира: определение → экземпляр → слоты (A07, T19) | Verified; логическое перемещение Task 026 PASS | `WorldObjectTests` (13), `FurnitureMoveTests` (7), полный EditMode 736/736 | автоудаление при уничтожении `GameObject`, scene-transform/UI Build & Buy, full layout persistence, экземпляры без слота |
 | Эффекты действий внутри lifecycle | Verified | `ActionEffectsTests`, `InteractionCoreTests` | эффекты кроме потребностей и комфорта |

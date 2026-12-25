@@ -23,10 +23,11 @@ namespace LifeSim.Editor.World
 
 			foreach (HomeFurnishing item in plan.SortedItems())
 			{
-				Vector3 position = new Vector3(HomeInteriorLayout.PlanOrigin.x + item.Position.X, 0f, HomeInteriorLayout.PlanOrigin.y + item.Position.Z);
+				Vector3 position = new Vector3(HomeInteriorLayout.PlanOrigin.x + item.Position.X, catalogue.LevelOf(plan, item), HomeInteriorLayout.PlanOrigin.y + item.Position.Z);
 				furniture.Add(item.Id, HomeFurniture.Create(root, item, catalogue.EntryOf(item.Good), position, idPrefix, Instantiate));
 			}
 
+			HomeFurnishings.PutOnSupports(plan, furniture);
 			HomeFurnishings.LinkSeats(plan, goods, furniture, new HashSet<string>());
 		}
 

@@ -761,6 +761,11 @@ namespace LifeSim.Gameplay.Actions
 
 			Character actor = _characters.Get(command.ActorId);
 
+			if (executionId == null && definition.IsHeavy && !actor.Needs.AllowsHeavyActions)
+			{
+				return actor.Needs.IsExhausted ? ActionFailure.TooTired : ActionFailure.TooHungry;
+			}
+
 			if (definition.RequiredFundsMinorUnits > 0
 				&& (_ledger == null || !_ledger.HasAccount(actor.AccountId)
 					|| _ledger.BalanceOf(actor.AccountId).MinorUnits < definition.RequiredFundsMinorUnits))

@@ -18,12 +18,13 @@ namespace LifeSim.Presentation.Housing
 		[SerializeField] private int _x;
 		[SerializeField] private int _z;
 		[SerializeField] private int _turns;
+		[SerializeField] private string _support;
 		[SerializeField] private InteractionPoint _point;
 		[SerializeField] private Transform _approach;
 		[SerializeField] private Transform _anchor;
 		[SerializeField] private HomeFurniture _seat;
 
-		public HomeFurnishing Item => new HomeFurnishing(_itemId, _goodId, _x, _z, _turns);
+		public HomeFurnishing Item => new HomeFurnishing(_itemId, _goodId, _x, _z, _turns, _support);
 
 		public InteractionPoint Point => _point;
 
@@ -67,7 +68,13 @@ namespace LifeSim.Presentation.Housing
 			_x = item.X;
 			_z = item.Z;
 			_turns = item.Turns;
+			_support = item.Support;
 			transform.SetLocalPositionAndRotation(position, RotationOf(item.Turns));
+		}
+
+		public void StandOn(HomeFurniture support)
+		{
+			transform.SetParent(support.transform, true);
 		}
 
 		public void UseSeat(HomeFurniture seat)

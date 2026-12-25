@@ -49,7 +49,8 @@ namespace LifeSim.Infrastructure.Persistence
 				new SaveSchemaThreeToFourMigration(),
 				new SaveSchemaFourToFiveMigration(),
 				new SaveSchemaFiveToSixMigration(),
-				new SaveSchemaSixToSevenMigration()
+				new SaveSchemaSixToSevenMigration(),
+				new SaveSchemaSevenToEightMigration()
 			});
 		}
 
@@ -269,6 +270,42 @@ namespace LifeSim.Infrastructure.Persistence
 				}
 
 				home.Plan.Items = new HomeItemSnapshot[0];
+			}
+
+			return true;
+		}
+	}
+
+	public sealed class SaveSchemaSevenToEightMigration : ISaveMigration
+	{
+		public int FromVersion => 7;
+
+		public int ToVersion => 8;
+
+		public bool TryMigrate(GameSessionSnapshot snapshot)
+		{
+			if (snapshot == null || snapshot.Header == null || snapshot.Header.schemaVersion != FromVersion
+				|| snapshot.Homes == null || snapshot.Homes.Homes == null)
+			{
+				return false;
+			}
+
+			foreach (HomeSnapshot home in snapshot.Homes.Homes)
+			{
+				if (home?.Plan?.Items == null)
+				{
+					return false;
+				}
+
+				foreach (HomeItemSnapshot item in home.Plan.Items)
+				{
+					if (item == null)
+					{
+						return false;
+					}
+
+					item.Support = null;
+				}
 			}
 
 			return true;

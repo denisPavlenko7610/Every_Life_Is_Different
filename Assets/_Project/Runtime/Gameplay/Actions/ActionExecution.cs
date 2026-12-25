@@ -30,7 +30,9 @@ namespace LifeSim.Gameplay.Actions
 		UnknownAction,
 		Unavailable,
 		UnknownTarget,
-		UnknownSlot
+		UnknownSlot,
+		TooTired,
+		TooHungry
 	}
 
 	public sealed class ActionExecution

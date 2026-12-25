@@ -339,6 +339,31 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void StarvingNpcWithAnEmptyFridgeTakesAndEatsLeftovers()
+		{
+			using (GameSession session = CreateSession(Seed, true, false, false, false, false, CreateVerifiedFoodCatalog()))
+			{
+				FoodStock stock = session.Pantry.StockOf(StorageInstanceId);
+				Assert.That(stock.TryRemove("bread", 1) && stock.TryRemove("cheese", 1), Is.True);
+				session.Characters.Get(NpcId).Needs.SetPoints(NeedKind.Hunger, 0m);
+
+				session.Queue.Advance(1);
+				ActionExecution taking = session.Actions.CurrentOf(NpcId);
+				Assert.That(taking?.Command.ActionId, Is.EqualTo(FoodActionHandler.TakeFoodActionId));
+				Assert.That(session.Actions.NotifyArrived(taking.ExecutionId), Is.True);
+				session.Actions.Advance(taking.DurationTicks);
+				Assert.That(session.Kitchen.CarriedFoodOf(NpcId), Is.EqualTo(FoodActionHandler.LeftoversFoodId));
+
+				session.Queue.Advance(1);
+				ActionExecution eating = session.Actions.CurrentOf(NpcId);
+				Assert.That(eating?.Command.ActionId, Is.EqualTo(FoodActionHandler.EatActionId));
+				Assert.That(session.Actions.NotifyArrived(eating.ExecutionId), Is.True);
+				session.Actions.Advance(eating.DurationTicks);
+				Assert.That(session.Characters.Get(NpcId).Needs.IsStarving, Is.False);
+			}
+		}
+
+		[Test]
 		public void Choose_DoesNotAutonomouslyStartStoreFoodOrWashDishesWithoutHouseholdTaskGoals()
 		{
 			GameDataCatalog catalog = CreateVerifiedFoodCatalog();

@@ -19,7 +19,9 @@ namespace LifeSim.Gameplay.Actions
 		None,
 		TargetUnavailable,
 		SlotOccupied,
-		Rejected
+		Rejected,
+		TooTired,
+		TooHungry
 	}
 
 	public enum QueueInterruptReason

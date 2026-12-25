@@ -7119,81 +7119,115 @@ MonoBehaviour:
       X: 1015
       Z: 986
       Turns: 2
+      Support: 
     - Id: bookshelf_basic
       Good: bookshelf_basic
       X: 1374
       Z: 915
       Turns: 3
+      Support: 
     - Id: chair_office
       Good: chair_office
       X: 1240
       Z: 960
       Turns: 0
+      Support: 
     - Id: chair_padded
       Good: chair_padded
       X: 1425
       Z: 585
       Turns: 0
+      Support: 
     - Id: computer_basic
       Good: computer_basic
       X: 1240
       Z: 1047
       Turns: 2
+      Support: 
     - Id: counter_basic
       Good: counter_basic
       X: 1609
       Z: 606
       Turns: 3
+      Support: 
     - Id: counter_basic.2
       Good: counter_basic
       X: 1609
       Z: 708
       Turns: 3
+      Support: 
+    - Id: cup_saucer
+      Good: cup_saucer
+      X: 1620
+      Z: 709
+      Turns: 3
+      Support: counter_basic.2
     - Id: fridge_basic
       Good: fridge_basic
       X: 1605
       Z: 546
       Turns: 3
+      Support: 
+    - Id: kettle
+      Good: kettle
+      X: 1622
+      Z: 725
+      Turns: 3
+      Support: counter_basic.2
     - Id: nightstand
       Good: nightstand
       X: 1093
       Z: 1060
       Turns: 2
+      Support: 
     - Id: shower_basic
       Good: shower_basic
       X: 1585
       Z: 1036
       Turns: 2
+      Support: 
     - Id: sink_bath
       Good: sink_bath
       X: 1433
       Z: 895
       Turns: 1
+      Support: 
     - Id: sink_kitchen
       Good: sink_kitchen
       X: 1609
       Z: 657
       Turns: 3
+      Support: 
     - Id: sofa_basic
       Good: sofa_basic
       X: 1070
       Z: 575
       Turns: 0
+      Support: 
     - Id: table_basic
       Good: table_basic
       X: 1425
       Z: 662
       Turns: 0
+      Support: 
     - Id: toilet_basic
       Good: toilet_basic
       X: 1465
       Z: 1042
       Turns: 2
+      Support: 
+    - Id: towel_stack
+      Good: towel_stack
+      X: 1622
+      Z: 692
+      Turns: 3
+      Support: counter_basic.2
     - Id: tv_basic
       Good: tv_basic
       X: 1070
       Z: 815
       Turns: 2
+      Support: 
   _style:
     Siding: {fileID: 2100000, guid: 2962a4ceadd48eb41b3e4c79afb862ef, type: 2}
     Plaster: {fileID: 2100000, guid: 2b3ffc552dbe0e54cb5edb18c2d4ba06, type: 2}

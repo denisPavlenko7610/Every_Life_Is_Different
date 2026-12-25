@@ -49,7 +49,8 @@ Approach  --таймаут / NotifyUnreachable-->  Finished(Failed: ApproachTime
 любая стадия --Cancel--> Finished(Cancelled)
 ```
 
-- `ActionFailure`: `SlotOccupied`, `ApproachTimeout`, `Unreachable`, `UnknownActor`, `UnknownAction`, `Unavailable`, `UnknownTarget`, `UnknownSlot`.
+- `ActionFailure`: `SlotOccupied`, `ApproachTimeout`, `Unreachable`, `UnknownActor`, `UnknownAction`, `Unavailable`, `UnknownTarget`, `UnknownSlot`, `TooTired`, `TooHungry`.
+- `TooTired` и `TooHungry` — отказ начать тяжёлое действие (`ActionDefinition.IsHeavy`) при критической энергии или сытости; проверяется только на старте, не при повторном `Prepare`. Меню показывает `error.too_tired` / `error.too_hungry` с подсказкой `hint.*`, очередь пропускает элемент с одноимённым `QueueSkipReason`. Правила — `SIMULATION` §3.
 - `Unavailable` — единый отказ для черновика, чужого edition, нулевой длительности и неизвестного обработчика (A14). Меню читает тот же контракт через `ActionService.IsContentAvailable`, очередь и автономия получают отказ из `Validate`; отдельного текста для игрока у `Unavailable` в тосте нет, пункт меню отключён с `error.action_unavailable`.
 - Перед финальным игровым тиком `ActionService` повторяет `Prepare`; при отказе последний тик эффекта не доставляется, исполнение завершается `Failed` с тем же reason code. Commit и presentation не имеют отдельного обходного пути.
 - Callback навигации идёт по `ExecutionId`. Устаревший id (замена, отмена, завершение) возвращает `false` и ничего не меняет (T08).
@@ -115,6 +116,8 @@ Live HUD читает `PlayerActionQueue`. Перестановка, удале�
 | visual binding | `InteractionPrototype` регистрирует холодильник с `StartingStock.Standard`; `take_food` использует существующий клип `interact` |
 | локализация | `buy_food` использует существующий ключ `common.buy` во всех 13 локалях; ключи еды `item.<id>.name`; отказ `Unavailable` использует `error.action_unavailable` |
 | тест | `KitchenTests`, `LedgerTests` |
+
+Если готовой еды в холодильнике нет, а голод критический, `take_food` выдаёт бесплатные `leftovers` через `KitchenService.TakeLeftovers`.
 
 Покупка: target команды должен совпадать со складом в request; неизвестный склад/товар, переполнение, нехватка денег и повтор transaction ID с другими параметрами дают typed-отказ без частичной выдачи и списания. Списание и выдача выполняются только на commit; отмена до него не меняет ledger или pantry. `buy_food` использует `ExecutionId` как id транзакции и `GameClock.Tick` как время, поэтому запрос сохраняется в active/queued snapshots и не зависит от frame time. Готовка резервирует ингредиенты на `CookingRun`; отмена возвращает резерв, ранний commit и чужой run отклоняются. Цепочка `prepare_food → take_food → eat` подключена к lifecycle и NPC replan. В `InteractionPrototype` действие покупки зарегистрировано, но интерфейса выбора продавца, товара и количества, выбора рецепта или отдельного потребления блюда пока нет.
 

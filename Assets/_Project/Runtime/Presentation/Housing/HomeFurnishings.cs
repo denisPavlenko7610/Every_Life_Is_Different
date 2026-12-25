@@ -55,11 +55,12 @@ namespace LifeSim.Presentation.Housing
 		public bool Show(HomePlan plan)
 		{
 			HashSet<string> moved = new HashSet<string>(StringComparer.Ordinal);
+			TakeOffSupports();
 			bool isChanged = RemoveMissing(plan);
 
 			foreach (HomeFurnishing item in plan.SortedItems())
 			{
-				Vector3 position = PositionOf(item);
+				Vector3 position = PositionOf(plan, item);
 
 				if (!_furniture.TryGetValue(item.Id, out HomeFurniture furniture))
 				{
@@ -74,12 +75,24 @@ namespace LifeSim.Presentation.Housing
 				}
 			}
 
+			PutOnSupports(plan, _furniture);
 			LinkSeats(plan, Goods, _furniture, moved);
 			RegisterAll(moved);
 			ShowPools(plan);
 			KeepFood();
 
 			return isChanged;
+		}
+
+		public static void PutOnSupports(HomePlan plan, IReadOnlyDictionary<string, HomeFurniture> furniture)
+		{
+			foreach (HomeFurnishing item in plan.SortedItems())
+			{
+				if (item.Support != null)
+				{
+					furniture[item.Id].StandOn(furniture[item.Support]);
+				}
+			}
 		}
 
 		public static void LinkSeats(HomePlan plan, HomeGoods goods, IReadOnlyDictionary<string, HomeFurniture> furniture, ISet<string> moved)
@@ -140,6 +153,17 @@ namespace LifeSim.Presentation.Housing
 			}
 
 			return inUse;
+		}
+
+		private void TakeOffSupports()
+		{
+			foreach (HomeFurniture furniture in _furniture.Values)
+			{
+				if (furniture.Item.Support != null)
+				{
+					furniture.transform.SetParent(_root, true);
+				}
+			}
 		}
 
 		private bool RemoveMissing(HomePlan plan)
@@ -276,9 +300,9 @@ namespace LifeSim.Presentation.Housing
 			}
 		}
 
-		private Vector3 PositionOf(HomeFurnishing item)
+		private Vector3 PositionOf(HomePlan plan, HomeFurnishing item)
 		{
-			return _building.ToLocal(item.Position.X, item.Position.Z);
+			return _building.ToLocal(item.Position.X, item.Position.Z) + Vector3.up * _catalogue.LevelOf(plan, item);
 		}
 
 		private static bool IsFridge(HomeFurniture furniture)

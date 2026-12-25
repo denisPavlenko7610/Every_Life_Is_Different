@@ -627,12 +627,25 @@ namespace LifeSim.Gameplay.Actions
 
 				actor.Items.RemoveAt(0);
 
-				QueueSkipReason reason = result.Failure == ActionFailure.SlotOccupied
-					? QueueSkipReason.SlotOccupied
-					: result.Failure == ActionFailure.UnknownTarget || result.Failure == ActionFailure.UnknownSlot
-						? QueueSkipReason.TargetUnavailable
-						: QueueSkipReason.Rejected;
-				Publish(QueueChangeKind.Skipped, actorId, item.Id, item.Source, QueueInterruptReason.None, default, reason);
+				Publish(QueueChangeKind.Skipped, actorId, item.Id, item.Source, QueueInterruptReason.None, default, SkipReasonFor(result.Failure));
+			}
+		}
+
+		private static QueueSkipReason SkipReasonFor(ActionFailure failure)
+		{
+			switch (failure)
+			{
+				case ActionFailure.SlotOccupied:
+					return QueueSkipReason.SlotOccupied;
+				case ActionFailure.UnknownTarget:
+				case ActionFailure.UnknownSlot:
+					return QueueSkipReason.TargetUnavailable;
+				case ActionFailure.TooTired:
+					return QueueSkipReason.TooTired;
+				case ActionFailure.TooHungry:
+					return QueueSkipReason.TooHungry;
+				default:
+					return QueueSkipReason.Rejected;
 			}
 		}
 

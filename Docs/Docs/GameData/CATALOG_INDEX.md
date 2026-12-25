@@ -2,8 +2,8 @@
 
 | CSV | Строки |
 |---|---:|
-| Items.csv | 527 |
-| Food.csv | 162 |
+| Items.csv | 528 |
+| Food.csv | 163 |
 | Recipes.csv | 180 |
 | Actions.csv | 257 |
 | Careers.csv | 200 |
@@ -24,7 +24,7 @@
 | Names.csv | 261 |
 | BusinessTypes.csv | 45 |
 | Parameters.csv | 96 |
-| AssetBindings.csv | 917 |
+| AssetBindings.csv | 919 |
 | Clothing.csv | 228 |
 | Employers.csv | 151 |
 | Services.csv | 71 |
@@ -36,7 +36,7 @@
 |---|---:|
 | Texts/Actions.csv | 257 |
 | Texts/Activities.csv | 82 |
-| Texts/AssetBindings.csv | 917 |
+| Texts/AssetBindings.csv | 919 |
 | Texts/BusinessTypes.csv | 45 |
 | Texts/Careers.csv | 400 |
 | Texts/Clothing.csv | 228 |
@@ -44,11 +44,11 @@
 | Texts/Emotions.csv | 92 |
 | Texts/Employers.csv | 151 |
 | Texts/EventRules.csv | 180 |
-| Texts/Food.csv | 324 |
+| Texts/Food.csv | 326 |
 | Texts/Goals.csv | 107 |
 | Texts/Housing.csv | 180 |
 | Texts/Interests.csv | 123 |
-| Texts/Items.csv | 1054 |
+| Texts/Items.csv | 1056 |
 | Texts/Names.csv | 261 |
 | Texts/NewsTemplates.csv | 344 |
 | Texts/Parameters.csv | 96 |
@@ -60,7 +60,7 @@
 | Texts/StartingConditions.csv | 54 |
 | Texts/Traits.csv | 132 |
 | Texts/Trends.csv | 67 |
-| Texts/UIStrings.csv | 479 |
+| Texts/UIStrings.csv | 484 |
 | Texts/Values.csv | 76 |
 
 Проверено: формат строк, уникальность ID (кроме составных параметров и ключей AssetBindings, включающих definition_catalog), ссылки предметов на действия, рецептов на еду/оборудование, карьеры и проекты на навыки, целей на ценности, симметрия объединённых конфликтов черт, совпадение EN/RU placeholders. Числа отражают строки данных, считанные успешным валидатором `Logs/Preflight/20261207-214253-297/gamedata-validation.txt`; актуальный результат проверки см. в `PROJECT_STATUS.md`. Фактические модели, игровой баланс, переводы и логика симуляции не проверены.

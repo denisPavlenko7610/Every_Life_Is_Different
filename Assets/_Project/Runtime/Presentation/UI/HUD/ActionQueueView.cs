@@ -460,6 +460,8 @@ namespace LifeSim.Presentation.UI.HUD
 				{
 					QueueSkipReason.TargetUnavailable => "error.target_gone",
 					QueueSkipReason.SlotOccupied => ActionMessages.SlotOccupiedKey,
+					QueueSkipReason.TooTired => ActionAvailability.TiredReasonKey,
+					QueueSkipReason.TooHungry => ActionAvailability.HungryReasonKey,
 					_ => "error.action_unavailable"
 				};
 				PublishResult(key, index < 0 ? null : _entries[index].ActionKey);

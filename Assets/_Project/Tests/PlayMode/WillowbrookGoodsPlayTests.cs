@@ -234,6 +234,93 @@ namespace LifeSim.PlayModeTests
 		}
 
 		[UnityTest]
+		public IEnumerator TablewareStandsOnFurnitureRidesWithItAndIsSoldWithIt()
+		{
+			HomeFurniture kettle = Item("kettle");
+			HomeFurniture counter = Item("counter_basic.2");
+			Bounds kettleBounds = kettle.GetComponentInChildren<MeshRenderer>().bounds;
+			Assert.AreSame(counter.transform, kettle.transform.parent);
+			Assert.AreEqual(counter.GetComponent<BoxCollider>().bounds.max.y, kettleBounds.min.y, 0.01f);
+			Assert.IsTrue(Physics.Raycast(kettleBounds.center + Vector3.up, Vector3.down, out RaycastHit hit, 2f));
+			Assert.AreSame(counter.Point, hit.collider.GetComponentInParent<InteractionPoint>());
+			Assert.IsTrue(_actor.Mover.CanReach(counter.Point.ApproachPosition));
+
+			HomePlan start = _construction.Plan;
+			long before = Balance();
+			Accept(_construction.Apply(HomeEdit.PlaceItem("cup_saucer", 1425, 662, 0, "table_basic")));
+			yield return null;
+			HomeFurniture cup = NewItem();
+			HomeFurniture table = Item("table_basic");
+			Vector3 offset = cup.transform.position - table.transform.position;
+			Assert.Greater(offset.y, 0.5f);
+
+			Accept(_construction.Apply(HomeEdit.MoveItem("table_basic", 1250, 2200, 1)));
+			yield return null;
+			Assert.AreSame(table.transform, cup.transform.parent);
+			Assert.Less(Vector3.Distance(offset, cup.transform.position - table.transform.position), 0.02f);
+			Assert.AreEqual(1, cup.Item.Turns);
+
+			HomeQuote sold = _construction.Apply(HomeEdit.SellItem("table_basic"));
+			Accept(sold);
+			yield return null;
+			Assert.IsTrue(sold.Cost.IsNegative);
+			Assert.IsTrue(table == null);
+			Assert.IsTrue(cup == null);
+
+			Accept(_construction.Undo());
+			yield return null;
+			Assert.AreSame(Item("table_basic").transform, NewItem().transform.parent);
+			Accept(_construction.Undo());
+			Accept(_construction.Undo());
+			yield return null;
+			Assert.IsTrue(_construction.Plan.HasSameContent(start));
+			Assert.AreEqual(before, Balance());
+		}
+
+		[UnityTest, Timeout(60000)]
+		public IEnumerator MousePutsACupOnATableAndMovesTheTableWithIt()
+		{
+			GameViewInputScope input = new GameViewInputScope();
+			Mouse mouse = InputSystem.AddDevice<Mouse>();
+
+			try
+			{
+				Accept(_construction.Apply(HomeEdit.PlaceItem("table_coffee", 1250, 2200, 0)));
+				string table = NewItem().Item.Id;
+				float top = _construction.Furnishings.Catalogue.EntryOf("table_coffee").SurfaceHeight;
+				_build.Toggle();
+				CameraPose pose = _rig.Target;
+				_rig.MoveTo(new CameraPose(_building.transform.TransformPoint(_building.ToLocal(13f, 22f)), pose.Yaw, pose.Pitch, pose.ViewSize));
+				yield return null;
+				_build.SelectCategory(HomeGoodCategory.Kitchen);
+				_build.SelectGood("cup_saucer");
+				int count = _construction.Plan.SortedItems().Count;
+				yield return Click(mouse, 1350, 2300);
+				Assert.AreEqual(count, _construction.Plan.SortedItems().Count);
+				Assert.AreEqual(HomeEditFailure.NeedsSurface, _build.Quote.Failure);
+
+				yield return Click(mouse, 1260, 2210, top);
+				HomeFurnishing cup = _construction.Plan.ItemsOn(table).Single();
+				Assert.AreEqual(new Vector2Int(1260, 2210), new Vector2Int(cup.X, cup.Z));
+
+				_build.Select(BuildTool.Move);
+				yield return Click(mouse, 1230, 2180, top);
+				Assert.IsTrue(_build.IsCarrying);
+				Assert.IsFalse(Item(cup.Id).gameObject.activeInHierarchy);
+				yield return Click(mouse, 1350, 2300);
+				Assert.IsFalse(_build.IsCarrying);
+				Assert.IsTrue(Item(cup.Id).gameObject.activeInHierarchy);
+				Assert.IsTrue(_construction.Plan.TryGetItem(cup.Id, out HomeFurnishing moved));
+				Assert.AreEqual(new Vector2Int(1360, 2310), new Vector2Int(moved.X, moved.Z));
+			}
+			finally
+			{
+				InputSystem.RemoveDevice(mouse);
+				input.Dispose();
+			}
+		}
+
+		[UnityTest]
 		public IEnumerator SavedFurnitureReturnsAfterLoading()
 		{
 			Accept(_construction.Apply(GardenArmchair));
@@ -307,17 +394,40 @@ namespace LifeSim.PlayModeTests
 			Assert.Greater(needs.PointsOf(NeedKind.Fun), before);
 		}
 
+		[UnityTest, Timeout(60000)]
+		public IEnumerator ExhaustedPlayerIsToldWhyThePoolIsClosed()
+		{
+			Accept(_construction.Apply(Pool));
+			yield return Until(() => !_navigation.IsUpdating, "navigation");
+			NeedsState needs = _session.Characters.Get(_actor.ActorId).Needs;
+			InteractionPoint water = Water();
+			ActionDefinitionAsset swim = ActionOf(water, "swim");
+
+			needs.SetPoints(NeedKind.Energy, 0);
+			ActionAvailability tired = InteractionRequests.Availability(_session, _actor.ActorId, _actor.Mover, water, swim);
+			Assert.AreEqual((ActionAvailability.TiredReasonKey, ActionAvailability.TiredHintKey), (tired.ReasonKey, tired.HintKey));
+			Assert.AreEqual(ActionFailure.TooTired, _queue.Enqueue(InteractionRequests.Command(_actor.ActorId, water, swim)).Failure);
+
+			needs.SetPoints(NeedKind.Energy, 80);
+			needs.SetPoints(NeedKind.Hunger, 0);
+			ActionAvailability hungry = InteractionRequests.Availability(_session, _actor.ActorId, _actor.Mover, water, swim);
+			Assert.AreEqual((ActionAvailability.HungryReasonKey, ActionAvailability.HungryHintKey), (hungry.ReasonKey, hungry.HintKey));
+
+			needs.SetPoints(NeedKind.Hunger, 80);
+			Assert.IsTrue(InteractionRequests.Availability(_session, _actor.ActorId, _actor.Mover, water, swim).IsAvailable);
+		}
+
 		private IEnumerator Perform(InteractionPoint point, string action)
 		{
 			Assert.IsTrue(_queue.Enqueue(InteractionRequests.Command(_actor.ActorId, point, ActionOf(point, action))).Accepted, action);
 			yield return Until(() => _session.Actions.CurrentOf(_actor.ActorId)?.Stage == ActionStage.Perform, action);
 		}
 
-		private IEnumerator Click(Mouse mouse, int x, int z)
+		private IEnumerator Click(Mouse mouse, int x, int z, float height = 0f)
 		{
 			foreach (bool pressed in new[] { false, true, false })
 			{
-				Vector3 world = _building.transform.TransformPoint(_building.ToLocal(x / 100f, z / 100f));
+				Vector3 world = _building.transform.TransformPoint(_building.ToLocal(x / 100f, z / 100f) + Vector3.up * height);
 				MouseState state = new MouseState { position = _rig.ViewCamera.WorldToScreenPoint(world) };
 				InputSystem.QueueStateEvent(mouse, state.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left, pressed));
 				yield return null;

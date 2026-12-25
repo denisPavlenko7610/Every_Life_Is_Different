@@ -101,6 +101,11 @@ namespace LifeSim.Gameplay.Housing
 			return sorted;
 		}
 
+		public List<HomeFurnishing> ItemsOn(string supportId)
+		{
+			return SortedItems().FindAll(item => item.Support != null && string.Equals(item.Support, supportId, StringComparison.Ordinal));
+		}
+
 		public bool TryGetItem(string id, out HomeFurnishing item)
 		{
 			item = default;
@@ -456,7 +461,7 @@ namespace LifeSim.Gameplay.Housing
 			for (int index = 0; index < items.Count; index++)
 			{
 				HomeFurnishing item = items[index];
-				snapshot.Items[index] = new HomeItemSnapshot { Id = item.Id, Good = item.Good, X = item.X, Z = item.Z, Turns = item.Turns };
+				snapshot.Items[index] = new HomeItemSnapshot { Id = item.Id, Good = item.Good, X = item.X, Z = item.Z, Turns = item.Turns, Support = item.Support };
 			}
 
 			for (int z = 0; z < Depth; z++)
@@ -541,7 +546,15 @@ namespace LifeSim.Gameplay.Housing
 					return false;
 				}
 
-				restored.SetItem(new HomeFurnishing(item.Id, item.Good, item.X, item.Z, item.Turns));
+				restored.SetItem(new HomeFurnishing(item.Id, item.Good, item.X, item.Z, item.Turns, item.Support));
+			}
+
+			foreach (HomeFurnishing item in restored._items.Values)
+			{
+				if (item.Support != null && (!restored.TryGetItem(item.Support, out HomeFurnishing support) || support.Support != null))
+				{
+					return false;
+				}
 			}
 
 			foreach (HomeOpeningSnapshot opening in snapshot.Openings)
@@ -616,6 +629,7 @@ namespace LifeSim.Gameplay.Housing
 		public int X;
 		public int Z;
 		public int Turns;
+		public string Support;
 	}
 
 	[Serializable]

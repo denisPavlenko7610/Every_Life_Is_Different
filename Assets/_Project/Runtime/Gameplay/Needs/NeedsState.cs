@@ -61,7 +61,11 @@ namespace LifeSim.Gameplay.Needs
 			return true;
 		}
 
-		public bool AllowsHeavyActions => LevelOf(NeedKind.Energy) != NeedLevel.Critical && LevelOf(NeedKind.Hunger) != NeedLevel.Critical;
+		public bool IsExhausted => LevelOf(NeedKind.Energy) == NeedLevel.Critical;
+
+		public bool IsStarving => LevelOf(NeedKind.Hunger) == NeedLevel.Critical;
+
+		public bool AllowsHeavyActions => !IsExhausted && !IsStarving;
 
 		public decimal PointsOf(NeedKind need)
 		{
@@ -84,12 +88,12 @@ namespace LifeSim.Gameplay.Needs
 		{
 			List<NeedSuggestion> suggestions = new List<NeedSuggestion>();
 
-			if (LevelOf(NeedKind.Energy) == NeedLevel.Critical)
+			if (IsExhausted)
 			{
 				suggestions.Add(NeedSuggestion.Sleep);
 			}
 
-			if (LevelOf(NeedKind.Hunger) == NeedLevel.Critical)
+			if (IsStarving)
 			{
 				suggestions.Add(NeedSuggestion.CheapFood);
 			}

@@ -45,6 +45,7 @@ namespace LifeSim.PlayModeTests
 		private static readonly string[] MenuKeys =
 		{
 			"error.busy", "error.unreachable", "error.money", "hint.busy", "hint.unreachable", "hint.money",
+			"error.too_tired", "error.too_hungry", "hint.too_tired", "hint.too_hungry",
 			"msg.with_hint", "menu.duration", "menu.cost", "time.duration.minutes", "time.duration.hours", "time.duration.hours_minutes", "common.confirm", "common.cancel", "common.none"
 		};
 

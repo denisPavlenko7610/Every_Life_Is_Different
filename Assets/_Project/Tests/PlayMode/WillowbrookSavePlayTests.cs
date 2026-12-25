@@ -111,6 +111,7 @@ namespace LifeSim.PlayModeTests
 		{
 			AddSavings();
 			Accept(_construction.Apply(GardenArmchair));
+			Accept(_construction.Apply(HomeEdit.PlaceItem("cup_saucer", 1425, 662, 0, "table_basic")));
 			_session.Characters.Get(_actor.ActorId).Needs.SetPoints(NeedKind.Fun, 42);
 			_session.Clock.SetSpeed(GameSpeed.Fastest);
 			long startTick = _session.Clock.Tick;
@@ -128,6 +129,9 @@ namespace LifeSim.PlayModeTests
 			Assert.AreEqual(_lifeId, _scope.Container.Resolve<SessionOrigin>().LifeId);
 			Assert.AreEqual(saved, Capture());
 			Assert.AreEqual(furniture, CountFurniture());
+			string cup = _construction.Plan.ItemsOn("table_basic").Single().Id;
+			Assert.IsTrue(_construction.Furnishings.TryGet(cup, out HomeFurniture loadedCup));
+			Assert.AreEqual("table_basic", loadedCup.transform.parent.GetComponent<HomeFurniture>().Item.Id);
 			Assert.AreEqual(1, UnityEngine.Object.FindObjectsByType<CharacterView>().Length);
 			Assert.IsEmpty(UnityEngine.Object.FindObjectsByType<PendingLoad>());
 			Assert.IsNull(_scope.Container.Resolve<InteractionHudView>().ToastTextValue);

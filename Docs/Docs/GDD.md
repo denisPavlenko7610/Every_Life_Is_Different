@@ -586,7 +586,7 @@ Life Feed отвечает на вопрос «что происходит се�
 
 | Группа | Каталоги (строки) |
 |---|---|
-| Предметы, быт, дом | `Items.csv` — 526; `Food.csv` — 162; `Recipes.csv` — 180; `Housing.csv` — 90; `Clothing.csv` — 228; `Services.csv` — 71; `AssetBindings.csv` — 916 |
+| Предметы, быт, дом | `Items.csv` — 526; `Food.csv` — 163; `Recipes.csv` — 180; `Housing.csv` — 90; `Clothing.csv` — 228; `Services.csv` — 71; `AssetBindings.csv` — 916 |
 | Работа и экономика | `Careers.csv` — 200; `Employers.csv` — 151; `Projects.csv` — 309; `BusinessTypes.csv` — 45; `Trends.csv` — 67; `Parameters.csv` — 96 |
 | Личность и действия | `Actions.csv` — 256; `SocialActions.csv` — 105; `Activities.csv` — 82; `Traits.csv` — 66; `Values.csv` — 38; `Interests.csv` — 123; `Goals.csv` — 107; `Emotions.csv` — 92; `Skills.csv` — 56; `StartingConditions.csv` — 54; `Names.csv` — 261 |
 | Истории и интерфейс | `EventRules.csv` — 180; `NewsTemplates.csv` — 172; `DialogueTemplates.csv` — 418; `UIStrings.csv` — 333 |

@@ -18,6 +18,7 @@ namespace LifeSim.Gameplay.Actions
 		public const string PrepareFoodActionId = "prepare_food";
 		public const string StoreFoodActionId = "store_food";
 		public const string WashDishesActionId = "wash_dishes";
+		public const string LeftoversFoodId = "leftovers";
 		public const int BuyFoodDurationTicks = 1;
 
 		private readonly GameDataCatalog _catalog;
@@ -95,7 +96,7 @@ namespace LifeSim.Gameplay.Actions
 
 			if (command.ActionId == TakeFoodActionId)
 			{
-				return TryCreateTakeFoodPlan(command, action, out plan);
+				return TryCreateTakeFoodPlan(command, action, actor, out plan);
 			}
 
 			if (command.ActionId == EatActionId)
@@ -245,7 +246,7 @@ namespace LifeSim.Gameplay.Actions
 			switch (plan.Kind)
 			{
 				case FoodActionKind.TakeFood:
-					return _kitchen.TakeFood(command.ActorId, plan.StorageId, plan.FoodId) == TakeFoodStatus.Taken;
+					return TakeFood(command.ActorId, plan) == TakeFoodStatus.Taken;
 				case FoodActionKind.Eat:
 					FoodDefinition consumed = _kitchen.ConsumeCarried(command.ActorId);
 
@@ -262,6 +263,13 @@ namespace LifeSim.Gameplay.Actions
 				default:
 					return false;
 			}
+		}
+
+		private TakeFoodStatus TakeFood(string actorId, FoodActionPlan plan)
+		{
+			return plan.FoodId == LeftoversFoodId && _kitchen.AvailableOf(plan.StorageId, plan.FoodId) <= 0
+				? _kitchen.TakeLeftovers(actorId, plan.StorageId, plan.FoodId)
+				: _kitchen.TakeFood(actorId, plan.StorageId, plan.FoodId);
 		}
 
 		private bool CommitBuyFood(FoodActionPlan plan, ActionCommand command, string executionId)
@@ -345,7 +353,7 @@ namespace LifeSim.Gameplay.Actions
 			}
 		}
 
-		private bool TryCreateTakeFoodPlan(ActionCommand command, ActionDefinition action, out FoodActionPlan plan)
+		private bool TryCreateTakeFoodPlan(ActionCommand command, ActionDefinition action, Character actor, out FoodActionPlan plan)
 		{
 			plan = null;
 
@@ -375,6 +383,11 @@ namespace LifeSim.Gameplay.Actions
 				{
 					selected = food;
 				}
+			}
+
+			if (selected == null && actor.Needs.IsStarving)
+			{
+				_catalog.TryGetFood(LeftoversFoodId, out selected);
 			}
 
 			if (selected == null)

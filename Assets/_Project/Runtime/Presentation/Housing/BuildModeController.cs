@@ -277,7 +277,7 @@ namespace LifeSim.Presentation.Housing
 				return;
 			}
 
-			if (!TryPoint(out Vector2 point))
+			if (!TryPoint(0f, out Vector2 point))
 			{
 				return;
 			}
@@ -335,7 +335,7 @@ namespace LifeSim.Presentation.Housing
 
 			if (Tool == BuildTool.Move && pointedId != null)
 			{
-				_preview.ShowItem(pointedId, true);
+				_preview.ShowItem(pointedId, _plan, true);
 			}
 
 			if (!_isDragging || _input.LeftHeld)
@@ -370,8 +370,32 @@ namespace LifeSim.Presentation.Housing
 			}
 
 			Vector2Int place = GoodsPlacementRules.Snap(_plan, good, Turns, point);
+			string supportId = null;
 
-			return IsCarrying ? HomeEdit.MoveItem(_carriedId, place.x, place.y, Turns) : HomeEdit.PlaceItem(goodId, place.x, place.y, Turns);
+			if (good.NeedsSurface)
+			{
+				HomeFurnishing? support = GoodsPlacementRules.SupportUnder(_plan, Goods, PointOnSurface, SurfaceHeightOf);
+
+				if (support.HasValue && Goods.TryGet(support.Value.Good, out HomeGood furniture))
+				{
+					place = GoodsPlacementRules.SnapOnSurface(furniture.SurfaceOf(support.Value).Value, good, Turns, PointOnSurface(support.Value).Value);
+					supportId = support.Value.Id;
+				}
+			}
+
+			return IsCarrying
+				? HomeEdit.MoveItem(_carriedId, place.x, place.y, Turns, supportId)
+				: HomeEdit.PlaceItem(goodId, place.x, place.y, Turns, supportId);
+		}
+
+		private float SurfaceHeightOf(HomeFurnishing item)
+		{
+			return Catalogue.EntryOf(item.Good).SurfaceHeight;
+		}
+
+		private Vector2? PointOnSurface(HomeFurnishing item)
+		{
+			return TryPoint(SurfaceHeightOf(item), out Vector2 point) ? point : (Vector2?)null;
 		}
 
 		private string PointedItem(Vector2 point)
@@ -432,12 +456,12 @@ namespace LifeSim.Presentation.Housing
 			return isStepped;
 		}
 
-		private bool TryPoint(out Vector2 point)
+		private bool TryPoint(float height, out Vector2 point)
 		{
 			point = default;
 			Ray ray = _rig.ViewCamera.ScreenPointToRay(_input.Position);
 
-			if (!new Plane(Vector3.up, _building.transform.position).Raycast(ray, out float distance))
+			if (!new Plane(Vector3.up, _building.transform.position + Vector3.up * height).Raycast(ray, out float distance))
 			{
 				return false;
 			}

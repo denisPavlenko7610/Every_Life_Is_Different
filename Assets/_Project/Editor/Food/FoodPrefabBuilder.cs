@@ -106,7 +106,7 @@ namespace LifeSim.Editor.Food
 			new FoodSpec("tea", new[] { Grab3DFoodPart("tea-cup.fbx") })
 		};
 
-		private static readonly string[] ExcludedFoodIds = { "pasta" };
+		private static readonly string[] ExcludedFoodIds = { "pasta", "leftovers" };
 
 		public static string PrefabPath(string id)
 		{

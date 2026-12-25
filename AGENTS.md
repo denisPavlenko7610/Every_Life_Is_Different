@@ -113,6 +113,18 @@ Contracts to know before touching them: [ARCHITECTURE](Docs/Docs/ARCHITECTURE.md
 - Drive the open Editor with the `unity` CLI (skill `unity-cli`: `unity status`, `unity command console status`, `unity command script eval --file ...`, `unity command test run`); do not hand-edit scene or prefab YAML or invent GUIDs. If the Editor is busy importing it reports `unreachable`: wait, do not kill it.
 - A task is verified only by what was actually run: compile state, console errors, EditMode/PlayMode results, scene inspection. Everything else is `NOT RUN`.
 
+## Fix what you notice
+
+- While working on code, if you notice something else worth fixing and you are certain the fix is correct, fix it along the way.
+  This is an exception to the rules that limit a change to the requested scope.
+- If you are not certain, leave the code as is and mention it in the reply.
+- Keep the user's uncommitted work intact, and list every extra fix in the reply.
+
+## Your own additions
+
+- When you want to add something that was not asked for, either propose it, or just add it if you are confident the user would agree.
+- End the reply with what you added on your own and why.
+
 ## Task difficulty labels
 
 - Every open task in `Docs/Tasks.md` carries one label: `Junie Lite / Luna`, `Sonnet / Sol`, `Opus / Astra` or `Владелец`. The table and rules are in that file.

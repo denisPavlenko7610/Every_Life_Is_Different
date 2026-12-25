@@ -28,6 +28,11 @@ namespace LifeSim.Presentation.Housing
 				?? throw new KeyNotFoundException("The home catalogue has no good '" + goodId + "'; run LifeSim/Furniture/Build Home Catalogue.");
 		}
 
+		public float LevelOf(HomePlan plan, HomeFurnishing item)
+		{
+			return plan.TryGetItem(item.Support, out HomeFurnishing support) ? EntryOf(support.Good).SurfaceHeight : 0f;
+		}
+
 		public HomeGoods CreateGoods(GameDataCatalog catalog)
 		{
 			List<HomeGood> goods = new List<HomeGood>();
@@ -46,7 +51,7 @@ namespace LifeSim.Presentation.Housing
 				HomeObstacle footprint = new HomeObstacle(HomeObstacleKind.Furniture, entry.Footprint.xMin, entry.Footprint.yMin, entry.Footprint.xMax, entry.Footprint.yMax);
 				HomePoint? approach = entry.KeepsAccess ? new HomePoint(entry.Approach.x, entry.Approach.y) : (HomePoint?)null;
 				goods.Add(new HomeGood(entry.Id, entry.Category, price, footprint, approach, entry.NeedsRoof, entry.IsFlat, entry.Seat,
-					new HomeSeatNeed(entry.SeatNeed, entry.SeatReach, entry.FacesSeat)));
+					new HomeSeatNeed(entry.SeatNeed, entry.SeatReach, entry.FacesSeat), entry.SurfaceArea, entry.NeedsSurface));
 			}
 
 			return new HomeGoods(goods);
@@ -72,6 +77,9 @@ namespace LifeSim.Presentation.Housing
 			public HomeSeatKind SeatNeed;
 			public float SeatReach;
 			public bool FacesSeat;
+			public Rect Surface;
+			public float SurfaceHeight;
+			public bool NeedsSurface;
 			public Texture2D Icon;
 
 			public float Height
@@ -88,6 +96,10 @@ namespace LifeSim.Presentation.Housing
 					return height;
 				}
 			}
+
+			public HomeObstacle? SurfaceArea => Surface.width > 0f && Surface.height > 0f
+				? new HomeObstacle(HomeObstacleKind.Furniture, Surface.xMin, Surface.yMin, Surface.xMax, Surface.yMax)
+				: (HomeObstacle?)null;
 
 			public bool IsInteractive => Actions != null && Actions.Length > 0;
 

@@ -45,12 +45,9 @@ namespace LifeSim.Presentation.Interaction
 				action.Cost,
 				session.Ledger.BalanceOf(session.Characters.Get(actorId).AccountId));
 
-			if (availability.IsAvailable && session.Actions.Validate(Command(actorId, point, action)) != ActionFailure.None)
-			{
-				return new ActionAvailability(ActionAvailability.UnavailableReasonKey, null);
-			}
-
-			return availability;
+			return availability.IsAvailable
+				? ActionAvailability.For(session.Actions.Validate(Command(actorId, point, action)))
+				: availability;
 		}
 	}
 }

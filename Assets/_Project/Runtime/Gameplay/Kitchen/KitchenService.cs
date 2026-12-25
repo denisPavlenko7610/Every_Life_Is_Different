@@ -270,6 +270,33 @@ namespace LifeSim.Gameplay.Kitchen
 			return TakeFoodStatus.Taken;
 		}
 
+		public TakeFoodStatus TakeLeftovers(string actorId, string storageId, string foodId)
+		{
+			if (string.IsNullOrWhiteSpace(actorId))
+			{
+				throw new ArgumentException("Actor id must not be empty.", nameof(actorId));
+			}
+
+			if (!_catalog.TryGetFood(foodId, out FoodDefinition food) || food.PriceMinorUnits != 0)
+			{
+				return TakeFoodStatus.UnknownFood;
+			}
+
+			if (!_pantry.Contains(storageId))
+			{
+				return TakeFoodStatus.UnknownStorage;
+			}
+
+			if (_carried.ContainsKey(actorId))
+			{
+				return TakeFoodStatus.HandsFull;
+			}
+
+			_carried.Add(actorId, foodId);
+
+			return TakeFoodStatus.Taken;
+		}
+
 		public FoodDefinition ConsumeCarried(string actorId)
 		{
 			if (actorId == null || !_carried.TryGetValue(actorId, out string foodId))

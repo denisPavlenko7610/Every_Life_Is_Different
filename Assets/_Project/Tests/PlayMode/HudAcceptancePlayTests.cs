@@ -29,6 +29,7 @@ namespace LifeSim.PlayModeTests
 		private const int MaximumTabs = 40;
 		private const int MinimumControls = 14;
 		private const int QueuedActions = 6;
+		private const float ActionStartTimeoutSeconds = 10f;
 		private const float HoverWaitSeconds = TooltipView.HoverDelayMilliseconds / 1000f + 0.3f;
 
 		private static readonly string[] Locales = { "en", "ru", "uk", "zh_cn", "es", "pt_br", "de", "fr", "ja", "pl", "ko", "tr", "zh_tw" };
@@ -83,7 +84,7 @@ namespace LifeSim.PlayModeTests
 					Submit(_root.Query<Button>(className: "menu__pill").First());
 				}
 
-				yield return null;
+				yield return WaitForStartedAction();
 				_session.Clock.RequestPause(PauseOwner);
 
 				foreach (string locale in Locales)
@@ -239,6 +240,18 @@ namespace LifeSim.PlayModeTests
 			yield return new WaitForSecondsRealtime(HoverWaitSeconds);
 
 			Assert.AreEqual(DisplayStyle.None, tooltip.resolvedStyle.display);
+		}
+
+		private IEnumerator WaitForStartedAction()
+		{
+			float deadline = Time.realtimeSinceStartup + ActionStartTimeoutSeconds;
+
+			while (_session.Actions.CurrentOf(_session.ControlledActorId) == null && Time.realtimeSinceStartup < deadline)
+			{
+				yield return null;
+			}
+
+			Assert.IsNotNull(_session.Actions.CurrentOf(_session.ControlledActorId), "The first queued action has not started.");
 		}
 
 		private void AssertNamed(VisualElement focused, Label tooltip)

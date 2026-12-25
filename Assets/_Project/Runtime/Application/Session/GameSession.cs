@@ -20,7 +20,7 @@ namespace LifeSim.Application.Session
 {
 	public sealed class GameSession : IDisposable
 	{
-		public const int SaveSchemaVersion = 7;
+		public const int SaveSchemaVersion = 8;
 		public const string LoadPauseOwnerId = "save.load";
 
 		private string _controlledActorId;

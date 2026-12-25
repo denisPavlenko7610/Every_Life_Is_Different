@@ -63,6 +63,13 @@ namespace LifeSim.Editor.World
 			("nightstand", "nightstand", -2.07f, 5.6f, 2)
 		};
 
+		private static readonly (string Id, string Good, float X, float Z, int Turns, string Support)[] Tableware =
+		{
+			("kettle", "kettle", 3.22f, 2.25f, 3, "counter_basic.2"),
+			("cup_saucer", "cup_saucer", 3.2f, 2.09f, 3, "counter_basic.2"),
+			("towel_stack", "towel_stack", 3.22f, 1.92f, 3, "counter_basic.2")
+		};
+
 		public static readonly Vector2 PlanOrigin = new Vector2(-13f, -5f);
 		public static readonly Rect PlanArea = new Rect(PlanOrigin, new Vector2(PlanWidth, PlanDepth) * HomePlan.CellSize);
 		public static readonly RectInt House = new RectInt(Left, Front, HouseWidth, HouseDepth);
@@ -102,6 +109,11 @@ namespace LifeSim.Editor.World
 			foreach ((string id, string good, float x, float z, int turns) in Items)
 			{
 				plan.SetItem(new HomeFurnishing(id, good, Centimetres(x - PlanOrigin.x), Centimetres(z - PlanOrigin.y), turns));
+			}
+
+			foreach ((string id, string good, float x, float z, int turns, string support) in Tableware)
+			{
+				plan.SetItem(new HomeFurnishing(id, good, Centimetres(x - PlanOrigin.x), Centimetres(z - PlanOrigin.y), turns, support));
 			}
 
 			return plan;

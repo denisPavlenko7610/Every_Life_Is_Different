@@ -23,7 +23,7 @@ namespace LifeSim.Presentation.Housing
 
 		private readonly HomeBuilding _building;
 		private readonly HomeFurnishings _furnishings;
-		private readonly Dictionary<string, GoodGhost> _ghosts = new Dictionary<string, GoodGhost>(StringComparer.Ordinal);
+		private readonly Dictionary<(string Good, string Item), GoodGhost> _ghosts = new Dictionary<(string Good, string Item), GoodGhost>();
 		private readonly Mesh _gridMesh;
 		private readonly Mesh _editMesh;
 		private readonly MeshRenderer _grid;
@@ -100,17 +100,23 @@ namespace LifeSim.Presentation.Housing
 					Box(sketch, material, edit.ToX, edit.FromZ, edit.ToX, edit.ToZ, 0f, WallHeight, WallBreadth);
 					break;
 				case HomeEditKind.PlaceItem:
-					Ghost(sketch, material, new HomeFurnishing(edit.Item, edit.Item, edit.FromX, edit.FromZ, edit.Turns), accepted);
+					Ghost(sketch, material, new HomeFurnishing(edit.Item, edit.Item, edit.FromX, edit.FromZ, edit.Turns, edit.Support), plan, accepted);
 					break;
 				case HomeEditKind.MoveItem:
 					if (plan.TryGetItem(edit.Item, out HomeFurnishing moved))
 					{
-						Ghost(sketch, material, new HomeFurnishing(moved.Id, moved.Good, edit.FromX, edit.FromZ, edit.Turns), accepted);
+						HomeFurnishing target = new HomeFurnishing(moved.Id, moved.Good, edit.FromX, edit.FromZ, edit.Turns, edit.Support);
+						Ghost(sketch, material, target, plan, accepted);
+
+						foreach (HomeFurnishing carried in plan.ItemsOn(moved.Id))
+						{
+							Ghost(sketch, material, carried.CarriedBy(moved, target), plan, accepted);
+						}
 					}
 
 					break;
 				case HomeEditKind.SellItem:
-					Outline(sketch, material, edit.Item);
+					Outline(sketch, material, plan, edit.Item);
 					break;
 				case HomeEditKind.Demolish:
 					Demolition(sketch, material, edit, plan);
@@ -123,11 +129,11 @@ namespace LifeSim.Presentation.Housing
 			Draw(_edit, _editMesh, sketch);
 		}
 
-		public void ShowItem(string itemId, bool accepted)
+		public void ShowItem(string itemId, HomePlan plan, bool accepted)
 		{
 			HideGhosts();
 			MeshSketch sketch = new MeshSketch();
-			Outline(sketch, accepted ? _building.Style.PreviewAccepted : _building.Style.PreviewRefused, itemId);
+			Outline(sketch, accepted ? _building.Style.PreviewAccepted : _building.Style.PreviewRefused, plan, itemId);
 			Draw(_edit, _editMesh, sketch);
 		}
 
@@ -171,27 +177,37 @@ namespace LifeSim.Presentation.Housing
 			UnityEngine.Object.Destroy(_editMesh);
 		}
 
-		private void Ghost(MeshSketch sketch, Material material, HomeFurnishing item, bool accepted)
+		private void Ghost(MeshSketch sketch, Material material, HomeFurnishing item, HomePlan plan, bool accepted)
 		{
-			if (!_ghosts.TryGetValue(item.Good, out GoodGhost ghost))
+			float level = _furnishings.Catalogue.LevelOf(plan, item);
+
+			if (!_ghosts.TryGetValue((item.Good, item.Id), out GoodGhost ghost))
 			{
 				ghost = new GoodGhost(_building.transform, _furnishings.Catalogue.EntryOf(item.Good));
-				_ghosts.Add(item.Good, ghost);
+				_ghosts.Add((item.Good, item.Id), ghost);
 			}
 
-			ghost.Show(_building.ToLocal(item.Position.X, item.Position.Z), item.Turns, accepted ? null : material);
-			Area(sketch, material, item, FloorLevel - GhostMargin);
+			ghost.Show(At(item.Position.X, item.Position.Z, level), item.Turns, accepted ? null : material);
+			Area(sketch, material, item, level, item.Support == null ? FloorLevel - GhostMargin : 0f);
 		}
 
-		private void Outline(MeshSketch sketch, Material material, string itemId)
+		private void Outline(MeshSketch sketch, Material material, HomePlan plan, string itemId)
 		{
-			if (_furnishings.TryGet(itemId, out HomeFurniture furniture))
+			if (!plan.TryGetItem(itemId, out HomeFurnishing item))
 			{
-				Area(sketch, material, furniture.Item, _furnishings.Catalogue.EntryOf(furniture.Item.Good).Height);
+				return;
+			}
+
+			HomeGoodsAsset catalogue = _furnishings.Catalogue;
+			Area(sketch, material, item, catalogue.LevelOf(plan, item), catalogue.EntryOf(item.Good).Height);
+
+			foreach (HomeFurnishing carried in plan.ItemsOn(itemId))
+			{
+				Area(sketch, material, carried, catalogue.LevelOf(plan, carried), catalogue.EntryOf(carried.Good).Height);
 			}
 		}
 
-		private void Area(MeshSketch sketch, Material material, HomeFurnishing item, float height)
+		private void Area(MeshSketch sketch, Material material, HomeFurnishing item, float level, float height)
 		{
 			if (!_furnishings.Goods.TryGet(item.Good, out HomeGood good))
 			{
@@ -200,7 +216,7 @@ namespace LifeSim.Presentation.Housing
 
 			HomeObstacle area = good.AreaOf(item);
 			float top = height + GhostMargin;
-			sketch.Box(material, At((area.MinX + area.MaxX) * 0.5f, (area.MinZ + area.MaxZ) * 0.5f, top * 0.5f),
+			sketch.Box(material, At((area.MinX + area.MaxX) * 0.5f, (area.MinZ + area.MaxZ) * 0.5f, level + top * 0.5f),
 				new Vector3(area.MaxX - area.MinX + GhostMargin * 2f, top, area.MaxZ - area.MinZ + GhostMargin * 2f));
 		}
 

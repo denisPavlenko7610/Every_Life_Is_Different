@@ -1,9 +1,13 @@
 using System.Collections.Generic;
 using System.Linq;
+using LifeSim.Editor.Content;
+using LifeSim.Editor.Furniture;
 using LifeSim.Editor.World;
 using LifeSim.Gameplay.Housing;
+using LifeSim.Infrastructure.Content;
 using LifeSim.Presentation.Housing;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace LifeSim.EditModeTests
@@ -113,6 +117,24 @@ namespace LifeSim.EditModeTests
 			{
 				Assert.IsTrue(rooms.IsIndoors(cell.x, cell.y));
 				Assert.AreNotEqual(HomeFloor.None, plan.FloorAt(cell.x, cell.y));
+			}
+		}
+
+		[Test]
+		public void StartingKitchenHasOneGroupOnTheBackOfTheCounter()
+		{
+			HomePlan plan = HomeInteriorLayout.CreatePlan();
+			HomeGoods goods = HomeCatalogueBuilder.Load().CreateGoods(GameDataDefinitionLoader.Load(AssetDatabase.LoadAssetAtPath<GameDataDefinitionsAsset>(GameDataDefinitionImporter.AssetPath)));
+			HomeFurnishing[] group = plan.ItemsOn("counter_basic.2").ToArray();
+
+			CollectionAssert.AreEqual(new[] { "cup_saucer", "kettle", "towel_stack" }, group.Select(item => item.Good));
+			Assert.IsEmpty(plan.ItemsOn("counter_basic"));
+
+			foreach (HomeFurnishing item in group)
+			{
+				HomePlan without = plan.Clone();
+				without.RemoveItem(item.Id);
+				Assert.AreEqual(HomeEditFailure.None, HomeSiteRules.Check(without, plan, HomeSurroundings.Empty, goods), item.Id);
 			}
 		}
 

@@ -43,6 +43,14 @@ MonoBehaviour:
     SeatNeed: 0
     SeatReach: 0
     FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    SurfaceHeight: 0
+    NeedsSurface: 0
     Icon: {fileID: 2800000, guid: 7a00adca9db9d62428e5f0cb7c26becf, type: 3}
   - Id: armchair_basic
     DefinitionId: armchair_basic
@@ -74,6 +82,14 @@ MonoBehaviour:
     SeatNeed: 0
     SeatReach: 0
     FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    SurfaceHeight: 0
+    NeedsSurface: 0
     Icon: {fileID: 2800000, guid: dab1da9235312fc41bcecfb64e7e0dc3, type: 3}
   - Id: chair_padded
     DefinitionId: chair_padded
@@ -105,6 +121,14 @@ MonoBehaviour:
     SeatNeed: 0
     SeatReach: 0
     FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    SurfaceHeight: 0
+    NeedsSurface: 0
     Icon: {fileID: 2800000, guid: 345fef26943830a46891029593b5691f, type: 3}
   - Id: chair_office
     DefinitionId: chair_office
@@ -135,6 +159,14 @@ MonoBehaviour:
     SeatNeed: 0
     SeatReach: 0
     FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    SurfaceHeight: 0
+    NeedsSurface: 0
     Icon: {fileID: 2800000, guid: 7f320bf243972974daf7d5adb0ca6dd7, type: 3}
   - Id: bed_basic
     DefinitionId: bed_basic
@@ -166,6 +198,14 @@ MonoBehaviour:
     SeatNeed: 0
     SeatReach: 0
     FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    SurfaceHeight: 0
+    NeedsSurface: 0
     Icon: {fileID: 2800000, guid: 016dfaf837bd3ba4f9fdc297519dbfab, type: 3}
   - Id: nightstand
     DefinitionId: nightstand
@@ -195,6 +235,14 @@ MonoBehaviour:
     SeatNeed: 0
     SeatReach: 0
     FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: -0.23
+      y: -0.23
+      width: 0.46
+      height: 0.46
+    SurfaceHeight: 0.47262564
+    NeedsSurface: 0
     Icon: {fileID: 2800000, guid: f278df16791a31e4dbe25099e9e919e9, type: 3}
   - Id: dresser
     DefinitionId: dresser
@@ -224,6 +272,14 @@ MonoBehaviour:
     SeatNeed: 0
     SeatReach: 0
     FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: -0.68
+      y: -0.26
+      width: 1.36
+      height: 0.52
+    SurfaceHeight: 0.67645776
+    NeedsSurface: 0
     Icon: {fileID: 2800000, guid: 7476b3e639a80fd42a4547d6a169525d, type: 3}
   - Id: fridge_basic
     DefinitionId: fridge_basic
@@ -255,6 +311,14 @@ MonoBehaviour:
     SeatNeed: 0
     SeatReach: 0
     FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    SurfaceHeight: 0
+    NeedsSurface: 0
     Icon: {fileID: 2800000, guid: fbc1bfcb405d1354aacb6c23f0b585d0, type: 3}
   - Id: counter_basic
     DefinitionId: counter_basic
@@ -285,6 +349,14 @@ MonoBehaviour:
     SeatNeed: 0
     SeatReach: 0
     FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: -0.25
+      y: -0.26
+      width: 0.5
+      height: 0.26
+    SurfaceHeight: 0.78356117
+    NeedsSurface: 0
     Icon: {fileID: 2800000, guid: 7a9bfb1a86239ed449b74ce44735fe45, type: 3}
   - Id: sink_kitchen
     DefinitionId: sink_kitchen
@@ -315,6 +387,14 @@ MonoBehaviour:
     SeatNeed: 0
     SeatReach: 0
     FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    SurfaceHeight: 0
+    NeedsSurface: 0
     Icon: {fileID: 2800000, guid: 617fd5a65802153468c2b6db4d7fce51, type: 3}
   - Id: table_basic
     DefinitionId: table_basic
@@ -344,7 +424,126 @@ MonoBehaviour:
     SeatNeed: 0
     SeatReach: 0
     FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: -0.33
+      y: -0.33
+      width: 0.66
+      height: 0.66
+    SurfaceHeight: 0.5736654
+    NeedsSurface: 0
     Icon: {fileID: 2800000, guid: 469f0465e3bf4f84cac11f71ff0e0349, type: 3}
+  - Id: kettle
+    DefinitionId: kettle
+    Category: 2
+    Parts:
+    - Prefab: {fileID: 9175649133716859515, guid: 4b81823beb3e0324f9e958d6217cccf1, type: 3}
+      DefinitionId: kettle
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.1105, z: 0}
+        m_Extent: {x: 0.075, y: 0.1105, z: 0.113328636}
+    Actions: []
+    Footprint:
+      serializedVersion: 2
+      x: -0.075
+      y: -0.113328636
+      width: 0.15
+      height: 0.22665727
+    KeepsAccess: 0
+    Approach: {x: 0, y: 0}
+    ApproachYaw: 0
+    PoseHeight: 0
+    PoseForward: 0
+    NeedsRoof: 0
+    IsFlat: 0
+    Seat: 0
+    SeatNeed: 0
+    SeatReach: 0
+    FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    SurfaceHeight: 0
+    NeedsSurface: 1
+    Icon: {fileID: 2800000, guid: c2ea47d063f4a2b47b59e1ab585cb48e, type: 3}
+  - Id: cup_saucer
+    DefinitionId: cup_saucer
+    Category: 2
+    Parts:
+    - Prefab: {fileID: 7446091528000355587, guid: 095f5edaad403fd4482958e1c51e924b, type: 3}
+      DefinitionId: cup_saucer
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.034295935, z: 0}
+        m_Extent: {x: 0.073469386, y: 0.034295935, z: 0.07346938}
+    Actions: []
+    Footprint:
+      serializedVersion: 2
+      x: -0.073469386
+      y: -0.07346938
+      width: 0.14693877
+      height: 0.14693876
+    KeepsAccess: 0
+    Approach: {x: 0, y: 0}
+    ApproachYaw: 0
+    PoseHeight: 0
+    PoseForward: 0
+    NeedsRoof: 0
+    IsFlat: 0
+    Seat: 0
+    SeatNeed: 0
+    SeatReach: 0
+    FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    SurfaceHeight: 0
+    NeedsSurface: 1
+    Icon: {fileID: 2800000, guid: 0bb366f847ef15749a5f683641055c78, type: 3}
+  - Id: towel_stack
+    DefinitionId: towel_stack
+    Category: 2
+    Parts:
+    - Prefab: {fileID: 9021923002945671504, guid: ecff1bdade279054fa6f7131d2c8ed29, type: 3}
+      DefinitionId: towel_stack
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.0403, z: 0}
+        m_Extent: {x: 0.075, y: 0.0403, z: 0.1136}
+    Actions: []
+    Footprint:
+      serializedVersion: 2
+      x: -0.075
+      y: -0.1136
+      width: 0.15
+      height: 0.2272
+    KeepsAccess: 0
+    Approach: {x: 0, y: 0}
+    ApproachYaw: 0
+    PoseHeight: 0
+    PoseForward: 0
+    NeedsRoof: 0
+    IsFlat: 0
+    Seat: 0
+    SeatNeed: 0
+    SeatReach: 0
+    FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    SurfaceHeight: 0
+    NeedsSurface: 1
+    Icon: {fileID: 2800000, guid: 5707543e5c718454493309bd5781a97d, type: 3}
   - Id: shower_basic
     DefinitionId: shower_basic
     Category: 3
@@ -374,6 +573,14 @@ MonoBehaviour:
     SeatNeed: 0
     SeatReach: 0
     FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    SurfaceHeight: 0
+    NeedsSurface: 0
     Icon: {fileID: 2800000, guid: 5dabae9969eae5c4ba4cfddb81304831, type: 3}
   - Id: toilet_basic
     DefinitionId: toilet_basic
@@ -404,6 +611,14 @@ MonoBehaviour:
     SeatNeed: 0
     SeatReach: 0
     FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    SurfaceHeight: 0
+    NeedsSurface: 0
     Icon: {fileID: 2800000, guid: d31515fbfcae13448b367100c301bd57, type: 3}
   - Id: sink_bath
     DefinitionId: sink_bath
@@ -434,6 +649,14 @@ MonoBehaviour:
     SeatNeed: 0
     SeatReach: 0
     FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    SurfaceHeight: 0
+    NeedsSurface: 0
     Icon: {fileID: 2800000, guid: 33ffbf3485d22a9468e4aa849366fe99, type: 3}
   - Id: tv_basic
     DefinitionId: tv_basic
@@ -470,6 +693,14 @@ MonoBehaviour:
     SeatNeed: 2
     SeatReach: 5
     FacesSeat: 1
+    Surface:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    SurfaceHeight: 0
+    NeedsSurface: 0
     Icon: {fileID: 2800000, guid: 650e7675722e716449cb2a32d21b0080, type: 3}
   - Id: computer_basic
     DefinitionId: computer_basic
@@ -506,6 +737,14 @@ MonoBehaviour:
     SeatNeed: 1
     SeatReach: 1.3
     FacesSeat: 1
+    Surface:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    SurfaceHeight: 0
+    NeedsSurface: 0
     Icon: {fileID: 2800000, guid: 9e2a18a9d2aad7a4bb2544bff8f83941, type: 3}
   - Id: bookshelf_basic
     DefinitionId: bookshelf_basic
@@ -578,6 +817,14 @@ MonoBehaviour:
     SeatNeed: 2
     SeatReach: 6
     FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    SurfaceHeight: 0
+    NeedsSurface: 0
     Icon: {fileID: 2800000, guid: fc7b4bde0a137cc4080e1df6004ba6df, type: 3}
   - Id: table_coffee
     DefinitionId: table_coffee
@@ -607,6 +854,14 @@ MonoBehaviour:
     SeatNeed: 0
     SeatReach: 0
     FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: -0.33
+      y: -0.33
+      width: 0.66
+      height: 0.66
+    SurfaceHeight: 0.60389256
+    NeedsSurface: 0
     Icon: {fileID: 2800000, guid: 6c4e28bfbbc260c4085cd61774d39135, type: 3}
   - Id: plant_large
     DefinitionId: plant_large
@@ -636,6 +891,14 @@ MonoBehaviour:
     SeatNeed: 0
     SeatReach: 0
     FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    SurfaceHeight: 0
+    NeedsSurface: 0
     Icon: {fileID: 2800000, guid: d81a864280028cd4e8217fa44ff413dd, type: 3}
   - Id: rug_small
     DefinitionId: rug_small
@@ -665,5 +928,13 @@ MonoBehaviour:
     SeatNeed: 0
     SeatReach: 0
     FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    SurfaceHeight: 0
+    NeedsSurface: 0
     Icon: {fileID: 2800000, guid: a1dcc9c79fa84ac49916adaffee903c2, type: 3}
   _swim: {fileID: 11400000, guid: f1eeab777de41ce44a37c42a8736f624, type: 2}

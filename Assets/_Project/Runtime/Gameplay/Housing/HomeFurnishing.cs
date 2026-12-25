@@ -7,7 +7,7 @@ namespace LifeSim.Gameplay.Housing
 		public const int UnitsPerMeter = 100;
 		public const int TurnsPerCircle = 4;
 
-		public HomeFurnishing(string id, string good, int x, int z, int turns)
+		public HomeFurnishing(string id, string good, int x, int z, int turns, string support = null)
 		{
 			if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(good))
 			{
@@ -24,6 +24,7 @@ namespace LifeSim.Gameplay.Housing
 			X = x;
 			Z = z;
 			Turns = turns;
+			Support = string.IsNullOrEmpty(support) ? null : support;
 		}
 
 		public string Id { get; }
@@ -36,6 +37,8 @@ namespace LifeSim.Gameplay.Housing
 
 		public int Turns { get; }
 
+		public string Support { get; }
+
 		public HomePoint Position => new HomePoint((float)X / UnitsPerMeter, (float)Z / UnitsPerMeter);
 
 		public HomePoint PointAt(float localX, float localZ)
@@ -44,6 +47,14 @@ namespace LifeSim.Gameplay.Housing
 			HomePoint position = Position;
 
 			return new HomePoint(position.X + turned.X, position.Z + turned.Z);
+		}
+
+		public HomeFurnishing CarriedBy(HomeFurnishing before, HomeFurnishing after)
+		{
+			int quarters = (after.Turns - before.Turns + TurnsPerCircle) % TurnsPerCircle;
+			HomePoint offset = Turn(X - before.X, Z - before.Z, quarters);
+
+			return new HomeFurnishing(Id, Good, after.X + (int)offset.X, after.Z + (int)offset.Z, (Turns + quarters) % TurnsPerCircle, Support);
 		}
 
 		public static HomePoint Turn(float localX, float localZ, int turns)
@@ -66,7 +77,7 @@ namespace LifeSim.Gameplay.Housing
 		public bool Equals(HomeFurnishing other)
 		{
 			return string.Equals(Id, other.Id, StringComparison.Ordinal) && string.Equals(Good, other.Good, StringComparison.Ordinal)
-				&& X == other.X && Z == other.Z && Turns == other.Turns;
+				&& X == other.X && Z == other.Z && Turns == other.Turns && string.Equals(Support, other.Support, StringComparison.Ordinal);
 		}
 
 		public override bool Equals(object obj)
@@ -76,7 +87,7 @@ namespace LifeSim.Gameplay.Housing
 
 		public override int GetHashCode()
 		{
-			return HashCode.Combine(Id, Good, X, Z, Turns);
+			return HashCode.Combine(Id, Good, X, Z, Turns, Support);
 		}
 	}
 }

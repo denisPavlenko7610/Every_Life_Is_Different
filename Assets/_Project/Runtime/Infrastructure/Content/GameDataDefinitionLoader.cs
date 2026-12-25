@@ -9,6 +9,9 @@ namespace LifeSim.Infrastructure.Content
 	{
 		public const string StatusField = "implementation_status";
 		public const string ImplementedStatus = "implemented";
+		public const string EffortColumn = "effort";
+		public const string LightEffort = "light";
+		public const string HeavyEffort = "heavy";
 
 		private const decimal MinorUnitsPerDataUnit = 100m;
 
@@ -126,7 +129,24 @@ namespace LifeSim.Infrastructure.Content
 				ParseEdition(Required(row, "edition")),
 				ParseStatus(row),
 				ParseOptionalLong(row, "required_funds_minor_units"),
-				Optional(row, "preferred_trait"));
+				Optional(row, "preferred_trait"),
+				ParseIsHeavy(row));
+		}
+
+		private static bool ParseIsHeavy(GameDataDefinitionRow row)
+		{
+			string effort = Optional(row, EffortColumn);
+
+			switch (effort)
+			{
+				case "":
+				case LightEffort:
+					return false;
+				case HeavyEffort:
+					return true;
+				default:
+					throw new FormatException("Field '" + EffortColumn + "' must be '" + LightEffort + "' or '" + HeavyEffort + "', got '" + effort + "'.");
+			}
 		}
 
 		private static ParameterDefinition LoadParameter(GameDataDefinitionRow row)

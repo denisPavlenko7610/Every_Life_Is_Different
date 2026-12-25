@@ -110,7 +110,7 @@ LD-003: WillowbrookGrayboxPlayTests 1/1 PASS, 22 входа и полные ма
 ## Ограничения среды
 
 - Редактор может быть общим с другой сессией: `unity command test status` показывает последний запуск, и чужой запуск подменяет результат. Проверяйте `fullName` в результатах и при расхождении повторяйте запуск.
-- Соседние проекты Unity 7 с junction на те же `UnityTemplates` и `RD.DependencyInjection` переписывают общие `*.gen.csproj` и вызывают здесь перекомпиляцию (AUD-05). `Tools/Link-PrivateModules.ps1` при закрытом Editor переводит проект на собственные клоны в `.modules/`; повторный запуск подтягивает закоммиченные изменения модулей.
+- Соседние проекты Unity 7 с теми же `UnityTemplates` (локальные пакеты) и `RD.DependencyInjection` (junction) переписывают общие `*.gen.csproj`, и Editor перекомпилирует сборки (AUD-05). Во время прогона это безопасно только при настройке из следующего пункта; между прогонами дождаться `unity status --until-ready`. Запасное средство — `Tools/Link-PrivateModules.ps1`: при закрытом Editor переводит `RD.DependencyInjection` на собственный клон в `.modules/`.
 - Во время PlayMode-прогона настройка Editor «Script Changes While Playing» должна быть «Recompile After Finished Playing»: это локальная настройка компьютера, Test Framework сам перезагрузку в PlayMode не блокирует.
 - Консоль Editor содержит предупреждения сторонних пакетов (CFXR, Dynamic Weather, пакеты Unity); ошибки проекта проверять через `unity command console status` (`groundTruth.consoleErrors`).
 - Мышиные клики и визуальная проверка — вручную.

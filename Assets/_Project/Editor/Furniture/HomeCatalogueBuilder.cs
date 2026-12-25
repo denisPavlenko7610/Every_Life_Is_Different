@@ -43,6 +43,8 @@ namespace LifeSim.Editor.Furniture
 			new PartSpec("book_basic", new Vector3(-0.2f, 1.59f, 0f))
 		};
 
+		private static readonly Rect RoundTable = Rect.MinMaxRect(-0.33f, -0.33f, 0.33f, 0.33f);
+
 		private static readonly GoodSpec[] Goods =
 		{
 			new GoodSpec("sofa_basic", HomeGoodCategory.Seating, "Sit", "Relax") { Approach = new Vector2(0f, 0.9f), Yaw = FrontApproach, Pose = 0.09f, PoseForward = 0.27f, Seat = HomeSeatKind.Lounge },
@@ -53,12 +55,18 @@ namespace LifeSim.Editor.Furniture
 			{
 				Parts = new[] { new PartSpec("bed_comfort", Vector3.zero, "bed_basic") }, Approach = new Vector2(-0.95f, 0.36f), Yaw = SideApproach, Pose = 0.43f, NeedsRoof = true
 			},
-			new GoodSpec("nightstand", HomeGoodCategory.Bedroom),
-			new GoodSpec("dresser", HomeGoodCategory.Bedroom),
+			new GoodSpec("nightstand", HomeGoodCategory.Bedroom) { Surface = Rect.MinMaxRect(-0.23f, -0.23f, 0.23f, 0.23f) },
+			new GoodSpec("dresser", HomeGoodCategory.Bedroom) { Surface = Rect.MinMaxRect(-0.68f, -0.26f, 0.68f, 0.26f) },
 			new GoodSpec("fridge_basic", HomeGoodCategory.Kitchen, "TakeFood", "StoreFood") { Approach = new Vector2(0f, 0.7f), Yaw = FrontApproach, NeedsRoof = true },
-			new GoodSpec("counter_basic", HomeGoodCategory.Kitchen, "PrepareFood") { Approach = new Vector2(0f, 0.64f), Yaw = FrontApproach, NeedsRoof = true },
+			new GoodSpec("counter_basic", HomeGoodCategory.Kitchen, "PrepareFood")
+			{
+				Approach = new Vector2(0f, 0.64f), Yaw = FrontApproach, NeedsRoof = true, Surface = Rect.MinMaxRect(-0.25f, -0.26f, 0.25f, 0f)
+			},
 			new GoodSpec("sink_kitchen", HomeGoodCategory.Kitchen, "WashDishes") { Approach = new Vector2(0f, 0.64f), Yaw = FrontApproach, NeedsRoof = true },
-			new GoodSpec("table_basic", HomeGoodCategory.Kitchen),
+			new GoodSpec("table_basic", HomeGoodCategory.Kitchen) { Surface = RoundTable },
+			new GoodSpec("kettle", HomeGoodCategory.Kitchen) { NeedsSurface = true },
+			new GoodSpec("cup_saucer", HomeGoodCategory.Kitchen) { NeedsSurface = true },
+			new GoodSpec("towel_stack", HomeGoodCategory.Kitchen) { NeedsSurface = true },
 			new GoodSpec("shower_basic", HomeGoodCategory.Bathroom, "Shower") { Approach = new Vector2(0f, 0.86f), Yaw = FrontApproach, NeedsRoof = true },
 			new GoodSpec("toilet_basic", HomeGoodCategory.Bathroom, "UseToilet") { Approach = new Vector2(0f, 0.82f), Yaw = FrontApproach, NeedsRoof = true },
 			new GoodSpec("sink_bath", HomeGoodCategory.Bathroom, "WashHands") { Approach = new Vector2(0f, 0.62f), Yaw = FrontApproach, NeedsRoof = true },
@@ -76,7 +84,7 @@ namespace LifeSim.Editor.Furniture
 			{
 				Parts = Bookshelf, Approach = new Vector2(0f, 0.6f), Yaw = FrontApproach, NeedsRoof = true, SeatNeed = HomeSeatKind.Lounge, SeatReach = 6f
 			},
-			new GoodSpec("table_coffee", HomeGoodCategory.Decor),
+			new GoodSpec("table_coffee", HomeGoodCategory.Decor) { Surface = RoundTable },
 			new GoodSpec("plant_large", HomeGoodCategory.Decor),
 			new GoodSpec("rug_small", HomeGoodCategory.Decor) { IsFlat = true }
 		};
@@ -145,7 +153,10 @@ namespace LifeSim.Editor.Furniture
 				Seat = spec.Seat,
 				SeatNeed = spec.SeatNeed,
 				SeatReach = spec.SeatReach,
-				FacesSeat = spec.FacesSeat
+				FacesSeat = spec.FacesSeat,
+				Surface = spec.Surface,
+				SurfaceHeight = spec.Surface.width > 0f ? whole.max.y : 0f,
+				NeedsSurface = spec.NeedsSurface
 			};
 		}
 
@@ -350,6 +361,8 @@ namespace LifeSim.Editor.Furniture
 			public HomeSeatKind SeatNeed;
 			public float SeatReach;
 			public bool FacesSeat;
+			public Rect Surface;
+			public bool NeedsSurface;
 
 			public GoodSpec(string id, HomeGoodCategory category, params string[] actions)
 			{

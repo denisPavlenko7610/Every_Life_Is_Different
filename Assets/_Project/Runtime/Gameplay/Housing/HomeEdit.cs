@@ -40,17 +40,20 @@ namespace LifeSim.Gameplay.Housing
 		PoolTooNarrow,
 		NeedsRoof,
 		NeedsAccess,
-		InUse
+		InUse,
+		NeedsSurface
 	}
 
 	public readonly struct HomeEdit : IEquatable<HomeEdit>
 	{
 		private readonly int _variant;
 
-		private HomeEdit(HomeEditKind kind, int fromX, int fromZ, int toX, int toZ, HomeAxis axis, int variant, string item = null)
+		private HomeEdit(HomeEditKind kind, int fromX, int fromZ, int toX, int toZ, HomeAxis axis, int variant, string item = null,
+			string support = null)
 		{
 			Kind = kind;
 			Item = item;
+			Support = support;
 			FromX = fromX;
 			FromZ = fromZ;
 			ToX = toX;
@@ -62,6 +65,8 @@ namespace LifeSim.Gameplay.Housing
 		public HomeEditKind Kind { get; }
 
 		public string Item { get; }
+
+		public string Support { get; }
 
 		public int Turns => _variant;
 
@@ -148,14 +153,14 @@ namespace LifeSim.Gameplay.Housing
 			return Area(HomeEditKind.RemovePlant, nodeX, nodeZ, nodeX, nodeZ, 0);
 		}
 
-		public static HomeEdit PlaceItem(string good, int x, int z, int turns)
+		public static HomeEdit PlaceItem(string good, int x, int z, int turns, string support = null)
 		{
-			return new HomeEdit(HomeEditKind.PlaceItem, x, z, x, z, HomeAxis.X, turns, good);
+			return new HomeEdit(HomeEditKind.PlaceItem, x, z, x, z, HomeAxis.X, turns, good, support);
 		}
 
-		public static HomeEdit MoveItem(string itemId, int x, int z, int turns)
+		public static HomeEdit MoveItem(string itemId, int x, int z, int turns, string support = null)
 		{
-			return new HomeEdit(HomeEditKind.MoveItem, x, z, x, z, HomeAxis.X, turns, itemId);
+			return new HomeEdit(HomeEditKind.MoveItem, x, z, x, z, HomeAxis.X, turns, itemId, support);
 		}
 
 		public static HomeEdit SellItem(string itemId)
@@ -166,7 +171,8 @@ namespace LifeSim.Gameplay.Housing
 		public bool Equals(HomeEdit other)
 		{
 			return Kind == other.Kind && FromX == other.FromX && FromZ == other.FromZ && ToX == other.ToX && ToZ == other.ToZ
-				&& Axis == other.Axis && _variant == other._variant && string.Equals(Item, other.Item, StringComparison.Ordinal);
+				&& Axis == other.Axis && _variant == other._variant && string.Equals(Item, other.Item, StringComparison.Ordinal)
+				&& string.Equals(Support, other.Support, StringComparison.Ordinal);
 		}
 
 		public override bool Equals(object obj)
@@ -176,7 +182,7 @@ namespace LifeSim.Gameplay.Housing
 
 		public override int GetHashCode()
 		{
-			return HashCode.Combine(Kind, FromX, FromZ, ToX, ToZ, Axis, HashCode.Combine(_variant, Item));
+			return HashCode.Combine(Kind, FromX, FromZ, ToX, ToZ, Axis, HashCode.Combine(_variant, Item, Support));
 		}
 
 		private static HomeEdit Line(HomeEditKind kind, int fromX, int fromZ, int toX, int toZ, int variant)

@@ -333,6 +333,8 @@ namespace LifeSim.Presentation.UI.Build
 					return "build.fail_access";
 				case HomeEditFailure.InUse:
 					return "build.fail_use";
+				case HomeEditFailure.NeedsSurface:
+					return "build.fail_surface";
 				default:
 					return null;
 			}

@@ -207,7 +207,7 @@ namespace LifeSim.Gameplay.Housing
 
 			foreach (HomeFurnishing item in plan.SortedItems())
 			{
-				if (!goods.TryGet(item.Good, out HomeGood good) || good.IsFlat)
+				if (!goods.TryGet(item.Good, out HomeGood good) || good.IsFlat || good.NeedsSurface)
 				{
 					continue;
 				}
@@ -263,11 +263,39 @@ namespace LifeSim.Gameplay.Housing
 				}
 
 				rooms ??= new HomeRooms(after);
-				HomeEditFailure failure = CheckItem(after, rooms, item, good, site, goods);
+				HomeEditFailure failure = good.NeedsSurface || item.Support != null
+					? CheckOnSurface(after, item, good, goods)
+					: CheckItem(after, rooms, item, good, site, goods);
 
 				if (failure != HomeEditFailure.None)
 				{
 					return failure;
+				}
+			}
+
+			return HomeEditFailure.None;
+		}
+
+		private static HomeEditFailure CheckOnSurface(HomePlan plan, HomeFurnishing item, HomeGood good, HomeGoods goods)
+		{
+			if (!good.NeedsSurface || !plan.TryGetItem(item.Support, out HomeFurnishing support) || !goods.TryGet(support.Good, out HomeGood furniture))
+			{
+				return HomeEditFailure.NeedsSurface;
+			}
+
+			HomeObstacle? surface = furniture.SurfaceOf(support);
+			HomeObstacle area = Shrink(good.AreaOf(item), ItemTolerance);
+
+			if (!surface.HasValue || area.MinX < surface.Value.MinX || area.MinZ < surface.Value.MinZ || area.MaxX > surface.Value.MaxX || area.MaxZ > surface.Value.MaxZ)
+			{
+				return HomeEditFailure.NeedsSurface;
+			}
+
+			foreach (HomeFurnishing other in plan.ItemsOn(support.Id))
+			{
+				if (other.Id != item.Id && goods.TryGet(other.Good, out HomeGood neighbour) && Overlap(area, neighbour.AreaOf(other)))
+				{
+					return HomeEditFailure.ObjectInTheWay;
 				}
 			}
 

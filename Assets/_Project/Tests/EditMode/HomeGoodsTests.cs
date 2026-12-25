@@ -13,6 +13,10 @@ namespace LifeSim.EditModeTests
 		private const string Account = "account.owner";
 		private const long StartingBalance = 200000;
 		private const long BedPrice = 18000;
+		private const long CounterPrice = 9000;
+		private const long CupPrice = 800;
+
+		private static readonly HomeObstacle CounterBack = new HomeObstacle(HomeObstacleKind.Furniture, -0.5f, -0.3f, 0.5f, 0f);
 
 		private static readonly HomeGoods Goods = new HomeGoods(new[]
 		{
@@ -20,7 +24,9 @@ namespace LifeSim.EditModeTests
 			new HomeGood("chair", HomeGoodCategory.Seating, 5000, Area(0.6f, 0.6f), new HomePoint(0f, 0.7f), seat: HomeSeatKind.Chair),
 			new HomeGood("sofa", HomeGoodCategory.Seating, 22000, Area(1.6f, 0.8f), new HomePoint(0f, 0.9f), seat: HomeSeatKind.Lounge),
 			new HomeGood("tv", HomeGoodCategory.Fun, 29000, Area(0.9f, 0.5f), needsRoof: true, seatNeed: new HomeSeatNeed(HomeSeatKind.Lounge, 5f, true)),
-			new HomeGood("rug", HomeGoodCategory.Decor, 4500, Area(1.2f, 0.8f), isFlat: true)
+			new HomeGood("rug", HomeGoodCategory.Decor, 4500, Area(1.2f, 0.8f), isFlat: true),
+			new HomeGood("counter", HomeGoodCategory.Kitchen, 9000, Area(1f, 0.6f), new HomePoint(0f, 0.7f), surface: CounterBack),
+			new HomeGood("cup", HomeGoodCategory.Kitchen, CupPrice, Area(0.2f, 0.1f), needsSurface: true)
 		});
 
 		private Ledger _ledger;
@@ -173,6 +179,98 @@ namespace LifeSim.EditModeTests
 		}
 
 		[Test]
+		public void SmallThingsStandOnlyInsideTheSurfaceOfFurniture()
+		{
+			string counter = Buy(HomeEdit.PlaceItem("counter", 500, 500, 0));
+			string rug = Buy(HomeEdit.PlaceItem("rug", 650, 650, 0));
+
+			AssertRefused(HomeEdit.PlaceItem("cup", 500, 485, 0), HomeEditFailure.NeedsSurface);
+			AssertRefused(HomeEdit.PlaceItem("cup", 500, 485, 0, "missing"), HomeEditFailure.NeedsSurface);
+			AssertRefused(HomeEdit.PlaceItem("cup", 650, 650, 0, rug), HomeEditFailure.NeedsSurface);
+			AssertRefused(HomeEdit.PlaceItem("cup", 500, 515, 0, counter), HomeEditFailure.NeedsSurface);
+			AssertRefused(HomeEdit.PlaceItem("cup", 560, 485, 0, counter), HomeEditFailure.NeedsSurface);
+			AssertRefused(HomeEdit.PlaceItem("chair", 500, 485, 0, counter), HomeEditFailure.NeedsSurface);
+
+			string cup = Buy(HomeEdit.PlaceItem("cup", 500, 485, 0, counter));
+			AssertRefused(HomeEdit.PlaceItem("cup", 510, 485, 0, counter), HomeEditFailure.ObjectInTheWay);
+			AssertRefused(HomeEdit.PlaceItem("cup", 500, 485, 0, cup), HomeEditFailure.NeedsSurface);
+			Assert.IsTrue(Apply(HomeEdit.PlaceItem("cup", 530, 485, 0, counter)).IsAccepted);
+		}
+
+		[TestCase(0, 610, 785)]
+		[TestCase(1, 585, 790)]
+		[TestCase(2, 590, 815)]
+		[TestCase(3, 615, 810)]
+		public void ThingsRideWithTheirFurniture(int turns, int x, int z)
+		{
+			_homes = CreateService(new HomePlan(40, 40));
+			string counter = Buy(HomeEdit.PlaceItem("counter", 500, 500, 0));
+			string cup = Buy(HomeEdit.PlaceItem("cup", 510, 485, 0, counter));
+
+			Assert.IsTrue(Apply(HomeEdit.MoveItem(counter, 600, 800, turns)).IsAccepted);
+			Assert.IsTrue(_homes.PlanOf(HomeId).TryGetItem(cup, out HomeFurnishing moved));
+			Assert.AreEqual(new HomeFurnishing(cup, "cup", x, z, turns, counter), moved);
+
+			Assert.IsTrue(_homes.Undo(HomeId, HomeSurroundings.Empty).IsAccepted);
+			Assert.IsTrue(_homes.PlanOf(HomeId).TryGetItem(cup, out HomeFurnishing returned));
+			Assert.AreEqual(new HomeFurnishing(cup, "cup", 510, 485, 0, counter), returned);
+		}
+
+		[Test]
+		public void ThingMovesFromOneSurfaceToAnotherForFree()
+		{
+			string first = Buy(HomeEdit.PlaceItem("counter", 500, 500, 0));
+			string second = Buy(HomeEdit.PlaceItem("counter", 650, 500, 0));
+			string cup = Buy(HomeEdit.PlaceItem("cup", 500, 485, 0, first));
+			HomeQuote moved = Apply(HomeEdit.MoveItem(cup, 650, 485, 0, second));
+
+			Assert.IsTrue(moved.IsAccepted);
+			Assert.IsTrue(moved.Cost.IsZero);
+			Assert.IsEmpty(_homes.PlanOf(HomeId).ItemsOn(first));
+			Assert.AreEqual(cup, _homes.PlanOf(HomeId).ItemsOn(second).Single().Id);
+			AssertRefused(HomeEdit.MoveItem(cup, 650, 485, 0), HomeEditFailure.NeedsSurface);
+		}
+
+		[Test]
+		public void SellingFurnitureSellsWhatStandsOnItAndUndoReturnsBoth()
+		{
+			string counter = Buy(HomeEdit.PlaceItem("counter", 500, 500, 0));
+			string cup = Buy(HomeEdit.PlaceItem("cup", 500, 485, 0, counter));
+			HomePlan before = _homes.PlanOf(HomeId);
+			long balance = Balance();
+			HomeQuote sold = Apply(HomeEdit.SellItem(counter));
+
+			Assert.AreEqual(-(CounterPrice + CupPrice) * HomePrices.RefundPercent / 100, sold.Cost.MinorUnits);
+			Assert.IsEmpty(_homes.PlanOf(HomeId).SortedItems());
+			Assert.IsTrue(_homes.Undo(HomeId, HomeSurroundings.Empty).IsAccepted);
+			Assert.IsTrue(_homes.PlanOf(HomeId).HasSameContent(before));
+			Assert.AreEqual(balance, Balance());
+
+			Assert.AreEqual(-CupPrice * HomePrices.RefundPercent / 100, Apply(HomeEdit.SellItem(cup)).Cost.MinorUnits);
+			Assert.AreEqual(counter, _homes.PlanOf(HomeId).SortedItems().Single().Id);
+		}
+
+		[Test]
+		public void SnapshotKeepsSupportsAndRejectsBrokenOnes()
+		{
+			string counter = Buy(HomeEdit.PlaceItem("counter", 500, 500, 0));
+			string cup = Buy(HomeEdit.PlaceItem("cup", 500, 485, 0, counter));
+			Buy(HomeEdit.PlaceItem("cup", 530, 485, 0, counter));
+			HomeBuildService restored = new HomeBuildService(_ledger, () => 0);
+			Assert.IsTrue(restored.TryRestoreSnapshot(_homes.CaptureSnapshot()));
+			Assert.IsTrue(restored.PlanOf(HomeId).HasSameContent(_homes.PlanOf(HomeId)));
+			Assert.AreEqual(2, restored.PlanOf(HomeId).ItemsOn(counter).Count);
+
+			foreach (string support in new[] { "missing", cup })
+			{
+				HomeBuildSnapshot snapshot = _homes.CaptureSnapshot();
+				snapshot.Homes.Single().Plan.Items.Last(item => item.Good == "cup").Support = support;
+
+				Assert.IsFalse(new HomeBuildService(_ledger, () => 0).TryRestoreSnapshot(snapshot), support);
+			}
+		}
+
+		[Test]
 		public void SnapshotKeepsFurnitureAndRejectsDamage()
 		{
 			Apply(HomeEdit.PlaceItem("bed", 500, 500, 3));
@@ -259,6 +357,14 @@ namespace LifeSim.EditModeTests
 			Assert.AreEqual(HomeEditFailure.None, HomeEditor.TryEdit(plan, HomeEdit.Door(new HomeEdge(9, 6, HomeAxis.X)), out plan));
 
 			return plan;
+		}
+
+		private string Buy(HomeEdit edit)
+		{
+			string[] before = _homes.PlanOf(HomeId).SortedItems().Select(item => item.Id).ToArray();
+			Assert.AreEqual(HomeEditFailure.None, Apply(edit).Failure, edit.Item);
+
+			return _homes.PlanOf(HomeId).SortedItems().Single(item => !before.Contains(item.Id)).Id;
 		}
 
 		private HomeQuote Apply(HomeEdit edit)
