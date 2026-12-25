@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using LifeSim.Application.Actions;
 using LifeSim.Application.Session;
 using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Simulation;
@@ -45,7 +46,7 @@ namespace LifeSim.Presentation.Interaction
 				action.Cost,
 				session.Ledger.BalanceOf(session.Characters.Get(actorId).AccountId));
 
-			return availability.IsAvailable
+			return availability.IsAvailable && !KitchenMenu.IsChoiceAction(action.Id)
 				? ActionAvailability.For(session.Actions.Validate(Command(actorId, point, action)))
 				: availability;
 		}

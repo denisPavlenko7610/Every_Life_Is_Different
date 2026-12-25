@@ -87,6 +87,7 @@ namespace LifeSim.PlayModeTests
 			Assert.IsNotNull(armchair.GetComponentInChildren<MeshRenderer>());
 			Assert.IsTrue(_actor.Mover.CanReach(armchair.Point.ApproachPosition));
 			yield return Perform(armchair.Point, "sit");
+			yield return Until(() => _actor.IsPosed, "sit down");
 			Assert.Less(Vector3.Distance(armchair.Point.AnchorPosition, _actor.transform.position), 0.05f);
 
 			_construction.Survey();

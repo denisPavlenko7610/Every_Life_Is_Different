@@ -5,6 +5,7 @@ using LifeSim.Gameplay.Actions.Effects;
 using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Economy;
+using LifeSim.Gameplay.Kitchen;
 using LifeSim.Gameplay.Simulation;
 using LifeSim.Gameplay.World;
 
@@ -294,6 +295,11 @@ namespace LifeSim.Gameplay.Actions
 			travelTicks = route.DurationTicks;
 
 			return true;
+		}
+
+		public CookFailure CookFailureOf(ActionCommand command)
+		{
+			return _foodActionHandler == null ? CookFailure.UnknownRecipe : _foodActionHandler.CookFailureOf(command);
 		}
 
 		public ActionFailure Validate(ActionCommand command)

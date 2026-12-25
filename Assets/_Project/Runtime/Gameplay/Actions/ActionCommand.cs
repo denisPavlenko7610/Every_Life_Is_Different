@@ -34,7 +34,8 @@ namespace LifeSim.Gameplay.Actions
 			IEnumerable<ActionReservation> reservations,
 			string actionId,
 			FoodPurchaseRequest purchaseRequest,
-			SocialActionRequest socialActionRequest)
+			SocialActionRequest socialActionRequest,
+			string recipeId = null)
 		{
 			if (string.IsNullOrWhiteSpace(actorId))
 			{
@@ -59,6 +60,11 @@ namespace LifeSim.Gameplay.Actions
 			if (socialActionRequest != null && !SocialActionHandler.IsSocialActionId(actionId))
 			{
 				throw new ArgumentException("Social requests require a supported social action.", nameof(socialActionRequest));
+			}
+
+			if (!string.IsNullOrEmpty(recipeId) && !FoodActionHandler.IsRecipePreparationActionId(actionId))
+			{
+				throw new ArgumentException("A chosen recipe requires a preparation action.", nameof(recipeId));
 			}
 
 			if (reservations == null)
@@ -96,6 +102,7 @@ namespace LifeSim.Gameplay.Actions
 			ActionId = actionId;
 			PurchaseRequest = purchaseRequest;
 			SocialRequest = socialActionRequest;
+			RecipeId = string.IsNullOrEmpty(recipeId) ? null : recipeId;
 		}
 
 		public static ActionCommand CreateSocial(
@@ -125,6 +132,8 @@ namespace LifeSim.Gameplay.Actions
 		public FoodPurchaseRequest PurchaseRequest { get; }
 
 		public SocialActionRequest SocialRequest { get; }
+
+		public string RecipeId { get; }
 	}
 
 	public sealed class FoodPurchaseRequest

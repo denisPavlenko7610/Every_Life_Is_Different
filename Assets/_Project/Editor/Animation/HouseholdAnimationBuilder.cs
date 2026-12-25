@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using LifeSim.Editor.Characters;
+using LifeSim.Presentation.Animation;
 using UnityEditor;
 using UnityEngine;
 
@@ -16,7 +17,12 @@ namespace LifeSim.Editor.Animation
 		private const string LibraryOne = "Assets/ThirdPartyAssets/Animations/Universal Animation Library[Standard]/Unity/UAL1_Standard.fbx";
 		private const string LibraryTwo = "Assets/ThirdPartyAssets/Animations/Universal Animation Library 2[Standard]/Unity/UAL2_Standard.fbx";
 		private const string RocketboxFolder = "Assets/ThirdPartyAssets/Animations/Microsoft Rocketbox/";
+		private const string StandingFile = "idle_breathe_01.fbx";
 		private const string MaleSuffix = "_male";
+		private const string FemalePrefix = "f_";
+		private const string MalePrefix = "m_";
+		private const string FemaleSetPath = OutputFolder + "/HouseholdClips_Female.asset";
+		private const string MaleSetPath = OutputFolder + "/HouseholdClips_Male.asset";
 		private const string ClipPrefix = "Household_";
 		private const string PreviewPrefix = "__preview__";
 		private const string SourceClipPrefix = "Armature|";
@@ -50,16 +56,13 @@ namespace LifeSim.Editor.Animation
 				Variant = variant;
 				Lift = lift;
 			}
+
+			public bool IsRocketbox => SourceClip == null;
 		}
 
-		private static readonly ClipSpec[] Specs =
+		private static readonly ClipSpec[] SharedSpecs =
 		{
-			new ClipSpec("idle", RocketboxFolder + "f_idle_breathe_01.fbx", null, true, Variant.Direct),
-			new ClipSpec("walk", RocketboxFolder + "f_walk_neutral.fbx", null, true, Variant.Direct),
 			new ClipSpec("interact", LibraryOne, "Interact", true, Variant.Direct),
-			new ClipSpec("sit_enter", LibraryOne, "Sitting_Enter", false, Variant.Direct),
-			new ClipSpec("sit_loop", LibraryOne, "Sitting_Idle_Loop", true, Variant.Direct),
-			new ClipSpec("sit_exit", LibraryOne, "Sitting_Exit", false, Variant.Direct),
 			new ClipSpec("lie_enter", LibraryTwo, "LayToIdle", false, Variant.Reversed),
 			new ClipSpec("lie_loop", LibraryTwo, "LayToIdle", true, Variant.HeldFirstFrame),
 			new ClipSpec("lie_exit", LibraryTwo, "LayToIdle", false, Variant.Direct),
@@ -67,11 +70,35 @@ namespace LifeSim.Editor.Animation
 			new ClipSpec("swim_idle", LibraryOne, "Swim_Idle_Loop", true, Variant.Direct, SwimLift)
 		};
 
-		private static readonly ClipSpec[] MaleSpecs =
+		private static readonly (string Key, string File, bool Loop)[] PersonClips =
 		{
-			new ClipSpec("idle" + MaleSuffix, RocketboxFolder + "m_idle_breathe_01.fbx", null, true, Variant.Direct),
-			new ClipSpec("walk" + MaleSuffix, RocketboxFolder + "m_walk_neutral.fbx", null, true, Variant.Direct)
+			("idle", "idle_breathe_01", true),
+			("idle_look", "idle_look_around_01", false),
+			("idle_shift", "idle_breathe_02", false),
+			("idle_stretch", "idle_stretch_arms_01", false),
+			("walk", "walk_neutral", true),
+			("jog", "run_slow_01", true),
+			(TurnClips.LeftQuarter, "turn_left_90", false),
+			(TurnClips.RightQuarter, "turn_right_90", false),
+			(TurnClips.LeftHalf, "turn_left_180", false),
+			(TurnClips.RightHalf, "turn_right_180", false),
+			("sit_enter", "sit_down_chair_01", false),
+			("sit_enter_left", "sit_down_chair_right", false),
+			("sit_enter_right", "sit_down_chair_left", false),
+			("sit_loop", "sit_chair_idle_neutral_01", true),
+			("sit_exit", "sit_stand_up_chair_01", false),
+			("sit_exit_left", "sit_stand_up_chair_left", false),
+			("sit_exit_right", "sit_stand_up_chair_right", false)
 		};
+
+		private static readonly ClipSpec[] Specs = PersonSpecs(FemalePrefix, string.Empty).Concat(SharedSpecs).ToArray();
+
+		private static readonly ClipSpec[] MaleSpecs = PersonSpecs(MalePrefix, MaleSuffix);
+
+		public static string SetPath(bool isMale)
+		{
+			return isMale ? MaleSetPath : FemaleSetPath;
+		}
 
 		public static string ClipPath(string key, bool isMale)
 		{
@@ -120,6 +147,8 @@ namespace LifeSim.Editor.Animation
 			try
 			{
 				BuildClips();
+				BuildSet(false);
+				BuildSet(true);
 			}
 			finally
 			{
@@ -152,6 +181,40 @@ namespace LifeSim.Editor.Animation
 			}
 		}
 
+		private static ClipSpec[] PersonSpecs(string prefix, string suffix)
+		{
+			return PersonClips.Select(clip => new ClipSpec(clip.Key + suffix, RocketboxFolder + prefix + clip.File + ".fbx", null, clip.Loop, Variant.Direct)).ToArray();
+		}
+
+		private static void BuildSet(bool isMale)
+		{
+			GameObject body = AssetDatabase.LoadAssetAtPath<GameObject>(CharacterPrefabBuilder.ReferencePrefab(isMale));
+
+			if (body == null)
+			{
+				throw new InvalidOperationException("The reference character for clip measurement is missing.");
+			}
+
+			CharacterClipSet.Entry[] entries = ClipKeys()
+				.Select(key => new CharacterClipSet.Entry
+				{
+					Key = key,
+					Clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(ClipPath(key, isMale)),
+					Root = RootTrackBaker.Bake(body, AssetDatabase.LoadAssetAtPath<AnimationClip>(ClipPath(key, isMale)))
+				})
+				.ToArray();
+			CharacterClipSet set = AssetDatabase.LoadAssetAtPath<CharacterClipSet>(SetPath(isMale));
+
+			if (set == null)
+			{
+				set = ScriptableObject.CreateInstance<CharacterClipSet>();
+				AssetDatabase.CreateAsset(set, SetPath(isMale));
+			}
+
+			set.Configure(entries);
+			EditorUtility.SetDirty(set);
+		}
+
 		private static string ImportHumanoidCopy(string sourcePath, string scratchName)
 		{
 			string scratchPath = ScratchFolder + "/" + scratchName + ".fbx";
@@ -168,7 +231,8 @@ namespace LifeSim.Editor.Animation
 
 			if (sourcePath.StartsWith(RocketboxFolder, StringComparison.Ordinal))
 			{
-				GameObject model = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(scratchPath));
+				string standing = RocketboxFolder + System.IO.Path.GetFileName(sourcePath).Substring(0, FemalePrefix.Length) + StandingFile;
+				GameObject model = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(standing));
 				model.name = scratchName;
 
 				try
@@ -206,10 +270,11 @@ namespace LifeSim.Editor.Animation
 			AnimationClipSettings settings = AnimationUtility.GetAnimationClipSettings(clip);
 			settings.loopTime = spec.Loop;
 
-			if (spec.SourceClip == null)
+			if (spec.IsRocketbox)
 			{
 				settings.loopBlend = spec.Loop;
-				settings.loopBlendOrientation = true;
+				settings.loopBlendOrientation = spec.Loop;
+				settings.keepOriginalOrientation = true;
 				settings.loopBlendPositionY = true;
 				settings.keepOriginalPositionY = true;
 			}

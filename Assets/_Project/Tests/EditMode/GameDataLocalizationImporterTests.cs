@@ -245,7 +245,9 @@ namespace LifeSim.Tests
 			{
 				{ "UIStrings", string.Join("\n", new[] { ToCsvRow(uiHeader) }.Concat(uiRows)) },
 				{ "Actions", CreateContentTable(contentHeader, "action.sleep.name", "Sleep", omitContentRows, missingLocaleColumn) },
-				{ "Items", CreateContentTable(contentHeader, "item.bed_basic.name", "Simple bed", omitContentRows, missingLocaleColumn) }
+				{ "Items", CreateContentTable(contentHeader, "item.bed_basic.name", "Simple bed", omitContentRows, missingLocaleColumn) },
+				{ "Food", CreateContentTable(contentHeader, "food.bread.name", "Bread", omitContentRows, missingLocaleColumn) },
+				{ "Recipes", CreateContentTable(contentHeader, "recipe.make_sandwich.name", "Sandwich", omitContentRows, missingLocaleColumn) }
 			};
 		}
 

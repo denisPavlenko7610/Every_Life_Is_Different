@@ -43,6 +43,7 @@ namespace LifeSim.Presentation.Interaction
 		{
 			_pointer.Bind(_rig.ViewCamera, this, _hud, _home.IsSeeThrough);
 			_hud.ActionChosen += OnActionChosen;
+			_hud.CommandChosen += OnCommandChosen;
 			_hud.MenuClosed += OnMenuClosed;
 			_vfx.Refresh();
 		}
@@ -59,6 +60,7 @@ namespace LifeSim.Presentation.Interaction
 		public void Dispose()
 		{
 			_hud.ActionChosen -= OnActionChosen;
+			_hud.CommandChosen -= OnCommandChosen;
 			_hud.MenuClosed -= OnMenuClosed;
 			_actor = null;
 		}
@@ -105,12 +107,20 @@ namespace LifeSim.Presentation.Interaction
 
 		private void OnActionChosen(InteractionPoint point, ActionDefinitionAsset action)
 		{
+			if (IsControlled)
+			{
+				OnCommandChosen(InteractionRequests.Command(_actor.ActorId, point, action));
+			}
+		}
+
+		private void OnCommandChosen(ActionCommand command)
+		{
 			if (!IsControlled)
 			{
 				return;
 			}
 
-			EnqueueResult result = _playerActions.Enqueue(InteractionRequests.Command(_actor.ActorId, point, action));
+			EnqueueResult result = _playerActions.Enqueue(command);
 
 			if (!result.Accepted)
 			{

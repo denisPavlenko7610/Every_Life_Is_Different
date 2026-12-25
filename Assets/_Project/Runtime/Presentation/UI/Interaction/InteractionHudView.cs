@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using LifeSim.Application.Actions;
 using LifeSim.Application.Session;
 using LifeSim.Application.Text;
@@ -43,6 +44,14 @@ namespace LifeSim.Presentation.UI.Interaction
 		private const string AmountArgument = "amount";
 		private const string MinutesArgument = "minutes";
 		private const string HoursArgument = "hours";
+		private const string InStockKey = "kitchen.in_stock";
+		private const string CountArgument = "number";
+		private const string FoodTextPrefix = "food";
+		private const string RecipeTextPrefix = "recipe";
+		private const string PickerClass = "menu__picker";
+		private const string MetaClass = "menu__meta";
+		private const string MetaSeparator = "  ";
+		private const string IngredientSeparator = ", ";
 		private const long RefreshMilliseconds = 250;
 		private const float TargetMarkerRadiusMeters = 0.9f;
 
@@ -80,6 +89,8 @@ namespace LifeSim.Presentation.UI.Interaction
 		private ActionDefinitionAsset _confirmation;
 		private Camera _camera;
 		private Vector2 _menuAnchorOffset;
+		private ActionDefinitionAsset _choiceAction;
+		private KitchenMenu _kitchenMenu;
 		private bool _menuHasTarget;
 		private IVisualElementScheduledItem _menuRefresh;
 		private VisualElement _targetMarker;
@@ -89,6 +100,8 @@ namespace LifeSim.Presentation.UI.Interaction
 		private string _ringActorId;
 
 		public event Action<InteractionPoint, ActionDefinitionAsset> ActionChosen;
+
+		public event Action<ActionCommand> CommandChosen;
 
 		public event Action MenuClosed;
 
@@ -144,6 +157,7 @@ namespace LifeSim.Presentation.UI.Interaction
 
 			_session = session;
 			_session.ControlledActorChanged += OnControlledActorChanged;
+			_kitchenMenu = new KitchenMenu(session);
 			ApplyStaticTexts();
 			_noticeView?.Dispose();
 			_noticeView = null;
@@ -383,6 +397,7 @@ namespace LifeSim.Presentation.UI.Interaction
 				return;
 			}
 
+			_choiceAction = null;
 			_menuPoint = point;
 			_menuAvailability = availability;
 			_menuTitle.text = _text.Get(point.LabelKey);
@@ -401,6 +416,7 @@ namespace LifeSim.Presentation.UI.Interaction
 				return;
 			}
 
+			_choiceAction = null;
 			_menuPoint = null;
 			_menuAvailability = null;
 			_menuHasTarget = false;
@@ -461,6 +477,7 @@ namespace LifeSim.Presentation.UI.Interaction
 			_menuHasTarget = false;
 			_menuPoint = null;
 			_menuAvailability = null;
+			_choiceAction = null;
 
 			if (wasOpen)
 			{
@@ -564,6 +581,21 @@ namespace LifeSim.Presentation.UI.Interaction
 					ApplyAvailability(entry, _menuAvailability(_menuPoint, action));
 				}
 			}
+
+			ScrollView picker = _menuActions.Q<ScrollView>(className: PickerClass);
+
+			if (picker == null)
+			{
+				return;
+			}
+
+			foreach (VisualElement entry in picker.Children())
+			{
+				if (entry.userData is Choice choice)
+				{
+					ApplyChoice(entry, choice);
+				}
+			}
 		}
 
 		private void ApplyAvailability(VisualElement entry, ActionAvailability availability)
@@ -591,9 +623,18 @@ namespace LifeSim.Presentation.UI.Interaction
 
 		private VisualElement CreateEntry(InteractionPoint point, ActionDefinitionAsset action, ActionAvailability availability)
 		{
-			VisualElement entry = new VisualElement { userData = action };
+			VisualElement entry = CreatePill(action, _text.Get(action.LabelKey), MetaText(action), () => OnMenuActionClicked(point, action));
+			entry.userData = action;
+			ApplyAvailability(entry, availability);
+
+			return entry;
+		}
+
+		private VisualElement CreatePill(ActionDefinitionAsset action, string title, string details, Action clicked)
+		{
+			VisualElement entry = new VisualElement();
 			entry.AddToClassList("menu__entry");
-			Button button = new Button(() => OnMenuActionClicked(point, action));
+			Button button = new Button(clicked);
 			button.AddToClassList("button");
 			button.AddToClassList("menu__pill");
 			VisualElement icon = ActionIcon.Create();
@@ -601,17 +642,130 @@ namespace LifeSim.Presentation.UI.Interaction
 			button.Add(icon);
 			VisualElement texts = new VisualElement { pickingMode = PickingMode.Ignore };
 			texts.AddToClassList("menu__texts");
-			Label label = new Label(_text.Get(action.LabelKey)) { pickingMode = PickingMode.Ignore };
+			Label label = new Label(title) { pickingMode = PickingMode.Ignore };
 			label.AddToClassList("menu__label");
 			texts.Add(label);
-			Label meta = new Label(MetaText(action)) { pickingMode = PickingMode.Ignore };
-			meta.AddToClassList("menu__meta");
+			Label meta = new Label(details) { pickingMode = PickingMode.Ignore };
+			meta.AddToClassList(MetaClass);
 			texts.Add(meta);
 			button.Add(texts);
 			entry.Add(button);
-			ApplyAvailability(entry, availability);
 
 			return entry;
+		}
+
+		private void ShowChoices(InteractionPoint point, ActionDefinitionAsset action)
+		{
+			_choiceAction = action;
+			_menuTitle.text = _text.Get(action.LabelKey);
+			_menuActions.Clear();
+			ScrollView picker = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
+			picker.AddToClassList(PickerClass);
+
+			foreach (Choice choice in ChoicesFor(point, action))
+			{
+				VisualElement entry = CreatePill(action, choice.Title, choice.Details(), () => Pick(point, choice));
+				entry.userData = choice;
+				ApplyChoice(entry, choice);
+				picker.Add(entry);
+			}
+
+			if (picker.childCount == 0)
+			{
+				Label empty = new Label(_text.Get(NoneKey));
+				empty.AddToClassList(MetaClass);
+				_menuActions.Add(empty);
+
+				return;
+			}
+
+			_menuActions.Add(picker);
+			picker.Q<Button>()?.Focus();
+		}
+
+		private List<Choice> ChoicesFor(InteractionPoint point, ActionDefinitionAsset action)
+		{
+			ActionCommand command = InteractionRequests.Command(_session.ControlledActorId, point, action);
+			List<Choice> choices = new List<Choice>();
+
+			if (action.Id == FoodPurchaseRequest.ActionId)
+			{
+				foreach (PurchaseOption option in _kitchenMenu.Purchases(command.ActorId, command.TargetId))
+				{
+					choices.Add(PurchaseChoice(command, option.FoodId, option.Price));
+				}
+
+				return choices;
+			}
+
+			foreach (RecipeOption option in _kitchenMenu.Recipes(command))
+			{
+				choices.Add(RecipeChoice(command, option.Recipe));
+			}
+
+			return choices;
+		}
+
+		private Choice PurchaseChoice(ActionCommand command, string foodId, Money price)
+		{
+			ActionCommand purchase = KitchenMenu.Buy(command, foodId);
+			string accountId = _session.Characters.Get(command.ActorId).AccountId;
+
+			return new Choice(
+				purchase,
+				_text.Get(ContentTextKeys.Name(FoodTextPrefix, foodId)),
+				() => _text.Format(CostKey, new TextArguments().Money(AmountArgument, price)) + MetaSeparator
+					+ _text.Format(InStockKey, new TextArguments().Integer(CountArgument, _session.Kitchen.AvailableOf(command.TargetId, foodId))),
+				() => KitchenReasons.For(_session.Kitchen.CanBuy(accountId, command.TargetId, foodId, 1, _session.Settings.Edition)));
+		}
+
+		private Choice RecipeChoice(ActionCommand command, RecipeDefinition recipe)
+		{
+			ActionCommand cook = KitchenMenu.Cook(command, recipe.Id);
+			List<string> ingredients = new List<string>();
+
+			foreach (RecipeIngredient ingredient in recipe.Ingredients)
+			{
+				ingredients.Add(_text.Get(ContentTextKeys.Name(FoodTextPrefix, ingredient.FoodId)) + " ×" + ingredient.Quantity);
+			}
+
+			string details = string.Join(IngredientSeparator, ingredients) + "\n"
+				+ _text.Format(DurationKey, new TextArguments().Text(DurationArgument, DurationText((int)recipe.Minutes)));
+
+			return new Choice(
+				cook,
+				_text.Get(ContentTextKeys.Name(RecipeTextPrefix, recipe.Id)),
+				() => details,
+				() => KitchenReasons.For(_service.CookFailureOf(cook)));
+		}
+
+		private void ApplyChoice(VisualElement entry, Choice choice)
+		{
+			ActionAvailability availability = _menuAvailability(_menuPoint, _choiceAction);
+
+			if (availability.IsAvailable)
+			{
+				availability = choice.Kitchen();
+			}
+
+			if (availability.IsAvailable)
+			{
+				availability = ActionAvailability.For(_service.Validate(choice.Command));
+			}
+
+			entry.Q<Label>(className: MetaClass).text = choice.Details();
+			ApplyAvailability(entry, availability);
+		}
+
+		private void Pick(InteractionPoint point, Choice choice)
+		{
+			if (_router.Current != UiRoute.Context || point == null)
+			{
+				return;
+			}
+
+			HideMenu();
+			CommandChosen?.Invoke(choice.Command);
 		}
 
 		private string MetaText(ActionDefinitionAsset action)
@@ -734,6 +888,13 @@ namespace LifeSim.Presentation.UI.Interaction
 				return;
 			}
 
+			if (KitchenMenu.IsChoiceAction(action.Id))
+			{
+				ShowChoices(point, action);
+
+				return;
+			}
+
 			if (NeedsConfirmation(action))
 			{
 				ShowConfirmation(FindEntry(action), point, action);
@@ -783,6 +944,13 @@ namespace LifeSim.Presentation.UI.Interaction
 
 			if (IsMenuOpen && _menuHasTarget && _menuPoint != null && _confirmation == null)
 			{
+				if (_choiceAction != null)
+				{
+					ShowChoices(_menuPoint, _choiceAction);
+
+					return;
+				}
+
 				_menuTitle.text = _text.Get(_menuPoint.LabelKey);
 				BuildMenuEntries();
 			}
@@ -870,6 +1038,25 @@ namespace LifeSim.Presentation.UI.Interaction
 			_statusFill.parent.EnableInClassList(HiddenClass, !performing);
 			_statusFill.style.width = Length.Percent(entry.Progress * 100f);
 			_status.RemoveFromClassList(HiddenClass);
+		}
+
+		private sealed class Choice
+		{
+			public Choice(ActionCommand command, string title, Func<string> details, Func<ActionAvailability> kitchen)
+			{
+				Command = command;
+				Title = title;
+				Details = details;
+				Kitchen = kitchen;
+			}
+
+			public ActionCommand Command { get; }
+
+			public string Title { get; }
+
+			public Func<string> Details { get; }
+
+			public Func<ActionAvailability> Kitchen { get; }
 		}
 	}
 }

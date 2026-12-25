@@ -28,6 +28,8 @@ namespace LifeSim.PlayModeTests
 		private const string HomeId = "town_willowbrook.h01.";
 		private const float WaitLimitRealSeconds = 20f;
 		private const float ExtraSimulationSeconds = 0.2f;
+		private const float ShortestFrame = 0.004f;
+		private const float FastestBody = 4.5f;
 
 		private WillowbrookScope _scope;
 		private GameSession _session;
@@ -144,8 +146,18 @@ namespace LifeSim.PlayModeTests
 			{
 				InteractionPoint point = Point(target);
 				Assert.IsTrue(_queue.Enqueue(InteractionRequests.Command(_actor.ActorId, point, ActionOf(point, action))).Accepted, target);
-				yield return Until(() => IsPerforming(action), action);
+				Vector3 previous = _actor.transform.position;
+				float fastest = 0f;
+				yield return Until(() =>
+				{
+					float travelled = Vector3.Distance(previous, _actor.transform.position);
+					previous = _actor.transform.position;
+					fastest = Mathf.Max(fastest, travelled / Mathf.Max(Time.deltaTime, ShortestFrame));
 
+					return IsPerforming(action) && _actor.IsPosed;
+				}, action);
+
+				Assert.Less(fastest, FastestBody, "The body must walk to the furniture instead of jumping through the room: " + action);
 				Assert.Less(Vector3.Distance(point.AnchorPosition, _actor.transform.position), 0.05f, action);
 				_session.Queue.CancelCurrent(_actor.ActorId);
 				yield return Until(() => _session.Actions.CurrentOf(_actor.ActorId) == null && !_actor.Mover.IsSuspended, "release " + action);
@@ -300,13 +312,20 @@ namespace LifeSim.PlayModeTests
 			return execution != null && execution.Command.ActionId == action && execution.Stage == ActionStage.Perform;
 		}
 
-		private static IEnumerator Until(Func<bool> condition, string label)
+		private string State()
+		{
+			ActionExecution execution = _session.Actions.CurrentOf(_actor.ActorId);
+
+			return " stage " + execution?.Stage + " ticks " + execution?.StageTicks + " mover " + _actor.Mover.Status + " suspended " + _actor.Mover.IsSuspended + " posed " + _actor.IsPosed + " queue " + _session.Queue.QueueOf(_actor.ActorId).Count + " at " + _actor.transform.position + " time " + _session.Clock.Speed;
+		}
+
+		private IEnumerator Until(Func<bool> condition, string label)
 		{
 			float startedAt = Time.realtimeSinceStartup;
 
 			while (!condition())
 			{
-				Assert.Less(Time.realtimeSinceStartup - startedAt, WaitLimitRealSeconds, "Timed out: " + label);
+				Assert.Less(Time.realtimeSinceStartup - startedAt, WaitLimitRealSeconds, "Timed out: " + label + State());
 				yield return null;
 			}
 		}

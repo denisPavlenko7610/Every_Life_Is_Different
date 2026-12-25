@@ -314,8 +314,8 @@ namespace LifeSim.Editor.World
 				_root = root;
 				_materials = materials;
 				_props = props;
-				_lawn = materials.Lawn(0x9CC765);
-				_yard = materials.Lawn(0xA9D46C);
+				_lawn = materials.Lawn(0x9ABA74);
+				_yard = materials.Lawn(0xA7C681);
 				_paving = materials.Paving(0xDDD5C6);
 				_walk = materials.Paving(0xE8D6B8);
 				_soil = materials.Plain(0x7A5A43, 0.02f);

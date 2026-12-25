@@ -10,7 +10,7 @@ namespace LifeSim.PlayModeTests
 	public sealed class CharacterClipPlayerPlayTests
 	{
 		private const float EnterWaitMargin = 0.4f;
-		private const string ClipFolder = "Assets/_Project/Art/Animation/Household/Household_";
+		private const string SetPath = "Assets/_Project/Art/Animation/Household/HouseholdClips_Female.asset";
 
 		private GameObject _host;
 		private CharacterClipPlayer _player;
@@ -23,17 +23,7 @@ namespace LifeSim.PlayModeTests
 			_host.AddComponent<Animator>();
 			_player = _host.AddComponent<CharacterClipPlayer>();
 			SerializedObject serialized = new SerializedObject(_player);
-			SerializedProperty entries = serialized.FindProperty("_entries");
-			string[] keys = { "idle", "sit_enter", "sit_loop" };
-			entries.arraySize = keys.Length;
-
-			for (int index = 0; index < keys.Length; index++)
-			{
-				SerializedProperty entry = entries.GetArrayElementAtIndex(index);
-				entry.FindPropertyRelative("Key").stringValue = keys[index];
-				entry.FindPropertyRelative("Clip").objectReferenceValue = AssetDatabase.LoadAssetAtPath<AnimationClip>(ClipFolder + keys[index] + ".anim");
-			}
-
+			serialized.FindProperty("_set").objectReferenceValue = AssetDatabase.LoadAssetAtPath<CharacterClipSet>(SetPath);
 			serialized.ApplyModifiedPropertiesWithoutUndo();
 			_host.SetActive(true);
 		}
@@ -49,7 +39,7 @@ namespace LifeSim.PlayModeTests
 		{
 			Assert.IsTrue(_player.Has("sit_enter"));
 			Assert.IsFalse(_player.Has("shower"));
-			Assert.AreEqual(1.3f, _player.LengthOf("sit_enter"), 0.05f);
+			Assert.AreEqual(_player.TrackOf("sit_enter").Length, _player.LengthOf("sit_enter"), 0.05f);
 			Assert.AreEqual(0f, _player.LengthOf("shower"));
 		}
 

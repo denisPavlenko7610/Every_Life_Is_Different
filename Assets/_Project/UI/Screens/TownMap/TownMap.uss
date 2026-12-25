@@ -1,4 +1,4 @@
-﻿#town-map {
+#town-map {
     --map-home: #F2B441;
     --map-home-soft: #FDF1D6;
     --map-public: var(--color-accent);
@@ -10,15 +10,15 @@
 
 .lifesim-ui .map-open {
     position: absolute;
-    right: 236px;
-    bottom: 40px;
-    height: 60px;
+    right: 188px;
+    bottom: 28px;
+    height: 46px;
     margin: 0;
     flex-direction: row;
     align-items: center;
-    padding: 6px 20px 6px 14px;
-    border-radius: 22px;
-    border-width: 4px;
+    padding: 4px 15px 4px 11px;
+    border-radius: 16px;
+    border-width: 3px;
     border-color: #FFFFFF;
     background-color: #1F8A5C;
     transition-property: translate, background-color;
@@ -27,7 +27,7 @@
 
 .lifesim-ui.home-view .map-open,
 .home-view .map-open {
-    right: 375px;
+    right: 296px;
 }
 
 .lifesim-ui.build-mode .map-open {
@@ -39,8 +39,8 @@
 }
 
 .map-open__icon {
-    width: 30px;
-    height: 30px;
+    width: 23px;
+    height: 23px;
     margin-right: 8px;
     -unity-background-image-tint-color: #FFFFFF;
 }
@@ -48,7 +48,7 @@
 .map-open__label {
     color: #FFFFFF;
     -unity-font-style: bold;
-    font-size: 18px;
+    font-size: 15px;
 }
 
 .map-vignette {

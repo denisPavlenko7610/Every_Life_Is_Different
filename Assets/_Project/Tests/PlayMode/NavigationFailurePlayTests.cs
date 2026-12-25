@@ -167,6 +167,7 @@ namespace LifeSim.PlayModeTests
 			_session.Clock.RequestPause(PauseOwner);
 			SubmitResult submitted = _session.Actions.Submit(new ActionCommand(NpcId, _bed.TargetId, _bed.SlotId, _bed.Actions[0].Id));
 			Assert.IsTrue(submitted.Started, submitted.Failure.ToString());
+			Assert.IsTrue(view.Mover.Resume(_bed.ApproachPosition, _bed.ApproachRotation));
 			_session.Actions.Advance(submitted.Execution.Route.DurationTicks);
 			Assert.AreEqual(ActionStage.Perform, submitted.Execution.Stage);
 			Assert.IsTrue(view.Mover.IsSuspended);

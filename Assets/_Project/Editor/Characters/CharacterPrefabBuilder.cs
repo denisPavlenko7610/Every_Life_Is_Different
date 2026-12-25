@@ -28,6 +28,7 @@ namespace LifeSim.Editor.Characters
 		private const string LitShader = "Universal Render Pipeline/Lit";
 		private const string TranslucentMarker = "opacity";
 		private const float AgentRadius = 0.3f;
+		private const string ClipSetField = "_set";
 		private const float SkinSmoothness = 0.35f;
 		private const float ClothSmoothness = 0.15f;
 		private const float HairSmoothness = 0f;
@@ -63,6 +64,11 @@ namespace LifeSim.Editor.Characters
 		public static bool IsMale(string name)
 		{
 			return name.Contains("_male_");
+		}
+
+		public static string ReferencePrefab(bool isMale)
+		{
+			return PrefabPath(isMale ? "character_male_adult_01" : "character_female_adult_17");
 		}
 
 		public static string PrefabPath(string name)
@@ -190,26 +196,16 @@ namespace LifeSim.Editor.Characters
 
 		private static void MapClips(CharacterClipPlayer player, bool isMale)
 		{
-			SerializedObject serialized = new SerializedObject(player);
-			SerializedProperty entries = serialized.FindProperty("_entries");
-			IReadOnlyList<string> keys = HouseholdAnimationBuilder.ClipKeys();
-			entries.arraySize = keys.Count;
+			string path = HouseholdAnimationBuilder.SetPath(isMale);
+			CharacterClipSet set = AssetDatabase.LoadAssetAtPath<CharacterClipSet>(path);
 
-			for (int index = 0; index < keys.Count; index++)
+			if (set == null)
 			{
-				AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(HouseholdAnimationBuilder.ClipPath(keys[index], isMale));
-
-				if (clip == null)
-				{
-					throw new InvalidOperationException("Household clip is missing: " + keys[index]);
-				}
-
-				SerializedProperty entry = entries.GetArrayElementAtIndex(index);
-				entry.FindPropertyRelative("Key").stringValue = keys[index];
-				entry.FindPropertyRelative("Clip").objectReferenceValue = clip;
-				entry.FindPropertyRelative("OverridePlacement").boolValue = false;
+				throw new InvalidOperationException("Household clip set is missing: " + path);
 			}
 
+			SerializedObject serialized = new SerializedObject(player);
+			serialized.FindProperty(ClipSetField).objectReferenceValue = set;
 			serialized.ApplyModifiedPropertiesWithoutUndo();
 		}
 

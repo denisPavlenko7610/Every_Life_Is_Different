@@ -77,7 +77,12 @@ KayKit выбран владельцем и скачан только для а�
 | `idle` / `idle_male` | Rocketbox `f_idle_breathe_01` / `m_idle_breathe_01` (MIT) | 2,67 / 2,73 | да | PASS (кадры, тесты) |
 | `walk` / `walk_male` | Rocketbox `f_walk_neutral` / `m_walk_neutral` (MIT) | 1,23 / 1,07 | да | PASS (кадры, тесты) |
 | `interact` | UAL1 `Interact` | 2,00 | да | используется действием `take_food`; кадров нет |
-| `sit_enter` / `sit_loop` / `sit_exit` | UAL1 `Sitting_Enter` / `Sitting_Idle_Loop` / `Sitting_Exit` | 1,30 / 1,67 / 1,03 | нет / да / нет | PASS (диван, кадры, тест последовательности) |
+| `idle_look` / `idle_shift` / `idle_stretch` | Rocketbox `idle_look_around_01` / `idle_breathe_02` / `idle_stretch_arms_01` (MIT) | 4,5 / 10,0 / 7,3 | нет | PASS (тесты); играют по очереди, если человек стоит 9 с |
+| `jog` | Rocketbox `run_slow_01` (MIT) | 0,83 / 0,77 | да | тесты PASS, кадров нет; путь длиннее 14 м |
+| `turn_left_90`, `turn_right_90`, `turn_left_180`, `turn_right_180` | Rocketbox, те же имена (MIT) | 1,7–2,4 | нет | PASS (кадры, тесты) |
+| `sit_enter`, `sit_enter_left`, `sit_enter_right` | Rocketbox `sit_down_chair_01`, `_right`, `_left` (MIT) | 2,9–4,9 | нет | PASS (диван, стул, кресло; кадры, тесты) |
+| `sit_loop` | Rocketbox `sit_chair_idle_neutral_01` (MIT) | 33,2 / 36,1 | да | PASS (кадры, тесты) |
+| `sit_exit`, `sit_exit_left`, `sit_exit_right` | Rocketbox `sit_stand_up_chair_01`, `_left`, `_right` (MIT) | 2,5–4,7 | нет | PASS (кадры, тесты) |
 | `lie_enter` | UAL2 `LayToIdle`, развёрнутый и запечённый | 1,53 | нет | PASS (кровать) |
 | `lie_loop` | UAL2 `LayToIdle`, удержание первого кадра | 0,03 | да | PASS как запасной вариант: без дыхания |
 | `lie_exit` | UAL2 `LayToIdle` | 1,53 | нет | PASS (кровать) |
@@ -88,6 +93,15 @@ KayKit выбран владельцем и скачан только для а�
 | `shower`, `type`, `cook`, `clean`, `read` | нет | — | — | MISSING, запасной вариант `idle` |
 
 KayKit Character Animations 1.1 (CC0, Rig_Medium) не импортирован: даёт `Lie_Down`, `Lie_Idle`, `Lie_StandUp`, `Sit_Chair_*`, `Sit_Floor_*`, `Hammering`, `Use_Item`, `Interact`, `PickUp`, но не еду, душ, готовку, чтение, работу за компьютером; импорт ради цикла лежания — решение владельца.
+
+## Root motion (25.12.2026)
+
+- Клипы одного человека лежат в `HouseholdClips_Female.asset` и `HouseholdClips_Male.asset` (`CharacterClipSet`). `RootTrackBaker` при сборке измеряет, сколько клип проходит и поворачивает, и сохраняет это в `RootTrack`.
+- `Animator.applyRootMotion` выключен: корнем двигает код по записанной кривой. Так шаг совпадает с ногами, а конечная точка всегда точно на якоре мебели или на месте подхода.
+- Ходьбу ведёт `NavMeshAgent`: шаг 1,5 м/с, бег 3 м/с (`GaitRules`), скорость клипа подстраивается под скорость тела. Поворот больше 50° человек делает на месте до первого шага.
+- `PoseMotion` — порядок у мебели: повернуться, сесть (`SeatRules` выбирает сторону), лечь; при отмене или завершении — те же шаги обратно. Прыжков корня нет.
+- `sit_enter_left` значит «подошёл слева от сиденья». В Rocketbox сторона названа по направлению поворота, поэтому имена файлов противоположны.
+- Сидячие FBX импортируются с описанием скелета из `idle_breathe_01`: их первый кадр сидячий, и без этого ноги выпрямляются.
 
 ## Исполнение
 Domain action управляет временем и commit; Animator не является единственным источником завершения/награды. Для locomotion сначала in-place + NavMesh; root motion только при согласованной стратегии. Interaction anchor задаёт точную позицию/ориентацию. Руки и предметы — sockets, IK после проверки rig. При отмене гарантирован выход из позы и освобождение слота. Для двух персонажей paired action резервирует оба места и согласие; отсутствие одного участника корректно завершает/отменяет действие. На высокой скорости допустимо сократить визуальные переходы, не менять результат симуляции.

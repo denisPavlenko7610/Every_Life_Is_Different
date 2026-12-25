@@ -6,6 +6,14 @@
 
 Редактор проекта должен быть открыт (`unity status` показывает `ready`); если Editor занят импортом, подождать.
 
+Всё сразу (компиляция, CSV, EditMode, PlayMode; ненулевой код при любом падении, сводка в `Logs/Preflight/`):
+
+```powershell
+.\Tools\Invoke-UnityPreflight.ps1
+```
+
+По отдельности:
+
 ```powershell
 unity recompile
 ```

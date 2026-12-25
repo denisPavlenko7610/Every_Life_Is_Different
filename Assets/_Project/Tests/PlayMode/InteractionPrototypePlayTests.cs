@@ -198,7 +198,7 @@ namespace LifeSim.PlayModeTests
 			CollectionAssert.AreEquivalent(new[]
 			{
 				"sleep", "sit", "take_food", "nap", "relax", "store_food", "wash_dishes", "shower", "use_toilet",
-				"wash_hands", "play_game", "watch_tv", "read", "eat", "prepare_food"
+				"wash_hands", "play_game", "watch_tv", "read", "eat", "prepare_food", "buy_food"
 			}, actionIds);
 			yield return null;
 		}
@@ -1029,6 +1029,66 @@ namespace LifeSim.PlayModeTests
 		private static float FlatDistance(Vector3 a, Vector3 b)
 		{
 			return Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
+		}
+
+		[UnityTest]
+		public IEnumerator FoodIsBoughtCookedAndEatenFromTheMenus()
+		{
+			InteractionPoint[] points = UnityEngine.Object.FindObjectsByType<InteractionPoint>();
+			InteractionPoint counter = points.First(point => point.Actions.Any(action => action.Id == FoodActionHandler.PrepareFoodActionId));
+			InteractionPoint table = points.First(point => point.Actions.Any(action => action.Id == FoodActionHandler.EatActionId));
+			Character actor = _characters.Get(_controller.ActorId);
+			Money balance = _session.Ledger.BalanceOf(actor.AccountId);
+			int bread = _session.Kitchen.AvailableOf(FridgeTargetId, "bread");
+			Assert.IsTrue(_session.Catalog.TryGetFood("bread", out FoodDefinition definition));
+
+			yield return ChooseFromMenu(_fridge, FoodActionHandler.BuyFoodActionId, "food.bread.name");
+
+			Assert.AreEqual(bread + 1, _session.Kitchen.AvailableOf(FridgeTargetId, "bread"));
+			Assert.AreEqual(balance - Money.FromMinorUnits(definition.PriceMinorUnits), _session.Ledger.BalanceOf(actor.AccountId));
+
+			yield return ChooseFromMenu(counter, FoodActionHandler.PrepareFoodActionId, "recipe.make_sandwich.name");
+
+			Assert.AreEqual(bread, _session.Kitchen.AvailableOf(FridgeTargetId, "bread"));
+			Assert.AreEqual(1, _session.Kitchen.AvailableOf(FridgeTargetId, "sandwich"));
+
+			yield return ChooseFromMenu(_fridge, FoodActionHandler.TakeFoodActionId, null);
+
+			Assert.AreEqual("sandwich", _session.Kitchen.CarriedFoodOf(_controller.ActorId));
+
+			yield return ChooseFromMenu(table, FoodActionHandler.EatActionId, null);
+
+			Assert.IsNull(_session.Kitchen.CarriedFoodOf(_controller.ActorId));
+		}
+
+		private IEnumerator ChooseFromMenu(InteractionPoint point, string actionId, string choiceKey)
+		{
+			ActionDefinitionAsset action = point.Actions.First(candidate => candidate.Id == actionId);
+			_controller.OpenMenu(point, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
+			yield return null;
+
+			ClickUiButton(MenuButton(_text.Get(action.LabelKey)));
+
+			if (choiceKey != null)
+			{
+				yield return null;
+				ClickUiButton(MenuButton(_text.Get(choiceKey)));
+			}
+
+			yield return null;
+			Assert.IsNotNull(_service.CurrentOf(_controller.ActorId), actionId);
+			yield return WaitUntil(() => _service.CurrentOf(_controller.ActorId) == null);
+			yield return null;
+		}
+
+		private Button MenuButton(string title)
+		{
+			Button button = _hud.GetComponent<UIDocument>().rootVisualElement.Q("menu-actions").Query<Button>().ToList()
+				.FirstOrDefault(candidate => candidate.Q<Label>(className: "menu__label")?.text == title);
+			Assert.IsNotNull(button, title);
+			Assert.IsTrue(button.enabledSelf, title + ": " + button.Q<Label>(className: "menu__reason")?.text);
+
+			return button;
 		}
 
 		private static void ClickUiButton(Button button)

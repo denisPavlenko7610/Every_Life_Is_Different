@@ -19,6 +19,7 @@ namespace LifeSim.PlayModeTests
 	public sealed class WillowbrookDayLightPlayTests
 	{
 		private const string ScenePath = "Assets/_Project/Scenes/Willowbrook.unity";
+		private const string HomeLightName = "Home Light";
 		private const string PauseOwner = "test.daylight";
 		private const int SettleFrames = 5;
 		private const float NeighbourDistance = 30f;
@@ -48,6 +49,10 @@ namespace LifeSim.PlayModeTests
 
 			yield return At(8, "morning");
 			float morning = sun.intensity;
+			Light home = _view.GetComponentsInChildren<Light>(true).Single(lamp => lamp.name == HomeLightName);
+			float homeByDay = home.intensity;
+			Assert.IsTrue(home.enabled);
+			Assert.Greater(homeByDay, 0f);
 			Assert.AreEqual(0f, _view.LampStrength);
 			Assert.AreEqual(0, LitLamps());
 
@@ -60,6 +65,7 @@ namespace LifeSim.PlayModeTests
 
 			yield return At(23, "night");
 			Assert.AreEqual(1f, _view.LampStrength);
+			Assert.Greater(home.intensity, homeByDay);
 			Assert.Less(sun.intensity, morning * 0.3f);
 			Assert.Greater(LitLamps(), 0);
 			Light door = _view.GetComponentsInChildren<Light>(true).First(lamp => lamp.name == "Door Lamp" && Vector3.Distance(lamp.transform.position, actor) > NeighbourDistance);
@@ -91,7 +97,7 @@ namespace LifeSim.PlayModeTests
 
 			foreach (Light lamp in _view.GetComponentsInChildren<Light>(true))
 			{
-				lit += lamp.enabled ? 1 : 0;
+				lit += lamp.enabled && lamp.name != HomeLightName ? 1 : 0;
 			}
 
 			return lit;

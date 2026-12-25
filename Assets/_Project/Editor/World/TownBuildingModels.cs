@@ -189,7 +189,7 @@ namespace LifeSim.Editor.World
 					LightWood = _library.Planks(0xD9BE96),
 					Tile = _library.Paving(0xE6EEF0),
 					Stone = _library.Paving(0xBFB7AA),
-					Lawn = _library.Lawn(0xA9D46C),
+					Lawn = _library.Lawn(0xA7C681),
 					Path = _library.Paving(0xE8D6B8),
 					PoolTiles = _library.PoolTiles(0xBDEBF2),
 					Coping = _library.Plain(0xF1EBDD),

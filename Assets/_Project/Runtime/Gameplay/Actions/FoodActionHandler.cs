@@ -477,10 +477,39 @@ namespace LifeSim.Gameplay.Actions
 			return true;
 		}
 
-		private bool TryCreateRecipePlan(ActionCommand command, ActionDefinition action, Character actor, WorldObject target, out FoodActionPlan plan)
+		public CookFailure CookFailureOf(ActionCommand command)
 		{
-			plan = null;
+			if (!IsRecipePreparationActionId(command.ActionId) || command.RecipeId == null
+				|| !_characters.TryGet(command.ActorId, out Character actor)
+				|| !_objects.TryGet(command.TargetId, out WorldObject target)
+				|| !_catalog.TryGetAction(command.ActionId, out ActionDefinition action)
+				|| !_catalog.TryGetRecipe(command.RecipeId, out RecipeDefinition recipe)
+				|| recipe.ActionId != action.Id || !Contains(recipe.EquipmentIds, target.DefinitionId))
+			{
+				return CookFailure.UnknownRecipe;
+			}
 
+			List<string> equipmentIds = EquipmentOf(target);
+			int skillLevel = SkillLevelOf(actor, action);
+			CookFailure result = CookFailure.UnknownStorage;
+
+			foreach (string storageId in StoragesOf(target))
+			{
+				CookFailure failure = _kitchen.CanBeginCook(recipe.Id, storageId, skillLevel, equipmentIds, _edition);
+
+				if (failure == CookFailure.None)
+				{
+					return failure;
+				}
+
+				result = failure;
+			}
+
+			return result;
+		}
+
+		private List<string> EquipmentOf(WorldObject target)
+		{
 			List<string> equipmentIds = new List<string>();
 
 			foreach (WorldObject worldObject in _objects.All)
@@ -493,15 +522,40 @@ namespace LifeSim.Gameplay.Actions
 
 			equipmentIds.Sort(StringComparer.Ordinal);
 
-			int skillLevel = string.IsNullOrEmpty(action.SkillId) || !actor.State.SkillLevels.TryGetValue(action.SkillId, out int level) ? 0 : level;
+			return equipmentIds;
+		}
+
+		private IEnumerable<string> StoragesOf(WorldObject target)
+		{
+			foreach (string storageId in _kitchen.Pantry.StorageIds)
+			{
+				if (_objects.TryGet(storageId, out WorldObject storage) && storage.HomeId == target.HomeId)
+				{
+					yield return storageId;
+				}
+			}
+		}
+
+		private static int SkillLevelOf(Character actor, ActionDefinition action)
+		{
+			return string.IsNullOrEmpty(action.SkillId) || !actor.State.SkillLevels.TryGetValue(action.SkillId, out int level) ? 0 : level;
+		}
+
+		private bool TryCreateRecipePlan(ActionCommand command, ActionDefinition action, Character actor, WorldObject target, out FoodActionPlan plan)
+		{
+			plan = null;
+
+			List<string> equipmentIds = EquipmentOf(target);
+			int skillLevel = SkillLevelOf(actor, action);
 			RecipeDefinition selectedRecipe = null;
 			string selectedStorageId = null;
 			decimal selectedHungerValue = decimal.MinValue;
-			List<string> storageIds = new List<string>(_kitchen.Pantry.StorageIds);
+			List<string> storageIds = new List<string>(StoragesOf(target));
 
 			foreach (RecipeDefinition recipe in _catalog.AllRecipes)
 			{
-				if (!recipe.IsPlayableIn(_edition) || recipe.ActionId != action.Id || !Contains(recipe.EquipmentIds, target.DefinitionId)
+				if (command.RecipeId != null && recipe.Id != command.RecipeId
+					|| !recipe.IsPlayableIn(_edition) || recipe.ActionId != action.Id || !Contains(recipe.EquipmentIds, target.DefinitionId)
 					|| recipe.Minutes != decimal.Truncate(recipe.Minutes) || recipe.Minutes <= 0m || recipe.Minutes > int.MaxValue)
 				{
 					continue;
@@ -516,11 +570,6 @@ namespace LifeSim.Gameplay.Actions
 
 				foreach (string storageId in storageIds)
 				{
-					if (!_objects.TryGet(storageId, out WorldObject storage) || storage.HomeId != target.HomeId)
-					{
-						continue;
-					}
-
 					CookFailure failure;
 
 					try

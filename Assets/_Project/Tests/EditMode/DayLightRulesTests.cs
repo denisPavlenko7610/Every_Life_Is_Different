@@ -51,6 +51,19 @@ namespace LifeSim.EditModeTests
 			Assert.AreEqual(At(9).SunIntensity, DayLightRules.At(GameCalendar.MinutesPerDay + 9 * GameCalendar.MinutesPerHour).SunIntensity, Tolerance);
 		}
 
+		[Test]
+		public void HomeIsSoftlyLitByDayAndWarmerAndBrighterUnderLamps()
+		{
+			Assert.AreEqual(DayLightRules.HomeDayIntensity, DayLightRules.HomeLightIntensity(At(12).Lamps), Tolerance);
+			Assert.AreEqual(DayLightRules.HomeLampIntensity, DayLightRules.HomeLightIntensity(At(23).Lamps), Tolerance);
+			Assert.Greater(DayLightRules.HomeLightIntensity(At(19).Lamps), DayLightRules.HomeLightIntensity(At(12).Lamps));
+
+			Color day = DayLightRules.HomeLightColor(At(12).Lamps);
+			Color night = DayLightRules.HomeLightColor(At(23).Lamps);
+
+			Assert.Less(night.b / night.r, day.b / day.r);
+		}
+
 		private static DayLight At(int hour)
 		{
 			return DayLightRules.At(hour * GameCalendar.MinutesPerHour);

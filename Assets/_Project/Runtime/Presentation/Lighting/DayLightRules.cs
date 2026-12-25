@@ -5,6 +5,12 @@ namespace LifeSim.Presentation.Lighting
 {
 	public static class DayLightRules
 	{
+		public const float HomeDayIntensity = 8f;
+		public const float HomeLampIntensity = 18f;
+
+		private static readonly Color HomeDayColor = new Color(1f, 0.95f, 0.86f);
+		private static readonly Color HomeLampColor = new Color(1f, 0.76f, 0.46f);
+
 		private static readonly DayLight Night = new DayLight(48f, -35f, new Color(0.55f, 0.68f, 1f), 0.2f,
 			new Color(0.24f, 0.31f, 0.52f), new Color(0.2f, 0.25f, 0.4f), new Color(0.12f, 0.13f, 0.2f), new Color(0.07f, 0.1f, 0.2f), 1f);
 
@@ -51,6 +57,16 @@ namespace LifeSim.Presentation.Lighting
 			(int Minute, DayLight Light) to = Keys[next];
 
 			return DayLight.Lerp(from.Light, to.Light, Mathf.InverseLerp(from.Minute, to.Minute, minute));
+		}
+
+		public static float HomeLightIntensity(float lamps)
+		{
+			return Mathf.Lerp(HomeDayIntensity, HomeLampIntensity, lamps);
+		}
+
+		public static Color HomeLightColor(float lamps)
+		{
+			return Color.Lerp(HomeDayColor, HomeLampColor, lamps);
 		}
 
 		private static int At(int hour, int minute)

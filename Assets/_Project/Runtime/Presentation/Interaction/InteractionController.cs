@@ -143,6 +143,7 @@ namespace LifeSim.Presentation.Interaction
 		private void OnEnable()
 		{
 			_hud.ActionChosen += OnActionChosen;
+			_hud.CommandChosen += OnCommandChosen;
 			_hud.MenuClosed += OnMenuClosed;
 
 			if (_initialized)
@@ -154,6 +155,7 @@ namespace LifeSim.Presentation.Interaction
 		private void OnDisable()
 		{
 			_hud.ActionChosen -= OnActionChosen;
+			_hud.CommandChosen -= OnCommandChosen;
 			_hud.MenuClosed -= OnMenuClosed;
 			_vfx?.ClearHighlight();
 			SetActorHidden(false);
@@ -263,12 +265,20 @@ namespace LifeSim.Presentation.Interaction
 
 		private void OnActionChosen(InteractionPoint point, ActionDefinitionAsset action)
 		{
+			if (IsControlled)
+			{
+				OnCommandChosen(CreateCommand(point, action));
+			}
+		}
+
+		private void OnCommandChosen(ActionCommand command)
+		{
 			if (!IsControlled)
 			{
 				return;
 			}
 
-			EnqueueResult result = _playerActions.Enqueue(CreateCommand(point, action));
+			EnqueueResult result = _playerActions.Enqueue(command);
 
 			if (!result.Accepted)
 			{

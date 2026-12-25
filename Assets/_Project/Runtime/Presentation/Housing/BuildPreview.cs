@@ -10,7 +10,7 @@ namespace LifeSim.Presentation.Housing
 	public sealed class BuildPreview : IDisposable
 	{
 		private const float GridLevel = 0.07f;
-		private const float GridLine = 0.025f;
+		private const float GridLine = 0.016f;
 		private const float FloorLevel = 0.09f;
 		private const float GroundLevel = 0.16f;
 		private const float PlantHeight = 1.8f;

@@ -16,7 +16,7 @@
 
 Headless runner использует тот же domain и команды, не копию правил. Исключить время кадра и визуальные RNG. Если логическая навигация отличается от визуальной, отдельно тестировать допустимые границы и не обещать идентичность физики. Run report: build/Unity/generator/content/save/RNG versions, seed, config, command trace, canonical initial и final state fingerprints, маршрутная модель, elapsed, metrics, failures. Указывать PASS/FAIL/NOT RUN и отдельно статус visual verification. Скриншот не заменяет автоматическую проверку; отсутствие Unity не является PASS.
 
-Локальный preflight перед изменениями: `.\Tools\Invoke-UnityPreflight.ps1` (запускать из корня проекта при открытом и готовом Unity Editor). Скрипт проверяет версию из `ProjectSettings/ProjectVersion.txt`, запускает EditMode-тесты и полную проверку GameData через CLI-команды подключённого Editor; любой ненулевой exit code, отсутствие тестов или свежего отчёта валидатора завершает прогон с ошибкой. Вывод команд, отчёт валидатора и сводка сохраняются в `Logs/Preflight/<timestamp>/`; каталоги GameData не изменяются.
+Локальный preflight перед изменениями: `.\Tools\Invoke-UnityPreflight.ps1` (запускать из корня проекта при открытом и готовом Unity Editor). Скрипт проверяет версию из `ProjectSettings/ProjectVersion.txt`, проверяет компиляцию, выполняет полную проверку GameData и тесты EditMode и PlayMode через CLI-команды подключённого Editor; любой ненулевой exit code, отсутствие тестов или свежего отчёта валидатора завершает прогон с ошибкой. Вывод команд, отчёт валидатора и сводка сохраняются в `Logs/Preflight/<timestamp>/`; каталоги GameData не изменяются.
 
 ## 2. Матрица ключевых сценариев
 

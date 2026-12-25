@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using LifeSim.Gameplay.Simulation;
 using LifeSim.Presentation.Navigation;
 using NUnit.Framework;
 using UnityEngine;
@@ -32,6 +33,7 @@ namespace LifeSim.PlayModeTests
 		[UnitySetUp]
 		public IEnumerator CreateWorld()
 		{
+			NavMesh.RemoveAllNavMeshData();
 			_navMeshData = BuildTwoIslands();
 			_navMesh = NavMesh.AddNavMeshData(_navMeshData);
 
@@ -157,6 +159,16 @@ namespace LifeSim.PlayModeTests
 		}
 
 		[Test]
+		public void SuspendedCharacter_StillPlansTheNextTripWhileLeavingFurniture()
+		{
+			_mover.Suspend();
+
+			Assert.IsTrue(_mover.TryCreateTravelRoute(ToWorld(Start), ToWorld(NearGoal), out TravelRoute route));
+			Assert.IsNotNull(route);
+			Assert.IsFalse(_mover.TryCreateTravelRoute(ToWorld(Start), ToWorld(OtherIslandGoal), out _));
+		}
+
+		[Test]
 		public void Resume_OnTheMesh_RestoresMovement()
 		{
 			_mover.Suspend();
@@ -206,6 +218,11 @@ namespace LifeSim.PlayModeTests
 
 				yield return null;
 			}
+		}
+
+		private static WorldPosition ToWorld(Vector3 position)
+		{
+			return new WorldPosition(position.x, position.y, position.z);
 		}
 
 		private static float FlatDistance(Vector3 a, Vector3 b)

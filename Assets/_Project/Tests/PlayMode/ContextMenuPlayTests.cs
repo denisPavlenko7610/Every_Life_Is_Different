@@ -329,9 +329,13 @@ namespace LifeSim.PlayModeTests
 			Assert.AreEqual("Test Person", _root.Q<Label>("menu-title").text);
 			Assert.AreEqual(_text.Get("common.none"), _menu.Q<Label>(className: "menu__meta").text);
 
-			Vector2 center = _menu.worldBound.center;
 			float scale = _root.layout.width / Screen.width;
-			Assert.IsTrue(_blocker.IsPointerOverUi(center.x / scale, Screen.height - center.y / scale));
+
+			foreach (Label label in new[] { _root.Q<Label>("menu-title"), _menu.Q<Label>(className: "menu__meta") })
+			{
+				Vector2 center = label.worldBound.center;
+				Assert.IsTrue(_blocker.IsPointerOverUi(center.x / scale, Screen.height - center.y / scale));
+			}
 
 			_hud.HideMenu();
 

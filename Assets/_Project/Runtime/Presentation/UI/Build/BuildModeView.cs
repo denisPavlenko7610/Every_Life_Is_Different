@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using LifeSim.Application.Text;
 using LifeSim.Gameplay.Economy;
 using LifeSim.Gameplay.Housing;
@@ -81,6 +82,7 @@ namespace LifeSim.Presentation.UI.Build
 		private readonly Dictionary<bool, Button> _finishReaches = new Dictionary<bool, Button>();
 		private readonly Dictionary<HomeGoodCategory, Button> _categories = new Dictionary<HomeGoodCategory, Button>();
 		private readonly Dictionary<string, Button> _goods = new Dictionary<string, Button>(StringComparer.Ordinal);
+		private List<HomeGood> _shown = new List<HomeGood>();
 		private VisualElement _goodsPanel;
 		private VisualElement _cards;
 		private TextField _search;
@@ -285,6 +287,15 @@ namespace LifeSim.Presentation.UI.Build
 			List<HomeGood> shown = GoodsListRules.Arrange(_build.Goods.All, _build.Category, _search.value, _order,
 				good => _text.Get(_build.Catalogue.EntryOf(good.Id).NameKey), culture);
 
+			_nothing.EnableInClassList(Hidden, shown.Count > 0);
+
+			if (_shown.SequenceEqual(shown))
+			{
+				return;
+			}
+
+			_shown = shown;
+
 			foreach (Button card in _goods.Values)
 			{
 				card.AddToClassList(Hidden);
@@ -296,8 +307,6 @@ namespace LifeSim.Presentation.UI.Build
 				card.RemoveFromClassList(Hidden);
 				_cards.Add(card);
 			}
-
-			_nothing.EnableInClassList(Hidden, shown.Count > 0);
 		}
 
 		private static Label CardLabel(string style)

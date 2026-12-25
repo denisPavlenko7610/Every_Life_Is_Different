@@ -18,6 +18,11 @@ namespace LifeSim.Presentation.Characters
 	[DisallowMultipleComponent]
 	public sealed class CharacterView : MonoBehaviour
 	{
+		private const float RestlessAfterSeconds = 9f;
+		private const float ApproachReach = 0.6f;
+
+		private static readonly string[] IdleVariations = { "idle_look", "idle_shift", "idle_stretch" };
+
 		private Character _character;
 		private CharacterMover _mover;
 		private CharacterClipPlayer _clips;
@@ -29,14 +34,16 @@ namespace LifeSim.Presentation.Characters
 		private InteractionPoint _interactionPoint;
 		private Renderer[] _actorRenderers;
 		private bool[] _actorRendererEnabled;
-		private string _poseLoopKey;
-		private string _poseExitKey;
 		private string _visualExitExecutionId;
 		private bool _isAtPose;
 		private bool _isExitingPose;
 		private bool _isStrolling;
 		private Vector3? _pendingStroll;
 		private SwimMotion _swim;
+		private PoseMotion _pose;
+		private bool _awaitsPose;
+		private float _idleSeconds;
+		private int _idleTurn;
 
 		public Character Character => _character;
 
@@ -45,6 +52,8 @@ namespace LifeSim.Presentation.Characters
 		public string ActorId => _character?.Id;
 
 		public bool IsStrolling => _isStrolling;
+
+		public bool IsPosed => _isAtPose && (_pose == null || _pose.IsSettled);
 
 		public bool IsInWater => _swim != null && _swim.IsInWater;
 
@@ -77,6 +86,12 @@ namespace LifeSim.Presentation.Characters
 			_character = character;
 			_mover = mover;
 			_clips = clips;
+
+			if (clips != null)
+			{
+				mover.TurnTracks = degrees => clips.TrackOf(TurnClips.KeyFor(degrees));
+			}
+
 			_actorRenderers = GetComponentsInChildren<Renderer>(true);
 			_actorRendererEnabled = new bool[_actorRenderers.Length];
 
@@ -140,7 +155,8 @@ namespace LifeSim.Presentation.Characters
 			if (timeScale > 0f)
 			{
 				AdvanceSwim(timeScale);
-				CompleteVisualExitIfReady();
+				AdvancePose(timeScale);
+				BeginAwaitedPose();
 				AdvanceStroll();
 				UpdateLocomotionClip();
 			}
@@ -211,10 +227,14 @@ namespace LifeSim.Presentation.Characters
 				StrollTo(_pendingStroll.Value);
 			}
 
+			if (CurrentExecution?.Stage != ActionStage.Approach && !_awaitsPose && _mover.Status == MoveStatus.Arrived)
+			{
+				_mover.Stop();
+			}
+
 			if (_isStrolling && !_mover.IsMoving)
 			{
 				_isStrolling = false;
-				_mover.Stop();
 			}
 		}
 
@@ -222,15 +242,57 @@ namespace LifeSim.Presentation.Characters
 		{
 			if (_clips == null || _isAtPose || _isExitingPose)
 			{
+				_idleSeconds = 0f;
 
 				return;
 			}
 
-			string key = _mover.IsMoving ? CharacterClipPlayer.WalkKey : CharacterClipPlayer.IdleKey;
-
-			if (_clips.CurrentKey != key && _clips.Has(key))
+			if (!_mover.IsMoving)
 			{
-				_clips.Play(key);
+				AdvanceIdle();
+
+				return;
+			}
+
+			_idleSeconds = 0f;
+			string key = _mover.IsTurning ? TurnClips.KeyFor(_mover.TurnDegrees) : _mover.Gait == Gait.Jog ? CharacterClipPlayer.JogKey : CharacterClipPlayer.WalkKey;
+			ShowClip(key, CharacterClipPlayer.DefaultFade);
+
+			if (_clips.CurrentKey == key)
+			{
+				_clips.SetRate(_mover.IsTurning ? GaitRules.TurnRate : GaitRules.PlaybackRate(_mover.Speed, _clips.TrackOf(key).Speed));
+			}
+		}
+
+		private void AdvanceIdle()
+		{
+			_idleSeconds += Time.deltaTime;
+
+			if (_idleSeconds < RestlessAfterSeconds)
+			{
+				if (Array.IndexOf(IdleVariations, _clips.CurrentKey) < 0)
+				{
+					ShowClip(CharacterClipPlayer.IdleKey, CharacterClipPlayer.DefaultFade);
+				}
+
+				return;
+			}
+
+			_idleSeconds = 0f;
+			string variation = IdleVariations[_idleTurn % IdleVariations.Length];
+			_idleTurn++;
+
+			if (_clips.Has(variation))
+			{
+				_clips.PlayThen(variation, CharacterClipPlayer.IdleKey);
+			}
+		}
+
+		private void ShowClip(string key, float fade)
+		{
+			if (_clips != null && _clips.CurrentKey != key && _clips.Has(key))
+			{
+				_clips.Play(key, fade);
 			}
 		}
 
@@ -267,6 +329,7 @@ namespace LifeSim.Presentation.Characters
 
 			if (execution == null || _isExitingPose)
 			{
+				_awaitsPose = false;
 
 				return;
 			}
@@ -297,21 +360,30 @@ namespace LifeSim.Presentation.Characters
 				{
 					_actions.NotifyUnreachable(execution.ExecutionId);
 				}
-				else if (_clips != null && _clips.Has(CharacterClipPlayer.WalkKey))
-				{
-					_clips.Play(CharacterClipPlayer.WalkKey);
-				}
 
 				return;
 			}
 
 			if (execution.Stage == ActionStage.Perform)
 			{
-				BeginPose(execution, initialSync || execution.StageTicks > 0);
+				if (_awaitsPose)
+				{
+
+					return;
+				}
+
+				if (!initialSync && (_mover.IsMoving || WalkToApproach(execution)))
+				{
+					AwaitPose(execution);
+
+					return;
+				}
+
+				BeginPose(execution, initialSync);
 			}
 			else if (execution.Stage == ActionStage.Finished)
 			{
-				FinishPose();
+				FinishPose(execution.Outcome == ActionOutcome.Completed);
 			}
 		}
 
@@ -349,43 +421,110 @@ namespace LifeSim.Presentation.Characters
 			}
 
 			SetActorHidden(HidesActor(_interactionPoint, execution.Command.ActionId));
-			Vector3 visualPosition = _clips == null ? Vector3.zero : _clips.transform.position;
-			Quaternion visualRotation = _clips == null ? Quaternion.identity : _clips.transform.rotation;
-			transform.SetPositionAndRotation(_interactionPoint.AnchorPosition, _interactionPoint.AnchorRotation);
-
-			if (_clips != null && !resume)
-			{
-				_clips.transform.SetPositionAndRotation(visualPosition, visualRotation);
-			}
-
 			string poseKey = PoseKeyOf(_interactionPoint, execution.Command.ActionId);
-			_poseLoopKey = ResolveLoopKey(poseKey);
-			_poseExitKey = poseKey + "_exit";
+			_pose = new PoseMotion(PoseOf(transform), new Pose(_interactionPoint.ApproachPosition, _interactionPoint.ApproachRotation),
+				new Pose(_interactionPoint.AnchorPosition, _interactionPoint.AnchorRotation), poseKey, ResolveLoopKey(poseKey), TrackOf, resume);
 			_isAtPose = true;
-
-			if (_clips == null)
-			{
-
-				return;
-			}
-
-			string enterKey = poseKey + "_enter";
-
-			if (!resume && _clips.Has(enterKey))
-			{
-				_clips.PlayThen(enterKey, _poseLoopKey);
-
-				return;
-			}
-
-			_clips.Play(_poseLoopKey);
+			ShowPose();
 		}
 
-		private void FinishPose()
+		private bool WalkToApproach(ActionExecution execution)
 		{
+			if (_mover.IsSuspended || !_interactionPointRegistry.TryGet(execution.Command.TargetId, execution.Command.SlotId, out InteractionPoint point))
+			{
+
+				return false;
+			}
+
+			return Vector3.Distance(transform.position, point.ApproachPosition) > ApproachReach && _mover.TryMoveTo(point.ApproachPosition);
+		}
+
+		private void AwaitPose(ActionExecution execution)
+		{
+			_awaitsPose = true;
+
+			if (_actions.RequestVisualExitReservation(execution.ExecutionId))
+			{
+				_visualExitExecutionId = execution.ExecutionId;
+			}
+		}
+
+		private void BeginAwaitedPose()
+		{
+			if (!_awaitsPose || _mover.Status == MoveStatus.Moving)
+			{
+
+				return;
+			}
+
+			_awaitsPose = false;
+
+			if (CurrentExecution != null && CurrentExecution.Stage == ActionStage.Perform)
+			{
+				BeginPose(CurrentExecution, false);
+			}
+		}
+
+		private void AdvancePose(float timeScale)
+		{
+			if (_pose == null)
+			{
+
+				return;
+			}
+
+			_pose.Advance(Time.deltaTime * timeScale);
+			ShowPose();
+
+			if (!_pose.IsDone)
+			{
+
+				return;
+			}
+
+			_pose = null;
+
+			if (!_mover.Resume(transform.position, transform.rotation))
+			{
+				Debug.LogError("Character '" + _character.Id + "' could not return to the navigation mesh after its action.", this);
+			}
+
+			CompleteVisualExit();
+			SyncExecution(_actions.CurrentOf(_character.Id), false);
+		}
+
+		private void ShowPose()
+		{
+			transform.SetPositionAndRotation(_pose.Current.position, _pose.Current.rotation);
+			ShowClip(_pose.ClipKey, _pose.Fade);
+
+			if (_clips != null && _clips.CurrentKey == _pose.ClipKey)
+			{
+				_clips.SetRate(_pose.Rate);
+			}
+		}
+
+		private RootTrack TrackOf(string key)
+		{
+			return _clips == null ? null : _clips.TrackOf(key);
+		}
+
+		private static Pose PoseOf(Transform source)
+		{
+			return new Pose(source.position, source.rotation);
+		}
+
+		private void FinishPose(bool isCompleted)
+		{
+			_awaitsPose = false;
+
 			if (!_isAtPose || _interactionPoint == null)
 			{
-				_mover.Stop();
+				if (!isCompleted)
+				{
+					_mover.Stop();
+				}
+
 				_isExitingPose = false;
 				CompleteVisualExit();
 
@@ -401,54 +540,11 @@ namespace LifeSim.Presentation.Characters
 				return;
 			}
 
-			Vector3 approachPosition = _interactionPoint.ApproachPosition;
-			Quaternion approachRotation = _interactionPoint.ApproachRotation;
-
-			Vector3 visualPosition = _clips == null ? Vector3.zero : _clips.transform.position;
-			Quaternion visualRotation = _clips == null ? Quaternion.identity : _clips.transform.rotation;
-
-			if (!_mover.Resume(approachPosition, approachRotation))
-			{
-				Debug.LogError("Character '" + _character.Id + "' could not return to the navigation mesh after its action.", this);
-			}
-
-			if (_clips != null)
-			{
-				_clips.transform.SetPositionAndRotation(visualPosition, visualRotation);
-			}
-
-			bool hasExitClip = _clips != null && _clips.Has(_poseExitKey);
-
-			if (hasExitClip)
-			{
-				hasExitClip = _clips.PlayThen(_poseExitKey, CharacterClipPlayer.IdleKey);
-			}
-			else if (_clips != null && _clips.Has(CharacterClipPlayer.IdleKey))
-			{
-				_clips.Play(CharacterClipPlayer.IdleKey);
-			}
-
+			_pose.Leave();
 			_interactionPoint = null;
 			_isAtPose = false;
-			_isExitingPose = hasExitClip;
-
-			if (!_isExitingPose)
-			{
-				CompleteVisualExit();
-			}
-		}
-
-		private void CompleteVisualExitIfReady()
-		{
-			if (!_isExitingPose || _swim != null
-				|| _clips != null && _clips.CurrentKey == _poseExitKey)
-			{
-
-				return;
-			}
-
-			CompleteVisualExit();
-			SyncExecution(_actions.CurrentOf(_character.Id), false);
+			_isExitingPose = true;
+			ShowPose();
 		}
 
 		private void CompleteVisualExit()
@@ -462,6 +558,7 @@ namespace LifeSim.Presentation.Characters
 
 			_visualExitExecutionId = null;
 			_swim = null;
+			_pose = null;
 			_isExitingPose = false;
 		}
 

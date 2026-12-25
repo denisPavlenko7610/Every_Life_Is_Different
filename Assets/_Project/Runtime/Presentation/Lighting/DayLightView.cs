@@ -14,12 +14,10 @@ namespace LifeSim.Presentation.Lighting
 		private const float DayGlow = 0.25f;
 		private const float NightGlow = 1.8f;
 		private const float HomeLightHeight = 2.6f;
-		private const float HomeLightIntensity = 5f;
 		private const float HomeLightReach = 0.9f;
 		private const float LitThreshold = 0.01f;
 
 		private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
-		private static readonly Color LampColor = new Color(1f, 0.76f, 0.46f);
 
 		[SerializeField] private LightModule _weatherLight;
 		[SerializeField] private Camera _camera;
@@ -161,8 +159,8 @@ namespace LifeSim.Presentation.Lighting
 				_lamps[index].intensity = _lampIntensities[index] * strength;
 			}
 
-			_homeLight.enabled = lit;
-			_homeLight.intensity = HomeLightIntensity * strength;
+			_homeLight.color = DayLightRules.HomeLightColor(strength);
+			_homeLight.intensity = DayLightRules.HomeLightIntensity(strength);
 			_runtimeGlow.SetColor(EmissionColor, _glowEmission * Mathf.Lerp(DayGlow, NightGlow, strength));
 
 			for (int index = 0; index < _runtimeWindows.Length; index++)
@@ -208,9 +206,7 @@ namespace LifeSim.Presentation.Lighting
 			holder.transform.SetParent(transform, false);
 			Light light = holder.AddComponent<Light>();
 			light.type = LightType.Point;
-			light.color = LampColor;
 			light.shadows = LightShadows.None;
-			light.enabled = false;
 
 			return light;
 		}

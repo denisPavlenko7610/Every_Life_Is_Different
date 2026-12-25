@@ -7,222 +7,223 @@
                 <ui:Label name="build-hint" class="build-message__text" picking-mode="Ignore" />
                 <ui:Label name="build-cost" class="build-message__cost hidden" picking-mode="Ignore" />
             </ui:VisualElement>
-            <ui:VisualElement name="build-floors" class="build-row hidden">
-                <ui:Button name="build-floor-wood" class="button build-floor">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--wood" picking-mode="Ignore" />
-                    <ui:Label name="build-floor-wood-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-floor-light" class="button build-floor">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--light" picking-mode="Ignore" />
-                    <ui:Label name="build-floor-light-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-floor-tile" class="button build-floor">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--tile" picking-mode="Ignore" />
-                    <ui:Label name="build-floor-tile-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-floor-stone" class="button build-floor">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--stone" picking-mode="Ignore" />
-                    <ui:Label name="build-floor-stone-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-floor-none" class="button build-floor">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--none" picking-mode="Ignore" />
-                    <ui:Label name="build-floor-none-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-            </ui:VisualElement>
-            <ui:VisualElement name="build-finishes" class="build-row hidden">
-                <ui:Button name="build-finish-wall" class="button build-floor build-floor--wide">
-                    <ui:VisualElement class="build-tool__icon build-tool__icon--walls" picking-mode="Ignore" />
-                    <ui:Label name="build-finish-wall-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-finish-room" class="button build-floor build-floor--wide">
-                    <ui:VisualElement class="build-tool__icon build-tool__icon--room" picking-mode="Ignore" />
-                    <ui:Label name="build-finish-room-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:VisualElement class="build-divider" picking-mode="Ignore" />
-                <ui:Button name="build-finish-white" class="button build-floor build-floor--wide">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--finish-white" picking-mode="Ignore" />
-                    <ui:Label name="build-finish-white-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-finish-sage" class="button build-floor build-floor--wide">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--finish-sage" picking-mode="Ignore" />
-                    <ui:Label name="build-finish-sage-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-finish-blue" class="button build-floor build-floor--wide">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--finish-blue" picking-mode="Ignore" />
-                    <ui:Label name="build-finish-blue-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-finish-rose" class="button build-floor build-floor--wide">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--finish-rose" picking-mode="Ignore" />
-                    <ui:Label name="build-finish-rose-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-finish-stripes" class="button build-floor build-floor--wide">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--finish-stripes" picking-mode="Ignore" />
-                    <ui:Label name="build-finish-stripes-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-finish-floral" class="button build-floor build-floor--wide">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--finish-floral" picking-mode="Ignore" />
-                    <ui:Label name="build-finish-floral-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-finish-tile" class="button build-floor build-floor--wide">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--finish-tile" picking-mode="Ignore" />
-                    <ui:Label name="build-finish-tile-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-finish-planks" class="button build-floor build-floor--wide">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--finish-planks" picking-mode="Ignore" />
-                    <ui:Label name="build-finish-planks-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-finish-siding" class="button build-floor build-floor--wide">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--finish-siding" picking-mode="Ignore" />
-                    <ui:Label name="build-finish-siding-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-finish-brick" class="button build-floor build-floor--wide">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--finish-brick" picking-mode="Ignore" />
-                    <ui:Label name="build-finish-brick-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-finish-none" class="button build-floor build-floor--wide">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--finish-none" picking-mode="Ignore" />
-                    <ui:Label name="build-finish-none-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-            </ui:VisualElement>
-            <ui:VisualElement name="build-fences" class="build-row hidden">
-                <ui:Button name="build-fence-picket" class="button build-floor">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--picket" picking-mode="Ignore" />
-                    <ui:Label name="build-fence-picket-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-fence-board" class="button build-floor">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--board" picking-mode="Ignore" />
-                    <ui:Label name="build-fence-board-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-fence-hedge" class="button build-floor">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--hedge" picking-mode="Ignore" />
-                    <ui:Label name="build-fence-hedge-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-            </ui:VisualElement>
-            <ui:VisualElement name="build-plants" class="build-row hidden">
-                <ui:Button name="build-plant-fresh" class="button build-floor">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--fresh" picking-mode="Ignore" />
-                    <ui:Label name="build-plant-fresh-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-plant-deep" class="button build-floor">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--deep" picking-mode="Ignore" />
-                    <ui:Label name="build-plant-deep-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-plant-blossom" class="button build-floor">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--blossom" picking-mode="Ignore" />
-                    <ui:Label name="build-plant-blossom-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-plant-pine" class="button build-floor">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--pine" picking-mode="Ignore" />
-                    <ui:Label name="build-plant-pine-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-plant-bush" class="button build-floor">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--bush" picking-mode="Ignore" />
-                    <ui:Label name="build-plant-bush-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-plant-flowers" class="button build-floor">
-                    <ui:VisualElement class="build-floor__swatch build-floor__swatch--flowers" picking-mode="Ignore" />
-                    <ui:Label name="build-plant-flowers-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-            </ui:VisualElement>
-            <ui:VisualElement name="build-goods-panel" class="build-goods hidden">
-                <ui:VisualElement class="build-categories">
-                    <ui:Button name="build-goods-seating" class="button build-category" />
-                    <ui:Button name="build-goods-bedroom" class="button build-category" />
-                    <ui:Button name="build-goods-kitchen" class="button build-category" />
-                    <ui:Button name="build-goods-bathroom" class="button build-category" />
-                    <ui:Button name="build-goods-fun" class="button build-category" />
-                    <ui:Button name="build-goods-decor" class="button build-category" />
+            <ui:VisualElement name="build-sheet" class="build-sheet">
+                <ui:VisualElement name="build-floors" class="build-row hidden">
+                    <ui:Button name="build-floor-wood" class="button build-floor">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--wood" picking-mode="Ignore" />
+                        <ui:Label name="build-floor-wood-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-floor-light" class="button build-floor">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--light" picking-mode="Ignore" />
+                        <ui:Label name="build-floor-light-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-floor-tile" class="button build-floor">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--tile" picking-mode="Ignore" />
+                        <ui:Label name="build-floor-tile-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-floor-stone" class="button build-floor">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--stone" picking-mode="Ignore" />
+                        <ui:Label name="build-floor-stone-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-floor-none" class="button build-floor">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--none" picking-mode="Ignore" />
+                        <ui:Label name="build-floor-none-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
                 </ui:VisualElement>
-                <ui:VisualElement class="build-find">
-                    <ui:TextField name="build-search" class="ui-field build-search" />
-                    <ui:Button name="build-sort" class="button build-category" />
+                <ui:VisualElement name="build-finishes" class="build-row hidden">
+                    <ui:Button name="build-finish-wall" class="button build-floor build-floor--wide">
+                        <ui:VisualElement class="build-tool__icon build-tool__icon--walls" picking-mode="Ignore" />
+                        <ui:Label name="build-finish-wall-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-finish-room" class="button build-floor build-floor--wide">
+                        <ui:VisualElement class="build-tool__icon build-tool__icon--room" picking-mode="Ignore" />
+                        <ui:Label name="build-finish-room-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:VisualElement class="build-divider" picking-mode="Ignore" />
+                    <ui:Button name="build-finish-white" class="button build-floor build-floor--wide">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--finish-white" picking-mode="Ignore" />
+                        <ui:Label name="build-finish-white-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-finish-sage" class="button build-floor build-floor--wide">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--finish-sage" picking-mode="Ignore" />
+                        <ui:Label name="build-finish-sage-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-finish-blue" class="button build-floor build-floor--wide">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--finish-blue" picking-mode="Ignore" />
+                        <ui:Label name="build-finish-blue-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-finish-rose" class="button build-floor build-floor--wide">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--finish-rose" picking-mode="Ignore" />
+                        <ui:Label name="build-finish-rose-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-finish-stripes" class="button build-floor build-floor--wide">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--finish-stripes" picking-mode="Ignore" />
+                        <ui:Label name="build-finish-stripes-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-finish-floral" class="button build-floor build-floor--wide">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--finish-floral" picking-mode="Ignore" />
+                        <ui:Label name="build-finish-floral-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-finish-tile" class="button build-floor build-floor--wide">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--finish-tile" picking-mode="Ignore" />
+                        <ui:Label name="build-finish-tile-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-finish-planks" class="button build-floor build-floor--wide">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--finish-planks" picking-mode="Ignore" />
+                        <ui:Label name="build-finish-planks-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-finish-siding" class="button build-floor build-floor--wide">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--finish-siding" picking-mode="Ignore" />
+                        <ui:Label name="build-finish-siding-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-finish-brick" class="button build-floor build-floor--wide">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--finish-brick" picking-mode="Ignore" />
+                        <ui:Label name="build-finish-brick-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-finish-none" class="button build-floor build-floor--wide">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--finish-none" picking-mode="Ignore" />
+                        <ui:Label name="build-finish-none-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
                 </ui:VisualElement>
-                <ui:ScrollView name="build-goods-cards" class="build-cards" mode="Horizontal" />
-                <ui:Label name="build-nothing" class="build-nothing hidden" />
-            </ui:VisualElement>
-            <ui:VisualElement class="build-row">
-                <ui:Button name="build-goods" class="button build-tool">
-                    <ui:VisualElement class="build-tool__icon build-tool__icon--goods" picking-mode="Ignore" />
-                    <ui:Label name="build-goods-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-move" class="button build-tool">
-                    <ui:VisualElement class="build-tool__icon build-tool__icon--move" picking-mode="Ignore" />
-                    <ui:Label name="build-move-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-copy" class="button build-tool">
-                    <ui:VisualElement class="build-tool__icon build-tool__icon--copy" picking-mode="Ignore" />
-                    <ui:Label name="build-copy-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-sell" class="button build-tool">
-                    <ui:VisualElement class="build-tool__icon build-tool__icon--sell" picking-mode="Ignore" />
-                    <ui:Label name="build-sell-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:VisualElement class="build-divider" picking-mode="Ignore" />
-                <ui:Button name="build-wall" class="button build-tool">
-                    <ui:VisualElement class="build-tool__icon build-tool__icon--walls" picking-mode="Ignore" />
-                    <ui:Label name="build-wall-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-room" class="button build-tool">
-                    <ui:VisualElement class="build-tool__icon build-tool__icon--room" picking-mode="Ignore" />
-                    <ui:Label name="build-room-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-floor" class="button build-tool">
-                    <ui:VisualElement class="build-tool__icon build-tool__icon--floor" picking-mode="Ignore" />
-                    <ui:Label name="build-floor-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-finish" class="button build-tool">
-                    <ui:VisualElement class="build-tool__icon build-tool__icon--finish" picking-mode="Ignore" />
-                    <ui:Label name="build-finish-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-door" class="button build-tool">
-                    <ui:VisualElement class="build-tool__icon build-tool__icon--door" picking-mode="Ignore" />
-                    <ui:Label name="build-door-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-window" class="button build-tool">
-                    <ui:VisualElement class="build-tool__icon build-tool__icon--window" picking-mode="Ignore" />
-                    <ui:Label name="build-window-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-fence" class="button build-tool">
-                    <ui:VisualElement class="build-tool__icon build-tool__icon--fence" picking-mode="Ignore" />
-                    <ui:Label name="build-fence-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-gate" class="button build-tool">
-                    <ui:VisualElement class="build-tool__icon build-tool__icon--gate" picking-mode="Ignore" />
-                    <ui:Label name="build-gate-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-path" class="button build-tool">
-                    <ui:VisualElement class="build-tool__icon build-tool__icon--path" picking-mode="Ignore" />
-                    <ui:Label name="build-path-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-pool" class="button build-tool">
-                    <ui:VisualElement class="build-tool__icon build-tool__icon--pool" picking-mode="Ignore" />
-                    <ui:Label name="build-pool-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-plant" class="button build-tool">
-                    <ui:VisualElement class="build-tool__icon build-tool__icon--plant" picking-mode="Ignore" />
-                    <ui:Label name="build-plant-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-demolish" class="button build-tool">
-                    <ui:VisualElement class="build-tool__icon build-tool__icon--demolish" picking-mode="Ignore" />
-                    <ui:Label name="build-demolish-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:VisualElement class="build-divider" picking-mode="Ignore" />
-                <ui:Button name="build-rotate" class="button build-tool">
-                    <ui:VisualElement class="build-tool__icon build-tool__icon--rotate" picking-mode="Ignore" />
-                    <ui:Label name="build-rotate-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-undo" class="button build-tool">
-                    <ui:VisualElement class="build-tool__icon build-tool__icon--undo" picking-mode="Ignore" />
-                    <ui:Label name="build-undo-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-redo" class="button build-tool">
-                    <ui:VisualElement class="build-tool__icon build-tool__icon--redo" picking-mode="Ignore" />
-                    <ui:Label name="build-redo-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
-                <ui:Button name="build-done" class="button build-tool build-tool--done">
-                    <ui:VisualElement class="build-tool__icon build-tool__icon--done" picking-mode="Ignore" />
-                    <ui:Label name="build-done-label" class="build-tool__label" picking-mode="Ignore" />
-                </ui:Button>
+                <ui:VisualElement name="build-fences" class="build-row hidden">
+                    <ui:Button name="build-fence-picket" class="button build-floor">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--picket" picking-mode="Ignore" />
+                        <ui:Label name="build-fence-picket-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-fence-board" class="button build-floor">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--board" picking-mode="Ignore" />
+                        <ui:Label name="build-fence-board-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-fence-hedge" class="button build-floor">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--hedge" picking-mode="Ignore" />
+                        <ui:Label name="build-fence-hedge-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+                <ui:VisualElement name="build-plants" class="build-row hidden">
+                    <ui:Button name="build-plant-fresh" class="button build-floor">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--fresh" picking-mode="Ignore" />
+                        <ui:Label name="build-plant-fresh-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-plant-deep" class="button build-floor">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--deep" picking-mode="Ignore" />
+                        <ui:Label name="build-plant-deep-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-plant-blossom" class="button build-floor">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--blossom" picking-mode="Ignore" />
+                        <ui:Label name="build-plant-blossom-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-plant-pine" class="button build-floor">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--pine" picking-mode="Ignore" />
+                        <ui:Label name="build-plant-pine-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-plant-bush" class="button build-floor">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--bush" picking-mode="Ignore" />
+                        <ui:Label name="build-plant-bush-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-plant-flowers" class="button build-floor">
+                        <ui:VisualElement class="build-floor__swatch build-floor__swatch--flowers" picking-mode="Ignore" />
+                        <ui:Label name="build-plant-flowers-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
+                <ui:VisualElement name="build-goods-panel" class="build-goods hidden">
+                    <ui:VisualElement class="build-categories">
+                        <ui:Button name="build-goods-seating" class="button build-category" />
+                        <ui:Button name="build-goods-bedroom" class="button build-category" />
+                        <ui:Button name="build-goods-kitchen" class="button build-category" />
+                        <ui:Button name="build-goods-bathroom" class="button build-category" />
+                        <ui:Button name="build-goods-fun" class="button build-category" />
+                        <ui:Button name="build-goods-decor" class="button build-category" />
+                        <ui:VisualElement class="build-divider" picking-mode="Ignore" />
+                        <ui:TextField name="build-search" class="ui-field build-search" />
+                        <ui:Button name="build-sort" class="button build-category" />
+                    </ui:VisualElement>
+                    <ui:ScrollView name="build-goods-cards" class="build-cards" mode="Horizontal" vertical-scroller-visibility="Hidden" />
+                    <ui:Label name="build-nothing" class="build-nothing hidden" />
+                </ui:VisualElement>
+                <ui:VisualElement class="build-row build-tools">
+                    <ui:Button name="build-goods" class="button build-tool">
+                        <ui:VisualElement class="build-tool__icon build-tool__icon--goods" picking-mode="Ignore" />
+                        <ui:Label name="build-goods-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-move" class="button build-tool">
+                        <ui:VisualElement class="build-tool__icon build-tool__icon--move" picking-mode="Ignore" />
+                        <ui:Label name="build-move-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-copy" class="button build-tool">
+                        <ui:VisualElement class="build-tool__icon build-tool__icon--copy" picking-mode="Ignore" />
+                        <ui:Label name="build-copy-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-sell" class="button build-tool">
+                        <ui:VisualElement class="build-tool__icon build-tool__icon--sell" picking-mode="Ignore" />
+                        <ui:Label name="build-sell-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:VisualElement class="build-divider" picking-mode="Ignore" />
+                    <ui:Button name="build-wall" class="button build-tool">
+                        <ui:VisualElement class="build-tool__icon build-tool__icon--walls" picking-mode="Ignore" />
+                        <ui:Label name="build-wall-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-room" class="button build-tool">
+                        <ui:VisualElement class="build-tool__icon build-tool__icon--room" picking-mode="Ignore" />
+                        <ui:Label name="build-room-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-floor" class="button build-tool">
+                        <ui:VisualElement class="build-tool__icon build-tool__icon--floor" picking-mode="Ignore" />
+                        <ui:Label name="build-floor-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-finish" class="button build-tool">
+                        <ui:VisualElement class="build-tool__icon build-tool__icon--finish" picking-mode="Ignore" />
+                        <ui:Label name="build-finish-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-door" class="button build-tool">
+                        <ui:VisualElement class="build-tool__icon build-tool__icon--door" picking-mode="Ignore" />
+                        <ui:Label name="build-door-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-window" class="button build-tool">
+                        <ui:VisualElement class="build-tool__icon build-tool__icon--window" picking-mode="Ignore" />
+                        <ui:Label name="build-window-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-fence" class="button build-tool">
+                        <ui:VisualElement class="build-tool__icon build-tool__icon--fence" picking-mode="Ignore" />
+                        <ui:Label name="build-fence-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-gate" class="button build-tool">
+                        <ui:VisualElement class="build-tool__icon build-tool__icon--gate" picking-mode="Ignore" />
+                        <ui:Label name="build-gate-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-path" class="button build-tool">
+                        <ui:VisualElement class="build-tool__icon build-tool__icon--path" picking-mode="Ignore" />
+                        <ui:Label name="build-path-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-pool" class="button build-tool">
+                        <ui:VisualElement class="build-tool__icon build-tool__icon--pool" picking-mode="Ignore" />
+                        <ui:Label name="build-pool-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-plant" class="button build-tool">
+                        <ui:VisualElement class="build-tool__icon build-tool__icon--plant" picking-mode="Ignore" />
+                        <ui:Label name="build-plant-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-demolish" class="button build-tool">
+                        <ui:VisualElement class="build-tool__icon build-tool__icon--demolish" picking-mode="Ignore" />
+                        <ui:Label name="build-demolish-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:VisualElement class="build-divider" picking-mode="Ignore" />
+                    <ui:Button name="build-rotate" class="button build-tool">
+                        <ui:VisualElement class="build-tool__icon build-tool__icon--rotate" picking-mode="Ignore" />
+                        <ui:Label name="build-rotate-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-undo" class="button build-tool">
+                        <ui:VisualElement class="build-tool__icon build-tool__icon--undo" picking-mode="Ignore" />
+                        <ui:Label name="build-undo-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-redo" class="button build-tool">
+                        <ui:VisualElement class="build-tool__icon build-tool__icon--redo" picking-mode="Ignore" />
+                        <ui:Label name="build-redo-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                    <ui:Button name="build-done" class="button build-tool build-tool--done">
+                        <ui:VisualElement class="build-tool__icon build-tool__icon--done" picking-mode="Ignore" />
+                        <ui:Label name="build-done-label" class="build-tool__label" picking-mode="Ignore" />
+                    </ui:Button>
+                </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

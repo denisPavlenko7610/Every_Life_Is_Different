@@ -1647,63 +1647,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8a2948671815b364a865ea205710d69d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: LifeSim.Presentation::LifeSim.Presentation.Animation.CharacterClipPlayer
-  _entries:
-  - Key: idle
-    Clip: {fileID: 7400000, guid: 070724719e9733042b6a2078cff768cb, type: 2}
-    OverridePlacement: 0
-    LocalPosition: {x: 0, y: 0, z: 0}
-    LocalEuler: {x: 0, y: 0, z: 0}
-  - Key: walk
-    Clip: {fileID: 7400000, guid: 56138acdc3953674b800d4b4e0a22500, type: 2}
-    OverridePlacement: 0
-    LocalPosition: {x: 0, y: 0, z: 0}
-    LocalEuler: {x: 0, y: 0, z: 0}
-  - Key: interact
-    Clip: {fileID: 7400000, guid: ebc30ad85bf84684ea86d2a24913ec75, type: 2}
-    OverridePlacement: 0
-    LocalPosition: {x: 0, y: 0, z: 0}
-    LocalEuler: {x: 0, y: 0, z: 0}
-  - Key: sit_enter
-    Clip: {fileID: 7400000, guid: 85d70f9f057d20c42969bf95f3f5a63a, type: 2}
-    OverridePlacement: 0
-    LocalPosition: {x: 0, y: 0, z: 0}
-    LocalEuler: {x: 0, y: 0, z: 0}
-  - Key: sit_loop
-    Clip: {fileID: 7400000, guid: 6a6e95d1376fd8045bc38483a8fd4e55, type: 2}
-    OverridePlacement: 0
-    LocalPosition: {x: 0, y: 0, z: 0}
-    LocalEuler: {x: 0, y: 0, z: 0}
-  - Key: sit_exit
-    Clip: {fileID: 7400000, guid: ef19a204eee25e147b55819194bdc47c, type: 2}
-    OverridePlacement: 0
-    LocalPosition: {x: 0, y: 0, z: 0}
-    LocalEuler: {x: 0, y: 0, z: 0}
-  - Key: lie_enter
-    Clip: {fileID: 7400000, guid: 1479ba166b5ff2e42a890bffa8b00ce7, type: 2}
-    OverridePlacement: 0
-    LocalPosition: {x: 0, y: 0, z: 0}
-    LocalEuler: {x: 0, y: 0, z: 0}
-  - Key: lie_loop
-    Clip: {fileID: 7400000, guid: a5b38c0e377e63a489703cd64aa393c7, type: 2}
-    OverridePlacement: 0
-    LocalPosition: {x: 0, y: 0, z: 0}
-    LocalEuler: {x: 0, y: 0, z: 0}
-  - Key: lie_exit
-    Clip: {fileID: 7400000, guid: 45a2c7dbcb19b794993b66bb58945be9, type: 2}
-    OverridePlacement: 0
-    LocalPosition: {x: 0, y: 0, z: 0}
-    LocalEuler: {x: 0, y: 0, z: 0}
-  - Key: swim_loop
-    Clip: {fileID: 7400000, guid: 4ab45c65dcbd0704dbc69fde1c7b96f9, type: 2}
-    OverridePlacement: 0
-    LocalPosition: {x: 0, y: 0, z: 0}
-    LocalEuler: {x: 0, y: 0, z: 0}
-  - Key: swim_idle
-    Clip: {fileID: 7400000, guid: 484f024de0b6fd1498113e989e076c1f, type: 2}
-    OverridePlacement: 0
-    LocalPosition: {x: 0, y: 0, z: 0}
-    LocalEuler: {x: 0, y: 0, z: 0}
-  _crossfadeSeconds: 0.25
+  _set: {fileID: 11400000, guid: 637a62baed2b09a4cbe717a90fef8655, type: 2}
   _placementSharpness: 8
 --- !u!1 &5523240947076843674
 GameObject:

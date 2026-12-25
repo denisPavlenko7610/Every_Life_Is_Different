@@ -195,6 +195,13 @@ namespace LifeSim.PlayModeTests
 			_session.Clock.ReleasePause("test.map");
 
 			yield return WaitForCompletion(actorId, destination);
+			float arrivalDeadline = Time.realtimeSinceStartup + 8f;
+
+			while (actor.Mover.IsMoving && Time.realtimeSinceStartup < arrivalDeadline)
+			{
+				yield return null;
+			}
+
 			Assert.That(Vector3.Distance(actor.transform.position, marker.position), Is.LessThan(0.75f));
 			Click("map-open");
 			Click("lot-h01");

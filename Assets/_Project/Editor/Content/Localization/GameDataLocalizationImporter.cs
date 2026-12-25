@@ -7,6 +7,7 @@ using System.Text;
 using LifeSim.Editor.Content;
 using LifeSim.Editor.Furniture;
 using LifeSim.Gameplay.Content;
+using LifeSim.Infrastructure.Content;
 using LifeSim.Presentation.Housing;
 using LifeSim.Presentation.Interaction;
 using LifeSim.Presentation.UI.Interaction;
@@ -34,6 +35,8 @@ namespace LifeSim.Editor.Content.Localization
 		private const string UiStringsCatalog = "UIStrings";
 		private const string ActionsCatalog = "Actions";
 		private const string ItemsCatalog = "Items";
+		private const string FoodCatalog = "Food";
+		private const string RecipesCatalog = "Recipes";
 
 		private static readonly LocalizationLocale[] Locales =
 		{
@@ -275,7 +278,7 @@ namespace LifeSim.Editor.Content.Localization
 		{
 			Dictionary<string, string> selectedTexts = new Dictionary<string, string>(StringComparer.Ordinal);
 
-			foreach (string catalogName in new[] { UiStringsCatalog, ActionsCatalog, ItemsCatalog })
+			foreach (string catalogName in new[] { UiStringsCatalog, ActionsCatalog, ItemsCatalog, FoodCatalog, RecipesCatalog })
 			{
 				if (sourceTexts == null || !sourceTexts.TryGetValue(catalogName, out string text))
 				{
@@ -310,6 +313,8 @@ namespace LifeSim.Editor.Content.Localization
 			CsvTable uiStrings = source.Get(UiStringsCatalog);
 			CsvTable actions = source.Get(ActionsCatalog);
 			CsvTable items = source.Get(ItemsCatalog);
+			CsvTable food = source.Get(FoodCatalog);
+			CsvTable recipes = source.Get(RecipesCatalog);
 
 			ValidateCsvTable(uiStrings, UiStringsCatalog + ".csv", issues);
 			ValidateCsvTable(actions, ActionsCatalog + ".csv", issues);
@@ -317,9 +322,15 @@ namespace LifeSim.Editor.Content.Localization
 			ValidateColumns(uiStrings, UiStringsCatalog + ".csv", "key", string.Empty, issues);
 			ValidateColumns(actions, ActionsCatalog + ".csv", "key", string.Empty, issues);
 			ValidateColumns(items, ItemsCatalog + ".csv", "key", string.Empty, issues);
+			ValidateCsvTable(food, FoodCatalog + ".csv", issues);
+			ValidateCsvTable(recipes, RecipesCatalog + ".csv", issues);
+			ValidateColumns(food, FoodCatalog + ".csv", "key", string.Empty, issues);
+			ValidateColumns(recipes, RecipesCatalog + ".csv", "key", string.Empty, issues);
 
 			HashSet<string> actionKeys = new HashSet<string>(StringComparer.Ordinal);
 			HashSet<string> itemKeys = new HashSet<string>(StringComparer.Ordinal);
+			HashSet<string> foodKeys = new HashSet<string>(StringComparer.Ordinal);
+			HashSet<string> recipeKeys = new HashSet<string>(StringComparer.Ordinal);
 
 			foreach (string key in requiredKeys)
 			{
@@ -327,9 +338,17 @@ namespace LifeSim.Editor.Content.Localization
 				{
 					actionKeys.Add(key);
 				}
-				else if (TryGetContentId(key, "item.", ".name", out _))
+				else if (TryGetContentId(key, "item.", ".name", out _) || TryGetContentId(key, "item.", ".description", out _))
 				{
 					itemKeys.Add(key);
+				}
+				else if (TryGetContentId(key, "food.", ".name", out _))
+				{
+					foodKeys.Add(key);
+				}
+				else if (TryGetContentId(key, "recipe.", ".name", out _))
+				{
+					recipeKeys.Add(key);
 				}
 			}
 
@@ -351,6 +370,8 @@ namespace LifeSim.Editor.Content.Localization
 
 			AddContentEntries(actions, ActionsCatalog, actionKeys, entries, issues);
 			AddContentEntries(items, ItemsCatalog, itemKeys, entries, issues);
+			AddContentEntries(food, FoodCatalog, foodKeys, entries, issues);
+			AddContentEntries(recipes, RecipesCatalog, recipeKeys, entries, issues);
 
 			foreach (string key in requiredKeys)
 			{
@@ -657,7 +678,7 @@ namespace LifeSim.Editor.Content.Localization
 		{
 			Dictionary<string, string> texts = new Dictionary<string, string>(StringComparer.Ordinal);
 
-			foreach (string catalogName in new[] { UiStringsCatalog, ActionsCatalog, ItemsCatalog })
+			foreach (string catalogName in new[] { UiStringsCatalog, ActionsCatalog, ItemsCatalog, FoodCatalog, RecipesCatalog })
 			{
 				string path = Path.Combine(directory, TextsDirectory, catalogName + GameDataSet.CsvExtension);
 
@@ -758,8 +779,36 @@ namespace LifeSim.Editor.Content.Localization
 			}
 
 			AddHomeCatalogueKeys(keys);
+			AddKitchenKeys(keys, issues);
 
 			return new List<string>(keys);
+		}
+
+		private static void AddKitchenKeys(SortedSet<string> keys, List<GameDataLocalizationIssue> issues)
+		{
+			GameDataDefinitionsAsset definitions = AssetDatabase.LoadAssetAtPath<GameDataDefinitionsAsset>(GameDataDefinitionImporter.AssetPath);
+
+			if (definitions == null)
+			{
+				AddIssue(issues, "LOC020", GameDataDefinitionImporter.AssetPath, 0, string.Empty, "Game data definitions are missing.");
+
+				return;
+			}
+
+			GameDataCatalog catalog = GameDataDefinitionLoader.Load(definitions);
+
+			foreach (FoodDefinition food in catalog.AllFood)
+			{
+				keys.Add(ContentTextKeys.Name("food", food.Id));
+			}
+
+			foreach (RecipeDefinition recipe in catalog.AllRecipes)
+			{
+				if (recipe.Status == ContentStatus.Implemented)
+				{
+					keys.Add(ContentTextKeys.Name("recipe", recipe.Id));
+				}
+			}
 		}
 
 		private static void AddHomeCatalogueKeys(SortedSet<string> keys)
@@ -958,7 +1007,7 @@ namespace LifeSim.Editor.Content.Localization
 		{
 			StringBuilder canonical = new StringBuilder();
 
-			foreach (string catalogName in new[] { UiStringsCatalog, ActionsCatalog, ItemsCatalog })
+			foreach (string catalogName in new[] { UiStringsCatalog, ActionsCatalog, ItemsCatalog, FoodCatalog, RecipesCatalog })
 			{
 				sourceTexts.TryGetValue(catalogName, out string text);
 				Append(canonical, catalogName);
