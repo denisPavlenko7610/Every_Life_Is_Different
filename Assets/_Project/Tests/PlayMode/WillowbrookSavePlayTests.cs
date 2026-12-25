@@ -10,6 +10,7 @@ using LifeSim.Bootstrap;
 using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Economy;
 using LifeSim.Gameplay.Housing;
+using LifeSim.Gameplay.Kitchen;
 using LifeSim.Gameplay.Needs;
 using LifeSim.Gameplay.Simulation.Clock;
 using LifeSim.Gameplay.Simulation;
@@ -113,6 +114,9 @@ namespace LifeSim.PlayModeTests
 			Accept(_construction.Apply(GardenArmchair));
 			Accept(_construction.Apply(HomeEdit.PlaceItem("cup_saucer", 1425, 662, 0, "table_basic")));
 			_session.Characters.Get(_actor.ActorId).Needs.SetPoints(NeedKind.Fun, 42);
+			_session.Pantry.StockOf(IdPrefix + "fridge_basic").Add("sandwich", 1);
+			Assert.AreEqual(TakeFoodStatus.Taken, _session.Kitchen.TakeFood(_actor.ActorId, IdPrefix + "fridge_basic", "sandwich"));
+			Assert.IsNotNull(_session.Kitchen.ConsumeCarried(_actor.ActorId, HomeId));
 			_session.Clock.SetSpeed(GameSpeed.Fastest);
 			long startTick = _session.Clock.Tick;
 			yield return Until(() => _session.Clock.Tick > startTick + 5, "time");
@@ -128,6 +132,8 @@ namespace LifeSim.PlayModeTests
 
 			Assert.AreEqual(_lifeId, _scope.Container.Resolve<SessionOrigin>().LifeId);
 			Assert.AreEqual(saved, Capture());
+			Assert.IsTrue(_session.Kitchen.HasDirtyDishes(HomeId));
+			Assert.AreEqual(HomeId, _session.Objects.Get(IdPrefix + "sink_kitchen").HomeId);
 			Assert.AreEqual(furniture, CountFurniture());
 			string cup = _construction.Plan.ItemsOn("table_basic").Single().Id;
 			Assert.IsTrue(_construction.Furnishings.TryGet(cup, out HomeFurniture loadedCup));

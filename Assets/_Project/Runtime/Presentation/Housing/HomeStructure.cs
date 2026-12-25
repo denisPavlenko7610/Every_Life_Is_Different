@@ -145,10 +145,23 @@ namespace LifeSim.Presentation.Housing
 
 			if (run.Kind == HomeWallKind.Outer)
 			{
-				float inside = -(run.Thickness + WallSketch.PlasterThickness) * 0.5f;
-				WallSketch.Wall(full, _style.Plaster, space, length, openings, WallSketch.Height, inside, WallSketch.PlasterThickness);
-				WallSketch.Wall(stub, _style.Plaster, space, length, openings, WallSketch.StubHeight, inside, WallSketch.PlasterThickness);
 				Foundation(ground, space, length, openings);
+			}
+
+			foreach (HomeWallCover cover in HomeWallRuns.CoversOf(_plan, run))
+			{
+				Material material = cover.Finish == HomeWallFinish.None ? _style.Plaster : _style.Finish(cover.Finish);
+				HomeEdge first = run.Start.Step(cover.From);
+				HomeEdge last = run.Start.Step(cover.To);
+				float near = Vector3.Dot(At(first.X, first.Z) - along * cover.LeadIn - middle, right);
+				float far = Vector3.Dot(At(last.X, last.Z) + along * cover.LeadOut - middle, right);
+				float offset = (cover.Outward == run.Facing ? 1f : -1f) * (run.Thickness + WallSketch.PlasterThickness) * 0.5f;
+
+				foreach ((MeshSketch sketch, float height) in new[] { (full, WallSketch.Height), (stub, WallSketch.StubHeight) })
+				{
+					WallSketch.Wall(sketch, material, space, Mathf.Min(near, far), Mathf.Max(near, far), openings, height, offset,
+						WallSketch.PlasterThickness);
+				}
 			}
 
 			AddColliders(space, length, run.Thickness, openings);
@@ -266,8 +279,15 @@ namespace LifeSim.Presentation.Housing
 					corners.Add(foot + from + Vector3.up * gable.From.y);
 				}
 
-				sketch.Face(_style.Siding, gable.Outward, corners.ToArray());
+				sketch.Face(GableMaterial(gable), gable.Outward, corners.ToArray());
 			}
+		}
+
+		private Material GableMaterial(RoofLine gable)
+		{
+			HomeWallFinish finish = _plan.FinishOf(HomeWallRuns.FaceUnder(gable));
+
+			return finish == HomeWallFinish.None ? _style.Siding : _style.Finish(finish);
 		}
 
 		private static Vector3[] Moved(Vector3[] face, Vector3 offset)

@@ -54,6 +54,26 @@ namespace LifeSim.Presentation.Housing
 		}
 	}
 
+	public readonly struct HomeWallCover
+	{
+		public readonly int From;
+		public readonly int To;
+		public readonly Vector3 Outward;
+		public readonly HomeWallFinish Finish;
+		public readonly float LeadIn;
+		public readonly float LeadOut;
+
+		public HomeWallCover(int from, int to, Vector3 outward, HomeWallFinish finish, float leadIn, float leadOut)
+		{
+			From = from;
+			To = to;
+			Outward = outward;
+			Finish = finish;
+			LeadIn = leadIn;
+			LeadOut = leadOut;
+		}
+	}
+
 	public static class HomeWallRuns
 	{
 		public static List<HomeWallRun> RunsOf(HomePlan plan, HomeRooms rooms)
@@ -118,11 +138,85 @@ namespace LifeSim.Presentation.Housing
 			return corners;
 		}
 
+		public static List<HomeWallCover> CoversOf(HomePlan plan, HomeWallRun run)
+		{
+			List<HomeWallCover> covers = new List<HomeWallCover>();
+
+			foreach (HomeWallSide side in new[] { HomeWallSide.Low, HomeWallSide.High })
+			{
+				HomeWallFace first = new HomeWallFace(run.Start, side);
+				Vector3 outward = OutwardOf(first);
+				bool needsPlaster = run.Kind == HomeWallKind.Outer && outward != run.Facing;
+				int from = 0;
+
+				for (int step = 1; step <= run.Length; step++)
+				{
+					HomeWallFinish finish = plan.FinishOf(first.Step(from));
+
+					if (step < run.Length && plan.FinishOf(first.Step(step)) == finish)
+					{
+						continue;
+					}
+
+					if (needsPlaster || finish != HomeWallFinish.None)
+					{
+						covers.Add(new HomeWallCover(from, step, outward, finish,
+							from == 0 ? LeadAt(plan, run, first, true) : 0f,
+							step == run.Length ? LeadAt(plan, run, first.Step(run.Length), false) : 0f));
+					}
+
+					from = step;
+				}
+			}
+
+			return covers;
+		}
+
+		public static Vector3 OutwardOf(HomeWallFace face)
+		{
+			Vector3 high = face.Edge.Axis == HomeAxis.X ? Vector3.forward : Vector3.right;
+
+			return face.Side == HomeWallSide.High ? high : -high;
+		}
+
+		public static HomeWallFace FaceUnder(RoofLine gable)
+		{
+			Vector3 middle = (gable.From + gable.To) * 0.5f / HomePlan.CellSize;
+			bool isAlongX = Mathf.Abs(gable.Outward.z) > Mathf.Abs(gable.Outward.x);
+			HomeEdge edge = isAlongX
+				? new HomeEdge(Mathf.FloorToInt(middle.x), Mathf.RoundToInt(middle.z), HomeAxis.X)
+				: new HomeEdge(Mathf.RoundToInt(middle.x), Mathf.FloorToInt(middle.z), HomeAxis.Z);
+
+			return new HomeWallFace(edge, (isAlongX ? gable.Outward.z : gable.Outward.x) > 0f ? HomeWallSide.High : HomeWallSide.Low);
+		}
+
 		public static bool HasCrossingWall(HomePlan plan, int x, int z, HomeAxis axis)
 		{
 			return axis == HomeAxis.X
 				? plan.HasWall(new HomeEdge(x, z, HomeAxis.Z)) || plan.HasWall(new HomeEdge(x, z - 1, HomeAxis.Z))
 				: plan.HasWall(new HomeEdge(x, z, HomeAxis.X)) || plan.HasWall(new HomeEdge(x - 1, z, HomeAxis.X));
+		}
+
+		private static float LeadAt(HomePlan plan, HomeWallRun run, HomeWallFace end, bool isStart)
+		{
+			HomeEdge node = end.Edge;
+			bool isAlongX = node.Axis == HomeAxis.X;
+
+			if (run.Kind == HomeWallKind.Outer || !HasCrossingWall(plan, node.X, node.Z, node.Axis))
+			{
+				return 0f;
+			}
+
+			float half = run.Thickness * 0.5f;
+			bool continues = plan.HasWall(isStart ? node.Step(-1) : node);
+			bool isInnerCorner = plan.HasWall(isAlongX ? new HomeEdge(node.X, end.CellZ, HomeAxis.Z) : new HomeEdge(end.CellX, node.Z, HomeAxis.X));
+
+			if (continues || isInnerCorner)
+			{
+				return isAlongX ? half : -half;
+			}
+
+			return isAlongX ? half + WallSketch.PlasterThickness : half;
 		}
 
 		private static (HomeWallKind kind, Vector3 facing) Describe(HomeRooms rooms, HomeEdge edge)

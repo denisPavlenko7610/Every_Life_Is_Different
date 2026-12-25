@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using LifeSim.Application.Session;
 using LifeSim.Bootstrap;
@@ -37,6 +38,8 @@ namespace LifeSim.PlayModeTests
 		private static readonly HomeEdit Pool = HomeEdit.PaintGround(18, 40, 33, 49, HomeGround.Pool);
 		private static readonly HomeEdit PoolWing = HomeEdit.PaintGround(18, 50, 23, 55, HomeGround.Pool);
 		private static readonly HomeEdit GardenFence = HomeEdit.FenceLine(1, 36, 51, 36, HomeFence.Board);
+
+		private static readonly HomeWallFace BackWallInside = new HomeWallFace(new HomeEdge(Left + 6, Front + 12, HomeAxis.X), HomeWallSide.Low);
 
 		private WillowbrookScope _scope;
 		private GameSession _session;
@@ -253,6 +256,8 @@ namespace LifeSim.PlayModeTests
 			Accept(_construction.Apply(Pool));
 			Accept(_construction.Apply(PoolWing));
 			Accept(_construction.Apply(GardenFence));
+			Accept(_construction.Apply(HomeEdit.FinishWall(BackWallInside, HomeWallFinish.FloralPaper)));
+			Accept(_construction.Apply(HomeEdit.FinishRoom(BackWallInside.Opposite, HomeWallFinish.Brick)));
 			yield return null;
 			string saved = Describe();
 			string json = JsonUtility.ToJson(_session.CaptureSnapshot(new SaveMetadata(_session.Settings.Seed, "test", "test", "test", "manual-1", "Home")));
@@ -307,6 +312,9 @@ namespace LifeSim.PlayModeTests
 			Assert.AreEqual(UiRoute.Build, _router.Current);
 			Assert.IsTrue(_session.Clock.IsPaused);
 			Assert.IsFalse(hud.Q("build-mode").ClassListContains("hidden"));
+
+			yield return null;
+			Assert.AreEqual(hud.Q("build-finish").worldBound.y, hud.Q("build-done").worldBound.y, 1f);
 
 			_build.Select(BuildTool.Room);
 			_build.Suggest(SideRoom);
@@ -369,6 +377,65 @@ namespace LifeSim.PlayModeTests
 			}
 		}
 
+		[UnityTest]
+		public IEnumerator EachSideOfAWallShowsItsOwnFinishAndUndoReturnsTheLook()
+		{
+			string bare = Describe();
+			long before = Balance();
+			Material paper = _building.Style.Finish(HomeWallFinish.FloralPaper);
+			Material brick = _building.Style.Finish(HomeWallFinish.Brick);
+
+			Accept(_construction.Apply(HomeEdit.FinishWall(BackWallInside, HomeWallFinish.FloralPaper)));
+			Accept(_construction.Apply(HomeEdit.FinishWall(BackWallInside.Opposite, HomeWallFinish.Brick)));
+			yield return null;
+
+			Assert.IsTrue(_building.Cutaway.Walls.Any(wall => wall.Full[0].sharedMaterials.Contains(paper) && wall.Full[0].sharedMaterials.Contains(brick)
+				&& wall.Stub.sharedMaterials.Contains(paper) && wall.Stub.sharedMaterials.Contains(brick)));
+			Assert.Less(Balance(), before);
+
+			Accept(_construction.Undo());
+			Accept(_construction.Undo());
+			yield return null;
+			Assert.AreEqual(bare, Describe());
+			Assert.AreEqual(before, Balance());
+		}
+
+		[UnityTest, Timeout(60000)]
+		public IEnumerator ClickingHighOnTheVisibleWallFinishesTheSideThePlayerSees()
+		{
+			VisualElement hud = UnityEngine.Object.FindAnyObjectByType<LiveHudView>().GetComponent<UIDocument>().rootVisualElement;
+			GameViewInputScope input = new GameViewInputScope();
+			Mouse mouse = InputSystem.AddDevice<Mouse>();
+
+			try
+			{
+				_build.Toggle();
+				_build.SelectFinish(HomeWallFinish.StripedPaper);
+				yield return null;
+				Assert.IsFalse(hud.Q("build-finishes").ClassListContains("hidden"));
+
+				Vector3 seen = _building.transform.TransformPoint(_building.ToLocal((Left + 6.5f) * HomePlan.CellSize, (Front + 12) * HomePlan.CellSize) + new Vector3(0f, 1.8f, -0.13f));
+				yield return PointAt(mouse, seen, false);
+				Assert.AreEqual(HomeEdit.FinishWall(BackWallInside, HomeWallFinish.StripedPaper), _build.Edit);
+				Assert.IsTrue(_build.Quote.Cost.IsPositive);
+				yield return PointAt(mouse, seen, true);
+				yield return PointAt(mouse, seen, false);
+
+				Assert.AreEqual(HomeWallFinish.StripedPaper, _construction.Plan.FinishOf(BackWallInside));
+				Assert.AreEqual(HomeWallFinish.None, _construction.Plan.FinishOf(BackWallInside.Opposite));
+
+				_build.SelectFinishReach(true);
+				yield return PointAt(mouse, seen, true);
+				yield return PointAt(mouse, seen, false);
+				Assert.AreEqual(HomeWallFinish.StripedPaper, _construction.Plan.FinishOf(new HomeWallFace(new HomeEdge(Left, Front + 5, HomeAxis.Z), HomeWallSide.High)));
+			}
+			finally
+			{
+				InputSystem.RemoveDevice(mouse);
+				input.Dispose();
+			}
+		}
+
 		private Vector3 AtNode(int x, int z)
 		{
 			return _building.transform.TransformPoint(_building.ToLocal(x * HomePlan.CellSize, z * HomePlan.CellSize));
@@ -404,7 +471,11 @@ namespace LifeSim.PlayModeTests
 
 		private IEnumerator Point(Mouse mouse, int nodeX, int nodeZ, bool pressed)
 		{
-			Vector3 world = _building.transform.TransformPoint(_building.ToLocal(nodeX * HomePlan.CellSize, nodeZ * HomePlan.CellSize));
+			yield return PointAt(mouse, AtNode(nodeX, nodeZ), pressed);
+		}
+
+		private IEnumerator PointAt(Mouse mouse, Vector3 world, bool pressed)
+		{
 			MouseState state = new MouseState { position = _rig.ViewCamera.WorldToScreenPoint(world) };
 			InputSystem.QueueStateEvent(mouse, state.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left, pressed));
 
@@ -421,8 +492,14 @@ namespace LifeSim.PlayModeTests
 
 		private string Describe()
 		{
+			HashSet<Material> finishes = Enum.GetValues(typeof(HomeWallFinish)).Cast<HomeWallFinish>()
+				.Where(finish => finish != HomeWallFinish.None)
+				.Select(finish => _building.Style.Finish(finish))
+				.ToHashSet();
+
 			return string.Join("\n", _building.Structure.GetComponentsInChildren<MeshFilter>(true)
-				.Select(part => part.name + part.transform.position + part.sharedMesh.vertexCount + part.sharedMesh.bounds)
+				.Select(part => part.name + part.transform.position + part.sharedMesh.vertexCount + part.sharedMesh.bounds
+					+ string.Join(",", part.GetComponent<MeshRenderer>().sharedMaterials.Where(finishes.Contains).Select(material => material.name)))
 				.Concat(_building.Structure.GetComponentsInChildren<BoxCollider>(true).Select(box => box.center.ToString() + box.size)));
 		}
 

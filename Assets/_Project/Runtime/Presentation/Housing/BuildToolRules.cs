@@ -20,7 +20,9 @@ namespace LifeSim.Presentation.Housing
 		Demolish,
 		Goods,
 		Move,
-		Sell
+		Sell,
+		Finish,
+		Copy
 	}
 
 	public static class BuildToolRules
@@ -28,6 +30,7 @@ namespace LifeSim.Presentation.Housing
 		private const float MissingWallPenalty = 2f;
 		private const float EdgeReach = 1.2f;
 		private const float GroundEdgeReach = 0.6f;
+		private const float SideNormal = 0.5f;
 
 		public static HomeEdit? EditFor(BuildTool tool, BuildVariants variants, HomePlan plan, Vector2 from, Vector2 to)
 		{
@@ -65,6 +68,10 @@ namespace LifeSim.Presentation.Housing
 					return HomeEdit.Door(OpeningNear(HasWall, end));
 				case BuildTool.Window:
 					return HomeEdit.Window(OpeningNear(HasWall, end));
+				case BuildTool.Copy:
+					return null;
+				case BuildTool.Finish:
+					return FinishOn(FaceNear(plan, to), variants);
 				default:
 					return first == last ? DemolishAt(plan, end) : HomeEdit.Demolish(first.x, first.y, last.x, last.y);
 			}
@@ -78,6 +85,57 @@ namespace LifeSim.Presentation.Housing
 			{
 				return plan.TryGetFence(edge, out HomeFence _);
 			}
+		}
+
+		public static HomeEdit? FinishOn(HomeWallFace? face, BuildVariants variants)
+		{
+			if (!face.HasValue)
+			{
+				return null;
+			}
+
+			return variants.WholeRoom ? HomeEdit.FinishRoom(face.Value, variants.Finish) : HomeEdit.FinishWall(face.Value, variants.Finish);
+		}
+
+		public static HomeWallFace? FaceAt(HomePlan plan, Vector2 surfacePoint, Vector3 normal)
+		{
+			Vector2 point = surfacePoint / HomePlan.CellSize;
+			bool isAlongX = Mathf.Abs(normal.z) > Mathf.Abs(normal.x);
+			float outward = isAlongX ? normal.z : normal.x;
+
+			if (Mathf.Abs(outward) < SideNormal)
+			{
+				return null;
+			}
+
+			HomeEdge edge = isAlongX
+				? new HomeEdge(Mathf.FloorToInt(point.x), Mathf.RoundToInt(point.y), HomeAxis.X)
+				: new HomeEdge(Mathf.RoundToInt(point.x), Mathf.FloorToInt(point.y), HomeAxis.Z);
+
+			return plan.HasWall(edge) ? new HomeWallFace(edge, outward > 0f ? HomeWallSide.High : HomeWallSide.Low) : (HomeWallFace?)null;
+		}
+
+		public static HomeWallFace? FaceNear(HomePlan plan, Vector2 groundPoint)
+		{
+			Vector2 point = groundPoint / HomePlan.CellSize;
+			float nearestDistance = EdgeReach;
+			HomeWallFace? nearest = null;
+
+			foreach (HomeEdge edge in plan.Walls)
+			{
+				bool isAlongX = edge.Axis == HomeAxis.X;
+				float along = isAlongX ? point.x - edge.X : point.y - edge.Z;
+				float across = isAlongX ? point.y - edge.Z : point.x - edge.X;
+				float distance = new Vector2(along - Mathf.Clamp01(along), across).magnitude;
+
+				if (distance < nearestDistance)
+				{
+					nearest = new HomeWallFace(edge, across >= 0f ? HomeWallSide.High : HomeWallSide.Low);
+					nearestDistance = distance;
+				}
+			}
+
+			return nearest;
 		}
 
 		private static Vector2Int AlongOneAxis(Vector2 start, Vector2 end)

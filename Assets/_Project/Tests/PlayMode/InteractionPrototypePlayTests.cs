@@ -250,7 +250,7 @@ namespace LifeSim.PlayModeTests
 			for (int index = 0; index < appleCount; index++)
 			{
 				Assert.AreEqual(TakeFoodStatus.Taken, _session.Kitchen.TakeFood(_controller.ActorId, FridgeTargetId, "apple"));
-				_session.Kitchen.ConsumeCarried(_controller.ActorId);
+				_session.Kitchen.ConsumeCarried(_controller.ActorId, WorldObject.NoHome);
 			}
 
 			ActionAvailability availability = _controller.AvailabilityOf(_fridge, _fridge.Actions[0]);

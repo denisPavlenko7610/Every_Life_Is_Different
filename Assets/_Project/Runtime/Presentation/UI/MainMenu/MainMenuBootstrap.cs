@@ -29,7 +29,6 @@ namespace LifeSim.Presentation.UI.MainMenu
 
 		[SerializeField] private UIDocument _document;
 		[SerializeField] private MenuAssets _menuAssets;
-		[SerializeField] private string _gameSceneName = "InteractionPrototype";
 
 		private readonly SceneNavigator _navigator = new SceneNavigator();
 
@@ -77,11 +76,6 @@ namespace LifeSim.Presentation.UI.MainMenu
 			if (_settings == null)
 			{
 				throw new InvalidOperationException("MainMenuBootstrap requires injected GameSettings (MainMenuScope).");
-			}
-
-			if (string.IsNullOrWhiteSpace(_gameSceneName))
-			{
-				throw new InvalidOperationException("MainMenuBootstrap requires a game scene name.");
 			}
 
 			if (_saves == null)
@@ -166,7 +160,9 @@ namespace LifeSim.Presentation.UI.MainMenu
 
 		private Awaitable Play()
 		{
-			return _navigator.LoadAsync(_gameSceneName);
+			_saves.CancelLoad();
+
+			return _navigator.LoadAsync(_saves.SceneName);
 		}
 
 		private async Awaitable Continue()

@@ -99,6 +99,47 @@ namespace LifeSim.EditModeTests
 		}
 
 		[Test]
+		public void FinishGoesToTheSideOfTheWallUnderThePointer()
+		{
+			HomeWallFace inside = new HomeWallFace(new HomeEdge(4, 2, HomeAxis.X), HomeWallSide.High);
+
+			Assert.AreEqual(HomeEdit.FinishWall(inside, HomeWallFinish.Tile), Edit(BuildTool.Finish, Vector2.zero, new Vector2(2.2f, 1.3f)));
+			Assert.AreEqual(HomeEdit.FinishWall(inside.Opposite, HomeWallFinish.Tile), Edit(BuildTool.Finish, Vector2.zero, new Vector2(2.2f, 0.8f)));
+			Assert.IsNull(Edit(BuildTool.Finish, Vector2.zero, new Vector2(8f, 8f)));
+			Assert.AreEqual(inside, BuildToolRules.FaceAt(_plan, new Vector2(2.2f, 1.13f), Vector3.forward));
+			Assert.AreEqual(inside.Opposite, BuildToolRules.FaceAt(_plan, new Vector2(2.2f, 0.89f), Vector3.back));
+			Assert.IsNull(BuildToolRules.FaceAt(_plan, new Vector2(2.2f, 1f), Vector3.up));
+			Assert.IsNull(BuildToolRules.FaceAt(_plan, new Vector2(7f, 7f), Vector3.right));
+			Assert.AreEqual(HomeEdit.FinishRoom(inside, HomeWallFinish.Brick), BuildToolRules.FinishOn(inside,
+				new BuildVariants(HomeFloor.Wood, HomeFence.Hedge, HomePlant.Pine, HomeWallFinish.Brick, true)));
+		}
+
+		[Test]
+		public void CoversFollowTheFinishOfEachSide()
+		{
+			HomeEditor.TryEdit(_plan, HomeEdit.Wall(5, 2, 5, 8), out _plan);
+			HomeEditor.TryEdit(_plan, HomeEdit.FinishRoom(new HomeWallFace(new HomeEdge(3, 2, HomeAxis.X), HomeWallSide.High), HomeWallFinish.Tile), out _plan);
+			List<HomeWallRun> runs = HomeWallRuns.RunsOf(_plan, new HomeRooms(_plan));
+			List<HomeWallCover> south = HomeWallRuns.CoversOf(_plan, runs.Single(run => run.Outward == Vector3.back));
+			HomeWallCover partition = HomeWallRuns.CoversOf(_plan, runs.Single(run => run.Kind == HomeWallKind.Inner)).Single();
+
+			CollectionAssert.AreEqual(new[] { (0, 3, HomeWallFinish.Tile), (3, 6, HomeWallFinish.None) }, south.Select(cover => (cover.From, cover.To, cover.Finish)));
+			Assert.IsTrue(south.All(cover => cover.Outward == Vector3.forward));
+			Assert.AreEqual(Vector3.left, partition.Outward);
+			Assert.AreEqual(HomeWallFinish.Tile, partition.Finish);
+		}
+
+		[Test]
+		public void GableTakesTheFinishOfTheWallUnderIt()
+		{
+			HomeEditor.TryEdit(_plan, HomeEdit.FinishRoom(new HomeWallFace(new HomeEdge(3, 2, HomeAxis.X), HomeWallSide.Low), HomeWallFinish.Brick), out _plan);
+			IReadOnlyList<RoofLine> gables = new HomeRoofShape(_plan, new HomeRooms(_plan)).Gables;
+
+			Assert.IsNotEmpty(gables);
+			Assert.IsTrue(gables.All(gable => _plan.FinishOf(HomeWallRuns.FaceUnder(gable)) == HomeWallFinish.Brick));
+		}
+
+		[Test]
 		public void StartingHomeIsAWholePlanWithTwoRoomsAndRealDoors()
 		{
 			HomePlan plan = HomeInteriorLayout.CreatePlan();
@@ -145,7 +186,7 @@ namespace LifeSim.EditModeTests
 
 		private HomeEdit? Edit(BuildTool tool, Vector2 from, Vector2 to)
 		{
-			return BuildToolRules.EditFor(tool, new BuildVariants(HomeFloor.Wood, HomeFence.Hedge, HomePlant.Pine), _plan, from, to);
+			return BuildToolRules.EditFor(tool, new BuildVariants(HomeFloor.Wood, HomeFence.Hedge, HomePlant.Pine, HomeWallFinish.Tile, false), _plan, from, to);
 		}
 	}
 }

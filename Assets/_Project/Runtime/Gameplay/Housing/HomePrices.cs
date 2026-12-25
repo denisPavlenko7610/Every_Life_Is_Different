@@ -70,6 +70,16 @@ namespace LifeSim.Gameplay.Housing
 				removed += Contains(after, plant) ? 0 : PriceOf(plant.Plant);
 			}
 
+			foreach (HomeWallFace face in after.FinishedFaces)
+			{
+				added += before.FinishOf(face) == after.FinishOf(face) ? 0 : PriceOf(after.FinishOf(face));
+			}
+
+			foreach (HomeWallFace face in before.FinishedFaces)
+			{
+				removed += before.FinishOf(face) == after.FinishOf(face) ? 0 : PriceOf(before.FinishOf(face));
+			}
+
 			foreach (HomeFurnishing item in after.SortedItems())
 			{
 				added += before.TryGetItem(item.Id, out HomeFurnishing _) ? 0 : PriceOf(item, goods);
@@ -168,6 +178,33 @@ namespace LifeSim.Gameplay.Housing
 					return PoolCell;
 				default:
 					throw new ArgumentOutOfRangeException(nameof(ground), "Unknown ground.");
+			}
+		}
+
+		public static long PriceOf(HomeWallFinish finish)
+		{
+			switch (finish)
+			{
+				case HomeWallFinish.None:
+					return 0;
+				case HomeWallFinish.WhitePaint:
+				case HomeWallFinish.SagePaint:
+				case HomeWallFinish.BluePaint:
+				case HomeWallFinish.RosePaint:
+					return 100;
+				case HomeWallFinish.StripedPaper:
+				case HomeWallFinish.FloralPaper:
+					return 180;
+				case HomeWallFinish.Siding:
+					return 200;
+				case HomeWallFinish.Planks:
+					return 250;
+				case HomeWallFinish.Tile:
+					return 300;
+				case HomeWallFinish.Brick:
+					return 350;
+				default:
+					throw new ArgumentOutOfRangeException(nameof(finish), "Unknown wall finish.");
 			}
 		}
 

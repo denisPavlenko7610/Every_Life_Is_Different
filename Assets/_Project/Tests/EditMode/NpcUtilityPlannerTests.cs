@@ -373,7 +373,7 @@ namespace LifeSim.Tests
 				session.Objects.Register("object.kitchen_sink", "sink_kitchen", new[] { "slot.kitchen_sink" });
 				session.Pantry.StockOf(StorageInstanceId).Add("sandwich", 1);
 				Assert.That(session.Kitchen.TakeFood(NpcId, StorageInstanceId, "sandwich"), Is.EqualTo(TakeFoodStatus.Taken));
-				Assert.That(session.Kitchen.ConsumeCarried(NpcId), Is.Not.Null);
+				Assert.That(session.Kitchen.ConsumeCarried(NpcId, WorldObject.NoHome), Is.Not.Null);
 
 				UtilityDecision decision = session.UtilityPlanner.Choose(NpcId, session.Clock.Tick);
 				UtilityCandidateEvaluation storeFood = decision.Candidates.Single(candidate => candidate.Command.ActionId == FoodActionHandler.StoreFoodActionId);

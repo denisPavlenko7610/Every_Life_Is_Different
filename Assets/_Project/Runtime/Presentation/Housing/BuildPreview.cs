@@ -20,6 +20,8 @@ namespace LifeSim.Presentation.Housing
 		private const float NodeBreadth = 0.3f;
 		private const float GateHeight = 1.3f;
 		private const float GhostMargin = 0.03f;
+		private const float FinishMark = 0.08f;
+		private const float FinishDepth = 0.2f;
 
 		private readonly HomeBuilding _building;
 		private readonly HomeFurnishings _furnishings;
@@ -117,6 +119,10 @@ namespace LifeSim.Presentation.Housing
 					break;
 				case HomeEditKind.SellItem:
 					Outline(sketch, material, plan, edit.Item);
+					break;
+				case HomeEditKind.WallFinish:
+				case HomeEditKind.RoomFinish:
+					Finish(sketch, material, edit, plan, accepted);
 					break;
 				case HomeEditKind.Demolish:
 					Demolition(sketch, material, edit, plan);
@@ -258,6 +264,40 @@ namespace LifeSim.Presentation.Housing
 			{
 				Box(sketch, material, edit.FromX, edit.FromZ, edit.ToX, edit.ToZ, 0f, FloorLevel, WallBreadth);
 			}
+		}
+
+		private void Finish(MeshSketch sketch, Material material, HomeEdit edit, HomePlan plan, bool accepted)
+		{
+			if (HomeEditor.TryEdit(plan, edit, out HomePlan finished) != HomeEditFailure.None)
+			{
+				return;
+			}
+
+			Material surface = accepted && edit.Finish != HomeWallFinish.None ? _building.Style.Finish(edit.Finish) : material;
+
+			foreach (HomeEdge edge in plan.Walls)
+			{
+				foreach (HomeWallSide side in new[] { HomeWallSide.Low, HomeWallSide.High })
+				{
+					HomeWallFace face = new HomeWallFace(edge, side);
+					bool isDoor = plan.TryGetOpening(edge, out HomeOpening opening) && opening.Kind == HomeOpeningKind.Door;
+
+					if (!isDoor && plan.FinishOf(face) != finished.FinishOf(face))
+					{
+						FaceBox(sketch, surface, face, 0f, WallHeight);
+						FaceBox(sketch, material, face, WallHeight, WallHeight + FinishMark);
+					}
+				}
+			}
+		}
+
+		private void FaceBox(MeshSketch sketch, Material material, HomeWallFace face, float bottom, float top)
+		{
+			HomeEdge end = face.Edge.Step(1);
+			Vector3 middle = At((face.Edge.X + end.X) * 0.5f * HomePlan.CellSize, (face.Edge.Z + end.Z) * 0.5f * HomePlan.CellSize, (bottom + top) * 0.5f);
+			bool isAlongX = face.Edge.Axis == HomeAxis.X;
+			Vector3 size = new Vector3(isAlongX ? HomePlan.CellSize : FinishDepth, top - bottom, isAlongX ? FinishDepth : HomePlan.CellSize);
+			sketch.Box(material, middle + HomeWallRuns.OutwardOf(face) * (FinishDepth * 0.5f), size);
 		}
 
 		private void Pool(MeshSketch sketch, Material material, HomeEdit edit, HomePlan plan)

@@ -183,6 +183,7 @@ namespace LifeSim.Editor.World
 					Knob = _library.Plain(0xD6B25A, 0.7f),
 					LampMetal = _library.Plain(0x3F474C),
 					LampGlow = _library.Glow(0xFFE2A8, 1.2f),
+					Finishes = Finishes(_library),
 					Roof = _library.Shingles(design.Roof),
 					Wood = _deck,
 					LightWood = _library.Planks(0xD9BE96),
@@ -202,6 +203,23 @@ namespace LifeSim.Editor.World
 			home.PorchBase.Box(_library.Plain(DoormatColor), new Vector3(design.Doors[0], 0.075f, -0.62f), new Vector3(1f, 0.02f, 0.6f));
 
 			return home;
+		}
+
+		public static Material[] Finishes(TownMaterialLibrary library)
+		{
+			return new[]
+			{
+				library.Plain(0xF4F1E8),
+				library.Plain(0xB5C9A8, 0.05f),
+				library.Plain(0xA9C6DC, 0.05f),
+				library.Plain(0xE8BDB4, 0.05f),
+				library.StripedPaper(0xF1DFAE),
+				library.FloralPaper(0xDCC8E6),
+				library.WallTiles(0xBFE0DD),
+				library.Planks(0xB98E68),
+				library.Siding(0xF7E2A2),
+				library.Brick(0xC77F62)
+			};
 		}
 
 		private void SolidWalls(TownBuildingModel model, TownHouseDesign design)

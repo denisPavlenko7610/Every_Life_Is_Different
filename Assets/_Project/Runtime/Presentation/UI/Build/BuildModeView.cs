@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using LifeSim.Application.Text;
 using LifeSim.Gameplay.Economy;
 using LifeSim.Gameplay.Housing;
@@ -46,6 +47,27 @@ namespace LifeSim.Presentation.UI.Build
 			{ HomePlant.FlowerBush, "flowers" }
 		};
 
+		private static readonly Dictionary<HomeWallFinish, string> FinishNames = new Dictionary<HomeWallFinish, string>
+		{
+			{ HomeWallFinish.WhitePaint, "white" },
+			{ HomeWallFinish.SagePaint, "sage" },
+			{ HomeWallFinish.BluePaint, "blue" },
+			{ HomeWallFinish.RosePaint, "rose" },
+			{ HomeWallFinish.StripedPaper, "stripes" },
+			{ HomeWallFinish.FloralPaper, "floral" },
+			{ HomeWallFinish.Tile, "tile" },
+			{ HomeWallFinish.Planks, "planks" },
+			{ HomeWallFinish.Siding, "siding" },
+			{ HomeWallFinish.Brick, "brick" },
+			{ HomeWallFinish.None, "none" }
+		};
+
+		private static readonly Dictionary<bool, string> FinishReachNames = new Dictionary<bool, string>
+		{
+			{ false, "wall" },
+			{ true, "room" }
+		};
+
 		private readonly UIDocument _document;
 		private readonly VisualTreeAsset _layout;
 		private readonly TextService _text;
@@ -55,15 +77,23 @@ namespace LifeSim.Presentation.UI.Build
 		private readonly Dictionary<HomeFloor, Button> _floors = new Dictionary<HomeFloor, Button>();
 		private readonly Dictionary<HomeFence, Button> _fences = new Dictionary<HomeFence, Button>();
 		private readonly Dictionary<HomePlant, Button> _plants = new Dictionary<HomePlant, Button>();
+		private readonly Dictionary<HomeWallFinish, Button> _finishes = new Dictionary<HomeWallFinish, Button>();
+		private readonly Dictionary<bool, Button> _finishReaches = new Dictionary<bool, Button>();
 		private readonly Dictionary<HomeGoodCategory, Button> _categories = new Dictionary<HomeGoodCategory, Button>();
 		private readonly Dictionary<string, Button> _goods = new Dictionary<string, Button>(StringComparer.Ordinal);
 		private VisualElement _goodsPanel;
+		private VisualElement _cards;
+		private TextField _search;
+		private Button _sort;
+		private Label _nothing;
+		private GoodsOrder _order;
 		private Button _turn;
 		private VisualElement _hudRoot;
 		private VisualElement _panel;
 		private VisualElement _floorRow;
 		private VisualElement _fenceRow;
 		private VisualElement _plantRow;
+		private VisualElement _finishRow;
 		private VisualElement _message;
 		private Label _hint;
 		private Label _cost;
@@ -92,6 +122,7 @@ namespace LifeSim.Presentation.UI.Build
 			_floorRow = root.Q("build-floors");
 			_fenceRow = root.Q("build-fences");
 			_plantRow = root.Q("build-plants");
+			_finishRow = root.Q("build-finishes");
 			_goodsPanel = root.Q("build-goods-panel");
 			_message = root.Q("build-message");
 			_hint = root.Q<Label>("build-hint");
@@ -119,12 +150,29 @@ namespace LifeSim.Presentation.UI.Build
 				_plants.Add(plant.Key, Wire("build-plant-" + plant.Value, () => _build.SelectPlant(plant.Key)));
 			}
 
-			foreach (HomeGoodCategory category in Enum.GetValues(typeof(HomeGoodCategory)))
+			foreach (KeyValuePair<HomeWallFinish, string> finish in FinishNames)
 			{
-				_categories.Add(category, Wire(CategoryPrefix + NameOf(category), () => _build.SelectCategory(category)));
+				_finishes.Add(finish.Key, Wire("build-finish-" + finish.Value, () => _build.SelectFinish(finish.Key)));
 			}
 
-			AddGoods(root.Q("build-goods-cards"));
+			foreach (KeyValuePair<bool, string> reach in FinishReachNames)
+			{
+				_finishReaches.Add(reach.Key, Wire("build-finish-" + reach.Value, () => _build.SelectFinishReach(reach.Key)));
+			}
+
+			foreach (HomeGoodCategory category in Enum.GetValues(typeof(HomeGoodCategory)))
+			{
+				_categories.Add(category, Wire(CategoryPrefix + NameOf(category), () => OpenCategory(category)));
+			}
+
+			_cards = root.Q("build-goods-cards");
+			AddGoods(_cards);
+			_search = root.Q<TextField>("build-search");
+			_search.RegisterValueChangedCallback(OnSearchChanged);
+			_nothing = root.Q<Label>("build-nothing");
+			_sort = Wire("build-sort", CycleOrder);
+			_build.SearchBackHandler = LeaveSearch;
+			_build.WorldPressed += BlurSearch;
 			_turn = Wire("build-rotate", () => _build.Turn(1));
 			_undo = Wire("build-undo", _build.Undo);
 			_redo = Wire("build-redo", _build.Redo);
@@ -142,6 +190,9 @@ namespace LifeSim.Presentation.UI.Build
 		public void Dispose()
 		{
 			_build.Changed -= Refresh;
+			_build.WorldPressed -= BlurSearch;
+			_build.SearchBackHandler = null;
+			_search?.UnregisterValueChangedCallback(OnSearchChanged);
 			_text.LanguageChanged -= RefreshText;
 
 			if (_open != null)
@@ -156,7 +207,7 @@ namespace LifeSim.Presentation.UI.Build
 		{
 			foreach (HomeGood good in _build.Goods.All)
 			{
-				Button card = new Button(() => _build.SelectGood(good.Id)) { name = "build-good-" + good.Id };
+				Button card = new Button(() => Choose(good.Id)) { name = "build-good-" + good.Id };
 				card.AddToClassList("button");
 				card.AddToClassList("build-good");
 				VisualElement icon = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -168,6 +219,85 @@ namespace LifeSim.Presentation.UI.Build
 				cards.Add(card);
 				_goods.Add(good.Id, card);
 			}
+		}
+
+		private void Choose(string goodId)
+		{
+			BlurSearch();
+			_build.SelectGood(goodId);
+		}
+
+		private void OpenCategory(HomeGoodCategory category)
+		{
+			BlurSearch();
+			_search.SetValueWithoutNotify(string.Empty);
+			_build.SelectCategory(category);
+		}
+
+		private void CycleOrder()
+		{
+			_order = GoodsListRules.Next(_order);
+			RefreshSortLabel();
+			RefreshGoods();
+		}
+
+		private void OnSearchChanged(ChangeEvent<string> change)
+		{
+			RefreshGoods();
+		}
+
+		private bool IsSearchFocused()
+		{
+			return _search.focusController?.focusedElement is VisualElement focused && (focused == _search || _search.Contains(focused));
+		}
+
+		private void BlurSearch()
+		{
+			if (IsSearchFocused())
+			{
+				_search.Blur();
+			}
+		}
+
+		private bool LeaveSearch()
+		{
+			if (_build.Tool != BuildTool.Goods || !IsSearchFocused() && string.IsNullOrEmpty(_search.value))
+			{
+				return false;
+			}
+
+			BlurSearch();
+			_search.value = string.Empty;
+
+			return true;
+		}
+
+		private void RefreshSortLabel()
+		{
+			_sort.text = _text.Get("build.sort_" + NameOf(_order));
+		}
+
+		private void RefreshGoods()
+		{
+			CultureInfo culture = CultureInfo.GetCultureInfo(LocaleCodes.IsSupported(_text.Language)
+				? _text.Language.Replace('_', '-')
+				: LocaleCodes.English);
+			List<HomeGood> shown = GoodsListRules.Arrange(_build.Goods.All, _build.Category, _search.value, _order,
+				good => _text.Get(_build.Catalogue.EntryOf(good.Id).NameKey), culture);
+
+			foreach (Button card in _goods.Values)
+			{
+				card.AddToClassList(Hidden);
+			}
+
+			foreach (HomeGood good in shown)
+			{
+				Button card = _goods[good.Id];
+				card.RemoveFromClassList(Hidden);
+				_cards.Add(card);
+			}
+
+			_nothing.EnableInClassList(Hidden, shown.Count > 0);
 		}
 
 		private static Label CardLabel(string style)
@@ -199,6 +329,8 @@ namespace LifeSim.Presentation.UI.Build
 			SetVariantLabels("floor", FloorNames.Values);
 			SetVariantLabels("fence", FenceNames.Values);
 			SetVariantLabels("plant", PlantNames.Values);
+			SetVariantLabels("finish", FinishNames.Values);
+			SetVariantLabels("finish", FinishReachNames.Values);
 
 			foreach (HomeGoodCategory category in _categories.Keys)
 			{
@@ -215,6 +347,9 @@ namespace LifeSim.Presentation.UI.Build
 					new TextArguments().Money(AmountArgument, Money.FromMinorUnits(good.Price)));
 			}
 
+			_search.textEdition.placeholder = _text.Get("build.search");
+			_nothing.text = _text.Get("build.nothing_found");
+			RefreshSortLabel();
 			SetLabel("rotate");
 			SetLabel("undo");
 			SetLabel("redo");
@@ -252,18 +387,22 @@ namespace LifeSim.Presentation.UI.Build
 			Mark(_floors, _build.Variants.Floor, FloorSelected);
 			Mark(_fences, _build.Variants.Fence, FloorSelected);
 			Mark(_plants, _build.Variants.Plant, FloorSelected);
+			Mark(_finishes, _build.Variants.Finish, FloorSelected);
+			Mark(_finishReaches, _build.Variants.WholeRoom, FloorSelected);
 			Mark(_categories, _build.Category, FloorSelected);
 			Mark(_goods, _build.Good, FloorSelected);
 			_goodsPanel.EnableInClassList(Hidden, _build.Tool != BuildTool.Goods);
+			RefreshGoods();
 
-			foreach (HomeGood good in _build.Goods.All)
+			if (!_build.IsOpen || _build.Tool != BuildTool.Goods)
 			{
-				_goods[good.Id].EnableInClassList(Hidden, good.Category != _build.Category);
+				BlurSearch();
 			}
 
 			_turn.SetEnabled(_build.CanTurn);
 			_fenceRow.EnableInClassList(Hidden, _build.Tool != BuildTool.Fence);
 			_plantRow.EnableInClassList(Hidden, _build.Tool != BuildTool.Plant);
+			_finishRow.EnableInClassList(Hidden, _build.Tool != BuildTool.Finish);
 			_floorRow.EnableInClassList(Hidden, _build.Tool != BuildTool.Floor);
 			_undo.SetEnabled(_build.CanUndo);
 			_redo.SetEnabled(_build.CanRedo);

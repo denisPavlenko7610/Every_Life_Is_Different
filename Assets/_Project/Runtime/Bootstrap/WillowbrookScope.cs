@@ -132,6 +132,7 @@ namespace LifeSim.Bootstrap
 			builder.RegisterInstance<ISavedGames>(new SavedGames(saveStore, origin.LifeId));
 			builder.RegisterEntryPoint<SaveMenuView>();
 			builder.RegisterEntryPoint<TooltipView>();
+			builder.RegisterEntryPoint<HouseholdSwitcherView>();
 			builder.RegisterInstance(_session);
 			builder.RegisterInstance(travelRouteProvider);
 			builder.RegisterInstance(interactionPoints);
@@ -171,7 +172,7 @@ namespace LifeSim.Bootstrap
 			builder.RegisterEntryPoint<BuildModeController>().AsSelf();
 			builder.RegisterEntryPoint<BuildModeView>();
 			builder.RegisterEntryPoint<TownInteractionController>().AsSelf();
-			builder.RegisterEntryPoint<WillowbrookPlayerSpawner>();
+			builder.RegisterEntryPoint<WillowbrookHouseholdSpawner>();
 			builder.RegisterEntryPoint<TownMapView>();
 			builder.RegisterEntryPoint<SimulationTicker>();
 		}

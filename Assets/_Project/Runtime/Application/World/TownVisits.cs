@@ -73,7 +73,13 @@ namespace LifeSim.Application.World
 
 			if (!_session.IsDisposed && lot != null && IsHome(lot))
 			{
-				residents.Add(_session.Characters.Get(_session.PlayerActorId));
+				foreach (Character character in _session.Characters.All)
+				{
+					if (character.Control == CharacterControl.Player)
+					{
+						residents.Add(character);
+					}
+				}
 			}
 
 			return residents;
@@ -166,7 +172,7 @@ namespace LifeSim.Application.World
 
 		private bool CanEnter(Character actor, TownEntrance entrance)
 		{
-			return entrance.IsPublic || actor.Id == _session.PlayerActorId && entrance.DwellingId != null
+			return entrance.IsPublic || actor.Control == CharacterControl.Player && entrance.DwellingId != null
 				&& entrance.DwellingId == _homeDwellingId;
 		}
 	}

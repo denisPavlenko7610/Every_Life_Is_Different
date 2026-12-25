@@ -21,6 +21,7 @@ namespace LifeSim.Presentation.Input
 		public bool Map { get; private set; }
 		public bool Walls { get; private set; }
 		public bool Build { get; private set; }
+		public bool Repeat { get; private set; }
 		public bool Undo { get; private set; }
 		public bool Redo { get; private set; }
 		public int Turn { get; private set; }
@@ -52,6 +53,7 @@ namespace LifeSim.Presentation.Input
 			Map = keyboard != null && keyboard.mKey.wasPressedThisFrame;
 			bool control = keyboard != null && keyboard.ctrlKey.isPressed;
 			Build = keyboard != null && !control && keyboard.bKey.wasPressedThisFrame;
+			Repeat = keyboard != null && keyboard.shiftKey.isPressed;
 			Undo = control && keyboard.zKey.wasPressedThisFrame && !keyboard.shiftKey.isPressed;
 			Redo = control && (keyboard.yKey.wasPressedThisFrame || keyboard.zKey.wasPressedThisFrame && keyboard.shiftKey.isPressed);
 			Turn = keyboard == null || control ? 0 : (keyboard.eKey.wasPressedThisFrame ? 1 : 0) - (keyboard.qKey.wasPressedThisFrame ? 1 : 0);

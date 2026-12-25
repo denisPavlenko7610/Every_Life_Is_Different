@@ -20,6 +20,8 @@ namespace LifeSim.Tests
 		private const string Player = "account.player";
 		private const string Actor = "actor.a";
 		private const string Shop = "external.shop";
+		private const string FirstHome = "town.h01.home";
+		private const string SecondHome = "town.h02.home";
 		private const long Now = 100;
 
 		private Ledger _ledger;
@@ -82,8 +84,11 @@ namespace LifeSim.Tests
 			WorldObjectRegistry objects = CreateObjects(_catalog);
 			MethodInfo method = typeof(WorldObjectRegistry).GetMethod("TryUpdateApproachPosition", BindingFlags.Instance | BindingFlags.NonPublic);
 			WorldPosition position = new WorldPosition(3f, 0f, 0f);
+			objects.Register("counter.home", "counter_basic", new[] { "slot.counter.home" }, homeId: FirstHome);
 
 			Assert.That(method, Is.Not.Null);
+			Assert.That((bool)method.Invoke(objects, new object[] { "counter.home", position }), Is.True);
+			Assert.That(objects.Get("counter.home").HomeId, Is.EqualTo(FirstHome));
 			Assert.That((bool)method.Invoke(objects, new object[] { "counter.1", position }), Is.True);
 			Assert.That(objects.Get("counter.1").HasApproachPosition, Is.True);
 			Assert.That(objects.Get("counter.1").ApproachPosition, Is.EqualTo(position));
@@ -269,9 +274,9 @@ namespace LifeSim.Tests
 			Assert.That(_kitchen.CarriedFoodOf(Actor), Is.EqualTo("cheese"));
 			Assert.That(_kitchen.TakeFood(Actor, Fridge, "bread"), Is.EqualTo(TakeFoodStatus.HandsFull));
 
-			FoodDefinition eaten = _kitchen.ConsumeCarried(Actor);
+			FoodDefinition eaten = _kitchen.ConsumeCarried(Actor, WorldObject.NoHome);
 			Assert.That(eaten.Id, Is.EqualTo("cheese"));
-			Assert.That(_kitchen.ConsumeCarried(Actor), Is.Null);
+			Assert.That(_kitchen.ConsumeCarried(Actor, WorldObject.NoHome), Is.Null);
 			Assert.That(_kitchen.TakeFood(Actor, Fridge, "cheese"), Is.EqualTo(TakeFoodStatus.NotInStock));
 			Assert.That(_kitchen.TakeFood(Actor, Fridge, "ghost"), Is.EqualTo(TakeFoodStatus.UnknownFood));
 		}
@@ -315,24 +320,92 @@ namespace LifeSim.Tests
 
 			Assert.That(service.Submit(command).Failure, Is.EqualTo(ActionFailure.Unavailable));
 			Assert.That(_kitchen.TakeFood(Actor, Fridge, "sandwich"), Is.EqualTo(TakeFoodStatus.Taken));
-			Assert.That(_kitchen.ConsumeCarried(Actor).Kind, Is.EqualTo("meal"));
-			Assert.That(_kitchen.DishesDirty, Is.True);
+			Assert.That(_kitchen.ConsumeCarried(Actor, WorldObject.NoHome).Kind, Is.EqualTo("meal"));
+			Assert.That(_kitchen.HasDirtyDishes(WorldObject.NoHome), Is.True);
 
 			KitchenService restored = new KitchenService(_catalog, _ledger, _pantry);
 			Assert.That(restored.TryRestoreSnapshot(_kitchen.CaptureSnapshot(), GameEdition.Demo), Is.True);
-			Assert.That(restored.DishesDirty, Is.True);
+			Assert.That(restored.HasDirtyDishes(WorldObject.NoHome), Is.True);
 
 			SubmitResult cancelled = service.Submit(command);
 
 			Assert.That(cancelled.Started, Is.True, cancelled.Failure.ToString());
 			Assert.That(service.NotifyArrived(cancelled.Execution.ExecutionId), Is.True);
 			Assert.That(service.Cancel(Actor), Is.True);
-			Assert.That(_kitchen.DishesDirty, Is.True);
+			Assert.That(_kitchen.HasDirtyDishes(WorldObject.NoHome), Is.True);
 
 			CompleteAction(service, command);
 
-			Assert.That(_kitchen.DishesDirty, Is.False);
+			Assert.That(_kitchen.HasDirtyDishes(WorldObject.NoHome), Is.False);
 			Assert.That(service.Submit(command).Failure, Is.EqualTo(ActionFailure.Unavailable));
+		}
+
+		[Test]
+		public void DishesStayInTheHomeWhereTheMealWasEaten()
+		{
+			_pantry.StockOf(Fridge).Add("sandwich", 1);
+			WorldObjectRegistry objects = CreateObjects(_catalog);
+			objects.Register("sink.first", "sink_kitchen", new[] { "slot.sink.first" }, homeId: FirstHome);
+			objects.Register("sink.second", "sink_kitchen", new[] { "slot.sink.second" }, homeId: SecondHome);
+			objects.Register("counter.second", "counter_basic", new[] { "slot.counter.second" }, homeId: SecondHome);
+			ActionService service = CreateActionService(CreateCharacters(), objects);
+			ActionCommand washFirst = new ActionCommand(Actor, "sink.first", "slot.sink.first", FoodActionHandler.WashDishesActionId);
+			ActionCommand washSecond = new ActionCommand(Actor, "sink.second", "slot.sink.second", FoodActionHandler.WashDishesActionId);
+
+			Assert.That(_kitchen.TakeFood(Actor, Fridge, "sandwich"), Is.EqualTo(TakeFoodStatus.Taken));
+			CompleteAction(service, new ActionCommand(Actor, "counter.second", "slot.counter.second", FoodActionHandler.EatActionId));
+
+			Assert.That(_kitchen.HasDirtyDishes(FirstHome), Is.False);
+			Assert.That(_kitchen.HasDirtyDishes(SecondHome), Is.True);
+			Assert.That(_kitchen.HasDirtyDishes(WorldObject.NoHome), Is.False);
+			Assert.That(service.Submit(washFirst).Failure, Is.EqualTo(ActionFailure.Unavailable));
+
+			_pantry.StockOf(Fridge).Add("sandwich", 1);
+			Assert.That(_kitchen.TakeFood(Actor, Fridge, "sandwich"), Is.EqualTo(TakeFoodStatus.Taken));
+			Assert.That(_kitchen.ConsumeCarried(Actor, FirstHome), Is.Not.Null);
+			CompleteAction(service, washSecond);
+
+			Assert.That(_kitchen.HasDirtyDishes(FirstHome), Is.True);
+			Assert.That(_kitchen.HasDirtyDishes(SecondHome), Is.False);
+		}
+
+		[Test]
+		public void DirtyDishesSnapshotKeepsEveryHomeAndRejectsBrokenLists()
+		{
+			_pantry.StockOf(Fridge).Add("sandwich", 1);
+			Assert.That(_kitchen.TakeFood(Actor, Fridge, "sandwich"), Is.EqualTo(TakeFoodStatus.Taken));
+			Assert.That(_kitchen.ConsumeCarried(Actor, SecondHome), Is.Not.Null);
+			KitchenServiceSnapshot snapshot = JsonUtility.FromJson<KitchenServiceSnapshot>(JsonUtility.ToJson(_kitchen.CaptureSnapshot()));
+			KitchenService restored = new KitchenService(_catalog, _ledger, _pantry);
+
+			Assert.That(restored.TryRestoreSnapshot(snapshot, GameEdition.Demo), Is.True);
+			Assert.That(restored.HasDirtyDishes(SecondHome), Is.True);
+			Assert.That(restored.HasDirtyDishes(FirstHome), Is.False);
+
+			foreach (string[] broken in new[] { null, new string[] { null }, new[] { FirstHome, FirstHome } })
+			{
+				snapshot.DirtyHomes = broken;
+				KitchenService untouched = new KitchenService(_catalog, _ledger, _pantry);
+				Assert.That(untouched.TryRestoreSnapshot(snapshot, GameEdition.Demo), Is.False);
+				Assert.That(untouched.HasDirtyDishes(FirstHome), Is.False);
+			}
+		}
+
+		[Test]
+		public void CookingUsesOnlyTheFridgeAndEquipmentOfTheSameHome()
+		{
+			const string firstFridge = "fridge.first";
+			_pantry.Register(firstFridge);
+			_kitchen.AddStartingStock(firstFridge, StartingStock.Standard);
+			WorldObjectRegistry objects = new WorldObjectRegistry(_catalog);
+			objects.Register(firstFridge, "fridge_basic", new[] { "slot.fridge.first" }, homeId: FirstHome);
+			objects.Register("counter.first", "counter_basic", new[] { "slot.counter.first" }, homeId: FirstHome);
+			objects.Register("counter.second", "counter_basic", new[] { "slot.counter.second" }, homeId: SecondHome);
+			ActionService service = CreateActionService(CreateCharacters(), objects);
+
+			Assert.That(service.Submit(new ActionCommand(Actor, "counter.second", "slot.counter.second", FoodActionHandler.CookActionId)).Failure,
+				Is.EqualTo(ActionFailure.Unavailable));
+			Assert.That(service.Submit(new ActionCommand(Actor, "counter.first", "slot.counter.first", FoodActionHandler.CookActionId)).Started, Is.True);
 		}
 
 		[Test]
@@ -340,13 +413,13 @@ namespace LifeSim.Tests
 		{
 			_pantry.StockOf(Fridge).Add("sandwich", 1);
 			_kitchen.TakeFood(Actor, Fridge, "sandwich");
-			_kitchen.ConsumeCarried(Actor);
+			_kitchen.ConsumeCarried(Actor, WorldObject.NoHome);
 			KitchenServiceSnapshot cleanSnapshot = _kitchen.CaptureSnapshot();
-			cleanSnapshot.DishesDirty = false;
+			cleanSnapshot.DirtyHomes = new string[0];
 
-			Assert.That(_kitchen.DishesDirty, Is.True);
+			Assert.That(_kitchen.HasDirtyDishes(WorldObject.NoHome), Is.True);
 			Assert.That(_kitchen.TryRestoreSnapshot(cleanSnapshot, GameEdition.Demo), Is.False);
-			Assert.That(_kitchen.DishesDirty, Is.True);
+			Assert.That(_kitchen.HasDirtyDishes(WorldObject.NoHome), Is.True);
 		}
 
 		[Test]
@@ -819,12 +892,12 @@ namespace LifeSim.Tests
 			Assert.That(_kitchen.PutBackCarried(Actor, Fridge), Is.EqualTo(PutBackStatus.PutBack));
 			Assert.That(_kitchen.CanPutBackCarried(Actor, Fridge), Is.False);
 
-			Assert.That(_kitchen.WashDishes(), Is.False);
+			Assert.That(_kitchen.WashDishes(WorldObject.NoHome), Is.False);
 			_pantry.StockOf(Fridge).Add("sandwich", 1);
 			Assert.That(_kitchen.TakeFood(Actor, Fridge, "sandwich"), Is.EqualTo(TakeFoodStatus.Taken));
-			Assert.That(_kitchen.ConsumeCarried(Actor), Is.Not.Null);
-			Assert.That(_kitchen.WashDishes(), Is.True);
-			Assert.That(_kitchen.WashDishes(), Is.False);
+			Assert.That(_kitchen.ConsumeCarried(Actor, WorldObject.NoHome), Is.Not.Null);
+			Assert.That(_kitchen.WashDishes(WorldObject.NoHome), Is.True);
+			Assert.That(_kitchen.WashDishes(WorldObject.NoHome), Is.False);
 
 			_kitchen.AddStartingStock(Fridge, StartingStock.Standard);
 			Assert.That(_kitchen.CanBeginCook("make_sandwich", Fridge, 0, new[] { "counter_basic" }, GameEdition.Demo), Is.EqualTo(CookFailure.None));

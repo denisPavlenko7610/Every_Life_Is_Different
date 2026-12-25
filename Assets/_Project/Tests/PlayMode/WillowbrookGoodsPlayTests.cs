@@ -320,6 +320,66 @@ namespace LifeSim.PlayModeTests
 			}
 		}
 
+		[UnityTest, Timeout(60000)]
+		public IEnumerator SearchSortCopyAndShiftRepeatWork()
+		{
+			VisualElement hud = UnityEngine.Object.FindAnyObjectByType<LiveHudView>().GetComponent<UIDocument>().rootVisualElement;
+			GameViewInputScope input = new GameViewInputScope();
+			Mouse mouse = InputSystem.AddDevice<Mouse>();
+			Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
+
+			try
+			{
+				_build.Toggle();
+				CameraPose pose = _rig.Target;
+				_rig.MoveTo(new CameraPose(_building.transform.TransformPoint(_building.ToLocal(13f, 22f)), pose.Yaw, pose.Pitch, pose.ViewSize));
+				yield return null;
+				_build.SelectCategory(HomeGoodCategory.Seating);
+				TextField search = hud.Q<TextField>("build-search");
+				search.value = hud.Q("build-good-plant_large").Q<Label>(className: "build-good__name").text;
+				Assert.IsFalse(hud.Q("build-good-plant_large").ClassListContains("hidden"));
+				Assert.IsTrue(hud.Q("build-good-sofa_basic").ClassListContains("hidden"));
+				search.value = "qqqq";
+				Assert.IsFalse(hud.Q("build-nothing").ClassListContains("hidden"));
+
+				search.Focus();
+				yield return null;
+				Vector3 pivot = _rig.Target.Pivot;
+				InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.W, Key.B));
+				yield return null;
+				yield return null;
+				InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+				yield return null;
+				Assert.IsTrue(_build.IsOpen);
+				Assert.AreEqual(pivot, _rig.Target.Pivot);
+
+				_router.Back();
+				Assert.AreEqual(string.Empty, search.value);
+				Assert.AreEqual(UiRoute.Build, _router.Current);
+
+				_build.SelectGood("plant_large");
+				InputSystem.QueueStateEvent(keyboard, new KeyboardState(Key.LeftShift));
+				yield return Click(mouse, 1250, 2200);
+				Assert.AreEqual("plant_large", _build.Good);
+				InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+				long before = Balance();
+				yield return Click(mouse, 1350, 2300);
+				Assert.IsNull(_build.Good);
+				Assert.Less(Balance(), before);
+
+				_build.Select(BuildTool.Copy);
+				yield return Click(mouse, 1350, 2300);
+				Assert.AreEqual(BuildTool.Goods, _build.Tool);
+				Assert.AreEqual("plant_large", _build.Good);
+			}
+			finally
+			{
+				InputSystem.RemoveDevice(keyboard);
+				InputSystem.RemoveDevice(mouse);
+				input.Dispose();
+			}
+		}
+
 		[UnityTest]
 		public IEnumerator SavedFurnitureReturnsAfterLoading()
 		{

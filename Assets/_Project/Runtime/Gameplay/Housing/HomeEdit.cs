@@ -19,7 +19,9 @@ namespace LifeSim.Gameplay.Housing
 		RemovePlant,
 		PlaceItem,
 		MoveItem,
-		SellItem
+		SellItem,
+		WallFinish,
+		RoomFinish
 	}
 
 	public enum HomeEditFailure
@@ -49,9 +51,10 @@ namespace LifeSim.Gameplay.Housing
 		private readonly int _variant;
 
 		private HomeEdit(HomeEditKind kind, int fromX, int fromZ, int toX, int toZ, HomeAxis axis, int variant, string item = null,
-			string support = null)
+			string support = null, HomeWallSide side = HomeWallSide.Low)
 		{
 			Kind = kind;
+			Side = side;
 			Item = item;
 			Support = support;
 			FromX = fromX;
@@ -67,6 +70,8 @@ namespace LifeSim.Gameplay.Housing
 		public string Item { get; }
 
 		public string Support { get; }
+
+		public HomeWallSide Side { get; }
 
 		public int Turns => _variant;
 
@@ -87,6 +92,10 @@ namespace LifeSim.Gameplay.Housing
 		public HomeGround Ground => Kind == HomeEditKind.Ground ? (HomeGround)_variant : HomeGround.Lawn;
 
 		public HomePlant Plant => (HomePlant)_variant;
+
+		public HomeWallFinish Finish => Kind == HomeEditKind.WallFinish || Kind == HomeEditKind.RoomFinish ? (HomeWallFinish)_variant : HomeWallFinish.None;
+
+		public HomeWallFace Face => new HomeWallFace(new HomeEdge(FromX, FromZ, Axis), Side);
 
 		public static HomeEdit Wall(int fromX, int fromZ, int toX, int toZ)
 		{
@@ -168,10 +177,20 @@ namespace LifeSim.Gameplay.Housing
 			return new HomeEdit(HomeEditKind.SellItem, 0, 0, 0, 0, HomeAxis.X, 0, itemId);
 		}
 
+		public static HomeEdit FinishWall(HomeWallFace face, HomeWallFinish finish)
+		{
+			return OnFace(HomeEditKind.WallFinish, face, finish);
+		}
+
+		public static HomeEdit FinishRoom(HomeWallFace face, HomeWallFinish finish)
+		{
+			return OnFace(HomeEditKind.RoomFinish, face, finish);
+		}
+
 		public bool Equals(HomeEdit other)
 		{
 			return Kind == other.Kind && FromX == other.FromX && FromZ == other.FromZ && ToX == other.ToX && ToZ == other.ToZ
-				&& Axis == other.Axis && _variant == other._variant && string.Equals(Item, other.Item, StringComparison.Ordinal)
+				&& Axis == other.Axis && Side == other.Side && _variant == other._variant && string.Equals(Item, other.Item, StringComparison.Ordinal)
 				&& string.Equals(Support, other.Support, StringComparison.Ordinal);
 		}
 
@@ -182,7 +201,14 @@ namespace LifeSim.Gameplay.Housing
 
 		public override int GetHashCode()
 		{
-			return HashCode.Combine(Kind, FromX, FromZ, ToX, ToZ, Axis, HashCode.Combine(_variant, Item, Support));
+			return HashCode.Combine(Kind, FromX, FromZ, ToX, ToZ, Axis, HashCode.Combine(_variant, Item, Support, Side));
+		}
+
+		private static HomeEdit OnFace(HomeEditKind kind, HomeWallFace face, HomeWallFinish finish)
+		{
+			HomeEdge edge = face.Edge;
+
+			return new HomeEdit(kind, edge.X, edge.Z, edge.X, edge.Z, edge.Axis, (int)finish, side: face.Side);
 		}
 
 		private static HomeEdit Line(HomeEditKind kind, int fromX, int fromZ, int toX, int toZ, int variant)

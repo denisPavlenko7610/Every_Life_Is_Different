@@ -109,6 +109,10 @@ namespace LifeSim.Gameplay.Housing
 					return MoveItem(draft, edit);
 				case HomeEditKind.SellItem:
 					return SellItem(draft, edit.Item);
+				case HomeEditKind.WallFinish:
+					return Finish(draft, HomeWallFaces.OfWall(draft, edit.Face), edit.Finish);
+				case HomeEditKind.RoomFinish:
+					return Finish(draft, HomeWallFaces.OfRoom(draft, edit.Face), edit.Finish);
 				default:
 					throw new ArgumentOutOfRangeException(nameof(edit), "Unknown home edit.");
 			}
@@ -130,6 +134,16 @@ namespace LifeSim.Gameplay.Housing
 			}
 
 			return HomeEditFailure.None;
+		}
+
+		private static HomeEditFailure Finish(HomePlan draft, List<HomeWallFace> faces, HomeWallFinish finish)
+		{
+			foreach (HomeWallFace face in faces)
+			{
+				draft.SetFinish(face, finish);
+			}
+
+			return faces.Count > 0 ? HomeEditFailure.None : HomeEditFailure.NothingToChange;
 		}
 
 		private static HomeEditFailure SellItem(HomePlan draft, string itemId)

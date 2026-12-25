@@ -26,7 +26,8 @@ namespace LifeSim.Gameplay.World
 			string definitionId,
 			IEnumerable<string> slotIds,
 			WorldObjectAccess access = WorldObjectAccess.Accessible,
-			WorldPosition? approachPosition = null)
+			WorldPosition? approachPosition = null,
+			string homeId = WorldObject.NoHome)
 		{
 			DefinitionValidation.RequireId(instanceId, nameof(instanceId));
 			DefinitionValidation.RequireText(definitionId, nameof(definitionId));
@@ -34,6 +35,11 @@ namespace LifeSim.Gameplay.World
 			if (!Enum.IsDefined(typeof(WorldObjectAccess), access))
 			{
 				throw new ArgumentOutOfRangeException(nameof(access), "Unknown access policy.");
+			}
+
+			if (homeId != WorldObject.NoHome)
+			{
+				DefinitionValidation.RequireId(homeId, nameof(homeId));
 			}
 
 			if (slotIds == null)
@@ -70,7 +76,7 @@ namespace LifeSim.Gameplay.World
 				slots.Add(slotId);
 			}
 
-			WorldObject worldObject = new WorldObject(instanceId, definitionId, slots, access, approachPosition);
+			WorldObject worldObject = new WorldObject(instanceId, definitionId, slots, access, approachPosition, homeId);
 			_byInstance.Add(instanceId, worldObject);
 
 			foreach (string slotId in slots)
@@ -160,7 +166,8 @@ namespace LifeSim.Gameplay.World
 				current.DefinitionId,
 				new List<string>(current.SlotIds),
 				current.Access,
-				approachPosition);
+				approachPosition,
+				current.HomeId);
 			_byInstance[instanceId] = updated;
 			_ordered[index] = updated;
 
@@ -184,6 +191,7 @@ namespace LifeSim.Gameplay.World
 					DefinitionId = worldObject.DefinitionId,
 					SlotIds = CopySlotIds(worldObject.SlotIds),
 					Access = worldObject.Access,
+					HomeId = worldObject.HomeId,
 					HasApproachPosition = worldObject.HasApproachPosition,
 					ApproachPositionX = worldObject.ApproachPosition.X,
 					ApproachPositionY = worldObject.ApproachPosition.Y,
@@ -215,7 +223,8 @@ namespace LifeSim.Gameplay.World
 					WorldPosition? approachPosition = worldObject.HasApproachPosition
 						? new WorldPosition(worldObject.ApproachPositionX, worldObject.ApproachPositionY, worldObject.ApproachPositionZ)
 						: (WorldPosition?)null;
-					restored.Register(worldObject.InstanceId, worldObject.DefinitionId, worldObject.SlotIds, worldObject.Access, approachPosition);
+					restored.Register(worldObject.InstanceId, worldObject.DefinitionId, worldObject.SlotIds, worldObject.Access, approachPosition,
+						worldObject.HomeId ?? WorldObject.NoHome);
 				}
 			}
 			catch (ArgumentException)
@@ -271,6 +280,7 @@ namespace LifeSim.Gameplay.World
 		public string DefinitionId;
 		public string[] SlotIds;
 		public WorldObjectAccess Access;
+		public string HomeId;
 		public bool HasApproachPosition;
 		public float ApproachPositionX;
 		public float ApproachPositionY;

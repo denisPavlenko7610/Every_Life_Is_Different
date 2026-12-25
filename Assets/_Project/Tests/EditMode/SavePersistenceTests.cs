@@ -605,6 +605,27 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void SchemaNineMigration_KeepsTheHouseWithBareWalls()
+		{
+			const string homeId = "town.h01.home";
+			_session.Homes.Register(homeId, PlayerAccountId, new HomePlan(20, 20));
+			Assert.That(_session.Homes.Apply(homeId, HomeEdit.Room(2, 2, 8, 8), HomeSurroundings.Empty).IsAccepted, Is.True);
+			GameSessionSnapshot snapshot = _session.CaptureSnapshot(_metadata);
+			snapshot.Header.schemaVersion = 9;
+			snapshot.Homes.Homes[0].Plan.Finishes = null;
+
+			Assert.That(SaveMigrationRunner.CreateDefault().TryMigrate(snapshot, GameSession.SaveSchemaVersion, out string errorCode), Is.True);
+			Assert.That(errorCode, Is.Null);
+			Assert.That(GameSession.TryCreateFromSnapshot(_catalog, snapshot, out GameSession restored), Is.True);
+
+			using (restored)
+			{
+				Assert.That(restored.Homes.PlanOf(homeId).HasSameContent(_session.Homes.PlanOf(homeId)), Is.True);
+				Assert.That(restored.Homes.PlanOf(homeId).SortedFinishedFaces(), Is.Empty);
+			}
+		}
+
+		[Test]
 		public void SchemaSixMigration_KeepsTheHouseWithoutFurniture()
 		{
 			const string homeId = "town.h01.home";
@@ -642,6 +663,64 @@ namespace LifeSim.Tests
 			{
 				Assert.That(restored.Homes.PlanOf(homeId).HasSameContent(plan), Is.True);
 			}
+		}
+
+		[TestCase(true)]
+		[TestCase(false)]
+		public void SchemaEightMigration_MovesDirtyDishesAndFurnitureToTheHome(bool isDirty)
+		{
+			const string homeId = "town.h01.home";
+			const string homeBedId = "town.h01.bed_basic";
+			_session.Homes.Register(homeId, PlayerAccountId, new HomePlan(20, 20));
+			_session.Objects.Register(homeBedId, "bed_basic", new[] { "town.h01.bed_basic.slot" }, homeId: homeId);
+			GameSessionSnapshot snapshot = _session.CaptureSnapshot(_metadata);
+			snapshot.Header.schemaVersion = 8;
+			snapshot.Kitchen.DirtyHomes = null;
+			snapshot.Kitchen.DishesDirty = isDirty;
+
+			foreach (WorldObjectSnapshot worldObject in snapshot.Objects.Objects)
+			{
+				worldObject.HomeId = null;
+			}
+
+			snapshot = JsonUtility.FromJson<GameSessionSnapshot>(JsonUtility.ToJson(snapshot));
+
+			Assert.That(SaveMigrationRunner.CreateDefault().TryMigrate(snapshot, GameSession.SaveSchemaVersion, out string errorCode), Is.True);
+			Assert.That(errorCode, Is.Null);
+			Assert.That(GameSession.TryCreateFromSnapshot(_catalog, snapshot, out GameSession restored), Is.True);
+
+			using (restored)
+			{
+				Assert.That(restored.Kitchen.HasDirtyDishes(homeId), Is.EqualTo(isDirty));
+				Assert.That(restored.Kitchen.HasDirtyDishes(WorldObject.NoHome), Is.False);
+				Assert.That(restored.Objects.Get(homeBedId).HomeId, Is.EqualTo(homeId));
+				Assert.That(restored.Objects.Get(BedId).HomeId, Is.EqualTo(WorldObject.NoHome));
+			}
+		}
+
+		[Test]
+		public void SchemaEightMigration_KeepsDirtyDishesWithoutARegisteredHome()
+		{
+			GameSessionSnapshot snapshot = _session.CaptureSnapshot(_metadata);
+			snapshot.Header.schemaVersion = 8;
+			snapshot.Kitchen.DirtyHomes = null;
+			snapshot.Kitchen.DishesDirty = true;
+
+			Assert.That(SaveMigrationRunner.CreateDefault().TryMigrate(snapshot, GameSession.SaveSchemaVersion, out string _), Is.True);
+			Assert.That(GameSession.TryCreateFromSnapshot(_catalog, snapshot, out GameSession restored), Is.True);
+
+			using (restored)
+			{
+				Assert.That(restored.Kitchen.HasDirtyDishes(WorldObject.NoHome), Is.True);
+			}
+		}
+
+		[Test]
+		public void Load_RejectsFurnitureOfAnUnknownHome()
+		{
+			_session.Objects.Register("town.h09.bed_basic", "bed_basic", new[] { "town.h09.bed_basic.slot" }, homeId: "town.h09.home");
+
+			Assert.That(GameSession.TryCreateFromSnapshot(_catalog, _session.CaptureSnapshot(_metadata), out GameSession _), Is.False);
 		}
 
 		[Test]

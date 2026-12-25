@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Economy;
+using LifeSim.Gameplay.World;
 
 namespace LifeSim.Gameplay.Kitchen
 {
@@ -16,7 +17,7 @@ namespace LifeSim.Gameplay.Kitchen
 		private readonly HashSet<string> _usedRunIds = new HashSet<string>(StringComparer.Ordinal);
 		private readonly Dictionary<string, Dictionary<string, int>> _reserved = new Dictionary<string, Dictionary<string, int>>(StringComparer.Ordinal);
 		private readonly Dictionary<string, CookingRun> _activeRuns = new Dictionary<string, CookingRun>(StringComparer.Ordinal);
-		private bool _dishesDirty;
+		private readonly SortedSet<string> _dirtyHomes = new SortedSet<string>(StringComparer.Ordinal);
 
 		public KitchenService(GameDataCatalog catalog, Ledger ledger, Pantry pantry)
 		{
@@ -27,7 +28,10 @@ namespace LifeSim.Gameplay.Kitchen
 
 		public Pantry Pantry => _pantry;
 
-		public bool DishesDirty => _dishesDirty;
+		public bool HasDirtyDishes(string homeId)
+		{
+			return _dirtyHomes.Contains(homeId ?? WorldObject.NoHome);
+		}
 
 		public bool TryGetActiveRun(string runId, out CookingRun run)
 		{
@@ -76,20 +80,23 @@ namespace LifeSim.Gameplay.Kitchen
 				});
 			}
 
+			string[] dirtyHomes = new string[_dirtyHomes.Count];
+			_dirtyHomes.CopyTo(dirtyHomes);
+
 			return new KitchenServiceSnapshot
 			{
 				Carried = carried.ToArray(),
 				UsedRunIds = runIds.ToArray(),
 				ActiveRuns = activeRuns.ToArray(),
-				DishesDirty = _dishesDirty
+				DirtyHomes = dirtyHomes
 			};
 		}
 
 		public bool TryRestoreSnapshot(KitchenServiceSnapshot snapshot, GameEdition edition)
 		{
-			if (snapshot == null || snapshot.Carried == null || snapshot.UsedRunIds == null || snapshot.ActiveRuns == null
+			if (snapshot == null || snapshot.Carried == null || snapshot.UsedRunIds == null || snapshot.ActiveRuns == null || snapshot.DirtyHomes == null
 				|| !Enum.IsDefined(typeof(GameEdition), edition)
-				|| _carried.Count > 0 || _usedRunIds.Count > 0 || _reserved.Count > 0 || _activeRuns.Count > 0 || _dishesDirty)
+				|| _carried.Count > 0 || _usedRunIds.Count > 0 || _reserved.Count > 0 || _activeRuns.Count > 0 || _dirtyHomes.Count > 0)
 			{
 				return false;
 			}
@@ -115,6 +122,14 @@ namespace LifeSim.Gameplay.Kitchen
 					}
 
 					restored._carried.Add(item.ActorId, item.FoodId);
+				}
+
+				foreach (string homeId in snapshot.DirtyHomes)
+				{
+					if (homeId == null || !restored._dirtyHomes.Add(homeId))
+					{
+						return false;
+					}
 				}
 
 				HashSet<string> activeRunIds = new HashSet<string>(StringComparer.Ordinal);
@@ -187,7 +202,7 @@ namespace LifeSim.Gameplay.Kitchen
 				_activeRuns.Add(run.Key, run.Value);
 			}
 
-			_dishesDirty = snapshot.DishesDirty;
+			_dirtyHomes.UnionWith(restored._dirtyHomes);
 
 			return true;
 		}
@@ -297,7 +312,7 @@ namespace LifeSim.Gameplay.Kitchen
 			return TakeFoodStatus.Taken;
 		}
 
-		public FoodDefinition ConsumeCarried(string actorId)
+		public FoodDefinition ConsumeCarried(string actorId, string homeId)
 		{
 			if (actorId == null || !_carried.TryGetValue(actorId, out string foodId))
 			{
@@ -309,7 +324,7 @@ namespace LifeSim.Gameplay.Kitchen
 
 			if (food != null && food.Kind == "meal")
 			{
-				_dishesDirty = true;
+				_dirtyHomes.Add(homeId ?? WorldObject.NoHome);
 			}
 
 			return food;
@@ -346,16 +361,9 @@ namespace LifeSim.Gameplay.Kitchen
 			return PutBackStatus.PutBack;
 		}
 
-		public bool WashDishes()
+		public bool WashDishes(string homeId)
 		{
-			if (!_dishesDirty)
-			{
-				return false;
-			}
-
-			_dishesDirty = false;
-
-			return true;
+			return _dirtyHomes.Remove(homeId ?? WorldObject.NoHome);
 		}
 
 		public BuyStatus Buy(string transactionId, string buyerAccountId, string sellerId, string storageId, string foodId, int quantity, long time, GameEdition edition)
@@ -793,6 +801,7 @@ namespace LifeSim.Gameplay.Kitchen
 		public CarriedFoodSnapshot[] Carried;
 		public string[] UsedRunIds;
 		public CookingRunSnapshot[] ActiveRuns;
+		public string[] DirtyHomes;
 		public bool DishesDirty;
 	}
 

@@ -45,19 +45,32 @@ namespace LifeSim.Presentation.Housing
 		public static void Wall(MeshSketch sketch, Material material, Matrix4x4 space, float length, IEnumerable<WallOpening> openings,
 			float height, float offset, float thickness)
 		{
+			Wall(sketch, material, space, -length * 0.5f, length * 0.5f, openings, height, offset, thickness);
+		}
+
+		public static void Wall(MeshSketch sketch, Material material, Matrix4x4 space, float from, float to, IEnumerable<WallOpening> openings,
+			float height, float offset, float thickness)
+		{
 			sketch.Space = space * Matrix4x4.Translate(Vector3.forward * offset);
-			float start = -length * 0.5f;
+			float start = from;
 
 			foreach (WallOpening opening in openings.OrderBy(entry => entry.Center))
 			{
-				float left = opening.Center - opening.Width * 0.5f;
+				float left = Mathf.Max(opening.Center - opening.Width * 0.5f, from);
+				float right = Mathf.Min(opening.Center + opening.Width * 0.5f, to);
+
+				if (right <= left)
+				{
+					continue;
+				}
+
 				Panel(sketch, material, start, left, 0f, height, thickness);
-				Panel(sketch, material, left, left + opening.Width, 0f, Mathf.Min(opening.Bottom, height), thickness);
-				Panel(sketch, material, left, left + opening.Width, opening.Top, height, thickness);
-				start = left + opening.Width;
+				Panel(sketch, material, left, right, 0f, Mathf.Min(opening.Bottom, height), thickness);
+				Panel(sketch, material, left, right, opening.Top, height, thickness);
+				start = right;
 			}
 
-			Panel(sketch, material, start, length * 0.5f, 0f, height, thickness);
+			Panel(sketch, material, start, to, 0f, height, thickness);
 			sketch.Space = Matrix4x4.identity;
 		}
 

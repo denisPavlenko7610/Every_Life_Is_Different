@@ -18,7 +18,7 @@ namespace LifeSim.Presentation.Housing
 		private readonly PrototypeCameraController _rig;
 		private readonly WorldInputContext _input;
 		private readonly UiRouter _router;
-		private readonly IPointerBlocker _blocker;
+		private readonly UiToolkitPointerBlocker _blocker;
 		private BuildPreview _preview;
 		private CameraPose _previousPose;
 		private WallView _previousView;
@@ -29,7 +29,7 @@ namespace LifeSim.Presentation.Housing
 		private Vector2 _lastPoint;
 
 		public BuildModeController(HomeConstruction construction, HomeBuilding building, HomeViewController view, PrototypeCameraController rig,
-			WorldInputContext input, UiRouter router, IPointerBlocker blocker)
+			WorldInputContext input, UiRouter router, UiToolkitPointerBlocker blocker)
 		{
 			_construction = construction;
 			_building = building;
@@ -42,11 +42,16 @@ namespace LifeSim.Presentation.Housing
 
 		public event Action Changed;
 
+		public event Action WorldPressed;
+
+		public Func<bool> SearchBackHandler { get; set; }
+
 		public bool IsOpen { get; private set; }
 
 		public BuildTool Tool { get; private set; }
 
-		public BuildVariants Variants { get; private set; } = new BuildVariants(HomeFloor.Wood, HomeFence.Picket, HomePlant.FreshTree);
+		public BuildVariants Variants { get; private set; } = new BuildVariants(HomeFloor.Wood, HomeFence.Picket, HomePlant.FreshTree,
+			HomeWallFinish.SagePaint, false);
 
 		public HomeGoodsAsset Catalogue => _construction.Furnishings.Catalogue;
 
@@ -89,8 +94,9 @@ namespace LifeSim.Presentation.Housing
 		public void Tick()
 		{
 			_input.Sample();
+			bool isTyping = _blocker.IsTextInputFocused;
 
-			if (_input.Build)
+			if (_input.Build && !isTyping)
 			{
 				Toggle();
 			}
@@ -100,6 +106,16 @@ namespace LifeSim.Presentation.Housing
 				return;
 			}
 
+			if (!isTyping)
+			{
+				ReadShortcuts();
+			}
+
+			TrackPointer();
+		}
+
+		private void ReadShortcuts()
+		{
 			if (_input.Undo)
 			{
 				Undo();
@@ -113,8 +129,6 @@ namespace LifeSim.Presentation.Housing
 			{
 				Turn(_input.Turn);
 			}
-
-			TrackPointer();
 		}
 
 		public void Toggle()
@@ -140,20 +154,32 @@ namespace LifeSim.Presentation.Housing
 
 		public void SelectFloor(HomeFloor floor)
 		{
-			Variants = new BuildVariants(floor, Variants.Fence, Variants.Plant);
+			Variants = new BuildVariants(floor, Variants.Fence, Variants.Plant, Variants.Finish, Variants.WholeRoom);
 			Select(BuildTool.Floor);
 		}
 
 		public void SelectFence(HomeFence fence)
 		{
-			Variants = new BuildVariants(Variants.Floor, fence, Variants.Plant);
+			Variants = new BuildVariants(Variants.Floor, fence, Variants.Plant, Variants.Finish, Variants.WholeRoom);
 			Select(BuildTool.Fence);
 		}
 
 		public void SelectPlant(HomePlant plant)
 		{
-			Variants = new BuildVariants(Variants.Floor, Variants.Fence, plant);
+			Variants = new BuildVariants(Variants.Floor, Variants.Fence, plant, Variants.Finish, Variants.WholeRoom);
 			Select(BuildTool.Plant);
+		}
+
+		public void SelectFinish(HomeWallFinish finish)
+		{
+			Variants = new BuildVariants(Variants.Floor, Variants.Fence, Variants.Plant, finish, Variants.WholeRoom);
+			Select(BuildTool.Finish);
+		}
+
+		public void SelectFinishReach(bool wholeRoom)
+		{
+			Variants = new BuildVariants(Variants.Floor, Variants.Fence, Variants.Plant, Variants.Finish, wholeRoom);
+			Select(BuildTool.Finish);
 		}
 
 		public void SelectCategory(HomeGoodCategory category)
@@ -219,7 +245,18 @@ namespace LifeSim.Presentation.Housing
 			Changed?.Invoke();
 		}
 
-		public bool Confirm()
+		public void Copy(string itemId)
+		{
+			if (!_plan.TryGetItem(itemId, out HomeFurnishing item))
+			{
+				return;
+			}
+
+			Turns = item.Turns;
+			SelectGood(item.Good);
+		}
+
+		public bool Confirm(bool isRepeating = false)
 		{
 			if (!IsOpen || !Edit.HasValue)
 			{
@@ -238,10 +275,26 @@ namespace LifeSim.Presentation.Housing
 				return false;
 			}
 
+			HomeEdit placed = Edit.Value;
 			_carriedId = null;
 			Suggest(null);
+			KeepPlacing(placed, isRepeating);
 
 			return true;
+		}
+
+		private void KeepPlacing(HomeEdit placed, bool isRepeating)
+		{
+			if (Tool == BuildTool.Goods && !isRepeating)
+			{
+				Good = null;
+				_preview.HideEdit();
+				Changed?.Invoke();
+			}
+			else if (Tool == BuildTool.Move && isRepeating && _plan.TryGetItem(placed.Item, out HomeFurnishing moved))
+			{
+				Copy(moved.Id);
+			}
 		}
 
 		public void Undo()
@@ -286,16 +339,20 @@ namespace LifeSim.Presentation.Housing
 			{
 				_isDragging = true;
 				_dragStart = point;
+				WorldPressed?.Invoke();
 			}
 
-			if (Tool == BuildTool.Goods || Tool == BuildTool.Move || Tool == BuildTool.Sell)
+			if (Tool == BuildTool.Goods || Tool == BuildTool.Move || Tool == BuildTool.Sell || Tool == BuildTool.Copy)
 			{
 				TrackGoods(point);
 
 				return;
 			}
 
-			HomeEdit? edit = BuildToolRules.EditFor(Tool, Variants, _plan, _isDragging ? _dragStart : point, point);
+			HomeWallFace? pointedFace = Tool == BuildTool.Finish ? PointedFace() : null;
+			HomeEdit? edit = pointedFace.HasValue
+				? BuildToolRules.FinishOn(pointedFace, Variants)
+				: BuildToolRules.EditFor(Tool, Variants, _plan, _isDragging ? _dragStart : point, point);
 
 			if (edit.HasValue)
 			{
@@ -333,7 +390,7 @@ namespace LifeSim.Presentation.Housing
 				ClearSuggestion();
 			}
 
-			if (Tool == BuildTool.Move && pointedId != null)
+			if ((Tool == BuildTool.Move || Tool == BuildTool.Copy) && pointedId != null)
 			{
 				_preview.ShowItem(pointedId, _plan, true);
 			}
@@ -349,9 +406,13 @@ namespace LifeSim.Presentation.Housing
 			{
 				PickUp(pointedId);
 			}
+			else if (Tool == BuildTool.Copy)
+			{
+				Copy(pointedId);
+			}
 			else
 			{
-				Confirm();
+				Confirm(_input.Repeat);
 			}
 		}
 
@@ -416,6 +477,36 @@ namespace LifeSim.Presentation.Housing
 			return nearestId ?? GoodsPlacementRules.ItemAt(_plan, Goods, point)?.Id;
 		}
 
+		private HomeWallFace? PointedFace()
+		{
+			Ray ray = _rig.ViewCamera.ScreenPointToRay(_input.Position);
+			HomeWallFace? nearestFace = null;
+			float nearest = float.PositiveInfinity;
+
+			foreach (RaycastHit hit in Physics.RaycastAll(ray, PickDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+			{
+				if (hit.distance >= nearest || !hit.collider.transform.IsChildOf(_building.Structure) || IsAboveLoweredWall(hit.point))
+				{
+					continue;
+				}
+
+				HomeWallFace? face = BuildToolRules.FaceAt(_plan, _building.ToPlan(hit.point), _building.transform.InverseTransformDirection(hit.normal));
+
+				if (face.HasValue)
+				{
+					nearestFace = face;
+					nearest = hit.distance;
+				}
+			}
+
+			return nearestFace;
+		}
+
+		private bool IsAboveLoweredWall(Vector3 surfacePoint)
+		{
+			return _building.transform.InverseTransformPoint(surfacePoint).y > WallSketch.StubHeight && _view.IsSeeThrough(surfacePoint);
+		}
+
 		private void ShowCarried(bool isShown)
 		{
 			if (_construction.Furnishings.TryGet(_carriedId, out HomeFurniture furniture))
@@ -439,6 +530,11 @@ namespace LifeSim.Presentation.Housing
 
 		private bool StepBack()
 		{
+			if (SearchBackHandler != null && SearchBackHandler())
+			{
+				return true;
+			}
+
 			bool isStepped = CancelDrag() | PutBack();
 
 			if (!isStepped && Tool == BuildTool.Goods && Good != null)

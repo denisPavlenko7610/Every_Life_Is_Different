@@ -185,6 +185,12 @@ namespace LifeSim.PlayModeTests
 				if (finish)
 				{
 					yield return Complete(target, action);
+
+					if (action == "eat" || action == "wash_dishes")
+					{
+						Assert.AreEqual(action == "eat", _session.Kitchen.HasDirtyDishes(HomeId + "home"));
+					}
+
 					_session.Clock.SetSpeed(GameSpeed.Normal);
 
 					continue;

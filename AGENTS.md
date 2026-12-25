@@ -125,6 +125,40 @@ Contracts to know before touching them: [ARCHITECTURE](Docs/Docs/ARCHITECTURE.md
 - When you want to add something that was not asked for, either propose it, or just add it if you are confident the user would agree.
 - End the reply with what you added on your own and why.
 
+## Test scope and order
+
+- Match the test run to the change. Do not run every test after a small edit. Where this file says tests must pass, it means the
+  tests of the scope chosen here.
+- Choose the widest scope that any changed file hits:
+  - None: documentation and task-list edits only.
+  - Module: a change inside one module or feature that keeps its public contract: its own tests (EditMode, plus PlayMode when runtime or
+    scene behaviour changed).
+  - Dependents: a changed public contract or shared code: that module and every test assembly that depends on it, found through asmdef
+    references.
+  - Full: shared foundation or bootstrap code, asmdefs, packages, Unity version or project settings, save formats or migrations, mass
+    moves or large refactoring, a release or store build, or an owner request.
+- Run in priority order and stop at the first failure: compilation and console; tests that cover the changed behaviour; the rest of the
+  affected EditMode tests; affected PlayMode tests; then slow, performance, `Explicit` and player-build checks, only when the change
+  concerns them or for a release.
+- Narrow a run with `unity command test run --filter <name> --filter-type TestName|Assembly|Category` (PlayMode adds
+  `--mode playmode --async-tests true`). One filter per run.
+- After a fix rerun the failed tests first, then the chosen scope once. Do not rerun a passed scope when nothing it covers has changed.
+- When the dependents are unclear, go one scope wider. Report the scope that was run and what was not.
+- Gameplay and Application changes usually need only the matching EditMode classes; Presentation changes add the PlayMode tests of the affected screen.
+- `ArchitectureTests` belongs to the scope whenever an asmdef or a layer dependency changes.
+
+## Task priority
+
+- Every open task carries one priority: `Critical`, `High`, `Medium` or `Low`. Add it in the same edit that adds a task, right after the
+  difficulty label: ``- [ ] `Sonnet / Sol` `High` Task text``.
+- `Critical`: broken build or tests, data or save loss, a crash, a security leak or a release blocker. `High`: a broken or missing core
+  feature needed for the next release. `Medium`: a normal feature or quality improvement. `Low`: cosmetics, cleanup and ideas.
+- Take the highest-priority open, unblocked task with your own difficulty label; list order decides only between equal priorities.
+  An unblocked `Critical` task goes first, ahead of the current queue. A task named by the owner still wins.
+- Priority never overrides dependencies or gates. When a `Critical` task is blocked, take its open blocker first if your label allows it.
+- An older open task without a priority gets one when the queue is next read for work. Existing `P1`, `P2` and `P3` marks mean
+  `High`, `Medium` and `Low`.
+
 ## Task difficulty labels
 
 - Every open task in `Docs/Tasks.md` carries one label: `Junie Lite / Luna`, `Sonnet / Sol`, `Opus / Astra` or `Владелец`. The table and rules are in that file.

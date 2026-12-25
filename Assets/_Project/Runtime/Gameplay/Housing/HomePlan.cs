@@ -12,6 +12,7 @@ namespace LifeSim.Gameplay.Housing
 
 		private readonly HashSet<HomeEdge> _walls = new HashSet<HomeEdge>();
 		private readonly Dictionary<HomeEdge, HomeOpening> _openings = new Dictionary<HomeEdge, HomeOpening>();
+		private readonly Dictionary<HomeWallFace, HomeWallFinish> _finishes = new Dictionary<HomeWallFace, HomeWallFinish>();
 		private readonly HomeFloor[] _floors;
 		private readonly HomeGround[] _ground;
 		private readonly Dictionary<HomeEdge, HomeFence> _fences = new Dictionary<HomeEdge, HomeFence>();
@@ -49,6 +50,16 @@ namespace LifeSim.Gameplay.Housing
 		public List<HomeEdge> SortedWalls()
 		{
 			List<HomeEdge> sorted = new List<HomeEdge>(_walls);
+			sorted.Sort();
+
+			return sorted;
+		}
+
+		public IEnumerable<HomeWallFace> FinishedFaces => _finishes.Keys;
+
+		public List<HomeWallFace> SortedFinishedFaces()
+		{
+			List<HomeWallFace> sorted = new List<HomeWallFace>(_finishes.Keys);
 			sorted.Sort();
 
 			return sorted;
@@ -164,6 +175,11 @@ namespace LifeSim.Gameplay.Housing
 			return _openings.TryGetValue(edge, out opening);
 		}
 
+		public HomeWallFinish FinishOf(HomeWallFace face)
+		{
+			return _finishes.TryGetValue(face, out HomeWallFinish finish) ? finish : HomeWallFinish.None;
+		}
+
 		public HomeFloor FloorAt(int x, int z)
 		{
 			return ContainsCell(x, z) ? _floors[z * Width + x] : HomeFloor.None;
@@ -205,6 +221,11 @@ namespace LifeSim.Gameplay.Housing
 				clone._items.Add(pair.Key, pair.Value);
 			}
 
+			foreach (KeyValuePair<HomeWallFace, HomeWallFinish> pair in _finishes)
+			{
+				clone._finishes.Add(pair.Key, pair.Value);
+			}
+
 			Array.Copy(_floors, clone._floors, _floors.Length);
 			Array.Copy(_ground, clone._ground, _ground.Length);
 
@@ -237,7 +258,8 @@ namespace LifeSim.Gameplay.Housing
 		public bool HasSameStructure(HomePlan other)
 		{
 			if (other == null || Width != other.Width || Depth != other.Depth || !_walls.SetEquals(other._walls)
-				|| _openings.Count != other._openings.Count || _fences.Count != other._fences.Count || _plants.Count != other._plants.Count)
+				|| _openings.Count != other._openings.Count || _fences.Count != other._fences.Count || _plants.Count != other._plants.Count
+				|| _finishes.Count != other._finishes.Count)
 			{
 				return false;
 			}
@@ -261,6 +283,14 @@ namespace LifeSim.Gameplay.Housing
 			foreach (KeyValuePair<(int x, int z), HomePlant> pair in _plants)
 			{
 				if (!other._plants.TryGetValue(pair.Key, out HomePlant plant) || plant != pair.Value)
+				{
+					return false;
+				}
+			}
+
+			foreach (KeyValuePair<HomeWallFace, HomeWallFinish> pair in _finishes)
+			{
+				if (other.FinishOf(pair.Key) != pair.Value)
 				{
 					return false;
 				}
@@ -294,11 +324,30 @@ namespace LifeSim.Gameplay.Housing
 			if (_walls.Remove(edge))
 			{
 				RemoveOpening(edge);
+				_finishes.Remove(new HomeWallFace(edge, HomeWallSide.Low));
+				_finishes.Remove(new HomeWallFace(edge, HomeWallSide.High));
 
 				return true;
 			}
 
 			return false;
+		}
+
+		public void SetFinish(HomeWallFace face, HomeWallFinish finish)
+		{
+			if (!_walls.Contains(face.Edge))
+			{
+				throw new ArgumentOutOfRangeException(nameof(face), "The finish needs a wall.");
+			}
+
+			if (finish == HomeWallFinish.None)
+			{
+				_finishes.Remove(face);
+			}
+			else
+			{
+				_finishes[face] = finish;
+			}
 		}
 
 		public void SetFence(HomeEdge edge, HomeFence fence)
@@ -423,6 +472,7 @@ namespace LifeSim.Gameplay.Housing
 			List<HomeEdge> fences = SortedFences();
 			List<HomePlanting> plants = SortedPlants();
 			List<HomeFurnishing> items = SortedItems();
+			List<HomeWallFace> finishes = SortedFinishedFaces();
 			HomePlanSnapshot snapshot = new HomePlanSnapshot
 			{
 				Width = Width,
@@ -433,7 +483,8 @@ namespace LifeSim.Gameplay.Housing
 				Fences = new HomeFenceSnapshot[fences.Count],
 				Ground = new string[Depth],
 				Plants = new HomePlantSnapshot[plants.Count],
-				Items = new HomeItemSnapshot[items.Count]
+				Items = new HomeItemSnapshot[items.Count],
+				Finishes = new HomeFinishSnapshot[finishes.Count]
 			};
 
 			for (int index = 0; index < walls.Count; index++)
@@ -464,6 +515,19 @@ namespace LifeSim.Gameplay.Housing
 				snapshot.Items[index] = new HomeItemSnapshot { Id = item.Id, Good = item.Good, X = item.X, Z = item.Z, Turns = item.Turns, Support = item.Support };
 			}
 
+			for (int index = 0; index < finishes.Count; index++)
+			{
+				HomeWallFace face = finishes[index];
+				snapshot.Finishes[index] = new HomeFinishSnapshot
+				{
+					X = face.Edge.X,
+					Z = face.Edge.Z,
+					Axis = face.Edge.Axis,
+					Side = face.Side,
+					Finish = _finishes[face]
+				};
+			}
+
 			for (int z = 0; z < Depth; z++)
 			{
 				char[] row = new char[Width];
@@ -488,7 +552,7 @@ namespace LifeSim.Gameplay.Housing
 
 			if (snapshot == null || snapshot.Width <= 0 || snapshot.Width > MaxCells || snapshot.Depth <= 0 || snapshot.Depth > MaxCells
 				|| snapshot.Walls == null || snapshot.Openings == null || snapshot.Floors == null || snapshot.Floors.Length != snapshot.Depth
-				|| snapshot.Fences == null || snapshot.Plants == null || snapshot.Items == null || snapshot.Ground == null || snapshot.Ground.Length != snapshot.Depth)
+				|| snapshot.Fences == null || snapshot.Plants == null || snapshot.Items == null || snapshot.Finishes == null || snapshot.Ground == null || snapshot.Ground.Length != snapshot.Depth)
 			{
 				return false;
 			}
@@ -508,6 +572,24 @@ namespace LifeSim.Gameplay.Housing
 				{
 					return false;
 				}
+			}
+
+			foreach (HomeFinishSnapshot finish in snapshot.Finishes)
+			{
+				if (finish == null || !IsKnownAxis(finish.Axis) || !Enum.IsDefined(typeof(HomeWallSide), finish.Side)
+					|| !Enum.IsDefined(typeof(HomeWallFinish), finish.Finish) || finish.Finish == HomeWallFinish.None)
+				{
+					return false;
+				}
+
+				HomeWallFace face = new HomeWallFace(new HomeEdge(finish.X, finish.Z, finish.Axis), finish.Side);
+
+				if (!restored.HasWall(face.Edge) || restored.FinishOf(face) != HomeWallFinish.None)
+				{
+					return false;
+				}
+
+				restored.SetFinish(face, finish.Finish);
 			}
 
 			foreach (HomeFenceSnapshot fence in snapshot.Fences)
@@ -619,6 +701,17 @@ namespace LifeSim.Gameplay.Housing
 		public string[] Ground;
 		public HomePlantSnapshot[] Plants;
 		public HomeItemSnapshot[] Items;
+		public HomeFinishSnapshot[] Finishes;
+	}
+
+	[Serializable]
+	public sealed class HomeFinishSnapshot
+	{
+		public int X;
+		public int Z;
+		public HomeAxis Axis;
+		public HomeWallSide Side;
+		public HomeWallFinish Finish;
 	}
 
 	[Serializable]

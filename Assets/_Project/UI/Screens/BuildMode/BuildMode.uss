@@ -82,8 +82,22 @@
     background-color: var(--color-muted);
 }
 
+.lifesim-ui .build-tool {
+    width: 90px;
+    margin: 0 2px;
+    padding: 8px 1px 6px;
+}
+
+.lifesim-ui .build-tool .build-tool__label {
+    font-size: 13px;
+}
+
 .lifesim-ui .build-floor {
     min-height: 76px;
+}
+
+.lifesim-ui .build-floor--wide {
+    width: 124px;
 }
 
 .lifesim-ui .build-tool:hover,
@@ -135,7 +149,7 @@
     padding: 0;
     width: 100%;
     color: var(--color-text);
-    font-size: 15px;
+    font-size: 14px;
     white-space: normal;
     -unity-text-align: upper-center;
     -unity-font-definition: var(--font-strong);
@@ -147,6 +161,7 @@
 }
 
 .build-goods {
+    max-width: 100%;
     padding: 12px;
     margin-top: 10px;
     border-radius: 26px;
@@ -161,6 +176,34 @@
 
 .build-cards {
     margin-top: 10px;
+}
+
+.build-cards .unity-scroll-view__content-container {
+    flex-direction: row;
+    justify-content: center;
+    min-width: 100%;
+}
+
+.build-find {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.build-search {
+    width: 340px;
+}
+
+.build-search .unity-base-field__input {
+    padding: 0 12px;
+    border-radius: 14px;
+}
+
+.build-nothing {
+    color: var(--color-text);
+    font-size: 17px;
+    -unity-text-align: middle-center;
 }
 
 .lifesim-ui .build-category {
@@ -250,6 +293,41 @@
 .build-floor__swatch--tile { background-color: #E6EEF0; }
 .build-floor__swatch--stone { background-color: #BFB7AA; }
 .build-floor__swatch--none { background-color: #8FBF5A; }
+.build-floor__swatch--finish-white { background-color: #F4F1E8; }
+.build-floor__swatch--finish-sage { background-color: #B5C9A8; }
+.build-floor__swatch--finish-blue { background-color: #A9C6DC; }
+.build-floor__swatch--finish-rose { background-color: #E8BDB4; }
+.build-floor__swatch--finish-stripes {
+    background-image: url("project://database/Assets/_Project/Content/World/WillowbrookDressing/Textures/StripedPaper.png");
+    -unity-background-scale-mode: scale-and-crop;
+    -unity-background-image-tint-color: #F1DFAE;
+}
+.build-floor__swatch--finish-floral {
+    background-image: url("project://database/Assets/_Project/Content/World/WillowbrookDressing/Textures/FloralPaper.png");
+    -unity-background-scale-mode: scale-and-crop;
+    -unity-background-image-tint-color: #DCC8E6;
+}
+.build-floor__swatch--finish-tile {
+    background-image: url("project://database/Assets/_Project/Content/World/WillowbrookDressing/Textures/WallTiles.png");
+    -unity-background-scale-mode: scale-and-crop;
+    -unity-background-image-tint-color: #BFE0DD;
+}
+.build-floor__swatch--finish-planks {
+    background-image: url("project://database/Assets/_Project/Content/World/WillowbrookDressing/Textures/Planks.png");
+    -unity-background-scale-mode: scale-and-crop;
+    -unity-background-image-tint-color: #B98E68;
+}
+.build-floor__swatch--finish-siding {
+    background-image: url("project://database/Assets/_Project/Content/World/WillowbrookDressing/Textures/Siding.png");
+    -unity-background-scale-mode: scale-and-crop;
+    -unity-background-image-tint-color: #F7E2A2;
+}
+.build-floor__swatch--finish-brick {
+    background-image: url("project://database/Assets/_Project/Content/World/WillowbrookDressing/Textures/Brick.png");
+    -unity-background-scale-mode: scale-and-crop;
+    -unity-background-image-tint-color: #C77F62;
+}
+.build-floor__swatch--finish-none { background-color: #F1E7D6; }
 .build-floor__swatch--picket { background-color: #F4F1E8; }
 .build-floor__swatch--board { background-color: #B98E68; }
 .build-floor__swatch--hedge { background-color: #6FA84C; }
@@ -263,6 +341,7 @@
 .build-tool__icon--walls { background-image: url("project://database/Assets/_Project/Art/UI/Icons/walls.png"); }
 .build-tool__icon--room { background-image: url("project://database/Assets/_Project/Art/UI/Icons/room.png"); }
 .build-tool__icon--floor { background-image: url("project://database/Assets/_Project/Art/UI/Icons/floor.png"); }
+.build-tool__icon--finish { background-image: url("project://database/Assets/_Project/Art/UI/Icons/paint.png"); }
 .build-tool__icon--door { background-image: url("project://database/Assets/_Project/Art/UI/Icons/door.png"); }
 .build-tool__icon--window { background-image: url("project://database/Assets/_Project/Art/UI/Icons/window.png"); }
 .build-tool__icon--fence { background-image: url("project://database/Assets/_Project/Art/UI/Icons/fence.png"); }
@@ -274,6 +353,7 @@
 .build-tool__icon--goods { background-image: url("project://database/Assets/_Project/Art/UI/Icons/sofa.png"); }
 .build-tool__icon--move { background-image: url("project://database/Assets/_Project/Art/UI/Icons/move.png"); }
 .build-tool__icon--sell { background-image: url("project://database/Assets/_Project/Art/UI/Icons/sell.png"); }
+.build-tool__icon--copy { background-image: url("project://database/Assets/_Project/Art/UI/Icons/copy.png"); }
 .build-tool__icon--rotate { background-image: url("project://database/Assets/_Project/Art/UI/Icons/rotate.png"); }
 .build-tool__icon--undo { background-image: url("project://database/Assets/_Project/Art/UI/Icons/undo.png"); }
 .build-tool__icon--redo { background-image: url("project://database/Assets/_Project/Art/UI/Icons/redo.png"); }

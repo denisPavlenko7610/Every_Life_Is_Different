@@ -50,6 +50,7 @@ ICONS = {
     "build": "hammer",
     "room": "bounding-box",
     "floor": "checkerboard",
+    "paint": "paint-roller",
     "window": "grid-four",
     "demolish": "trash",
     "fence": "barricade",
@@ -59,6 +60,7 @@ ICONS = {
     "tree": "tree",
     "undo": "arrow-u-up-left",
     "redo": "arrow-u-up-right",
+    "copy": "eyedropper",
     "done": "check-fat",
 }
 RIBBON_STOPS = ((0.0, (138, 75, 224)), (0.55, (212, 72, 146)), (1.0, (236, 98, 74)))

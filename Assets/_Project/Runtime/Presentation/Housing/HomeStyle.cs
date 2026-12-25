@@ -23,6 +23,7 @@ namespace LifeSim.Presentation.Housing
 		public Material Knob;
 		public Material LampMetal;
 		public Material LampGlow;
+		public Material[] Finishes;
 		public Material Roof;
 		public Material Wood;
 		public Material LightWood;
@@ -42,6 +43,13 @@ namespace LifeSim.Presentation.Housing
 		public GameObject Plant(HomePlant plant)
 		{
 			return Plants[(int)plant];
+		}
+
+		public Material Finish(HomeWallFinish finish)
+		{
+			return finish == HomeWallFinish.None
+				? throw new ArgumentOutOfRangeException(nameof(finish), "A bare wall has no finish material.")
+				: Finishes[(int)finish - 1];
 		}
 
 		public Material Floor(HomeFloor floor)

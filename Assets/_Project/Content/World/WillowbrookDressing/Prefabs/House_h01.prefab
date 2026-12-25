@@ -7228,6 +7228,7 @@ MonoBehaviour:
       Z: 815
       Turns: 2
       Support: 
+    Finishes: []
   _style:
     Siding: {fileID: 2100000, guid: 2962a4ceadd48eb41b3e4c79afb862ef, type: 2}
     Plaster: {fileID: 2100000, guid: 2b3ffc552dbe0e54cb5edb18c2d4ba06, type: 2}
@@ -7245,6 +7246,17 @@ MonoBehaviour:
     Knob: {fileID: 2100000, guid: 59016a79bd33c2c40841d3290feb128f, type: 2}
     LampMetal: {fileID: 2100000, guid: e888df1fde81b54489e58694bc094811, type: 2}
     LampGlow: {fileID: 2100000, guid: 9b337a90913e0734a8a1fb22ea86d30e, type: 2}
+    Finishes:
+    - {fileID: 2100000, guid: e7cc7f6e009070c4fafacfb5355c5a83, type: 2}
+    - {fileID: 2100000, guid: 6e735915b0af03244babf98d7c15b14e, type: 2}
+    - {fileID: 2100000, guid: a29a8e351c6daf7478c7c49bf90701bd, type: 2}
+    - {fileID: 2100000, guid: 3a81ecf9c0301a24fbfd101e2faaa330, type: 2}
+    - {fileID: 2100000, guid: f4e1f6628ae1d3d4d90b9f115b373681, type: 2}
+    - {fileID: 2100000, guid: cad4c23cd135a2b46a6e7fcdf0235b70, type: 2}
+    - {fileID: 2100000, guid: 0b6fe6fb9ac760042b7ea6eacec1c014, type: 2}
+    - {fileID: 2100000, guid: ead007dd6bc87e84f8391f76a3f1a98d, type: 2}
+    - {fileID: 2100000, guid: ba45f3dde14fede469cdcb0f9e71811c, type: 2}
+    - {fileID: 2100000, guid: e72754d0fe86a85449f62f45bdfd2db4, type: 2}
     Roof: {fileID: 2100000, guid: 004e96397d08a764ca9f4dfdd869959f, type: 2}
     Wood: {fileID: 2100000, guid: ead007dd6bc87e84f8391f76a3f1a98d, type: 2}
     LightWood: {fileID: 2100000, guid: 77439222c39303d42abd5149ec6e4412, type: 2}

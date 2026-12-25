@@ -20,7 +20,7 @@ namespace LifeSim.Application.Session
 {
 	public sealed class GameSession : IDisposable
 	{
-		public const int SaveSchemaVersion = 8;
+		public const int SaveSchemaVersion = 10;
 		public const string LoadPauseOwnerId = "save.load";
 
 		private string _controlledActorId;
@@ -503,6 +503,12 @@ namespace LifeSim.Application.Session
 					return false;
 				}
 
+				if (!HaveKnownHomes(objects, snapshot.Kitchen.DirtyHomes, homes))
+				{
+
+					return false;
+				}
+
 				KitchenService kitchen = new KitchenService(catalog, ledger, pantry);
 
 				if (!kitchen.TryRestoreSnapshot(snapshot.Kitchen, header.edition))
@@ -614,6 +620,35 @@ namespace LifeSim.Application.Session
 
 				return false;
 			}
+		}
+
+		private static bool HaveKnownHomes(WorldObjectRegistry objects, string[] dirtyHomes, HomeBuildService homes)
+		{
+			if (dirtyHomes == null)
+			{
+
+				return false;
+			}
+
+			foreach (string homeId in dirtyHomes)
+			{
+				if (homeId != WorldObject.NoHome && !homes.Contains(homeId))
+				{
+
+					return false;
+				}
+			}
+
+			foreach (WorldObject worldObject in objects.All)
+			{
+				if (worldObject.HomeId != WorldObject.NoHome && !homes.Contains(worldObject.HomeId))
+				{
+
+					return false;
+				}
+			}
+
+			return true;
 		}
 
 		private static List<string> GetNpcActorIds(CharacterRegistrySnapshot snapshot)

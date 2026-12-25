@@ -161,6 +161,17 @@ namespace LifeSim.Presentation.Characters
 			return _isStrolling;
 		}
 
+		public void StopStroll()
+		{
+			_pendingStroll = null;
+
+			if (_isStrolling)
+			{
+				_isStrolling = false;
+				_mover.Stop();
+			}
+		}
+
 		private void AdvanceSwim(float timeScale)
 		{
 			if (_swim == null)

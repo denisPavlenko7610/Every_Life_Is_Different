@@ -54,6 +54,12 @@ namespace LifeSim.Editor.World
 			return material;
 		}
 
+		public Material StripedPaper(int rgb) => Surface("StripedPaper", rgb, "StripedPaper", 0.8f, 0.05f);
+
+		public Material FloralPaper(int rgb) => Surface("FloralPaper", rgb, "FloralPaper", 0.8f, 0.05f);
+
+		public Material WallTiles(int rgb) => Surface("WallTiles", rgb, "WallTiles", 0.8f, 0.55f);
+
 		public Material PoolTiles(int rgb) => Surface("PoolTiles", rgb, "PoolTiles", 2.4f, 0.4f);
 
 		public Material Water(int rgb, float opacity)
@@ -293,6 +299,22 @@ namespace LifeSim.Editor.World
 
 				return (grout ? 0.68f : 0.78f) + 0.22f * Mathf.Clamp01(web);
 			});
+			Paint("StripedPaper", (u, v) =>
+			{
+				float stripe = Mathf.Repeat(u * 5f, 1f);
+				bool isPinstripe = stripe > 0.72f && stripe < 0.77f;
+
+				return isPinstripe ? 0.72f : stripe < 0.5f ? 0.86f : 1f;
+			});
+			Paint("FloralPaper", (u, v) => Mathf.Min(Blossom(u, v), Blossom(u + 0.25f, v + 0.25f)));
+			Paint("WallTiles", (u, v) =>
+			{
+				float x = Mathf.Repeat(u * 6f, 1f);
+				float y = Mathf.Repeat(v * 6f, 1f);
+				float tone = Mathf.Lerp(0.93f, 1f, Hash(Mathf.FloorToInt(u * 6f), Mathf.FloorToInt(v * 6f), 113));
+
+				return x < 0.05f || y < 0.05f ? 0.78f : tone;
+			});
 			Paint("Ripples", (u, v) => Noise(u, v, 9, 107) * 0.6f + Noise(u, v, 21, 109) * 0.4f);
 			TextureImporter ripples = (TextureImporter)AssetImporter.GetAtPath(_folder + "/Textures/Ripples.png");
 
@@ -310,6 +332,28 @@ namespace LifeSim.Editor.World
 
 				return Mathf.Lerp(0.5f, 1.05f, Mathf.SmoothStep(0.2f, 0.75f, leaves));
 			});
+		}
+
+		private static float Blossom(float u, float v)
+		{
+			float x = Mathf.Repeat(u * 2f, 1f) - 0.5f;
+			float y = Mathf.Repeat(v * 2f, 1f) - 0.5f;
+			float radius = Mathf.Sqrt(x * x + y * y);
+			float petals = 0.13f + 0.05f * Mathf.Cos(Mathf.Atan2(y, x) * 5f);
+
+			if (radius < 0.045f)
+			{
+				return 1f;
+			}
+
+			if (radius < petals)
+			{
+				return 0.74f;
+			}
+
+			bool isLeaf = Mathf.Abs(y + 0.2f) < 0.035f * (1f - Mathf.Abs(x) / 0.2f) && Mathf.Abs(x) < 0.2f;
+
+			return isLeaf ? 0.84f : 1f;
 		}
 
 		private void Paint(string name, Func<float, float, float> shade)

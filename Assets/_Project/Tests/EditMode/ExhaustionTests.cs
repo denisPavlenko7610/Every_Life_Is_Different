@@ -179,7 +179,7 @@ namespace LifeSim.Tests
 			Complete(take);
 			Assert.That(_kitchen.CarriedFoodOf(PlayerActor), Is.EqualTo("apple"));
 
-			_kitchen.ConsumeCarried(PlayerActor);
+			_kitchen.ConsumeCarried(PlayerActor, WorldObject.NoHome);
 			Complete(take);
 			Assert.That(_kitchen.CarriedFoodOf(PlayerActor), Is.EqualTo(FoodActionHandler.LeftoversFoodId));
 			Assert.That(_kitchen.TakeLeftovers(PlayerActor, Fridge, FoodActionHandler.LeftoversFoodId), Is.EqualTo(TakeFoodStatus.HandsFull));

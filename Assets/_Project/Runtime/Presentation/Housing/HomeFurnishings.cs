@@ -19,6 +19,7 @@ namespace LifeSim.Presentation.Housing
 		private readonly HomeGoodsAsset _catalogue;
 		private readonly GameSession _session;
 		private readonly InteractionPointRegistry _registry;
+		private readonly string _homeId;
 		private readonly string _idPrefix;
 		private readonly Transform _root;
 		private readonly Dictionary<string, HomeFurniture> _furniture = new Dictionary<string, HomeFurniture>(StringComparer.Ordinal);
@@ -31,6 +32,7 @@ namespace LifeSim.Presentation.Housing
 			_catalogue = catalogue;
 			_session = session;
 			_registry = registry;
+			_homeId = homeId;
 			_idPrefix = homeId.Substring(0, homeId.LastIndexOf('.') + 1);
 			_root = building.transform.Find(RootName);
 			Goods = catalogue.CreateGoods(session.Catalog);
@@ -287,7 +289,7 @@ namespace LifeSim.Presentation.Housing
 			{
 				Vector3 approach = point.ApproachPosition;
 				_session.Objects.Register(point.TargetId, point.DefinitionId, new[] { point.SlotId },
-					approachPosition: new WorldPosition(approach.x, approach.y, approach.z));
+					approachPosition: new WorldPosition(approach.x, approach.y, approach.z), homeId: _homeId);
 			}
 		}
 

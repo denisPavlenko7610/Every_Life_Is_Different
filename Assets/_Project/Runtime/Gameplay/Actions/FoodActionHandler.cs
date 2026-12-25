@@ -248,7 +248,7 @@ namespace LifeSim.Gameplay.Actions
 				case FoodActionKind.TakeFood:
 					return TakeFood(command.ActorId, plan) == TakeFoodStatus.Taken;
 				case FoodActionKind.Eat:
-					FoodDefinition consumed = _kitchen.ConsumeCarried(command.ActorId);
+					FoodDefinition consumed = _kitchen.ConsumeCarried(command.ActorId, HomeOf(command));
 
 					return consumed != null && consumed.Id == plan.FoodId;
 				case FoodActionKind.PrepareRecipe:
@@ -259,10 +259,15 @@ namespace LifeSim.Gameplay.Actions
 				case FoodActionKind.StoreFood:
 					return _kitchen.PutBackCarried(command.ActorId, plan.StorageId) == PutBackStatus.PutBack;
 				case FoodActionKind.WashDishes:
-					return _kitchen.WashDishes();
+					return _kitchen.WashDishes(HomeOf(command));
 				default:
 					return false;
 			}
+		}
+
+		private string HomeOf(ActionCommand command)
+		{
+			return _objects.Get(command.TargetId).HomeId;
 		}
 
 		private TakeFoodStatus TakeFood(string actorId, FoodActionPlan plan)
@@ -461,7 +466,7 @@ namespace LifeSim.Gameplay.Actions
 		{
 			plan = null;
 
-			if (action.Minutes <= 0 || !_kitchen.DishesDirty || !_catalog.TryGetItem(target.DefinitionId, out ItemDefinition item)
+			if (action.Minutes <= 0 || !_kitchen.HasDirtyDishes(target.HomeId) || !_catalog.TryGetItem(target.DefinitionId, out ItemDefinition item)
 				|| !Contains(item.ActionIds, action.Id))
 			{
 				return false;
@@ -480,7 +485,7 @@ namespace LifeSim.Gameplay.Actions
 
 			foreach (WorldObject worldObject in _objects.All)
 			{
-				if (worldObject.IsAccessible && !equipmentIds.Contains(worldObject.DefinitionId))
+				if (worldObject.IsAccessible && worldObject.HomeId == target.HomeId && !equipmentIds.Contains(worldObject.DefinitionId))
 				{
 					equipmentIds.Add(worldObject.DefinitionId);
 				}
@@ -511,7 +516,7 @@ namespace LifeSim.Gameplay.Actions
 
 				foreach (string storageId in storageIds)
 				{
-					if (!_objects.Contains(storageId))
+					if (!_objects.TryGet(storageId, out WorldObject storage) || storage.HomeId != target.HomeId)
 					{
 						continue;
 					}

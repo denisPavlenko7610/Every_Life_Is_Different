@@ -51,6 +51,23 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void Register_KeepsTheHomeThroughSaving()
+		{
+			WorldObject bed = _objects.Register(FirstBed, BedDefinition, new[] { FirstBedSlot }, homeId: "town.h01.home");
+			WorldObject sofa = _objects.Register(Sofa, SofaDefinition, new[] { SofaSlot });
+
+			Assert.That(bed.HomeId, Is.EqualTo("town.h01.home"));
+			Assert.That(sofa.HomeId, Is.EqualTo(WorldObject.NoHome));
+
+			WorldObjectRegistry restored = new WorldObjectRegistry(ActionTestWorld.ItemCatalog(BedDefinition, SofaDefinition));
+
+			Assert.That(restored.TryRestoreSnapshot(_objects.CaptureSnapshot()), Is.True);
+			Assert.That(restored.Get(FirstBed).HomeId, Is.EqualTo("town.h01.home"));
+			Assert.That(restored.Get(Sofa).HomeId, Is.EqualTo(WorldObject.NoHome));
+			Assert.Throws<ArgumentException>(() => _objects.Register(SecondBed, BedDefinition, new[] { SecondBedSlot }, homeId: " "));
+		}
+
+		[Test]
 		public void TwoObjectsOfOneDefinitionHaveDifferentInstancesAndSlots()
 		{
 			WorldObject first = _objects.Register(FirstBed, BedDefinition, new[] { FirstBedSlot });

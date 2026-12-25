@@ -12,6 +12,8 @@ namespace LifeSim.Gameplay.World
 
 	public sealed class WorldObject
 	{
+		public const string NoHome = "";
+
 		private readonly ReadOnlyCollection<string> _slotIds;
 
 		internal WorldObject(
@@ -19,11 +21,13 @@ namespace LifeSim.Gameplay.World
 			string definitionId,
 			IList<string> slotIds,
 			WorldObjectAccess access,
-			WorldPosition? approachPosition)
+			WorldPosition? approachPosition,
+			string homeId)
 		{
 			InstanceId = instanceId;
 			DefinitionId = definitionId;
 			Access = access;
+			HomeId = homeId;
 			HasApproachPosition = approachPosition.HasValue;
 			ApproachPosition = approachPosition.GetValueOrDefault();
 			_slotIds = new ReadOnlyCollection<string>(new List<string>(slotIds));
@@ -36,6 +40,8 @@ namespace LifeSim.Gameplay.World
 		public WorldObjectAccess Access { get; }
 
 		public bool IsAccessible => Access == WorldObjectAccess.Accessible;
+
+		public string HomeId { get; }
 
 		public bool HasApproachPosition { get; }
 

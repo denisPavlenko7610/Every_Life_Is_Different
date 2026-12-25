@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using LifeSim.Application.Session;
+using LifeSim.Application.World;
 using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Housing;
 using LifeSim.Gameplay.Knowledge;
 using LifeSim.Gameplay.Relationships;
+using LifeSim.Gameplay.World;
 
 namespace LifeSim.Infrastructure.Persistence
 {
@@ -50,7 +52,9 @@ namespace LifeSim.Infrastructure.Persistence
 				new SaveSchemaFourToFiveMigration(),
 				new SaveSchemaFiveToSixMigration(),
 				new SaveSchemaSixToSevenMigration(),
-				new SaveSchemaSevenToEightMigration()
+				new SaveSchemaSevenToEightMigration(),
+				new SaveSchemaEightToNineMigration(),
+				new SaveSchemaNineToTenMigration()
 			});
 		}
 
@@ -306,6 +310,103 @@ namespace LifeSim.Infrastructure.Persistence
 
 					item.Support = null;
 				}
+			}
+
+			return true;
+		}
+	}
+
+	public sealed class SaveSchemaEightToNineMigration : ISaveMigration
+	{
+		public int FromVersion => 8;
+
+		public int ToVersion => 9;
+
+		public bool TryMigrate(GameSessionSnapshot snapshot)
+		{
+			if (snapshot == null || snapshot.Header == null || snapshot.Header.schemaVersion != FromVersion
+				|| snapshot.Homes == null || snapshot.Homes.Homes == null
+				|| snapshot.Objects == null || snapshot.Objects.Objects == null || snapshot.Kitchen == null)
+			{
+				return false;
+			}
+
+			foreach (WorldObjectSnapshot worldObject in snapshot.Objects.Objects)
+			{
+				if (worldObject == null)
+				{
+					return false;
+				}
+
+				worldObject.HomeId = WorldObject.NoHome;
+			}
+
+			List<string> homeIds = new List<string>();
+
+			foreach (HomeSnapshot home in snapshot.Homes.Homes)
+			{
+				if (home == null || string.IsNullOrWhiteSpace(home.Id))
+				{
+					return false;
+				}
+
+				homeIds.Add(home.Id);
+				AssignFurniture(snapshot.Objects.Objects, home.Id);
+			}
+
+			if (homeIds.Count == 0)
+			{
+				homeIds.Add(WorldObject.NoHome);
+			}
+
+			snapshot.Kitchen.DirtyHomes = snapshot.Kitchen.DishesDirty ? homeIds.ToArray() : new string[0];
+			snapshot.Kitchen.DishesDirty = false;
+
+			return true;
+		}
+
+		private static void AssignFurniture(WorldObjectSnapshot[] objects, string homeId)
+		{
+			string idPrefix = homeId.Substring(0, homeId.LastIndexOf('.') + 1);
+
+			if (idPrefix.Length == 0)
+			{
+				return;
+			}
+
+			foreach (WorldObjectSnapshot worldObject in objects)
+			{
+				if (worldObject.DefinitionId != TownVisits.EntranceDefinitionId && worldObject.InstanceId != null
+					&& worldObject.InstanceId.StartsWith(idPrefix, StringComparison.Ordinal))
+				{
+					worldObject.HomeId = homeId;
+				}
+			}
+		}
+	}
+
+	public sealed class SaveSchemaNineToTenMigration : ISaveMigration
+	{
+		public int FromVersion => 9;
+
+		public int ToVersion => 10;
+
+		public bool TryMigrate(GameSessionSnapshot snapshot)
+		{
+			if (snapshot == null || snapshot.Header == null || snapshot.Header.schemaVersion != FromVersion
+				|| snapshot.Homes == null || snapshot.Homes.Homes == null)
+			{
+				return false;
+			}
+
+			foreach (HomeSnapshot home in snapshot.Homes.Homes)
+			{
+				if (home?.Plan == null)
+				{
+					return false;
+				}
+
+				home.Plan.Finishes = new HomeFinishSnapshot[0];
 			}
 
 			return true;
