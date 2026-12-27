@@ -31,7 +31,7 @@
 Краткий порядок по текущим блокерам; критерии приёмки остаются в карточках ниже.
 
 0. **Долги по аудиту** (раздел «Этап A»): AUD вместе с близкими VIS.
-   Из A7 первыми: AUD-10 → AUD-36 (еда в городе), AUD-34 → AUD-35 (соседи; без них не начать VIS-06, AUD-09 и 030).
+   Из A7 первыми: AUD-36 (еда в городе), AUD-34 → AUD-35 (соседи; без них не начать VIS-06, AUD-09 и 030).
 1. **VIS-06 — визуальный срез** (раздел «Этап V», D43). Не ждёт Gate 021; выполнять по порядку и зависимостям.
 2. **021 — Gate игрового дня.** Пройти игровой день на обычной development-сборке, сценарий A, замеры и Q06. Сейчас
    Gate не пройдена; история попыток — в [`Task021_Report.md`](Docs/Task021_Report.md). Ошибка Instrumented-сборки —
@@ -73,7 +73,7 @@
 
 | Метка | Задачи |
 |---|---|
-| `Sonnet / Sol` | AUD-09, AUD-10, AUD-12, AUD-13, AUD-14, AUD-15, AUD-16, AUD-17, AUD-18, AUD-19, AUD-21, AUD-24, AUD-25, AUD-26, AUD-27, AUD-28, AUD-31, AUD-32, AUD-36, AUD-39, AUD-40, AUD-43, AUD-44, AUD-46, AUD-47, AUD-48, AUD-49, AUD-50, AUD-52, AUD-53, AUD-55, AUD-57, AUD-63, AUD-64, AUD-67, AUD-68, BLD-06, JL-001, JL-002, JL-006, JL-030, JL-040, 116, 117, 118, 119, 120, 121, 122, 102.2, 102.3, 102.4, 102.5, 103.2, 103.3, 103.4, 104.2, 104.3, 107.4, 108, 109, 110, 111, 124, 127, 128, 129, 130, 132, 135, 137, 138, 139, 141, 142, 145, 146, SUR-04, SUR-08, SUR-09, SUR-11, SUR-14, SUR-15, SUR-16, SUR-18, SUR-20, SUR-23, SUR-24, SUR-25, SUR-26, SUR-30, SUR-33, SUR-35, SUR-37, SUR-39, SUR-43, SUR-44, SUR-45, SUR-46, SUR-50, SUR-51 |
+| `Sonnet / Sol` | AUD-09, AUD-15, AUD-16, AUD-17, AUD-18, AUD-19, AUD-21, AUD-24, AUD-25, AUD-26, AUD-27, AUD-28, AUD-31, AUD-32, AUD-36, AUD-40, AUD-43, AUD-44, AUD-46, AUD-47, AUD-48, AUD-49, AUD-50, AUD-52, AUD-53, AUD-55, AUD-57, AUD-63, AUD-64, AUD-67, AUD-68, BLD-06, JL-030, 116, 117, 118, 119, 120, 121, 122, 102.2, 102.3, 102.4, 102.5, 103.2, 103.3, 103.4, 104.2, 104.3, 107.4, 108, 109, 110, 111, 124, 127, 128, 129, 130, 132, 135, 137, 138, 139, 141, 142, 145, 146, SUR-04, SUR-08, SUR-09, SUR-11, SUR-14, SUR-15, SUR-16, SUR-18, SUR-20, SUR-23, SUR-24, SUR-25, SUR-26, SUR-30, SUR-33, SUR-35, SUR-37, SUR-39, SUR-43, SUR-44, SUR-45, SUR-46, SUR-50, SUR-51 |
 | `Opus / Astra` | VIS-06, AUD-22, AUD-23, AUD-34, AUD-35, AUD-38, AUD-41, AUD-45, AUD-51, AUD-54, AUD-56, AUD-58, AUD-59, AUD-60, AUD-61, AUD-62, AUD-65, AUD-66, 021, 114, 030, AUD-33, 115, 101.1, 101.2, 101.3, 102.1, 103.1, 104.1, 105, 106.1, 106.2, 106.3, 106.4, 107.1, 107.2, 107.3, 112, 123, 125, 126, 131, 133, 134, 136, 140, 143, 144, 147, 148, 149, SUR-03, SUR-05, SUR-06, SUR-07, SUR-10, SUR-12, SUR-13, SUR-17, SUR-19, SUR-21, SUR-22, SUR-27, SUR-28, SUR-29, SUR-31, SUR-32, SUR-34, SUR-36, SUR-38, SUR-40, SUR-41, SUR-42, SUR-47, SUR-48, SUR-49 |
 
 ## 1. Как пользоваться
@@ -242,40 +242,6 @@
 - **Сделать:** в Presentation нет вызова социальных действий: меню по NPC, подтверждение, отказ, отмена. Часть VIS-06, делать вместе.
 - **Приёмка:** игрок начинает разговор из меню; PlayMode на согласие, отказ и отмену PASS.
 
-#### AUD-10 · Кухня: выбор продавца и блюда
-
-`M` · `Sonnet / Sol` · Зависит: — · Прочитать: `SIMULATION`, критерии UI-11
-
-- **Сделать:** покупка и готовка проверены только кодом; дать минимальный выбор товара и понятные причины отказа. Основа UI-11.
-- **Приёмка:** купить, приготовить и съесть из интерфейса; баланс и запас сходятся.
-
-#### AUD-12 · Состояние мебели в сохранении
-
-`S` · `Sonnet / Sol` · Зависит: — · Прочитать: `SAVE_PERSISTENCE §7`
-
-- **Сделать:** `RoomFurnitureLayout` не входит в snapshot `GameSession`; добавить с миграцией схемы.
-- **Приёмка:** перестановка переживает загрузку; тест миграции PASS.
-- **Учесть (23.12.2026):** после BLD-03 мебель h01 хранится в `HomePlan` и сохраняется (schema 7). `RoomFurnitureLayout`, `FurniturePlacement` и `FurnitureMoveService` используют только друг друга и тесты.
-- **Решение (23.12.2026):** вторую модель мебели не сохранять. Проверить перестановку в Willowbrook тестом сохранения, старые классы и их тесты удалить; тогда закрыть и JL-040.
-
-#### AUD-13 · Подключить звук к сцене
-
-`S` · `Sonnet / Sol` · Зависит: — · Прочитать: `AUDIO`
-
-- **Сделать:** код аудио есть, в игровой сцене источников и каталога сигналов не видно; подключить имеющиеся клипы к действиям и UI. Контент — задача 088.
-- **Приёмка:** клик, начало и конец действия, ambience слышны; громкости из настроек работают.
-- **Решение (23.12.2026):** клипы выбирает исполнитель из имеющихся в проекте.
-- **Найдено (23.12.2026):** в файлах сцен `Willowbrook` и `MainMenu` нет `AudioListener`; список `_audioDefinitions` в `Willowbrook` и `InteractionPrototype` пуст. Приёмку проводить в Willowbrook.
-
-#### AUD-14 · Недостающие бытовые анимации
-
-`M` · `Sonnet / Sol` · `High` · Зависит: — · Прочитать: `ANIMATION_CATALOG`
-
-- **Проблема:** еда, готовка, чтение, компьютер, мытьё рук и посуды показываются нейтральной позой или жестом `interact`.
-- **Сделать:** добавить клипы в `HouseholdAnimationBuilder` (отдельно женские и мужские) и назначить `PoseKey` действиям. Ходьба, повороты, посадка и вставание уже сделаны.
-- **Решение (25.12.2026):** источники по порядку: 1) Rocketbox (MIT): `work_table`, `work_mid`, `drink`, `newspaper`, `cell_phone` — полный список имён в репозитории, коммит `0943055`; 2) UAL2 `Consume` (CC0, уже в проекте) для еды. Сидячие клипы импортировать с описанием скелета из стоячего `idle_breathe_01`, как делает `ImportHumanoidCopy`: иначе ноги выпрямляются.
-- **Приёмка:** каждое действие узнаётся на кадре без подписи; руки не проходят через стол и столешницу; тесты анимаций PASS.
-
 #### AUD-15 · HUD для других персонажей
 
 `S` · `Sonnet / Sol` · Зависит: VIS-05 · Прочитать: `UI_DESIGN §3`
@@ -410,28 +376,10 @@
 
 #### Список
 
-- [ ] `Sonnet / Sol` **JL-001 — Тесты `NpcRandomStreams`.**
-  Код: `Assets/_Project/Runtime/Gameplay/AI/NpcRandomStreams.cs`. Тесты: `NpcUtilityPlannerTests.cs`.
-  Отказы: конструктор `NpcRandomStreams(long seed, IEnumerable<string> actorIds)`: `actorIds == null` → `ArgumentNullException`; `string.IsNullOrWhiteSpace(actorId) || _byActor.ContainsKey(actorId)` → `ArgumentException` ("Actor ids must be non-empty and unique."). `ForActor(string actorId)`: `actorId == null || !_byActor.TryGetValue(actorId, out NpcRandomStream stream)` → `KeyNotFoundException` ("NPC random stream for actor '").
-  - **Правка сделана, осталось (23.12.2026):** asset refresh, EditMode-тесты и Console check; установщик навыков Unity CLI не поддерживает клиент Junie.
-- [ ] `Sonnet / Sol` **JL-002 — Тесты `NpcRandomStream`.**
-  Код: `Assets/_Project/Runtime/Gameplay/AI/NpcRandomStreams.cs`. Тесты: `NpcRandomStreamTests.cs` (создать).
-  Отказы: конструктор `NpcRandomStream(long seed, string actorId)`: `string.IsNullOrWhiteSpace(actorId)` → `ArgumentException` ("Actor id must not be empty."). `NextIndex(int exclusiveMaximum)`: `exclusiveMaximum <= 0` → `ArgumentOutOfRangeException`.
-  Ни один тест не вызывает: `NextIndex(int exclusiveMaximum)`, `TryRestoreState(long state)`. Проверить обычный результат и границу.
-  - **Правка сделана, осталось (23.12.2026):** asset refresh, EditMode-тесты и Console check; Unity CLI не поддерживает клиента Junie для установки `unity-pipeline`.
-- [ ] `Sonnet / Sol` **JL-006 — Тесты `NpcUtilitySnapshotValue`.**
-  Код: `Assets/_Project/Runtime/Gameplay/AI/NpcUtilityWeights.cs`. Тесты: `NpcUtilitySnapshotValueTests.cs` (создать).
-  Ни один тест не вызывает: `Encode(decimal value)`, `Decode(long value)`. Проверить обычный результат и границу.
-  - **Передано 23.12.2026:** после двух неудачных compile-проверок тесты удалены; первая нашла decimal в аргументах `[TestCase]`, вторая — отсутствие `LifeSim.Gameplay.AI` в `using`. EditMode-тесты не запускались.
 - [ ] `Sonnet / Sol` **JL-030 — Тесты `Character`.**
   Код: `Assets/_Project/Runtime/Gameplay/Characters/Character.cs`. Тесты: `CharacterTests.cs` (создать).
   Отказы: конструктор `Character(CharacterDefinition definition, CharacterControl control, CharacterState state)`: `definition == null` → `ArgumentNullException`; `state == null` → `ArgumentNullException`.
   - **Передано 23.12.2026:** конструктор `internal`, EditMode assembly не имеет `InternalsVisibleTo`; прямой тест требует решения о reflection или изменении assembly visibility.
-- [ ] `Sonnet / Sol` **JL-040 — Тесты `FurnitureMoveService`.**
-  Код: `Assets/_Project/Runtime/Gameplay/Housing/FurnitureMoveService.cs`. Тесты: `FurnitureMoveServiceTests.cs` (создать).
-  Отказы: конструктор `FurnitureMoveService(RoomFurnitureLayout layout, WorldObjectRegistry objects, ActionService actions)`: `layout == null` → `ArgumentNullException`; `objects == null` → `ArgumentNullException`; `actions == null` → `ArgumentNullException`. `TryMove(instanceId, currentPlacement, replacement, approachPosition, failure)`: `currentPlacement == null` → `ArgumentNullException`; `replacement == null` → `ArgumentNullException`; `!_layout.TryReplace(replacement, currentPlacement, out RoomFurnitureLayout.PlacementRejectionReason _)` → `InvalidOperationException` ("Furniture move rollback failed.").
-  - **Передано 23.12.2026:** добавлены тесты доступных constructor/null-placement guards (9/9); rollback failure не воспроизводится без конкурентной мутации между успешным lookup и update concrete `WorldObjectRegistry`.
-
 #### AUD-32 · Тесты правил показа
 
 `M` · `Sonnet / Sol` · Зависит: —
@@ -469,12 +417,13 @@
 
 #### AUD-36 · Купить еду в городе
 
-`M` · `Sonnet / Sol` · Зависит: AUD-10 · Прочитать: `ECONOMY_CAREERS`, `Food.csv`, `ACTION_SYSTEM`
+`M` · `Sonnet / Sol` `Medium` · Зависит: — · Прочитать: `ECONOMY_CAREERS`, `Food.csv`, `ACTION_SYSTEM`
 
 - **Проблема:** стартовый запас — хлеб, сыр, два яблока и две воды. В Willowbrook нет точки с `buy_food`, поэтому еда кончается навсегда.
-- **Сделать:** дать прилавку магазина в городе действие покупки через готовый `FoodPurchaseRequest` и выбор из AUD-10; купленное попадает в холодильник дома.
+- **Сделать:** дать прилавку магазина в городе действие покупки через готовый `FoodPurchaseRequest` и выбор товара из меню холодильника (AUD-10, `KitchenMenu`); купленное попадает в холодильник дома.
 - **Решение (23.12.2026):** пока магазин работает без продавца и расписания; цены по рынку и доставка — 070.
 - **Приёмка:** дом → магазин → покупка → готовка → еда; при нехватке денег и отмене баланс и запас не меняются; без холодильника отказ с причиной.
+- **Правка сделана, осталось:** открыть сохранённую сцену Willowbrook в Edit Mode и запустить `LifeSim/World/Dress Willowbrook`; подтвердить, что редактор пересоберёт dressing/NavMesh и удалит ручные изменения внутри `__GeneratedByWillowbrookDressingBuilder`. Затем выполнить Unity compile/Console, EditMode и PlayMode проверки. До этого `AUD-36` остаётся открытой.
 
 #### AUD-38 · Комфорт мебели
 
@@ -484,17 +433,9 @@
 - **Сделать:** качество и комфорт предмета ограниченно ускоряют восстановление; каталог показывает это до покупки. Комфорт остаётся модификатором, не седьмой шкалой.
 - **Приёмка:** `bed_comfort` восстанавливает лучше `bed_basic` в заданных пределах; ×1 и ×10 дают одинаковый итог; мебель не заменяет сон и еду.
 
-#### AUD-39 · Действия не привязаны к одной модели мебели
-
-`S` · `Sonnet / Sol` · Зависит: — · Прочитать: `ACTION_SYSTEM`, `Items.csv`, `Actions.csv`
-
-- **Проблема:** `HouseholdActionHandler` сравнивает ID: `bed_basic`, `shower_basic`, `toilet_basic`, `tv_basic`, `computer_basic`, `bookshelf_basic`, `sink_bath`. На любой другой кровати нельзя вздремнуть, в другом душе — помыться. Это мешает 129.
-- **Сделать:** решать по действиям самого предмета (`Items.csv`, поле `actions`) и требованию сиденья; сравнения с конкретными ID убрать.
-- **Приёмка:** тест с `bed_comfort` и вторым душем; у прежних предметов поведение то же; неподходящий предмет отклоняется.
-
 #### AUD-40 · Плита и горячие блюда
 
-`M` · `Sonnet / Sol` · Зависит: AUD-10 · Прочитать: `GDD §5.4`, `Recipes.csv`, `HOUSING_BUILD §3.1`
+`M` · `Sonnet / Sol` · Зависит: — · Прочитать: `GDD §5.4`, `Recipes.csv`, `HOUSING_BUILD §3.1`
 
 - **Проблема:** на кухне и в каталоге нет плиты; рецепты с `cook` не включены, доступны только холодные блюда.
 - **Сделать:** плита из имеющихся моделей (`kitchenStove` или `Kitchen_Oven`) в каталоге и в h01; омлет и паста через действие `cook`; без плиты — причина «нужна плита».
@@ -2615,7 +2556,7 @@ task IDs; GDD и status/evidence документы сохраняют спец�
 
 - **Учесть (23.12.2026):** запрет менять стены и опора на `RoomFurnitureLayout` устарели (D45, BLD-01–BLD-03). Модель дома — `HomePlan`; осталось распространить правила на другие участки.
 
-- Сверить Housing/RoomFurnitureLayout/Money/Ledger/inventory; не вводить второй ledger/ownership. Определить buildable
+- Сверить Housing/HomePlan/Money/Ledger/inventory; не вводить второй ledger/ownership. Определить buildable
   interior и допустимый двор, сетка 0.5 м или согласованная, rotation 90°, preview/ghost и validation. Lot/Unit
   определяются реальным правом собственности/аренды.
 - Проверять footprint/rotation/intersections/floor-wall region/ownership/door/required corridors/existing approaches.

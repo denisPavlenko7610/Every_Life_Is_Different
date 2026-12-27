@@ -11,6 +11,7 @@ namespace LifeSim.Editor.Animation
 	public static class HouseholdAnimationBuilder
 	{
 		public const string MenuPath = "LifeSim/Animation/Build Household Clips";
+		public const string HandWorkMenuPath = "LifeSim/Animation/Rebuild Hand Work Clips";
 		public const string OutputFolder = "Assets/_Project/Art/Animation/Household";
 
 		private const string ScratchFolder = "Assets/_Project/Art/Animation/_HouseholdScratch";
@@ -88,7 +89,9 @@ namespace LifeSim.Editor.Animation
 			("sit_loop", "sit_chair_idle_neutral_01", true),
 			("sit_exit", "sit_stand_up_chair_01", false),
 			("sit_exit_left", "sit_stand_up_chair_left", false),
-			("sit_exit_right", "sit_stand_up_chair_right", false)
+			("sit_exit_right", "sit_stand_up_chair_right", false),
+			("drink", "drink_drinking.max", true),
+			("phone", "cell_phone_textmessage.max", true)
 		};
 
 		private static readonly ClipSpec[] Specs = PersonSpecs(FemalePrefix, string.Empty).Concat(SharedSpecs).ToArray();
@@ -102,15 +105,9 @@ namespace LifeSim.Editor.Animation
 
 		public static string ClipPath(string key, bool isMale)
 		{
-			foreach (ClipSpec spec in MaleSpecs)
-			{
-				if (isMale && spec.Key == key + MaleSuffix)
-				{
-					return ClipPath(spec.Key);
-				}
-			}
+			bool isPersonal = MaleSpecs.Any(spec => spec.Key == key + MaleSuffix) || HandWorkMotions.All.Any(motion => motion.Key == key);
 
-			return ClipPath(key);
+			return ClipPath(isMale && isPersonal ? key + MaleSuffix : key);
 		}
 
 		public static string ClipPath(string key)
@@ -125,6 +122,11 @@ namespace LifeSim.Editor.Animation
 			foreach (ClipSpec spec in Specs)
 			{
 				keys.Add(spec.Key);
+			}
+
+			foreach (HandWorkMotion motion in HandWorkMotions.All)
+			{
+				keys.Add(motion.Key);
 			}
 
 			return keys;
@@ -147,6 +149,8 @@ namespace LifeSim.Editor.Animation
 			try
 			{
 				BuildClips();
+				BuildHandWork(false, false);
+				BuildHandWork(true, false);
 				BuildSet(false);
 				BuildSet(true);
 			}
@@ -155,6 +159,55 @@ namespace LifeSim.Editor.Animation
 				AssetDatabase.DeleteAsset(ScratchFolder);
 				AssetDatabase.SaveAssets();
 				AssetDatabase.Refresh();
+			}
+		}
+
+		[MenuItem(HandWorkMenuPath)]
+		public static void RebuildHandWork()
+		{
+			if (EditorApplication.isPlayingOrWillChangePlaymode)
+			{
+				Debug.LogError("Household animation build is not available in Play mode.");
+
+				return;
+			}
+
+			BuildHandWork(false, true);
+			BuildHandWork(true, true);
+			BuildSet(false);
+			BuildSet(true);
+			AssetDatabase.SaveAssets();
+		}
+
+		private static void BuildHandWork(bool isMale, bool replaces)
+		{
+			GameObject body = AssetDatabase.LoadAssetAtPath<GameObject>(CharacterPrefabBuilder.ReferencePrefab(isMale));
+			AnimationClip standing = AssetDatabase.LoadAssetAtPath<AnimationClip>(ClipPath(CharacterClipPlayer.IdleKey, isMale));
+
+			foreach (HandWorkMotion motion in HandWorkMotions.All)
+			{
+				string path = ClipPath(motion.Key, isMale);
+				AnimationClip existing = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+
+				if (existing != null && !replaces)
+				{
+					continue;
+				}
+
+				AnimationClip source = AssetDatabase.LoadAssetAtPath<AnimationClip>(ClipPath(motion.BaseKey, isMale));
+				AnimationClip clip = HandWorkBaker.Bake(body, standing, source, motion);
+				clip.name = System.IO.Path.GetFileNameWithoutExtension(path);
+
+				if (existing == null)
+				{
+					AssetDatabase.CreateAsset(clip, path);
+
+					continue;
+				}
+
+				EditorUtility.CopySerialized(clip, existing);
+				EditorUtility.SetDirty(existing);
+				UnityEngine.Object.DestroyImmediate(clip);
 			}
 		}
 

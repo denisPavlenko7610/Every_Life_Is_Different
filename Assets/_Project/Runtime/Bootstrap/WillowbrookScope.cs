@@ -3,6 +3,7 @@ using LifeSim.Application.Actions;
 using LifeSim.Application.Session;
 using LifeSim.Application.Simulation;
 using LifeSim.Application.World;
+using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Kitchen;
 using LifeSim.Gameplay.Simulation;
@@ -75,6 +76,7 @@ namespace LifeSim.Bootstrap
 			NavMeshTravelRouteProvider travelRouteProvider = new NavMeshTravelRouteProvider();
 			GameDataCatalog catalog = SavedGames.LoadCatalog(_definitions);
 			SessionOrigin origin = OpenSession(catalog, travelRouteProvider, out bool isLoaded);
+			AssignPlayerHomes();
 			SaveSlotStore saveStore = SavedGames.CreateStore(catalog);
 			TownVisits visits = new TownVisits(_session, layout.ToDefinition(), layout.ToEntrances(ArrivalAt), _homeDwellingId);
 			AudioCueCatalog audioCatalog = new AudioCueCatalog(_audioDefinitions);
@@ -95,6 +97,12 @@ namespace LifeSim.Bootstrap
 			}
 
 			furnishings.Show(_session.Homes.PlanOf(_homeDwellingId));
+			InteractionPoint groceryPoint = GroceryPointInTown();
+
+			if (groceryPoint != null)
+			{
+				InteractionRequests.Register(new[] { groceryPoint }, interactionPoints, _session.Objects);
+			}
 
 			if (!isLoaded)
 			{
@@ -116,6 +124,7 @@ namespace LifeSim.Bootstrap
 			builder.RegisterEntryPoint<AudioSettingsInitializer>();
 			builder.RegisterEntryPoint<AudioActionSignalBridge>();
 			builder.RegisterEntryPoint<AudioStateDriver>();
+			builder.RegisterEntryPoint<UiAudioSignalBridge>();
 			UiToolkitPointerBlocker pointerBlocker = new UiToolkitPointerBlocker(_hudDocument);
 			builder.RegisterInstance(pointerBlocker);
 			builder.RegisterInstance<IPointerBlocker>(pointerBlocker);
@@ -222,6 +231,44 @@ namespace LifeSim.Bootstrap
 			_session.Clock.ReleasePause(GameSession.LoadPauseOwnerId);
 
 			return new SessionOrigin(snapshot.Header.saveId, isFromOlderSave);
+		}
+
+		private void AssignPlayerHomes()
+		{
+			foreach (Character character in _session.Characters.All)
+			{
+				if (character.Control == CharacterControl.Player && string.IsNullOrEmpty(character.State.HomeId))
+				{
+					character.State.SetHome(_homeDwellingId);
+				}
+			}
+		}
+
+		private InteractionPoint GroceryPointInTown()
+		{
+			InteractionPoint groceryPoint = null;
+
+			foreach (InteractionPoint point in transform.parent.GetComponentsInChildren<InteractionPoint>(true))
+			{
+				if (point.TargetId != KitchenMenu.GroceryCounterTargetId)
+				{
+					continue;
+				}
+
+				if (groceryPoint != null)
+				{
+					throw new InvalidOperationException("Willowbrook has more than one grocery counter interaction point.");
+				}
+
+				groceryPoint = point;
+			}
+
+			if (groceryPoint == null)
+			{
+				return null;
+			}
+
+			return groceryPoint;
 		}
 
 		private T CreateChild<T>(string childName) where T : Component

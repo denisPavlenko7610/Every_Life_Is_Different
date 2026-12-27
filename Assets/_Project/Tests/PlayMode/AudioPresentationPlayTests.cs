@@ -7,6 +7,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 
 namespace LifeSim.PlayModeTests
 {
@@ -22,6 +23,8 @@ namespace LifeSim.PlayModeTests
 		private AudioService _audio;
 		private AudioLoopRegistry _loops;
 		private MusicController _music;
+		private GameObject _uiDocumentObject;
+		private UiAudioSignalBridge _uiBridge;
 
 		[UnitySetUp]
 		public IEnumerator SetUp()
@@ -37,6 +40,7 @@ namespace LifeSim.PlayModeTests
 		[UnityTearDown]
 		public IEnumerator TearDown()
 		{
+			_uiBridge?.Dispose();
 			_music?.Dispose();
 			_loops?.Dispose();
 			_audio?.Dispose();
@@ -44,6 +48,11 @@ namespace LifeSim.PlayModeTests
 			if (_owner != null)
 			{
 				Object.Destroy(_owner);
+			}
+
+			if (_uiDocumentObject != null)
+			{
+				Object.Destroy(_uiDocumentObject);
 			}
 
 			foreach (AudioClipDefinition definition in _definitions)
@@ -130,6 +139,49 @@ namespace LifeSim.PlayModeTests
 
 			_music.Stop(0f);
 			Assert.AreEqual(0, _audio.ActiveVoiceCount);
+		}
+
+		[UnityTest]
+		public IEnumerator UiClickBridgePlaysOneCueAndUnregistersOnDispose()
+		{
+			AudioClipDefinition definition = AssetDatabase.LoadAssetAtPath<AudioClipDefinition>(
+				"Assets/_Project/Settings/Audio/Definitions/AudioClipDefinition_UI_Click.asset");
+			PanelSettings panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/_Project/UI/Screens/InteractionPrototype/HudPanelSettings.asset");
+			Assert.IsNotNull(definition);
+			Assert.IsNotNull(panelSettings);
+			AudioCueCatalog catalog = new AudioCueCatalog(new[] { definition });
+			_uiDocumentObject = new GameObject("UiAudioSignalBridgeTest");
+			UIDocument document = _uiDocumentObject.AddComponent<UIDocument>();
+			document.panelSettings = panelSettings;
+			yield return null;
+
+			VisualElement root = document.rootVisualElement;
+			Assert.IsNotNull(root.panel);
+			Button button = new Button();
+			root.Add(button);
+			_uiBridge = new UiAudioSignalBridge(_audio, catalog, document);
+			_uiBridge.Start();
+			_uiBridge.Start();
+
+			SendClick(button);
+
+			Assert.AreEqual(1, _audio.ActiveVoiceCount);
+			_uiBridge.Dispose();
+			yield return new WaitForSecondsRealtime(0.15f);
+			Assert.AreEqual(0, _audio.ActiveVoiceCount);
+
+			SendClick(button);
+
+			Assert.AreEqual(0, _audio.ActiveVoiceCount);
+		}
+
+		private static void SendClick(VisualElement target)
+		{
+			using (ClickEvent click = ClickEvent.GetPooled())
+			{
+				click.target = target;
+				target.SendEvent(click);
+			}
 		}
 
 		private AudioCue CreateCue(AudioBus bus, bool loop, float fadeInSeconds, float fadeOutSeconds, int sampleCount = 48000)

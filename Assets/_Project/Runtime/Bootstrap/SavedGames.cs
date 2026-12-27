@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using LifeSim.Application.Session;
 using LifeSim.Application.World;
+using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Content;
 using LifeSim.Infrastructure.Content;
 using LifeSim.Infrastructure.Persistence;
@@ -26,7 +27,11 @@ namespace LifeSim.Bootstrap
 
 		public static GameDataCatalog LoadCatalog(GameDataDefinitionsAsset definitions)
 		{
-			return GameDataDefinitionLoader.Load(definitions, TownVisits.EntranceItem(), TownVisits.VisitAction());
+			return GameDataDefinitionLoader.LoadWithSceneDefinitions(
+				definitions,
+				TownVisits.EntranceItem(),
+				TownVisits.VisitAction(),
+				FoodActionHandler.CreateBuyFoodActionDefinition());
 		}
 
 		public static SaveSlotStore CreateStore(GameDataCatalog catalog)

@@ -190,7 +190,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: LifeSim.Presentation::LifeSim.Presentation.MainMenu.MainMenuBootstrap
   _document: {fileID: 725990631}
   _menuAssets: {fileID: 11400000, guid: 07791471352c022409198da19a238680, type: 2}
-  _gameSceneName: InteractionPrototype
 --- !u!1 &1094366452
 GameObject:
   m_ObjectHideFlags: 0
@@ -201,6 +200,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1094366454}
   - component: {fileID: 1094366453}
+  - component: {fileID: 1094366455}
   m_Layer: 0
   m_Name: MainMenuScope
   m_TagString: Untagged
@@ -225,7 +225,9 @@ MonoBehaviour:
   _parentType: 
   _injectHierarchy: 1
   _audioMixer: {fileID: 24100000, guid: 079e4d3dc3f8ad545bd7f3fbebc30c9e, type: 2}
-  _audioDefinitions: []
+  _audioDefinitions:
+  - {fileID: 11400000, guid: f4a08bab93f8e7c4c88f87a98bee015f, type: 2}
+  _document: {fileID: 725990631}
   _definitions: {fileID: 11400000, guid: 1c779c097ae69c04b95900fc40e6b264, type: 2}
 --- !u!4 &1094366454
 Transform:
@@ -242,6 +244,14 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!81 &1094366455
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1094366452}
+  m_Enabled: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

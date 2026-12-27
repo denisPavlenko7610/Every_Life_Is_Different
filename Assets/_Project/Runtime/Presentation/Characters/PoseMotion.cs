@@ -13,6 +13,7 @@ namespace LifeSim.Presentation.Characters
 		public const string LoopSuffix = "_loop";
 
 		public const float BedSitOut = 0.42f;
+		public const float WorkStep = 0.18f;
 
 		private const float SmallTurnDegrees = 8f;
 		private const float QuickTurnSeconds = 0.35f;
@@ -21,6 +22,8 @@ namespace LifeSim.Presentation.Characters
 		private const float StepSpeed = 1.2f;
 		private const float SeatRate = 1.35f;
 		private const float StepDistance = 0.04f;
+
+		private static readonly string[] WorktopPoses = { "cook", "wash" };
 
 		private readonly Func<string, RootTrack> _tracks;
 		private readonly Pose _approach;
@@ -42,10 +45,10 @@ namespace LifeSim.Presentation.Characters
 		{
 			_tracks = tracks ?? throw new ArgumentNullException(nameof(tracks));
 			_approach = approach;
-			_anchor = anchor;
+			_anchor = Array.IndexOf(WorktopPoses, poseKey) >= 0 ? new Pose(anchor.position + anchor.forward * WorkStep, anchor.rotation) : anchor;
 			_loopKey = loopKey;
 			_isLying = poseKey == LiePose;
-			_isSeat = _isLying || poseKey == SitPose;
+			_isSeat = _isLying || SeatRules.IsSeated(poseKey);
 			_seat = _isLying ? BedsideOf(approach, anchor) : anchor;
 			_side = _isLying ? SeatSide.Front : SeatRules.SideOf(anchor, approach.position);
 			_stand = _isSeat ? SeatRules.StandingPose(_seat, tracks(SeatRules.EnterKey(_side)), approach.position.y) : new Pose(approach.position, anchor.rotation);
@@ -63,7 +66,7 @@ namespace LifeSim.Presentation.Characters
 
 			if (isResumed)
 			{
-				Current = anchor;
+				Current = _anchor;
 				ClipKey = loopKey;
 				_isOnSeat = _isSeat;
 
@@ -84,7 +87,8 @@ namespace LifeSim.Presentation.Characters
 			}
 			else if (!_isSeat)
 			{
-				Add(new Step(loopKey, _anchor, StepSecondsOf(_stand, _anchor), null, CharacterClipPlayer.DefaultFade, false));
+				bool isStep = Vector3.Distance(_stand.position, _anchor.position) > StepDistance;
+				Add(new Step(isStep ? CharacterClipPlayer.WalkKey : loopKey, _anchor, StepSecondsOf(_stand, _anchor), null, CharacterClipPlayer.DefaultFade, false));
 			}
 
 			_from = Current;

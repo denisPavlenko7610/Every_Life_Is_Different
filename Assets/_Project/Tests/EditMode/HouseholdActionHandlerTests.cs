@@ -31,6 +31,38 @@ namespace LifeSim.Tests
 				ContentStatus.Implemented);
 		}
 
+		private static ActionDefinition CreateAction(string actionId, string effectHint)
+		{
+			return new ActionDefinition(
+				actionId,
+				1,
+				effectHint,
+				string.Empty,
+				string.Empty,
+				string.Empty,
+				"object",
+				string.Empty,
+				EditionAvailability.AllEditions,
+				ContentStatus.Implemented);
+		}
+
+		private static ItemDefinition CreateItem(string id, string category, params string[] actionIds)
+		{
+			return new ItemDefinition(id, category, 0, 1, 0, 1m, 1m, "floor", actionIds, EditionAvailability.AllEditions);
+		}
+
+		private static ActionCommand CreateCommand(string actionId, params string[] targetIds)
+		{
+			List<ActionReservation> reservations = new List<ActionReservation>();
+
+			foreach (string targetId in targetIds)
+			{
+				reservations.Add(new ActionReservation(targetId, targetId + ".slot"));
+			}
+
+			return new ActionCommand(ActorId, reservations, actionId);
+		}
+
 		private static HouseholdActionHandler CreateHandler(string effectHint, out ActionDefinition napAction)
 		{
 			ItemDefinition bed = new ItemDefinition(
@@ -100,6 +132,59 @@ namespace LifeSim.Tests
 			HouseholdActionHandler invalidEffectHandler = CreateHandler("hunger:food_value", out ActionDefinition invalidEffectAction);
 			Assert.That(invalidEffectHandler.TryCreateEffects(command, invalidEffectAction, out effects), Is.False);
 			Assert.That(effects, Is.Null);
+		}
+
+		[Test]
+		public void TryCreateEffectsUsesItemActionsAndRequiresSeatForMultiObjectActions()
+		{
+			ActionDefinition napAction = CreateAction("nap", "energy:+12");
+			ActionDefinition showerAction = CreateAction("shower", "energy:+12");
+			ActionDefinition playGameAction = CreateAction("play_game", "energy:+12");
+			ActionDefinition watchTvAction = CreateAction("watch_tv", "energy:+12");
+			ActionDefinition readAction = CreateAction("read", "energy:+12");
+			ItemDefinition[] items =
+			{
+				CreateItem("bed_comfort", "bed", "nap"),
+				CreateItem("shower.second", "appliance", "shower"),
+				CreateItem("bed.unsupported", "bed"),
+				CreateItem("computer.second", "electronics", "play_game"),
+				CreateItem("seat.second", "seat", "watch_tv", "read"),
+				CreateItem("seat.third", "seat"),
+				CreateItem("tv.second", "electronics", "watch_tv"),
+				CreateItem("shelf.second", "storage", "read")
+			};
+			ActionDefinition[] actions = { napAction, showerAction, playGameAction, watchTvAction, readAction };
+			GameDataCatalog catalog = new GameDataCatalog(
+				items,
+				new FoodDefinition[0],
+				new RecipeDefinition[0],
+				actions,
+				new ParameterDefinition[0]);
+			WorldObjectRegistry objects = new WorldObjectRegistry(catalog);
+
+			foreach (ItemDefinition item in items)
+			{
+				objects.Register(item.Id, item.Id, new[] { item.Id + ".slot" });
+			}
+
+			HouseholdActionHandler handler = new HouseholdActionHandler(catalog, objects);
+			IReadOnlyList<ActionEffect> effects;
+
+			Assert.That(handler.TryCreateEffects(CreateCommand("nap", "bed_comfort"), napAction, out effects), Is.True);
+			Assert.That(handler.TryCreateEffects(CreateCommand("shower", "shower.second"), showerAction, out effects), Is.True);
+			Assert.That(handler.TryCreateEffects(CreateCommand("nap", "bed.unsupported"), napAction, out effects), Is.False);
+			Assert.That(effects, Is.Null);
+
+			Assert.That(handler.TryCreateEffects(CreateCommand("play_game", "computer.second", "seat.second"), playGameAction, out effects), Is.True);
+			Assert.That(handler.TryCreateEffects(CreateCommand("play_game", "computer.second"), playGameAction, out effects), Is.False);
+			Assert.That(handler.TryCreateEffects(CreateCommand("watch_tv", "tv.second", "seat.second"), watchTvAction, out effects), Is.True);
+			Assert.That(handler.TryCreateEffects(CreateCommand("watch_tv", "seat.second", "tv.second"), watchTvAction, out effects), Is.True);
+			Assert.That(handler.TryCreateEffects(CreateCommand("watch_tv", "seat.second"), watchTvAction, out effects), Is.False);
+			Assert.That(handler.TryCreateEffects(CreateCommand("watch_tv", "seat.second", "seat.third"), watchTvAction, out effects), Is.False);
+			Assert.That(handler.TryCreateEffects(CreateCommand("read", "shelf.second", "seat.second"), readAction, out effects), Is.True);
+			Assert.That(handler.TryCreateEffects(CreateCommand("read", "seat.second", "shelf.second"), readAction, out effects), Is.True);
+			Assert.That(handler.TryCreateEffects(CreateCommand("read", "seat.second"), readAction, out effects), Is.False);
+			Assert.That(handler.TryCreateEffects(CreateCommand("read", "seat.second", "seat.third"), readAction, out effects), Is.False);
 		}
 	}
 }

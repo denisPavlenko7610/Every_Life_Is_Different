@@ -5,10 +5,12 @@ using RD.DependencyInjection;
 
 namespace LifeSim.Presentation.Audio
 {
-	[RequireComponent(typeof(Collider))]
+	[RequireComponent(typeof(Collider), typeof(Rigidbody))]
 	[DisallowMultipleComponent]
 	public sealed class AmbienceZone : MonoBehaviour
 	{
+		public const string SensorLayer = "Ignore Raycast";
+
 		[SerializeField] private string _zoneId;
 		[SerializeField] private string _listenerActorId = "actor.a";
 		[SerializeField] private AudioClipDefinition _ambience;
@@ -64,6 +66,15 @@ namespace LifeSim.Presentation.Audio
 		{
 			_occupants.Clear();
 			_loops?.Stop(_ownerId);
+		}
+
+		private void Reset()
+		{
+			gameObject.layer = LayerMask.NameToLayer(SensorLayer);
+			GetComponent<Collider>().isTrigger = true;
+			Rigidbody body = GetComponent<Rigidbody>();
+			body.isKinematic = true;
+			body.useGravity = false;
 		}
 
 		private void OnValidate()

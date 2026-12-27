@@ -169,7 +169,7 @@ namespace LifeSim.PlayModeTests
 		public IEnumerator SceneContainsFifteenHouseholdActionsWithOnlySupportedPoses()
 		{
 			HashSet<string> actionIds = new HashSet<string>(StringComparer.Ordinal);
-			string[] supportedPoseKeys = { "lie", "sit", "interact" };
+			string[] supportedPoseKeys = { "lie", "sit", "interact", "eat", "type", "read", "cook", "wash" };
 
 			foreach (InteractionPoint point in UnityEngine.Object.FindObjectsByType<InteractionPoint>())
 			{
@@ -1064,6 +1064,15 @@ namespace LifeSim.PlayModeTests
 		private IEnumerator ChooseFromMenu(InteractionPoint point, string actionId, string choiceKey)
 		{
 			ActionDefinitionAsset action = point.Actions.First(candidate => candidate.Id == actionId);
+			ActionOutcome? outcome = null;
+			Action<ActionExecution> track = execution =>
+			{
+				if (execution.Command.ActionId == actionId && execution.Stage == ActionStage.Finished)
+				{
+					outcome = execution.Outcome;
+				}
+			};
+			_service.ExecutionChanged += track;
 			_controller.OpenMenu(point, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
 			yield return null;
 
@@ -1075,10 +1084,10 @@ namespace LifeSim.PlayModeTests
 				ClickUiButton(MenuButton(_text.Get(choiceKey)));
 			}
 
-			yield return null;
-			Assert.IsNotNull(_service.CurrentOf(_controller.ActorId), actionId);
-			yield return WaitUntil(() => _service.CurrentOf(_controller.ActorId) == null);
-			yield return null;
+			yield return WaitUntil(() => outcome.HasValue);
+			_service.ExecutionChanged -= track;
+			Assert.AreEqual(ActionOutcome.Completed, outcome, actionId);
+			yield return WaitUntil(() => _service.SlotOwnerOf(point.SlotId) == null && _mover.CanReach(point.ApproachPosition));
 		}
 
 		private Button MenuButton(string title)

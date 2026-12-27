@@ -9,6 +9,7 @@ using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Needs;
 using LifeSim.Gameplay.Simulation;
 using LifeSim.Gameplay.Simulation.Clock;
+using LifeSim.Presentation.Animation;
 using LifeSim.Presentation.Cameras;
 using LifeSim.Presentation.Characters;
 using LifeSim.Presentation.Housing;
@@ -30,6 +31,7 @@ namespace LifeSim.PlayModeTests
 		private const float ExtraSimulationSeconds = 0.2f;
 		private const float ShortestFrame = 0.004f;
 		private const float FastestBody = 4.5f;
+		private const float HighestSeatedHead = 1.35f;
 
 		private WillowbrookScope _scope;
 		private GameSession _session;
@@ -158,6 +160,8 @@ namespace LifeSim.PlayModeTests
 				}, action);
 
 				Assert.Less(fastest, FastestBody, "The body must walk to the furniture instead of jumping through the room: " + action);
+				yield return new WaitForSeconds(CharacterClipPlayer.DefaultFade * 2f);
+				Assert.Less(CharacterBones.FindHead(_actor.transform).position.y - point.AnchorPosition.y, HighestSeatedHead, "The body must sit or lie on the furniture instead of standing on it: " + action);
 				Assert.Less(Vector3.Distance(point.AnchorPosition, _actor.transform.position), 0.05f, action);
 				_session.Queue.CancelCurrent(_actor.ActorId);
 				yield return Until(() => _session.Actions.CurrentOf(_actor.ActorId) == null && !_actor.Mover.IsSuspended, "release " + action);

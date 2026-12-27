@@ -25,12 +25,15 @@ namespace LifeSim.Tests
 		[TestCase(0f, 0.7f, "sit", "sit_enter", "sit_exit")]
 		[TestCase(-0.7f, 0f, "sit", "sit_enter_left", "sit_exit_left")]
 		[TestCase(0.7f, 0f, "sit", "sit_enter_right", "sit_exit_right")]
+		[TestCase(0f, 0.7f, "type", "sit_enter", "sit_exit")]
+		[TestCase(-0.7f, 0f, "eat", "sit_enter_left", "sit_exit_left")]
+		[TestCase(0f, 0.7f, "read", "sit_enter", "sit_exit")]
 		[TestCase(-0.95f, 0.3f, "lie", "sit_enter", "sit_exit")]
 		[TestCase(0f, 0.7f, "interact", null, null)]
 		public void BodyReachesTheAnchorAndComesBackWithoutJumps(float right, float forward, string poseKey, string enter, string exit)
 		{
 			Pose approach = ApproachAt(right, forward);
-			string loop = poseKey == "interact" ? poseKey : poseKey + PoseMotion.LoopSuffix;
+			string loop = poseKey == "sit" || poseKey == "lie" ? poseKey + PoseMotion.LoopSuffix : poseKey;
 			PoseMotion motion = new PoseMotion(approach, approach, Seat, poseKey, loop, TrackOf, false);
 			List<string> keys = new List<string>();
 
@@ -50,6 +53,24 @@ namespace LifeSim.Tests
 				CollectionAssert.Contains(keys, enter);
 				CollectionAssert.Contains(keys, exit);
 			}
+		}
+
+		[TestCase("cook")]
+		[TestCase("wash")]
+		public void WorktopActionsStepUpToTheWorktopAndBack(string poseKey)
+		{
+			Pose place = new Pose(new Vector3(1f, 0f, 2f), Quaternion.Euler(0f, 90f, 0f));
+			PoseMotion motion = new PoseMotion(place, place, place, poseKey, poseKey, TrackOf, false);
+			Play(motion, new List<string>(), false);
+
+			Assert.AreEqual(poseKey, motion.ClipKey);
+			Assert.Less(Vector3.Distance(place.position + Vector3.right * PoseMotion.WorkStep, motion.Current.position), 0.001f);
+			Assert.Less(Vector3.Distance(motion.Current.position, new PoseMotion(place, place, place, poseKey, poseKey, TrackOf, true).Current.position), 0.001f);
+
+			motion.Leave();
+			Play(motion, new List<string>(), true);
+
+			Assert.Less(Vector3.Distance(place.position, motion.Current.position), 0.001f);
 		}
 
 		[Test]

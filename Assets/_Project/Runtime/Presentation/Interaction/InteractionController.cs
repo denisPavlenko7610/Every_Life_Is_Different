@@ -6,6 +6,7 @@ using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Simulation;
 using LifeSim.Gameplay.World;
 using LifeSim.Presentation.Animation;
+using LifeSim.Presentation.Characters;
 using LifeSim.Presentation.Navigation;
 using LifeSim.Presentation.UI.Interaction;
 using LifeSim.Presentation.Vfx;
@@ -394,9 +395,9 @@ namespace LifeSim.Presentation.Interaction
 			SetActorHidden(HidesActor(_posePoint, execution.Command.ActionId));
 			_mover.Suspend();
 			string poseKey = PoseKeyOf(_posePoint, execution.Command.ActionId);
-			string enterKey = poseKey + EnterSuffix;
+			string enterKey = SeatRules.PostureOf(poseKey) + EnterSuffix;
 			_poseLoopKey = ResolveLoopKey(poseKey);
-			_poseExitKey = poseKey + ExitSuffix;
+			_poseExitKey = SeatRules.PostureOf(poseKey) + ExitSuffix;
 			BeginBlend(_posePoint.AnchorPosition, _posePoint.AnchorRotation, _clips.LengthOf(enterKey));
 			_visualState = VisualState.Entering;
 
@@ -424,7 +425,7 @@ namespace LifeSim.Presentation.Interaction
 			_mover.Suspend();
 			string poseKey = PoseKeyOf(_posePoint, execution.Command.ActionId);
 			_poseLoopKey = ResolveLoopKey(poseKey);
-			_poseExitKey = poseKey + ExitSuffix;
+			_poseExitKey = SeatRules.PostureOf(poseKey) + ExitSuffix;
 			transform.SetPositionAndRotation(_posePoint.AnchorPosition, _posePoint.AnchorRotation);
 			_visualState = VisualState.Posed;
 			_clips.Play(_poseLoopKey);

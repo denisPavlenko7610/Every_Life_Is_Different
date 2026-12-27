@@ -1,10 +1,13 @@
 using System.Linq;
 using LifeSim.Editor.Animation;
+using LifeSim.Editor.Characters;
 using LifeSim.Presentation.Navigation;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
 using UnityEngine.SceneManagement;
 using LifeSim.Presentation.Animation;
 
@@ -15,8 +18,12 @@ namespace LifeSim.Tests
 		private const string ScenePath = "Assets/_Project/Scenes/Prototypes/InteractionPrototype.unity";
 		private const string MalePerson = "Adult_A";
 		private const float YawTolerance = 4f;
+		private const float FingerThickness = 0.01f;
+		private const float SeatTolerance = 0.05f;
+		private const float HighestAnkle = 0.2f;
+		private const float VisitStep = 1f / 15f;
 
-		private static readonly string[] LoopingKeys = { "idle", "walk", "jog", "interact", "sit_loop", "lie_loop" };
+		private static readonly string[] LoopingKeys = { "idle", "walk", "jog", "interact", "sit_loop", "lie_loop", "eat", "type", "read", "cook", "wash", "drink", "phone" };
 		private static readonly string[] OneShotKeys = {
 			"sit_enter", "sit_enter_left", "sit_enter_right", "sit_exit", "sit_exit_left", "sit_exit_right", "lie_enter", "lie_exit",
 			TurnClips.LeftQuarter, TurnClips.RightQuarter, TurnClips.LeftHalf, TurnClips.RightHalf
@@ -90,6 +97,103 @@ namespace LifeSim.Tests
 			Assert.Greater(TrackOf(set, "sit_exit").Travel.y, 0.3f);
 			Assert.AreEqual(-90f, TrackOf(set, "sit_enter_left").Yaw, YawTolerance);
 			Assert.AreEqual(90f, TrackOf(set, "sit_enter_right").Yaw, YawTolerance);
+		}
+
+		[TestCase("cook", 0.78f, 0.19f)]
+		[TestCase("wash", 0.78f, 0.18f)]
+		[TestCase("type", 0.79f, 0.43f)]
+		[TestCase("eat", 0.59f, 0.23f)]
+		public void HandsWorkAboveTheSurfaceAndNeverGoThroughIt(string key, float surface, float edge)
+		{
+			foreach (bool isMale in new[] { false, true })
+			{
+				float reach = float.MinValue;
+
+				VisitFrames(key, isMale, animator =>
+				{
+					for (HumanBodyBones bone = HumanBodyBones.LeftThumbProximal; bone <= HumanBodyBones.RightLittleDistal; bone++)
+					{
+						Vector3 joint = animator.GetBoneTransform(bone).position;
+						reach = Mathf.Max(reach, joint.z);
+
+						if (joint.z > edge)
+						{
+							Assert.Greater(joint.y, surface + FingerThickness, key + " " + bone + (isMale ? " man" : " woman"));
+						}
+					}
+				});
+
+				Assert.Greater(reach, edge, key);
+			}
+		}
+
+		[TestCase("eat")]
+		[TestCase("type")]
+		[TestCase("read")]
+		public void SeatedWorkKeepsTheBodyOnTheSeat(string key)
+		{
+			foreach (bool isMale in new[] { false, true })
+			{
+				float seated = 0f;
+				VisitFrames("sit_loop", isMale, animator => seated = animator.GetBoneTransform(HumanBodyBones.Hips).position.y);
+				VisitFrames(key, isMale, animator =>
+				{
+					Assert.AreEqual(seated, animator.GetBoneTransform(HumanBodyBones.Hips).position.y, SeatTolerance, key);
+					Assert.Less(animator.GetBoneTransform(HumanBodyBones.LeftFoot).position.y, HighestAnkle, key);
+				});
+			}
+		}
+
+		[Test]
+		public void EatingBringsTheHandToTheMouth()
+		{
+			foreach (bool isMale in new[] { false, true })
+			{
+				float closest = float.MaxValue;
+				float furthest = 0f;
+
+				VisitFrames("eat", isMale, animator =>
+				{
+					float distance = Vector3.Distance(animator.GetBoneTransform(HumanBodyBones.RightIndexDistal).position, animator.GetBoneTransform(HumanBodyBones.Head).position);
+					closest = Mathf.Min(closest, distance);
+					furthest = Mathf.Max(furthest, distance);
+				});
+
+				Assert.Less(closest, 0.2f);
+				Assert.Greater(furthest, 0.4f);
+			}
+		}
+
+		private static void VisitFrames(string key, bool isMale, System.Action<Animator> visit)
+		{
+			GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CharacterPrefabBuilder.ReferencePrefab(isMale));
+			AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(HouseholdAnimationBuilder.ClipPath(key, isMale));
+			GameObject body = Object.Instantiate(prefab.GetComponentInChildren<Animator>(true).gameObject);
+			body.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+			PlayableGraph graph = PlayableGraph.Create(nameof(HouseholdAnimationAssetsTests));
+
+			try
+			{
+				Animator animator = body.GetComponent<Animator>();
+				animator.runtimeAnimatorController = null;
+				animator.applyRootMotion = false;
+				animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+				graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
+				AnimationClipPlayable playable = AnimationClipPlayable.Create(graph, clip);
+				AnimationPlayableOutput.Create(graph, "Body", animator).SetSourcePlayable(playable);
+
+				for (float time = 0f; time < clip.length; time += VisitStep)
+				{
+					playable.SetTime(time);
+					graph.Evaluate(0f);
+					visit(animator);
+				}
+			}
+			finally
+			{
+				graph.Destroy();
+				Object.DestroyImmediate(body);
+			}
 		}
 
 		private static RootTrack TrackOf(CharacterClipSet set, string key)

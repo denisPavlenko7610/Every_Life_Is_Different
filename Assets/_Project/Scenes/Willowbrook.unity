@@ -35452,6 +35452,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 678706789}
+  - {fileID: 1965109226}
   m_Father: {fileID: 2011134835}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &248133921
@@ -35478,7 +35479,11 @@ MonoBehaviour:
   _definitions: {fileID: 11400000, guid: 1c779c097ae69c04b95900fc40e6b264, type: 2}
   _homeGoods: {fileID: 11400000, guid: 2e98c82c63d06a14ba5f7f01ee5a9b38, type: 2}
   _audioMixer: {fileID: 24100000, guid: 079e4d3dc3f8ad545bd7f3fbebc30c9e, type: 2}
-  _audioDefinitions: []
+  _audioDefinitions:
+  - {fileID: 11400000, guid: f4a08bab93f8e7c4c88f87a98bee015f, type: 2}
+  - {fileID: 11400000, guid: 7eec67edbe6b39342bbf5a9d495a364a, type: 2}
+  - {fileID: 11400000, guid: 9d9583f386b5279498666f97f18475fa, type: 2}
+  - {fileID: 11400000, guid: 21005c9902e6c5e4e84de302436cd2e0, type: 2}
   _city: {fileID: 11400000, guid: 1c1fce676bafa5540aee6205f0c11d02, type: 2}
   _locations: {fileID: 1635650875}
   _cameraRig: {fileID: 1882750926}
@@ -279883,6 +279888,103 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5232687096176341966, guid: c74ce8bc89727e1488943b46fc3d99fc, type: 3}
   m_PrefabInstance: {fileID: 1964806119}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1965109225
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1965109226}
+  - component: {fileID: 1965109228}
+  - component: {fileID: 1965109227}
+  - component: {fileID: 1965109229}
+  m_Layer: 2
+  m_Name: AmbienceZone_WillowbrookMarket
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1965109226
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1965109225}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 83, y: 0, z: 19}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 248133920}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1965109227
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1965109225}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e87816522366ac141bd359ab716f6c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: LifeSim.Presentation::LifeSim.Presentation.Audio.AmbienceZone
+  _zoneId: willowbrook.market
+  _listenerActorId: actor.a
+  _ambience: {fileID: 11400000, guid: 21005c9902e6c5e4e84de302436cd2e0, type: 2}
+--- !u!65 &1965109228
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1965109225}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 68, y: 12, z: 40}
+  m_Center: {x: 0, y: 5, z: 0}
+--- !u!54 &1965109229
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1965109225}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1001 &1965909639
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -1,6 +1,7 @@
 using System.Linq;
 using LifeSim.Application.Actions;
 using LifeSim.Application.Session;
+using LifeSim.Application.World;
 using LifeSim.Editor.Content;
 using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Content;
@@ -21,6 +22,8 @@ namespace LifeSim.Tests
 		private const string FridgeSlotId = "fridge_basic.slot";
 		private const string CounterId = "counter_basic";
 		private const string CounterSlotId = "counter_basic.slot";
+		private const string MarketCounterId = "counter.market";
+		private const string MarketCounterSlotId = "counter.market.slot";
 		private const string SandwichRecipeId = "make_sandwich";
 		private const string SaladRecipeId = "make_salad";
 
@@ -35,8 +38,10 @@ namespace LifeSim.Tests
 			_catalog = GameDataDefinitionLoader.Load(asset, sceneAction: FoodActionHandler.CreateBuyFoodActionDefinition());
 			GameSessionSettings settings = new GameSessionSettings(ActorId, AccountId, 8, GameEdition.Full, 60, seed: 1);
 			_session = GameSession.StartNew(settings, _catalog);
-			_session.Objects.Register(FridgeId, FridgeId, new[] { FridgeSlotId });
-			_session.Objects.Register(CounterId, CounterId, new[] { CounterSlotId });
+			_session.Characters.Get(ActorId).State.SetHome("home.test");
+			_session.Objects.Register(FridgeId, FridgeId, new[] { FridgeSlotId }, homeId: "home.test");
+			_session.Objects.Register(CounterId, CounterId, new[] { CounterSlotId }, homeId: "home.test");
+			_session.Objects.Register(MarketCounterId, CounterId, new[] { MarketCounterSlotId });
 			_session.Pantry.Register(FridgeId);
 			_menu = new KitchenMenu(_session);
 		}
@@ -74,6 +79,40 @@ namespace LifeSim.Tests
 				"test", 0, "test")).Status, Is.EqualTo(PostStatus.Posted));
 
 			Assert.That(_menu.Purchases(ActorId, FridgeId).All(option => option.Status == BuyStatus.InsufficientFunds), Is.True);
+		}
+
+		[Test]
+		public void PurchasesAtMarketUseTheHouseholdFridge()
+		{
+			PurchaseOption bread = _menu.Purchases(ActorId, MarketCounterId).Single(option => option.FoodId == "bread");
+
+			Assert.That(bread.StorageId, Is.EqualTo(FridgeId));
+			Assert.That(bread.Status, Is.EqualTo(BuyStatus.Bought));
+		}
+
+		[Test]
+		public void PurchasesAtMarketExplainWhenTheHouseholdHasNoFridge()
+		{
+			_session.Objects.Remove(FridgeId);
+			PurchaseOption bread = _menu.Purchases(ActorId, MarketCounterId).Single(option => option.FoodId == "bread");
+
+			Assert.That(bread.StorageId, Is.Null);
+			Assert.That(bread.Status, Is.EqualTo(BuyStatus.UnknownStorage));
+			Assert.That(KitchenReasons.For(bread.Status).ReasonKey, Is.EqualTo(KitchenReasons.NoFridgeKey));
+		}
+
+		[Test]
+		public void CityCatalogCanLoadVisitAndFoodActionsTogether()
+		{
+			GameDataDefinitionsAsset asset = AssetDatabase.LoadAssetAtPath<GameDataDefinitionsAsset>(GameDataDefinitionImporter.AssetPath);
+			GameDataCatalog catalog = GameDataDefinitionLoader.LoadWithSceneDefinitions(
+				asset,
+				TownVisits.EntranceItem(),
+				TownVisits.VisitAction(),
+				FoodActionHandler.CreateBuyFoodActionDefinition());
+
+			Assert.That(catalog.TryGetAction(TownVisits.VisitAction().Id, out ActionDefinition _), Is.True);
+			Assert.That(catalog.TryGetAction(FoodActionHandler.BuyFoodActionId, out ActionDefinition _), Is.True);
 		}
 
 		[Test]

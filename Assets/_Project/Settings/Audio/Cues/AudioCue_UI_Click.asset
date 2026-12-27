@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 349ba30805614f1d87a24bf2a6773073, type: 3}
+  m_Name: AudioCue_UI_Click
+  m_EditorClassIdentifier: RD.Audio::RD.Audio.AudioCue
+  _clips:
+  - _clip: {fileID: 8300000, guid: 632d75d11cb7b084b80b75223c43d6ab, type: 3}
+    _weight: 1
+  _output: {fileID: 4878023429416359699, guid: 079e4d3dc3f8ad545bd7f3fbebc30c9e, type: 2}
+  _ignoreListenerPause: 1
+  _loop: 0
+  _priority: 96
+  _volumeRange: {x: 0.12, y: 0.17}
+  _pitchRange: {x: 0.98, y: 1.02}
+  _spatialBlend: 0
+  _panStereo: 0
+  _dopplerLevel: 0
+  _spread: 0
+  _rolloffMode: 0
+  _minDistance: 1
+  _maxDistance: 20
+  _fadeInSeconds: 0
+  _fadeOutSeconds: 0
+  _maxInstances: 6
+  _cooldownSeconds: 0.05

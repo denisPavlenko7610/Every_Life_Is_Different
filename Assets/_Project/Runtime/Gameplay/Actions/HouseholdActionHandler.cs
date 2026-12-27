@@ -54,36 +54,37 @@ namespace LifeSim.Gameplay.Actions
 		{
 			switch (actionId)
 			{
-				case "nap":
-					return primary.Id == "bed_basic";
 				case "relax":
 					return primary.Category == "seat";
-				case "shower":
-					return primary.Id == "shower_basic";
-				case "use_toilet":
-					return primary.Id == "toilet_basic";
-				case "wash_hands":
-					return primary.Id == "sink_bath";
 				case "play_game":
-					return primary.Id == "computer_basic" && HasSeatTarget(command);
+					return HasSeatTarget(command);
 				case "watch_tv":
-					return (primary.Id == "tv_basic" && HasSeatTarget(command))
-						|| (primary.Category == "seat" && HasTargetDefinition(command, "tv_basic"));
+					return primary.Category == "seat"
+						? HasTargetAction(command, actionId)
+						: HasSeatTarget(command);
+				case "nap":
+				case "shower":
+				case "use_toilet":
+				case "wash_hands":
 				case "swim":
-					return primary.Id == "home_pool";
+					return true;
 				case "read":
-					return (primary.Id == "bookshelf_basic" && HasSeatTarget(command))
-						|| (primary.Category == "seat" && HasTargetDefinition(command, "bookshelf_basic"));
+					return primary.Category == "seat"
+						? HasTargetAction(command, actionId)
+						: HasSeatTarget(command);
 				default:
 					return false;
 			}
 		}
 
-		private bool HasTargetDefinition(ActionCommand command, string definitionId)
+		private bool HasTargetAction(ActionCommand command, string actionId)
 		{
 			foreach (ActionReservation reservation in command.Reservations)
 			{
-				if (_objects.TryGet(reservation.TargetId, out WorldObject target) && target.DefinitionId == definitionId)
+				if (reservation.TargetId != command.TargetId
+					&& _objects.TryGet(reservation.TargetId, out WorldObject target)
+					&& _catalog.TryGetItem(target.DefinitionId, out ItemDefinition item)
+					&& SupportsAction(item, actionId))
 				{
 					return true;
 				}
@@ -96,7 +97,8 @@ namespace LifeSim.Gameplay.Actions
 		{
 			foreach (ActionReservation reservation in command.Reservations)
 			{
-				if (_objects.TryGet(reservation.TargetId, out WorldObject target)
+				if (reservation.TargetId != command.TargetId
+					&& _objects.TryGet(reservation.TargetId, out WorldObject target)
 					&& _catalog.TryGetItem(target.DefinitionId, out ItemDefinition item)
 					&& item.Category == "seat")
 				{

@@ -31,13 +31,13 @@
 | Ultimate Food Pack | `Packs/Ultimate Food Pack - Oct 2019-…-001/` | CC0 1.0, `License.txt` | 103 FBX = полный пак | не используется |
 | Universal Animation Library [Standard] | `Animations/Universal Animation Library[Standard]/` | CC0 1.0, `License.txt` | 2 FBX, 43 клипа (полный пак: 120+) | не используется (другой скелет, см. 4) |
 | Universal Animation Library 2 [Standard] | `Animations/Universal Animation Library 2[Standard]/` | CC0 1.0, `License.txt` | не аудирован | не используется |
-| Kenney: ui-pack, cursor-pack, game-icons, input-prompts 1.5, particle-pack, аудио | `UI/`, `Effects/`, `Audio/SFX/` | CC0, локальные `License.txt` | не аудированы | не используются |
+| Kenney: ui-pack, cursor-pack, game-icons, input-prompts 1.5, particle-pack, audio | `UI/`, `Effects/`, `Audio/SFX/` | CC0, локальные `License.txt` | аудирован только выбранный `click1.ogg`; остальные файлы не аудированы | `click1.ogg` подключён как клик UI (AUD-13) |
 | Particle Pack (Unity Technologies) | `Effects/UnityTechnologies/ParticlePack/` | Standard Unity Asset Store EULA (Asset Store id 127325, free), `License.txt` | `EffectExamples`, `TextMesh Pro` | эффекты пока не используются |
 | Cartoon FX Remaster FREE (JMO Assets) | `Effects/JMO Assets/Cartoon FX Remaster/` | Standard Unity Asset Store EULA, текст в `Readme Cartoon FX Remaster FREE.html` | бесплатная выборка эффектов | не используется |
 | Abstraction Music Loop Bundles | `Audio/Music/` | Public Domain CC0, `_LICENSE.txt` в каждом бандле | 336 OGG | не используются |
 | OpenGameArt music: Vaporware, Cozy Puzzle In-Game 2, First Light Particles, Forget Me Not | `Audio/Music/Music/` | CC0 1.0 по страницам ассетов (проверено 08.12.2026), общий `License.txt` | 4 трека | не используются |
 | Incompetech: Wholesome, Relaxing Piano Music, Tranquility Base | `Audio/Music/Music/` | CC BY 4.0 по карточкам треков (проверено 08.12.2026), общий `License.txt` с текстом атрибуции | 3 трека | не используются |
-| Sonniss GDC 2026 Game Audio Bundle | `Audio/SFX/Sonniss.com-GDC2026-GameAudioBundle/` | royalty-free: `License - GDC Game Audio.pdf` + `Readme.txt` (проверено 08.12.2026) | не аудирован | не используется |
+| Sonniss GDC 2026 Game Audio Bundle | `Audio/SFX/Sonniss.com-GDC2026-GameAudioBundle/` | royalty-free: `License - GDC Game Audio.pdf` + `Readme.txt` (страница и локальные условия проверены 27.12.2026) | выбраны 2 файла; остальной bundle не аудирован | перелистывание страниц для `read`, ambience городского участка (AUD-13) |
 | Phosphor Icons | `UI/phosphor-icons/` | MIT (`LICENSE`, 2020–2024 Phosphor Icons) | 18150 SVG | не используется |
 | Human Basic Motions 2.4 FREE (папка `Human Animations`) | `Animations/Human Animations/` | Standard Unity Asset Store EULA / Fab Standard License (раздел License в PDF-руководстве), `License.txt`. Автор Kevin Iglesias | 121 FBX | не используется |
 | URP Dynamic Weather System 1.1.0 | `DynamicWeatherSystem/` | Standard Unity Asset Store EULA (Asset Store id 370650, издатель CCreaTuMundo, free), `License.txt` | скрипты, пресеты, пример-сцена | не используется; компилируется в текущем Editor |
@@ -326,6 +326,8 @@ SHA-256 Kenney: архив `CDAD90853682499B94C9FDA2F87678B24BFD8F3264E0ED323F6B
 | Эфир | — | шум и поиск волны |
 | Пила | — | есть вариант |
 | Капли в гроте, чайки | — | капли — **пробел** без варианта; птицы есть в записи моря |
+
+AUD-13 использует существующие `kenney_ui-audio/Audio/click1.ogg` (CC0), Sonniss `PAPRMisc_Antique Books Flicking Through Pages 11_344 Audio_Antiques - Books.wav` (начало/завершение `read`) и `AMBTown_City Courtyard Calm Street Distant Traffic Children Playing 03_ESM_CPS.wav` (ambience Willowbrook). Городской WAV — stereo 48 kHz, длительность 172.46 s, Streaming/Vorbis quality 0.65 и load-in-background; исходный WAV не изменён. `AmbienceZone_WillowbrookMarket` размещена в центре authored market lot `(83, 0, 19)`; trigger bounds `68 × 12 × 40 m` включают 5 m запас вокруг участка. Лицензия Sonniss разрешает коммерческую синхронизацию без атрибуции, запрещает перепродажу исходников и AI training; остальные файлы bundle и ручное прослушивание NOT RUN.
 
 ### Варианты
 

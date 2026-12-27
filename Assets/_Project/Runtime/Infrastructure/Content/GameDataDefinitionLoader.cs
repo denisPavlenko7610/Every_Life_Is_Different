@@ -17,6 +17,11 @@ namespace LifeSim.Infrastructure.Content
 
 		public static GameDataCatalog Load(GameDataDefinitionsAsset asset, ItemDefinition sceneItem = null, ActionDefinition sceneAction = null)
 		{
+			return LoadWithSceneDefinitions(asset, sceneItem, sceneAction == null ? null : new[] { sceneAction });
+		}
+
+		public static GameDataCatalog LoadWithSceneDefinitions(GameDataDefinitionsAsset asset, ItemDefinition sceneItem, params ActionDefinition[] sceneActions)
+		{
 			if (asset == null)
 			{
 				throw new ArgumentNullException(nameof(asset));
@@ -64,9 +69,9 @@ namespace LifeSim.Infrastructure.Content
 				items.Add(sceneItem);
 			}
 
-			if (sceneAction != null)
+			if (sceneActions != null)
 			{
-				actions.Add(sceneAction);
+				actions.AddRange(sceneActions);
 			}
 
 			return new GameDataCatalog(items, food, recipes, actions, parameters);

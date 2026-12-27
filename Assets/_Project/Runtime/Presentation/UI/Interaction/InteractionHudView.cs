@@ -6,6 +6,7 @@ using LifeSim.Application.Text;
 using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Economy;
+using LifeSim.Gameplay.Kitchen;
 using LifeSim.Presentation.Interaction;
 using LifeSim.Presentation.Characters;
 using LifeSim.Presentation.UI.Common;
@@ -692,7 +693,7 @@ namespace LifeSim.Presentation.UI.Interaction
 			{
 				foreach (PurchaseOption option in _kitchenMenu.Purchases(command.ActorId, command.TargetId))
 				{
-					choices.Add(PurchaseChoice(command, option.FoodId, option.Price));
+					choices.Add(PurchaseChoice(command, option));
 				}
 
 				return choices;
@@ -706,17 +707,21 @@ namespace LifeSim.Presentation.UI.Interaction
 			return choices;
 		}
 
-		private Choice PurchaseChoice(ActionCommand command, string foodId, Money price)
+		private Choice PurchaseChoice(ActionCommand command, PurchaseOption option)
 		{
-			ActionCommand purchase = KitchenMenu.Buy(command, foodId);
+			ActionCommand purchase = string.IsNullOrEmpty(option.StorageId)
+				? command
+				: KitchenMenu.Buy(command, option.FoodId, option.StorageId);
 			string accountId = _session.Characters.Get(command.ActorId).AccountId;
 
 			return new Choice(
 				purchase,
-				_text.Get(ContentTextKeys.Name(FoodTextPrefix, foodId)),
-				() => _text.Format(CostKey, new TextArguments().Money(AmountArgument, price)) + MetaSeparator
-					+ _text.Format(InStockKey, new TextArguments().Integer(CountArgument, _session.Kitchen.AvailableOf(command.TargetId, foodId))),
-				() => KitchenReasons.For(_session.Kitchen.CanBuy(accountId, command.TargetId, foodId, 1, _session.Settings.Edition)));
+				_text.Get(ContentTextKeys.Name(FoodTextPrefix, option.FoodId)),
+				() => _text.Format(CostKey, new TextArguments().Money(AmountArgument, option.Price)) + MetaSeparator
+					+ _text.Format(InStockKey, new TextArguments().Integer(CountArgument, option.Stored)),
+				() => KitchenReasons.For(string.IsNullOrEmpty(option.StorageId)
+					? BuyStatus.UnknownStorage
+					: _session.Kitchen.CanBuy(accountId, option.StorageId, option.FoodId, 1, _session.Settings.Edition)));
 		}
 
 		private Choice RecipeChoice(ActionCommand command, RecipeDefinition recipe)

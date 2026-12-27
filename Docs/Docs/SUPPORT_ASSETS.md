@@ -9,10 +9,10 @@
 | P0 UI | [Kenney UI Pack](https://kenney.nl/assets/ui-pack) | Прототип кнопок, панелей, sliders | CC0-кандидат; проверка страницы и архива |
 | P1 UI | [Kenney Cursor Pack](https://kenney.nl/assets/cursor-pack) | Курсоры | CC0-кандидат |
 | P1 UI | [Kenney Input Prompts](https://kenney.nl/assets/input-prompts) | Подсказки клавиш | CC0-кандидат |
-| P0 audio | [Kenney UI Audio](https://kenney.nl/assets/ui-audio) | Click, confirm, уведомление | CC0-кандидат |
+| P0 audio | [Kenney UI Audio](https://kenney.nl/assets/ui-audio) | `click1.ogg` уже подключён как `ui.click` | CC0; локальный `License.txt` и страница проверены 27.12.2026 |
 | P0 audio | [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) | Расширение набора UI | CC0-кандидат; выбрать один согласованный набор |
 | P1 audio | [Kenney Impact Sounds](https://kenney.nl/assets/impact-sounds) | Мягкие удары/foley | CC0 по странице источника (07.12.2026) |
-| P1 audio | [Sonniss GDC 2026](https://gdc.sonniss.com/) | Бытовые шумы, шаги, ambient; отбирать по содержимому | Бесплатная библиотека с собственной лицензией; проверить актуальный текст при скачивании, не распространять исходную библиотеку |
+| P1 audio | [Sonniss GDC 2026](https://gdc.sonniss.com/) | Перелистывание страниц для `read`; городской courtyard ambience Willowbrook | Выбранные WAV разрешены royalty-free для коммерческих проектов; локальный PDF/Readme и страница проверены 27.12.2026. Не продавать исходники, не использовать для AI training; остальная библиотека не аудирована |
 | P1 audio | [Freesound](https://freesound.org/) | Заполнение пробелов: бытовая техника, птицы, дождь, дверь | Проверять каждый файл, предпочтительно CC0; CC BY требует атрибуции; NC исключить |
 | P1 music | [Incompetech](https://www.incompetech.com/music/royalty-free/music.html) | Основной кандидат для спокойного инструментального OST | У конкретных треков CC BY 4.0; сверить карточку; [FAQ](https://web.incompetech.com/music/royalty-free/faq.html) |
 | P1 music | [Wholesome — Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900022) | Кандидат на дневную музыку | CC BY 4.0 по карточке; импортирован в `Audio/Music/Music`, лицензия и атрибуция в `License.txt` |
@@ -25,6 +25,8 @@
 | P1 tools | [Inkscape](https://inkscape.org/) | Экспорт SVG/PNG при необходимости | Внешний редактор; не требуется runtime dependency |
 
 Подтверждение внешних источников в этом дополнении ограничено страницами Kenney Impact, Sonniss 2026, Incompetech и карточками треков; другие позиции — кандидаты, включая ранее предложенные UI-наборы. Не выдавать их за прошедший импорт или юридический аудит.
+
+AUD-13 использует только существующие файлы: Kenney `click1.ogg` и два Sonniss WAV (перелистывание страниц и городской двор). Их точные пути, использование и локальные license files записаны в `ASSET_REGISTER.csv`; bundle-wide review и ручное прослушивание не выполнены.
 
 Проверка 09.12.2026: в `Assets/ThirdPartyAssets/Audio/Music/Music` импортированы 7 треков — Wholesome, Relaxing Piano Music, Tranquility Base (Kevin MacLeod, CC BY 4.0) и Vaporware, Cozy Puzzle In-Game 2, First Light Particles, Forget Me Not (OpenGameArt, CC0). Источники, лицензии и обязательный текст атрибуции записаны в `License.txt` рядом с треками.
 

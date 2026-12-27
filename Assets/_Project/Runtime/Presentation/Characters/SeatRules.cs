@@ -1,3 +1,4 @@
+using System;
 using LifeSim.Presentation.Animation;
 using UnityEngine;
 
@@ -16,6 +17,18 @@ namespace LifeSim.Presentation.Characters
 		private const string ExitPrefix = "sit_exit";
 		private const string LeftSuffix = "_left";
 		private const string RightSuffix = "_right";
+
+		private static readonly string[] SeatedPoses = { PoseMotion.SitPose, "eat", "type", "read" };
+
+		public static bool IsSeated(string poseKey)
+		{
+			return Array.IndexOf(SeatedPoses, poseKey) >= 0;
+		}
+
+		public static string PostureOf(string poseKey)
+		{
+			return IsSeated(poseKey) ? PoseMotion.SitPose : poseKey;
+		}
 
 		public static SeatSide SideOf(Pose seat, Vector3 approach)
 		{

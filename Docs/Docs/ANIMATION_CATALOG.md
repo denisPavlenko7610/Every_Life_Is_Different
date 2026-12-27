@@ -86,11 +86,16 @@ KayKit выбран владельцем и скачан только для а�
 | `lie_enter` | UAL2 `LayToIdle`, развёрнутый и запечённый | 1,53 | нет | PASS (кровать) |
 | `lie_loop` | UAL2 `LayToIdle`, удержание первого кадра | 0,03 | да | PASS как запасной вариант: без дыхания |
 | `lie_exit` | UAL2 `LayToIdle` | 1,53 | нет | PASS (кровать) |
-| `eat` / `drink` | UAL2 `Consume` (1,33 с) | — | — | кандидат, не подключён |
-| `phone` | UAL2 `Idle_TalkingPhone_Loop` | — | — | кандидат, не подключён |
+| `eat` / `eat_male` | `sit_loop` + движение рук `HandWorkMotions` (своё, AUD-14) | 8,0 | да | PASS (кадры, тесты) |
+| `type` / `type_male` | то же | 8,0 | да | PASS (кадры, тесты) |
+| `read` / `read_male` | то же; книга в руках — AUD-43 | 10,0 | да | PASS (кадры, тесты) |
+| `cook` / `cook_male` | `idle` + движение рук `HandWorkMotions` | 8,0 | да | PASS (кадры, тесты) |
+| `wash` / `wash_male` | то же; руки и посуда | 6,0 | да | PASS (кадры, тесты) |
+| `drink` / `drink_male` | Rocketbox `drink_drinking` (MIT) | 11,9 / 35,0 | да | в наборах, действию не назначен |
+| `phone` / `phone_male` | Rocketbox `cell_phone_textmessage` (MIT) | 20,5 / 34,5 | да | в наборах, действию не назначен |
 | `talk` / `listen` | UAL1 `Idle_Talking_Loop`, `Sitting_Talking_Loop` | — | — | кандидат, не подключён |
 | `pick_up` / `carry` | UAL1 `PickUp_Table`, UAL2 `Walk_Carry_Loop` | — | — | кандидат, не подключён |
-| `shower`, `type`, `cook`, `clean`, `read` | нет | — | — | MISSING, запасной вариант `idle` |
+| `shower`, `clean` | нет | — | — | MISSING, запасной вариант `idle` |
 
 KayKit Character Animations 1.1 (CC0, Rig_Medium) не импортирован: даёт `Lie_Down`, `Lie_Idle`, `Lie_StandUp`, `Sit_Chair_*`, `Sit_Floor_*`, `Hammering`, `Use_Item`, `Interact`, `PickUp`, но не еду, душ, готовку, чтение, работу за компьютером; импорт ради цикла лежания — решение владельца.
 
@@ -102,6 +107,14 @@ KayKit Character Animations 1.1 (CC0, Rig_Medium) не импортирован:
 - `PoseMotion` — порядок у мебели: повернуться, сесть (`SeatRules` выбирает сторону), лечь; при отмене или завершении — те же шаги обратно. Прыжков корня нет.
 - `sit_enter_left` значит «подошёл слева от сиденья». В Rocketbox сторона названа по направлению поворота, поэтому имена файлов противоположны.
 - Сидячие FBX импортируются с описанием скелета из `idle_breathe_01`: их первый кадр сидячий, и без этого ноги выпрямляются.
+
+## Работа руками (AUD-14, 27.12.2026)
+
+- Готовых клипов не хватило: Rocketbox `work_table` и `work_mid` — работа стоя у станка, `newspaper` — газета под мышкой, UAL2 `Consume` — глоток в боевой стойке. Поэтому движения рук свои: `HandWorkMotions` задаёт цели кистей, наклон и взгляд, `HandWorkBaker` двухкостным IK накладывает их на `sit_loop` или `idle` и запекает обычный Humanoid-клип.
+- Высоты целей взяты от мебели дома: столешница 0,78 м, стол с клавиатурой 0,79 м, обеденный стол 0,59 м. Новую высоту сначала добавить в тест `HandsWorkAboveTheSurfaceAndNeverGoThroughIt`.
+- Пересборка после правки движений: меню `LifeSim/Animation/Rebuild Hand Work Clips`; GUID клипов сохраняются. Обычная сборка готовые клипы не трогает.
+- `eat`, `type` и `read` — сидячие позы (`SeatRules.IsSeated`): человек садится и встаёт теми же `sit_enter`/`sit_exit`. Новую сидячую позу добавить в этот список, иначе человек встанет на сиденье.
+- `cook` и `wash`: человек подходит к столешнице ещё на 18 см (`PoseMotion.WorkStep`) и потом отходит.
 
 ## Исполнение
 Domain action управляет временем и commit; Animator не является единственным источником завершения/награды. Для locomotion сначала in-place + NavMesh; root motion только при согласованной стратегии. Interaction anchor задаёт точную позицию/ориентацию. Руки и предметы — sockets, IK после проверки rig. При отмене гарантирован выход из позы и освобождение слота. Для двух персонажей paired action резервирует оба места и согласие; отсутствие одного участника корректно завершает/отменяет действие. На высокой скорости допустимо сократить визуальные переходы, не менять результат симуляции.

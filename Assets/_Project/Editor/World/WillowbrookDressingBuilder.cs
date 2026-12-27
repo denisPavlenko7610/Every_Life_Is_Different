@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using LifeSim.Application.Actions;
 using LifeSim.Infrastructure.Content;
 using LifeSim.Presentation.Cameras;
 using LifeSim.Presentation.Housing;
+using LifeSim.Presentation.Interaction;
 using Unity.AI.Navigation;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -21,6 +23,7 @@ namespace LifeSim.Editor.World
 		public const string DressingRoot = "__GeneratedByWillowbrookDressingBuilder";
 		public const string AssetFolder = "Assets/_Project/Content/World/WillowbrookDressing";
 
+		private const string BuyFoodActionAssetPath = "Assets/_Project/Content/Definitions/Actions/Action_BuyFood.asset";
 		private const string SourceProfile = "Assets/_Project/Settings/Rendering/VisualPrototype_VolumeProfile.asset";
 		private const string ProfilePath = "Assets/_Project/Settings/Rendering/Willowbrook_VolumeProfile.asset";
 		private const float RoadHalfWidth = 3.5f;
@@ -841,7 +844,8 @@ namespace LifeSim.Editor.World
 				}
 				else if (lot.id == "market")
 				{
-					Local("MarketStand", root, house - 3.4f, HouseSetback - 1.1f, 0f, 1f);
+					GameObject groceryStand = Local("MarketStand", root, house - 3.4f, HouseSetback - 1.1f, 0f, 1f);
+					ConfigureGroceryPoint(groceryStand);
 					Local("MarketStand", root, house + 3.4f, HouseSetback - 1.1f, 0f, 1f);
 					Local("NoticeBoard", root, half - 4.5f, 3.6f, 0f, 1f);
 				}
@@ -870,6 +874,31 @@ namespace LifeSim.Editor.World
 				}
 
 				ScatterGrass(root, half - 1f, depth - 1f, Pick(root.position, 90), 36, court + 5f);
+			}
+
+			private static void ConfigureGroceryPoint(GameObject stand)
+			{
+				ActionDefinitionAsset buyFood = AssetDatabase.LoadAssetAtPath<ActionDefinitionAsset>(BuyFoodActionAssetPath);
+
+				if (buyFood == null)
+				{
+					throw new InvalidOperationException("Missing buy_food action asset at " + BuyFoodActionAssetPath + ".");
+				}
+
+				Transform approach = new GameObject("GroceryApproach").transform;
+				approach.SetParent(stand.transform, false);
+				approach.localPosition = new Vector3(0f, 0f, -1.5f);
+				Transform anchor = new GameObject("GroceryPerformAnchor").transform;
+				anchor.SetParent(stand.transform, false);
+				anchor.localPosition = new Vector3(0f, 0f, -0.75f);
+				InteractionPoint point = stand.GetComponent<InteractionPoint>();
+
+				if (point == null)
+				{
+					point = stand.AddComponent<InteractionPoint>();
+				}
+
+				point.Configure(KitchenMenu.GroceryCounterTargetId, "counter_basic", KitchenMenu.GroceryCounterSlotId, approach, anchor, new[] { buyFood });
 			}
 
 			private void ComposePark(Transform root, MeshSketch ground, float size)

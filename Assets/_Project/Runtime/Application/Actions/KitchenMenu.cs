@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using LifeSim.Application.Session;
 using LifeSim.Gameplay.Actions;
+using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Economy;
 using LifeSim.Gameplay.Kitchen;
@@ -12,8 +13,12 @@ namespace LifeSim.Application.Actions
 	public sealed class KitchenMenu
 	{
 		public const string GrocerySellerId = "external.grocery";
+		public const string GroceryCounterTargetId = "town_willowbrook.market.grocery_counter";
+		public const string GroceryCounterSlotId = "town_willowbrook.market.grocery_counter.slot";
 
 		private const string IngredientKind = "ingredient";
+		private const string FridgeDefinitionId = "fridge_basic";
+		private const string GroceryCounterDefinitionId = "counter_basic";
 		private const int PurchaseQuantity = 1;
 
 		private readonly GameSession _session;
@@ -28,15 +33,16 @@ namespace LifeSim.Application.Actions
 			return actionId == FoodPurchaseRequest.ActionId || FoodActionHandler.IsRecipePreparationActionId(actionId);
 		}
 
-		public IReadOnlyList<PurchaseOption> Purchases(string actorId, string storageId)
+		public IReadOnlyList<PurchaseOption> Purchases(string actorId, string targetId)
 		{
 			List<PurchaseOption> options = new List<PurchaseOption>();
 
-			if (!_session.Characters.TryGet(actorId, out Gameplay.Characters.Character actor))
+			if (!_session.Characters.TryGet(actorId, out Character actor))
 			{
 				return options;
 			}
 
+			string storageId = PurchaseStorageId(actor, targetId);
 			HashSet<string> ingredients = UsableIngredients();
 
 			foreach (FoodDefinition food in _session.Catalog.AllFood)
@@ -48,12 +54,14 @@ namespace LifeSim.Application.Actions
 					continue;
 				}
 
-				BuyStatus status = _session.Kitchen.CanBuy(actor.AccountId, storageId, food.Id, PurchaseQuantity, _session.Settings.Edition);
+				BuyStatus status = storageId == null
+					? BuyStatus.UnknownStorage
+					: _session.Kitchen.CanBuy(actor.AccountId, storageId, food.Id, PurchaseQuantity, _session.Settings.Edition);
 
 				if (status != BuyStatus.NotInEdition)
 				{
-					options.Add(new PurchaseOption(food.Id, Money.FromMinorUnits(food.PriceMinorUnits),
-						_session.Kitchen.AvailableOf(storageId, food.Id), status));
+					int stored = storageId == null ? 0 : _session.Kitchen.AvailableOf(storageId, food.Id);
+					options.Add(new PurchaseOption(food.Id, storageId, Money.FromMinorUnits(food.PriceMinorUnits), stored, status));
 				}
 			}
 
@@ -88,8 +96,13 @@ namespace LifeSim.Application.Actions
 
 		public static ActionCommand Buy(ActionCommand command, string foodId)
 		{
+			return Buy(command, foodId, command.TargetId);
+		}
+
+		public static ActionCommand Buy(ActionCommand command, string foodId, string storageId)
+		{
 			return new ActionCommand(command.ActorId, command.Reservations, command.ActionId,
-				new FoodPurchaseRequest(GrocerySellerId, command.TargetId, foodId, PurchaseQuantity));
+				new FoodPurchaseRequest(GrocerySellerId, storageId, foodId, PurchaseQuantity));
 		}
 
 		public static ActionCommand Cook(ActionCommand command, string recipeId)
@@ -117,6 +130,49 @@ namespace LifeSim.Application.Actions
 			return ingredients;
 		}
 
+		private string PurchaseStorageId(Character actor, string targetId)
+		{
+			if (!_session.Objects.TryGet(targetId, out WorldObject target) || !target.IsAccessible)
+			{
+				return null;
+			}
+
+			if (target.DefinitionId == FridgeDefinitionId && IsStorageAvailable(actor, target, targetId))
+			{
+				return target.InstanceId;
+			}
+
+			if (target.DefinitionId != GroceryCounterDefinitionId || string.IsNullOrWhiteSpace(actor.State.HomeId))
+			{
+				return null;
+			}
+
+			foreach (WorldObject storage in _session.Objects.All)
+			{
+				if (IsStorageAvailable(actor, storage, targetId))
+				{
+					return storage.InstanceId;
+				}
+			}
+
+			return null;
+		}
+
+		private bool IsStorageAvailable(Character actor, WorldObject storage, string targetId)
+		{
+			if (storage.DefinitionId != FridgeDefinitionId || !storage.IsAccessible || !_session.Pantry.Contains(storage.InstanceId))
+			{
+				return false;
+			}
+
+			if (storage.InstanceId == targetId)
+			{
+				return storage.HomeId == WorldObject.NoHome || storage.HomeId == actor.State.HomeId;
+			}
+
+			return !string.IsNullOrWhiteSpace(actor.State.HomeId) && storage.HomeId == actor.State.HomeId;
+		}
+
 		private static bool Uses(RecipeDefinition recipe, string equipmentId)
 		{
 			foreach (string candidate in recipe.EquipmentIds)
@@ -133,15 +189,18 @@ namespace LifeSim.Application.Actions
 
 	public readonly struct PurchaseOption
 	{
-		public PurchaseOption(string foodId, Money price, int stored, BuyStatus status)
+		public PurchaseOption(string foodId, string storageId, Money price, int stored, BuyStatus status)
 		{
 			FoodId = foodId;
+			StorageId = storageId;
 			Price = price;
 			Stored = stored;
 			Status = status;
 		}
 
 		public string FoodId { get; }
+
+		public string StorageId { get; }
 
 		public Money Price { get; }
 

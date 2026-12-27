@@ -21,6 +21,9 @@ namespace LifeSim.Gameplay.Actions
 		public const string LeftoversFoodId = "leftovers";
 		public const int BuyFoodDurationTicks = 1;
 
+		private const string FridgeDefinitionId = "fridge_basic";
+		private const string GroceryCounterDefinitionId = "counter_basic";
+
 		private readonly GameDataCatalog _catalog;
 		private readonly KitchenService _kitchen;
 		private readonly CharacterRegistry _characters;
@@ -91,7 +94,7 @@ namespace LifeSim.Gameplay.Actions
 
 			if (command.ActionId == BuyFoodActionId)
 			{
-				return TryCreateBuyFoodPlan(command, action, actor, out plan);
+				return TryCreateBuyFoodPlan(command, action, actor, target, out plan);
 			}
 
 			if (command.ActionId == TakeFoodActionId)
@@ -405,13 +408,12 @@ namespace LifeSim.Gameplay.Actions
 			return action.Minutes > 0;
 		}
 
-		private bool TryCreateBuyFoodPlan(ActionCommand command, ActionDefinition action, Character actor, out FoodActionPlan plan)
+		private bool TryCreateBuyFoodPlan(ActionCommand command, ActionDefinition action, Character actor, WorldObject target, out FoodActionPlan plan)
 		{
 			plan = null;
 			FoodPurchaseRequest request = command.PurchaseRequest;
 
-			if (action.Minutes <= 0 || request == null || request.StorageId != command.TargetId
-				|| !_kitchen.Pantry.Contains(request.StorageId)
+			if (action.Minutes <= 0 || request == null || !HasValidPurchaseStorage(command, actor, target, request.StorageId)
 				|| _kitchen.CanBuy(actor.AccountId, request.StorageId, request.FoodId, request.Quantity, _edition) != BuyStatus.Bought)
 			{
 				return false;
@@ -429,6 +431,25 @@ namespace LifeSim.Gameplay.Actions
 				request);
 
 			return true;
+		}
+
+		private bool HasValidPurchaseStorage(ActionCommand command, Character actor, WorldObject target, string storageId)
+		{
+			if (!_objects.TryGet(storageId, out WorldObject storage) || !storage.IsAccessible || storage.DefinitionId != FridgeDefinitionId
+				|| !_kitchen.Pantry.Contains(storageId))
+			{
+				return false;
+			}
+
+			if (command.TargetId == storageId)
+			{
+				return target.DefinitionId == FridgeDefinitionId
+					&& (storage.HomeId == WorldObject.NoHome || storage.HomeId == actor.State.HomeId);
+			}
+
+			return target.DefinitionId == GroceryCounterDefinitionId
+				&& !string.IsNullOrWhiteSpace(actor.State.HomeId)
+				&& storage.HomeId == actor.State.HomeId;
 		}
 
 		private bool TryCreateEatPlan(ActionCommand command, ActionDefinition action, out FoodActionPlan plan)

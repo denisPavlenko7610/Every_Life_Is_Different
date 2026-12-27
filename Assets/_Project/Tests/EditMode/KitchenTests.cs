@@ -470,14 +470,16 @@ namespace LifeSim.Tests
 		public void ActionService_PurchaseCookingTakingAndEatingShareOneLifecycle()
 		{
 			CharacterRegistry characters = CreateCharacters();
-			WorldObjectRegistry objects = CreateObjects(_catalog);
+			characters.Get(Actor).State.SetHome(FirstHome);
+			WorldObjectRegistry objects = CreateObjects(_catalog, FirstHome);
+			objects.Register("market.counter", "counter_basic", new[] { "slot.market" });
 			ActionService service = CreateActionService(characters, objects);
 			FoodPurchaseRequest breadOrder = new FoodPurchaseRequest(Shop, Fridge, "bread", 1);
-			ActionCommand breadPurchase = new ActionCommand(Actor, Fridge, "slot.fridge", FoodActionHandler.BuyFoodActionId, breadOrder);
+			ActionCommand breadPurchase = new ActionCommand(Actor, "market.counter", "slot.market", FoodActionHandler.BuyFoodActionId, breadOrder);
 			ActionCommand unaffordablePurchase = new ActionCommand(
 				Actor,
-				Fridge,
-				"slot.fridge",
+				"market.counter",
+				"slot.market",
 				FoodActionHandler.BuyFoodActionId,
 				new FoodPurchaseRequest(Shop, Fridge, "bread", int.MaxValue));
 
@@ -505,6 +507,49 @@ namespace LifeSim.Tests
 			Assert.That(_kitchen.CarriedFoodOf(Actor), Is.Null);
 			Assert.That(_ledger.BalanceOf(Player), Is.EqualTo(Money.FromUnits(494m)));
 			Assert.That(_ledger.IsConsistent(), Is.True);
+		}
+
+		[Test]
+		public void ActionService_MarketPurchaseWithoutHomeFridgeDoesNotChargeOrStock()
+		{
+			CharacterRegistry characters = CreateCharacters();
+			characters.Get(Actor).State.SetHome(FirstHome);
+			WorldObjectRegistry objects = CreateObjects(_catalog, FirstHome);
+			objects.Register("market.counter", "counter_basic", new[] { "slot.market" });
+			objects.Remove(Fridge);
+			ActionService service = CreateActionService(characters, objects);
+			ActionCommand order = new ActionCommand(
+				Actor,
+				"market.counter",
+				"slot.market",
+				FoodActionHandler.BuyFoodActionId,
+				new FoodPurchaseRequest(Shop, Fridge, "bread", 1));
+			Money balance = _ledger.BalanceOf(Player);
+
+			Assert.That(service.Validate(order), Is.EqualTo(ActionFailure.Unavailable));
+			Assert.That(service.Submit(order).Started, Is.False);
+			Assert.That(_ledger.BalanceOf(Player), Is.EqualTo(balance));
+			Assert.That(_pantry.StockOf(Fridge).QuantityOf("bread"), Is.Zero);
+		}
+
+		[Test]
+		public void ActionService_MarketPurchaseCannotUseAnotherHouseholdsFridge()
+		{
+			CharacterRegistry characters = CreateCharacters();
+			characters.Get(Actor).State.SetHome(FirstHome);
+			WorldObjectRegistry objects = CreateObjects(_catalog, "home.other");
+			objects.Register("market.counter", "counter_basic", new[] { "slot.market" });
+			ActionService service = CreateActionService(characters, objects);
+			ActionCommand order = new ActionCommand(
+				Actor,
+				"market.counter",
+				"slot.market",
+				FoodActionHandler.BuyFoodActionId,
+				new FoodPurchaseRequest(Shop, Fridge, "bread", 1));
+
+			Assert.That(service.Validate(order), Is.EqualTo(ActionFailure.Unavailable));
+			Assert.That(_ledger.BalanceOf(Player), Is.EqualTo(Money.FromUnits(500m)));
+			Assert.That(_pantry.StockOf(Fridge).QuantityOf("bread"), Is.Zero);
 		}
 
 		[Test]
@@ -974,11 +1019,11 @@ namespace LifeSim.Tests
 			return characters;
 		}
 
-		private static WorldObjectRegistry CreateObjects(GameDataCatalog catalog)
+		private static WorldObjectRegistry CreateObjects(GameDataCatalog catalog, string fridgeHomeId = WorldObject.NoHome)
 		{
 			WorldObjectRegistry objects = new WorldObjectRegistry(catalog);
-			objects.Register(Fridge, "fridge_basic", new[] { "slot.fridge" });
-			objects.Register("counter.1", "counter_basic", new[] { "slot.counter" });
+			objects.Register(Fridge, "fridge_basic", new[] { "slot.fridge" }, homeId: fridgeHomeId);
+			objects.Register("counter.1", "counter_basic", new[] { "slot.counter" }, homeId: fridgeHomeId);
 			objects.Register("sink.kitchen", "sink_kitchen", new[] { "slot.sink" });
 
 			return objects;

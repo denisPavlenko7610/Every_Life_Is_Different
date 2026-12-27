@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 349ba30805614f1d87a24bf2a6773073, type: 3}
+  m_Name: AudioCue_WillowbrookAmbience
+  m_EditorClassIdentifier: RD.Audio::RD.Audio.AudioCue
+  _clips:
+  - _clip: {fileID: 8300000, guid: d2fbcff9125380543bdf7d8b41d178e6, type: 3}
+    _weight: 1
+  _output: {fileID: -2416973797428296048, guid: 079e4d3dc3f8ad545bd7f3fbebc30c9e, type: 2}
+  _ignoreListenerPause: 0
+  _loop: 1
+  _priority: 176
+  _volumeRange: {x: 0.2, y: 0.24}
+  _pitchRange: {x: 0.99, y: 1.01}
+  _spatialBlend: 0.35
+  _panStereo: 0
+  _dopplerLevel: 0
+  _spread: 0
+  _rolloffMode: 0
+  _minDistance: 12
+  _maxDistance: 60
+  _fadeInSeconds: 2
+  _fadeOutSeconds: 3
+  _maxInstances: 1
+  _cooldownSeconds: 0
