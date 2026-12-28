@@ -1,4 +1,4 @@
-﻿using LifeSim.Application.Session;
+using LifeSim.Application.Session;
 using LifeSim.Application.Simulation;
 using LifeSim.Application.Text;
 using LifeSim.Gameplay.Characters;
@@ -25,6 +25,8 @@ namespace LifeSim.Presentation.UI.HUD
 
 		private const string HiddenClass = "hidden";
 		private const string ActiveClass = "button--active";
+		private const string CompactClass = "hud-compact";
+		private const float CompactWidth = 1400f;
 		private const string WarningClass = "need--warning";
 		private const string CriticalClass = "need--critical";
 		private const string WarningMarker = "!";
@@ -124,6 +126,7 @@ namespace LifeSim.Presentation.UI.HUD
 
 			_toasts = GetComponent<InteractionHudView>();
 			_root = _document.rootVisualElement.Q("hud-root");
+			_root.RegisterCallback<GeometryChangedEvent>(OnRootGeometryChanged);
 			_timePanel = _root.Q("time-panel");
 			_actorName = _root.Q<Label>("actor-name");
 			_actorStatus = _root.Q<Label>("actor-status");
@@ -172,6 +175,7 @@ namespace LifeSim.Presentation.UI.HUD
 		{
 			_actorPortrait?.Dispose();
 			_actorPortrait = null;
+			_root?.UnregisterCallback<GeometryChangedEvent>(OnRootGeometryChanged);
 
 			if (_pauseButton == null)
 			{
@@ -212,6 +216,11 @@ namespace LifeSim.Presentation.UI.HUD
 			RefreshControls();
 			RefreshMoney(actor);
 			RefreshNeeds(actor.Needs);
+		}
+
+		private void OnRootGeometryChanged(GeometryChangedEvent evt)
+		{
+			_root.EnableInClassList(CompactClass, evt.newRect.width < CompactWidth);
 		}
 
 		private void BuildNeedRows()

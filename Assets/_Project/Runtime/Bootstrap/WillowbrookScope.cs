@@ -21,6 +21,7 @@ using LifeSim.Presentation.UI.Common;
 using LifeSim.Presentation.UI.HUD;
 using LifeSim.Presentation.UI.Interaction;
 using LifeSim.Presentation.UI.Map;
+using LifeSim.Presentation.UI.Onboarding;
 using LifeSim.Presentation.UI.Saves;
 using LifeSim.Presentation.Audio;
 using LifeSim.Presentation.Vfx;
@@ -32,6 +33,7 @@ using LifeSim.Presentation.UI.Settings;
 using LifeSim.Application.Text;
 using RD.DependencyInjection;
 using RD.Audio;
+using RD.Foundation;
 using Unity.AI.Navigation;
 
 namespace LifeSim.Bootstrap
@@ -40,6 +42,7 @@ namespace LifeSim.Bootstrap
 	{
 		private const int StartHour = 8;
 		private const int AutonomyCooldownTicks = 60;
+		private const string OnboardingPrefix = "lifesim.onboarding.";
 		private const GameEdition SceneEdition = GameEdition.Full;
 
 		[SerializeField] private UIDocument _hudDocument;
@@ -51,6 +54,7 @@ namespace LifeSim.Bootstrap
 		[SerializeField] private HomeGoodsAsset _homeGoods;
 		[SerializeField] private AudioMixer _audioMixer;
 		[SerializeField] private AudioClipDefinition[] _audioDefinitions;
+		[SerializeField] private ActionVfxAsset _actionEffects;
 		[SerializeField] private CityLayoutAsset _city;
 		[SerializeField] private Transform _locations;
 		[SerializeField] private PrototypeCameraController _cameraRig;
@@ -66,7 +70,7 @@ namespace LifeSim.Bootstrap
 
 		protected override void Configure(ContainerBuilder builder)
 		{
-			if (_definitions == null || _homeGoods == null || _audioMixer == null || _city == null || _hudDocument == null || _mapLayout == null || _buildLayout == null || _locations == null
+			if (_definitions == null || _homeGoods == null || _audioMixer == null || _actionEffects == null || _city == null || _hudDocument == null || _mapLayout == null || _buildLayout == null || _locations == null
 				|| _cameraRig == null || _playerPrefab == null)
 			{
 				throw new InvalidOperationException("WillowbrookScope is missing scene references; run LifeSim/World/Configure Willowbrook Session.");
@@ -152,6 +156,7 @@ namespace LifeSim.Bootstrap
 			builder.RegisterInstance(transform.parent.GetComponent<NavMeshSurface>());
 			builder.RegisterInstance(_homeDwellingId).Keyed("homeId");
 			builder.RegisterInstance(_buildLayout).Keyed("buildLayout");
+			builder.RegisterInstance(_actionEffects);
 			builder.RegisterComponent(vfx);
 			builder.RegisterComponent(pointer);
 			builder.RegisterInstance(_session.Catalog);
@@ -183,6 +188,8 @@ namespace LifeSim.Bootstrap
 			builder.RegisterEntryPoint<TownInteractionController>().AsSelf();
 			builder.RegisterEntryPoint<WillowbrookHouseholdSpawner>();
 			builder.RegisterEntryPoint<TownMapView>();
+			builder.RegisterInstance(new FirstRunHints(new PlayerPrefsKeyValueStore(OnboardingPrefix)));
+			builder.RegisterEntryPoint<FirstRunHintsView>();
 			builder.RegisterEntryPoint<SimulationTicker>();
 		}
 

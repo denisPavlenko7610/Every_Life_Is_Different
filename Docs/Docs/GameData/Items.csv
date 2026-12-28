@@ -3,11 +3,11 @@ bed_basic,bed,180,1,0,1,2,floor,sleep;nap,single bed,demo,,candidate_unverified,
 bed_comfort,bed,420,2,8,1.2,2,floor,sleep;nap,single bed with headboard,demo,,candidate_unverified,Мягкий матрас помогает лучше восстановиться.
 bed_double,bed,850,3,12,1.8,2,floor,sleep;nap,double bed,full,,candidate_unverified,Место для полноценного отдыха вдвоём.
 chair_basic,seat,50,1,0,0.5,0.5,floor,sit;eat;chat,wooden chair,demo,,candidate_unverified,Обычный стул для кухни или рабочего места.
-chair_padded,seat,110,2,4,0.6,0.6,floor,sit;eat;chat,padded chair,demo,,candidate_unverified,Удобнее для долгих разговоров.
+chair_padded,seat,110,2,4,0.6,0.6,floor,sit;eat;relax;chat,padded chair,demo,,candidate_unverified,Удобнее для долгих разговоров.
 chair_office,seat,160,2,6,0.7,0.7,floor,sit;work_remote,office chair,demo,,candidate_unverified,Позволяет дольше работать с комфортом.
 chair_ergonomic,seat,420,3,12,0.7,0.7,floor,sit;work_remote,modern office chair,full,,candidate_unverified,Поддерживает комфорт рабочего места.
-armchair_basic,seat,180,2,7,0.9,0.9,floor,sit;read;relax,armchair,demo,,candidate_unverified,Уютное место для чтения.
-sofa_basic,seat,220,1,4,1.6,0.8,floor,sit;relax;chat;watch_tv,two seat sofa,demo,,candidate_unverified,Место для отдыха и гостей.
+armchair_basic,seat,180,2,7,0.9,0.9,floor,sit;read;relax;eat,armchair,demo,,candidate_unverified,Уютное место для чтения.
+sofa_basic,seat,220,1,4,1.6,0.8,floor,sit;relax;eat;chat;watch_tv,two seat sofa,demo,,candidate_unverified,Место для отдыха и гостей.
 sofa_modern,seat,600,3,12,2.2,0.9,floor,sit;relax;chat;watch_tv,three seat sofa,full,,candidate_unverified,Мягкий диван для гостиной.
 table_basic,table,100,1,0,1,0.7,floor,place_food;eat,small table,demo,,candidate_unverified,Подходит для еды и совместных ужинов.
 table_large,table,260,2,3,1.7,0.9,floor,place_food;eat,large dining table,full,,candidate_unverified,Больше места для гостей.

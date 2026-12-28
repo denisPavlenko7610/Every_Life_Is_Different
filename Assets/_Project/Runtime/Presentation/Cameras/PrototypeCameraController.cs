@@ -30,6 +30,8 @@ namespace LifeSim.Presentation.Cameras
 		private bool _ready;
 		private bool _orbiting;
 
+		public event System.Action UserMoved;
+
 		public Camera ViewCamera => _camera;
 
 		public CameraPose Current => _current;
@@ -263,6 +265,7 @@ namespace LifeSim.Presentation.Cameras
 			}
 
 			ZoomAt(notches, Vector2.zero);
+			UserMoved?.Invoke();
 		}
 
 		public void ZoomAt(float notches, Vector2 centeredViewport)
@@ -372,6 +375,7 @@ namespace LifeSim.Presentation.Cameras
 			if (_input.Pan != Vector2.zero)
 			{
 				PanBy(_input.Pan, deltaTime);
+				UserMoved?.Invoke();
 			}
 		}
 
@@ -392,6 +396,11 @@ namespace LifeSim.Presentation.Cameras
 			if (_orbiting)
 			{
 				OrbitBy(_input.Delta);
+
+				if (_input.Delta != Vector2.zero)
+				{
+					UserMoved?.Invoke();
+				}
 			}
 
 			if (!_input.MiddleHeld || overUi || _input.LeftHeld || _input.RightHeld)
@@ -409,12 +418,18 @@ namespace LifeSim.Presentation.Cameras
 				Vector2 delta = new Vector2(_input.Delta.x / pixelSize.x, _input.Delta.y / pixelSize.y) * 2f;
 				_target.Pivot -= PrototypeCameraRules.GroundOffset(_target, _settings.FieldOfView, _camera.aspect, delta);
 				ConstrainTarget();
+
+				if (_input.Delta != Vector2.zero)
+				{
+					UserMoved?.Invoke();
+				}
 			}
 
 			if (_input.Scroll != 0f && !overUi && !_input.LeftHeld && !_input.MiddleHeld)
 			{
 				Vector2 viewport = _camera.ScreenToViewportPoint(position);
 				ZoomAt(PrototypeCameraRules.ScrollToNotches(_input.Scroll, _settings.RawScrollUnitsPerNotch), viewport * 2f - Vector2.one);
+				UserMoved?.Invoke();
 			}
 		}
 

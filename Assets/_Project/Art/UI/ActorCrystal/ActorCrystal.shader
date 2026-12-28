@@ -25,6 +25,15 @@ Shader "LifeSim/ActorCrystal"
 			#pragma fragment Fragment
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
+			static const float OverlayDepthShare = 0.1;
+
+			float4 InFrontOfScene(float4 position)
+			{
+				position.z = lerp(UNITY_NEAR_CLIP_VALUE * position.w, position.z, OverlayDepthShare);
+
+				return position;
+			}
+
 			CBUFFER_START(UnityPerMaterial)
 				float4 _BaseColor;
 				float _Sparkle;
@@ -51,7 +60,7 @@ Shader "LifeSim/ActorCrystal"
 			{
 				Varyings output;
 				output.world = TransformObjectToWorld(input.position);
-				output.position = TransformWorldToHClip(output.world);
+				output.position = InFrontOfScene(TransformWorldToHClip(output.world));
 				output.local = input.position;
 				output.normal = TransformObjectToWorldNormal(input.normal);
 

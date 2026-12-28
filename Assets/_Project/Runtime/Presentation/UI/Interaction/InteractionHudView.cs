@@ -55,6 +55,7 @@ namespace LifeSim.Presentation.UI.Interaction
 		private const string IngredientSeparator = ", ";
 		private const long RefreshMilliseconds = 250;
 		private const float TargetMarkerRadiusMeters = 0.9f;
+		private const float HoverLiftMeters = 0.35f;
 
 		[SerializeField] private UIDocument _document;
 		[SerializeField, Min(0.5f)] private float _toastSeconds = 3f;
@@ -97,6 +98,9 @@ namespace LifeSim.Presentation.UI.Interaction
 		private VisualElement _targetMarker;
 		private ActorCrystal _actorCrystal;
 		private Transform _markerHead;
+		private ActorHoverView _actorHover;
+		private CharacterView _hovered;
+		private Transform _hoveredHead;
 		private Transform _ringActor;
 		private string _ringActorId;
 
@@ -119,6 +123,8 @@ namespace LifeSim.Presentation.UI.Interaction
 		public ActorCrystal ActorCrystal => _actorCrystal;
 
 		public Transform ControlledActorView => _ringActor != null && _session != null && _session.ControlledActorId == _ringActorId ? _ringActor : null;
+
+		public string HoverTextValue => _actorHover?.Text;
 
 		private static double Now => Time.unscaledTimeAsDouble;
 
@@ -190,6 +196,7 @@ namespace LifeSim.Presentation.UI.Interaction
 			EnsureNoticeView();
 			_targetMarker = root.Q<VisualElement>("target-marker");
 			_actorCrystal = new ActorCrystal(root.Q<VisualElement>("actor-crystal-style"));
+			_actorHover = new ActorHoverView(root.Q<VisualElement>("overlay-layer"));
 			ApplyStaticTexts();
 
 			if (_session != null)
@@ -206,6 +213,9 @@ namespace LifeSim.Presentation.UI.Interaction
 			_noticeView = null;
 			_actorCrystal?.Dispose();
 			_actorCrystal = null;
+			_actorHover?.Dispose();
+			_actorHover = null;
+			_hovered = null;
 			HideMenu();
 		}
 
@@ -245,6 +255,7 @@ namespace LifeSim.Presentation.UI.Interaction
 		private void LateUpdate()
 		{
 			UpdateActorCrystal();
+			UpdateActorHover();
 
 			if (!IsMenuOpen || !_menuHasTarget)
 			{
@@ -306,6 +317,36 @@ namespace LifeSim.Presentation.UI.Interaction
 			_ringActorId = null;
 			_markerHead = null;
 			_actorCrystal?.Hide();
+		}
+
+		public void Hover(CharacterView view)
+		{
+			if (_hovered == view)
+			{
+				return;
+			}
+
+			_hovered = view;
+			_hoveredHead = view != null ? CharacterBones.FindHead(view.transform) : null;
+		}
+
+		private void UpdateActorHover()
+		{
+			if (_actorHover == null)
+			{
+				return;
+			}
+
+			if (_hovered == null || !_hovered.isActiveAndEnabled || _hoveredHead == null || _session == null
+				|| _hovered.ActorId == _session.ControlledActorId
+				|| !TryProject(_hoveredHead.position + Vector3.up * HoverLiftMeters, out Vector2 anchor))
+			{
+				_actorHover.Hide();
+
+				return;
+			}
+
+			_actorHover.Show(_text, _session, _hovered.Character, anchor);
 		}
 
 		private void UpdateActorCrystal()

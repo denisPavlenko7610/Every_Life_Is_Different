@@ -6,7 +6,7 @@
     bottom: 0;
     align-items: center;
     justify-content: center;
-    background-color: rgba(18, 32, 40, 0.45);
+    background-color: var(--color-scrim);
 }
 
 .settings-card {
@@ -18,8 +18,6 @@
     border-top-right-radius: 24px;
     border-bottom-left-radius: 24px;
     border-bottom-right-radius: 24px;
-    border-bottom-width: 6px;
-    border-bottom-color: var(--color-border);
 }
 
 .settings-card__title {
@@ -55,12 +53,12 @@
     border-right-width: 0;
     border-top-width: 0;
     border-bottom-width: 0;
-    background-color: rgba(59, 33, 104, 0.06);
+    background-color: var(--color-muted);
     color: var(--color-text);
 }
 
 .settings-tab:hover {
-    background-color: rgba(59, 33, 104, 0.12);
+    background-color: var(--color-accent-soft);
 }
 
 .settings-tab:focus {
@@ -75,13 +73,14 @@
 }
 
 .settings-tab--selected {
-    background-color: var(--color-text);
+    background-color: var(--color-accent);
     color: #FFFFFF;
-    -unity-font-style: bold;
+    -unity-font-definition: var(--font-strong);
+    -unity-font-style: var(--font-strong-style);
 }
 
 .settings-tab--selected:hover {
-    background-color: var(--color-text);
+    background-color: var(--color-accent-hover);
 }
 
 .settings-scroll {
@@ -99,7 +98,7 @@
     border-top-right-radius: 14px;
     border-bottom-left-radius: 14px;
     border-bottom-right-radius: 14px;
-    background-color: rgba(138, 75, 224, 0.07);
+    background-color: var(--color-muted);
 }
 
 .settings-row__label {
@@ -112,7 +111,7 @@
 }
 
 .settings-row__control {
-    width: 46%;
+    width: 50%;
     flex-shrink: 0;
     margin: 0;
 }
@@ -155,8 +154,15 @@
     margin: 4px 8px 4px 0;
 }
 
-.settings-card__spacer {
-    flex-grow: 1;
+.settings-card__footer-group {
+    flex-direction: row;
+    flex-wrap: wrap;
+    max-width: 100%;
+}
+
+.settings-card__footer-group--end {
+    margin-left: auto;
+    justify-content: flex-end;
 }
 
 .settings-confirm {
@@ -164,10 +170,10 @@
     left: 0;
     top: 0;
     right: 0;
-    bottom: 0;
+    bottom: -6px;
     align-items: center;
     justify-content: center;
-    background-color: rgba(18, 32, 40, 0.55);
+    background-color: var(--color-scrim);
     border-top-left-radius: 24px;
     border-top-right-radius: 24px;
     border-bottom-left-radius: 24px;
@@ -175,7 +181,7 @@
 }
 
 .settings-confirm__card {
-    width: 420px;
+    width: 500px;
     max-width: 90%;
     padding: 24px;
 }
@@ -188,6 +194,7 @@
 
 .settings-confirm__actions {
     flex-direction: row;
+    flex-wrap: wrap;
     justify-content: flex-end;
 }
 
@@ -198,7 +205,7 @@
 .settings-row__control .unity-base-popup-field__input,
 .settings-row__control.unity-base-popup-field > .unity-base-field__input {
     min-height: 36px;
-    padding: 0 14px;
+    padding: 0 10px;
     border-top-left-radius: 18px;
     border-top-right-radius: 18px;
     border-bottom-left-radius: 18px;

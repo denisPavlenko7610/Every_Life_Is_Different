@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using LifeSim.Application.Session;
 using LifeSim.Application.Text;
 using LifeSim.Bootstrap;
@@ -7,7 +8,10 @@ using LifeSim.Gameplay.Needs;
 using LifeSim.Presentation.Interaction;
 using LifeSim.Presentation.UI.Common;
 using LifeSim.Presentation.UI.HUD;
+using LifeSim.Presentation.UI.Settings;
+using LifeSim.Infrastructure.Settings;
 using NUnit.Framework;
+using RD.Menus;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -16,6 +20,7 @@ using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
+using RD.DependencyInjection;
 
 namespace LifeSim.PlayModeTests
 {
@@ -34,12 +39,16 @@ namespace LifeSim.PlayModeTests
 
 		private static readonly string[] Locales = { "en", "ru", "uk", "zh_cn", "es", "pt_br", "de", "fr", "ja", "pl", "ko", "tr", "zh_tw" };
 		private static readonly string[] Regions = { "actor-panel", "needs-panel", "queue-panel", "status", "paused-label", "time-panel", "money-panel", "camera-toolbar" };
+		private static readonly Vector2Int[] Resolutions = { new Vector2Int(1280, 720), new Vector2Int(1920, 1080), new Vector2Int(2560, 1440), new Vector2Int(2560, 1080) };
+		private static readonly int[] Scales = { 100, 125, 150 };
+		private static readonly string[] TownRegions = { "actor-panel", "needs-panel", "time-panel", "map-open", "camera-toolbar", "money-panel", "household-switcher" };
 
 		private VisualElement _root;
 		private TextService _text;
 		private GameSession _session;
 		private InteractionController _controller;
 		private string _initialLanguage;
+		private GameSettings _settings;
 
 		[UnitySetUp]
 		public IEnumerator LoadScene()
@@ -53,27 +62,30 @@ namespace LifeSim.PlayModeTests
 			_text = scope.Container.Resolve(typeof(TextService), null) as TextService;
 			_session = scope.Container.Resolve(typeof(GameSession), null) as GameSession;
 			_controller = Object.FindAnyObjectByType<InteractionController>();
+			_settings = scope.Container.Resolve<GameSettings>();
 			_initialLanguage = _text.Language;
 		}
 
 		[TearDown]
 		public void Restore()
 		{
+			PlayerPrefs.DeleteKey(SettingsKeyValueStore.Prefix + GameSettings.UiScaleId);
 			_text.SetLanguage(_initialLanguage);
 		}
 
 		[UnityTest]
-		public IEnumerator BusyHudFitsAndNeverOverlapsInAnyLocale([Values(720, 1080)] int height)
+		public IEnumerator BusyHudFitsAndNeverOverlapsInAnyLocale([ValueSource(nameof(Resolutions))] Vector2Int resolution, [ValueSource(nameof(Scales))] int scale)
 		{
 			PlayModeWindow.GetRenderingResolution(out uint previousWidth, out uint previousHeight);
-			PlayModeWindow.SetCustomRenderingResolution((uint)(height * 16 / 9), (uint)height, "HUD " + height);
+			PlayModeWindow.SetCustomRenderingResolution((uint)resolution.x, (uint)resolution.y, "HUD " + resolution);
 
 			try
 			{
+				SetScale(scale);
 				yield return null;
 				yield return null;
 
-				Assert.AreEqual(height, Screen.height);
+				Assert.AreEqual(resolution.y, Screen.height);
 				_session.Characters.Get(_session.ControlledActorId).Needs.SetPoints(NeedKind.Fun, 10m);
 				InteractionPoint bed = FindBed();
 
@@ -173,27 +185,40 @@ namespace LifeSim.PlayModeTests
 		}
 
 		[UnityTest]
-		public IEnumerator TownToolbarAndMapButtonStayClearOfTheTimeBarInEveryLocale()
+		public IEnumerator TownHudRegionsStayApartInEveryLocale([ValueSource(nameof(Resolutions))] Vector2Int resolution, [ValueSource(nameof(Scales))] int scale)
 		{
-			yield return EditorSceneManager.LoadSceneAsyncInPlayMode(TownScenePath, new LoadSceneParameters(LoadSceneMode.Single));
-			yield return null;
-			yield return null;
+			PlayModeWindow.GetRenderingResolution(out uint previousWidth, out uint previousHeight);
+			PlayModeWindow.SetCustomRenderingResolution((uint)resolution.x, (uint)resolution.y, "HUD " + resolution);
 
-			_root = Object.FindAnyObjectByType<LiveHudView>().GetComponent<UIDocument>().rootVisualElement;
-			_text = Object.FindAnyObjectByType<WillowbrookScope>().Container.Resolve(typeof(TextService), null) as TextService;
-			_initialLanguage = _text.Language;
-
-			foreach (string locale in Locales)
+			try
 			{
-				_text.SetLanguage(locale);
-
+				yield return EditorSceneManager.LoadSceneAsyncInPlayMode(TownScenePath, new LoadSceneParameters(LoadSceneMode.Single));
 				yield return null;
 				yield return null;
 
-				Rect map = _root.Q("map-open").worldBound;
-				Assert.IsTrue(IsDisplayed(_root.Q("map-open")), locale);
-				Assert.GreaterOrEqual(map.xMin, _root.Q("time-panel").worldBound.xMax - Tolerance, locale);
-				Assert.LessOrEqual(map.xMax, _root.Q("camera-build").worldBound.xMin + Tolerance, locale);
+				WillowbrookScope scope = Object.FindAnyObjectByType<WillowbrookScope>();
+				_root = Object.FindAnyObjectByType<LiveHudView>().GetComponent<UIDocument>().rootVisualElement;
+				_text = scope.Container.Resolve<TextService>();
+				_settings = scope.Container.Resolve<GameSettings>();
+				_initialLanguage = _text.Language;
+				SetScale(scale);
+
+				foreach (string locale in Locales)
+				{
+					_text.SetLanguage(locale);
+
+					yield return null;
+					yield return null;
+					yield return null;
+
+					Assert.IsTrue(IsDisplayed(_root.Q("map-open")), locale);
+					AssertSeparate(TownRegions, locale);
+					AssertTextsFit(locale);
+				}
+			}
+			finally
+			{
+				PlayModeWindow.SetCustomRenderingResolution(previousWidth, previousHeight, "HUD restored");
 			}
 		}
 
@@ -274,9 +299,17 @@ namespace LifeSim.PlayModeTests
 
 		private void AssertRegionsAreSeparate(string locale)
 		{
-			List<VisualElement> shown = new List<VisualElement>();
+			List<VisualElement> shown = AssertSeparate(Regions, locale);
+			Assert.Contains(_root.Q("queue-panel"), shown, locale);
+			Assert.Contains(_root.Q("status"), shown, locale);
+		}
 
-			foreach (string name in Regions)
+		private List<VisualElement> AssertSeparate(string[] regions, string locale)
+		{
+			List<VisualElement> shown = new List<VisualElement>();
+			List<string> problems = new List<string>();
+
+			foreach (string name in regions)
 			{
 				VisualElement region = _root.Q(name);
 
@@ -296,14 +329,19 @@ namespace LifeSim.PlayModeTests
 					Rect second = other.worldBound;
 					bool separate = first.xMin >= second.xMax - Tolerance || second.xMin >= first.xMax - Tolerance
 						|| first.yMin >= second.yMax - Tolerance || second.yMin >= first.yMax - Tolerance;
-					Assert.IsTrue(separate, locale + ": " + name + " " + first + " overlaps " + other.name + " " + second);
+
+					if (!separate)
+					{
+						problems.Add(name + " " + first + " overlaps " + other.name + " " + second);
+					}
 				}
 
 				shown.Add(region);
 			}
 
-			Assert.Contains(_root.Q("queue-panel"), shown, locale);
-			Assert.Contains(_root.Q("status"), shown, locale);
+			CollectionAssert.IsEmpty(problems, locale + ": " + string.Join("; ", problems));
+
+			return shown;
 		}
 
 		private void AssertTextsFit(string locale)
@@ -330,6 +368,13 @@ namespace LifeSim.PlayModeTests
 			Assert.GreaterOrEqual(bounds.yMin, screen.yMin - Tolerance, message);
 			Assert.LessOrEqual(bounds.xMax, screen.xMax + Tolerance, message);
 			Assert.LessOrEqual(bounds.yMax, screen.yMax + Tolerance, message);
+		}
+
+		private void SetScale(int percent)
+		{
+			Assert.IsTrue(_settings.Page.TryGetRow(GameSettings.UiScaleId, out ChoiceRow row));
+			row.Value = percent.ToString(CultureInfo.InvariantCulture);
+			_settings.Page.Apply();
 		}
 
 		private static InteractionPoint FindBed()

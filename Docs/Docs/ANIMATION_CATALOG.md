@@ -64,7 +64,7 @@ KayKit выбран владельцем и скачан только для а�
 2. [KayKit — Character Animations](https://kaylousberg.itch.io/kaykit-character-animations) — 161 humanoid animation; бесплатная запись загрузки `Free 1.1` размером 14 MB, FBX/GLTF, CC0 1.0. Фактический архив `KayKit_Character_Animations_1.1.zip` (14,858,957 байт) скачан вне репозитория; см. SHA-256 выше. Включает сидение, лежание и общие tool/work действия; рассчитан на KayKit Rig Medium/Large, ретаргет на проектные риги не проверен. Автор указывает, что eating/drinking — будущий контент, не включённый в текущий список.
 3. [Adobe Mixamo](https://www.mixamo.com/) — официальная страница указывает тысячи клипов; бесплатно с Adobe ID, размер отдельного FBX и общий размер библиотеки не опубликованы. [FAQ Adobe](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html) разрешает royalty-free использование в личных/коммерческих проектах, включая игры; библиотека предназначена для humanoid, а совместимость с Generic ригами проекта не проверена. Не распространять исходную библиотеку как отдельный набор.
 
-Владелец выбрал KayKit и отдельно разрешил только скачивание архива. Разрешение на импорт в Unity, изменение `Assets`, проверку встроенных clip subassets и runtime-маппинг пока не дано; до него не добавлять ассеты в проект и не менять сцену или код.
+Первый аудит ограничивался скачиванием. Решение владельца в AUD-61 от 25.12.2026 разрешило импорт и проверку переноса.
 
 ## Task 017 — реестр фактических клипов (08.12.2026)
 
@@ -84,7 +84,7 @@ KayKit выбран владельцем и скачан только для а�
 | `sit_loop` | Rocketbox `sit_chair_idle_neutral_01` (MIT) | 33,2 / 36,1 | да | PASS (кадры, тесты) |
 | `sit_exit`, `sit_exit_left`, `sit_exit_right` | Rocketbox `sit_stand_up_chair_01`, `_left`, `_right` (MIT) | 2,5–4,7 | нет | PASS (кадры, тесты) |
 | `lie_enter` | UAL2 `LayToIdle`, развёрнутый и запечённый | 1,53 | нет | PASS (кровать) |
-| `lie_loop` | UAL2 `LayToIdle`, удержание первого кадра | 0,03 | да | PASS как запасной вариант: без дыхания |
+| `lie_loop` | UAL2 `LayToIdle`, первый кадр с запечённым движением грудной клетки | 4,00 | да | PASS — дыхание, обе кисти над матрасом на кадрах Willowbrook |
 | `lie_exit` | UAL2 `LayToIdle` | 1,53 | нет | PASS (кровать) |
 | `eat` / `eat_male` | `sit_loop` + движение рук `HandWorkMotions` (своё, AUD-14) | 8,0 | да | PASS (кадры, тесты) |
 | `type` / `type_male` | то же | 8,0 | да | PASS (кадры, тесты) |
@@ -97,7 +97,7 @@ KayKit выбран владельцем и скачан только для а�
 | `pick_up` / `carry` | UAL1 `PickUp_Table`, UAL2 `Walk_Carry_Loop` | — | — | кандидат, не подключён |
 | `shower`, `clean` | нет | — | — | MISSING, запасной вариант `idle` |
 
-KayKit Character Animations 1.1 (CC0, Rig_Medium) не импортирован: даёт `Lie_Down`, `Lie_Idle`, `Lie_StandUp`, `Sit_Chair_*`, `Sit_Floor_*`, `Hammering`, `Use_Item`, `Interact`, `PickUp`, но не еду, душ, готовку, чтение, работу за компьютером; импорт ради цикла лежания — решение владельца.
+AUD-61 (28.12.2026): `Rig_Medium_Simulation.fbx` из KayKit Character Animations 1.1 временно импортирован как Humanoid. На двух ригах Rocketbox `Lie_Down` (3,00 с), `Lie_Idle` (2,67 с) и `Lie_StandUp` (2,33 с) дают позу поперёк якоря и переходы, рассчитанные на пол. Использован согласованный запасной вариант с посадкой на край и дыханием. Временный FBX удалён, `lie_enter` и `lie_exit` используются в InteractionPrototype. Положение кистей исправлено в кривых плеч `lie_loop`. Команда `LifeSim/Animation/Rebuild Sleep Clip` пересобирает клип с прежним GUID.
 
 ## Root motion (25.12.2026)
 

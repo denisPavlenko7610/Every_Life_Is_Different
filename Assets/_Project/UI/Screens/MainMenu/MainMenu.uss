@@ -1,108 +1,280 @@
-﻿.main-menu__template { flex-grow: 1; }
+.lifesim-main-menu {
+    --menu-pink: #E8386B;
+    --menu-blue: #1B95CC;
+    --menu-amber: #E08A00;
+    --menu-violet: #66508C;
+    --menu-edge: #D3C2F0;
+}
 
-.lifesim-main-menu .rd-screen {
-    background-color: transparent;
+.menu-shade {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    -unity-background-scale-mode: stretch-to-fill;
+    background-image: url("project://database/Assets/_Project/Art/UI/MainMenu/MenuShade.png");
+}
+
+.menu-column {
+    position: absolute;
+    left: 5%;
+    top: 0;
+    bottom: 0;
+    width: 600px;
+    justify-content: center;
     align-items: flex-start;
-    padding-left: 7%;
-    padding-top: var(--space-5);
-    padding-bottom: var(--space-5);
-    padding-right: var(--space-5);
 }
 
-.lifesim-main-menu .rd-screen .rd-screen__content {
-    background-color: var(--color-panel);
-    border-radius: var(--radius-dialog);
-    width: 428px;
-    max-width: 100%;
-    border-width: 3px;
+.menu-logo {
+    width: 520px;
+    height: 223px;
+    margin: 0 0 24px -14px;
+    -unity-background-scale-mode: scale-to-fit;
+    background-image: url("project://database/Assets/_Project/Art/UI/MainMenu/Logo.png");
+}
+
+.lifesim-ui .menu-card,
+.lifesim-ui .menu-pill {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    transition-property: background-color, border-color, translate;
+    transition-duration: 130ms;
+}
+
+.lifesim-ui .menu-card {
+    width: 564px;
+    min-height: 164px;
+    margin-bottom: 18px;
+    padding: 14px 20px 14px 14px;
+    border-width: 5px;
+    border-bottom-width: 9px;
     border-color: white;
-    border-bottom-width: 7px;
-    border-bottom-color: var(--color-border);
+    border-radius: 36px;
+    background-color: var(--color-accent);
 }
 
-.lifesim-main-menu .rd-screen .rd-screen__title {
-    color: var(--color-text);
-    font-size: 32px;
+.lifesim-ui .menu-card:hover {
+    border-color: white;
+    background-color: var(--color-accent-hover);
+    translate: 8px 0;
+}
+
+.lifesim-ui .menu-card:focus { border-color: #FFD23D; }
+
+.menu-card__portrait {
+    width: 122px;
+    height: 122px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 24px;
+    background-color: #CFE6FF;
+}
+
+.menu-card__image {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.menu-card__silhouette {
+    width: 72px;
+    height: 72px;
+    -unity-background-image-tint-color: var(--color-accent);
+    -unity-background-scale-mode: scale-to-fit;
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/person.png");
+}
+
+.menu-card__text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    margin: 0 14px 0 18px;
+    align-items: flex-start;
+}
+
+.menu-card__text Label,
+.menu-pill__text Label {
+    margin: 0;
+    padding: 0;
     white-space: normal;
-    margin-bottom: var(--space-4);
+    -unity-text-align: middle-left;
 }
 
-.lifesim-main-menu .rd-menu__entries .button {
-    min-height: 50px;
-    border-radius: 25px;
-    -unity-font-style: bold;
-    margin-bottom: var(--space-2);
+.menu-card__title {
+    color: white;
+    font-size: 26px;
+    -unity-font-definition: var(--font-strong);
+    -unity-font-style: var(--font-strong-style);
 }
+
+.menu-card__place { color: white; font-size: 20px; }
+
+.menu-card__text .menu-card__time {
+    margin-top: 6px;
+    padding: 3px 14px;
+    border-radius: 16px;
+    font-size: 17px;
+    color: #5C3F00;
+    background-color: #FFE9A8;
+    -unity-font-definition: var(--font-strong);
+    -unity-font-style: var(--font-strong-style);
+}
+
+.menu-card__play {
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 30px;
+    background-color: rgba(255, 255, 255, 0.24);
+}
+
+.lifesim-ui .menu-pill {
+    width: 440px;
+    min-height: 82px;
+    margin-bottom: 14px;
+    padding: 8px 24px 8px 92px;
+    border-width: 3px;
+    border-bottom-width: 8px;
+    border-color: white;
+    border-bottom-color: var(--menu-edge);
+    border-radius: 41px;
+    color: var(--color-text);
+    background-color: white;
+    font-size: 25px;
+    -unity-text-align: middle-left;
+    -unity-font-definition: var(--font-strong);
+    -unity-font-style: var(--font-strong-style);
+}
+
+.lifesim-ui .menu-pill--sandbox { width: 480px; }
+
+.lifesim-ui .menu-pill:hover {
+    background-color: var(--color-muted);
+    border-color: white;
+    border-bottom-color: var(--color-accent);
+    translate: 8px 0;
+}
+
+.lifesim-ui .menu-pill:focus { border-color: var(--color-accent); }
+
+.menu-pill__icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    width: 58px;
+    height: 58px;
+    translate: 0 -50%;
+    align-items: center;
+    justify-content: center;
+    border-radius: 29px;
+}
+
+.menu-pill__icon--sandbox { background-color: var(--menu-pink); }
+.menu-pill__icon--load { background-color: var(--menu-blue); }
+.menu-pill__icon--settings { background-color: var(--menu-amber); }
+.menu-pill__icon--quit { background-color: var(--menu-violet); }
+
+.menu-pill__text { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.menu-pill__title { font-size: 25px; color: var(--color-text); }
+
+.menu-pill__text .menu-pill__hint {
+    font-size: 17px;
+    color: var(--color-text-secondary);
+}
+
+.menu-glyph {
+    width: 34px;
+    height: 34px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.menu-glyph--play { background-image: url("project://database/Assets/_Project/Art/UI/Icons/play.png"); }
+.menu-glyph--sandbox { background-image: url("project://database/Assets/_Project/Art/UI/Icons/home.png"); }
+.menu-glyph--load { background-image: url("project://database/Assets/_Project/Art/UI/Icons/folder.png"); }
+.menu-glyph--settings { background-image: url("project://database/Assets/_Project/Art/UI/Icons/gear.png"); }
+.menu-glyph--quit { background-image: url("project://database/Assets/_Project/Art/UI/Icons/door.png"); }
 
 .main-menu__message {
-    margin-top: var(--space-3);
+    display: none;
+    max-width: 480px;
+    margin: 0;
+    padding: 10px 18px;
     white-space: normal;
-    -unity-font-style: bold;
+    border-radius: var(--radius);
+    border-left-width: 6px;
+    border-left-color: var(--color-negative);
+    background-color: white;
     color: var(--color-text);
 }
 
-.morning {
-    overflow: hidden;
-    background-color: #A7E3FF;
+.menu-version {
+    position: absolute;
+    right: 28px;
+    bottom: 18px;
+    font-size: 16px;
+    color: white;
+    text-shadow: 0 1px 4px rgba(20, 8, 45, 0.8);
 }
 
-.morning * { position: absolute; }
+.load-card { width: 620px; max-height: 86%; }
+.load-card__title { margin-bottom: 16px; }
+.load-card__list { flex-shrink: 1; margin-bottom: 16px; }
 
-.sun {
-    right: 12%;
-    top: 10%;
-    width: 136px;
-    height: 136px;
-    border-radius: 68px;
-    background-color: #FFF1AB;
-    border-width: 10px;
-    border-color: #FFF8D4;
+.lifesim-ui .load-life {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 12px 16px;
+    border-radius: 24px;
+    border-color: var(--color-muted);
+    background-color: var(--color-muted);
+    color: var(--color-text);
 }
 
-.cloud { height: 30px; border-radius: 16px; background-color: #EAF9FF; }
-.cloud--high { right: 37%; top: 17%; width: 15%; }
-.cloud--low { right: 6%; top: 28%; width: 12%; }
+.lifesim-ui .load-life:hover { border-color: var(--color-accent); background-color: var(--color-accent-soft); }
+.lifesim-ui .load-life:focus { border-color: var(--color-focus); }
 
-.hill { width: 135%; height: 92%; border-radius: 50%; }
-.hill--far { top: 38%; right: -53%; background-color: #64C5B6; }
-.hill--near { top: 52%; left: -35%; background-color: #87D78E; }
-.hill--front { top: 76%; right: -26%; background-color: #45B993; }
-
-.tree {
-    bottom: 29%;
-    width: 9%;
-    height: 33%;
-    border-radius: 120px;
-    background-color: #278F84;
-    border-left-width: 15px;
-    border-left-color: #36AA89;
+.load-life__icon {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    margin-right: 16px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 28px;
+    background-color: var(--color-accent);
 }
 
-.tree--left { right: 41%; }
-.tree--right { right: 3%; height: 38%; }
+.load-life__text { flex-grow: 1; flex-shrink: 1; }
+.load-life__text Label { margin: 0; padding: 0; white-space: normal; -unity-text-align: middle-left; }
+.load-life__title { font-size: 22px; -unity-font-definition: var(--font-strong); -unity-font-style: var(--font-strong-style); }
+.load-life__text .load-life__saved { font-size: 16px; color: var(--color-text-secondary); }
 
-.cottage {
-    bottom: 24%;
-    width: 22%;
-    height: 21%;
-    background-color: #FFF1CC;
-    border-top-width: 12px;
-    border-top-color: #F5C292;
-}
+.menu-compact .menu-logo { width: 330px; height: 141px; margin: 0 0 12px -9px; }
+.lifesim-ui.menu-compact .menu-card { width: 460px; min-height: 124px; margin-bottom: 10px; padding: 8px 14px 8px 8px; }
+.menu-compact .menu-card__portrait { width: 92px; height: 92px; }
+.menu-compact .menu-card__title { font-size: 21px; }
+.menu-compact .menu-card__place { font-size: 17px; }
+.lifesim-ui.menu-compact .menu-pill { width: 390px; min-height: 60px; margin-bottom: 8px; padding: 4px 18px 4px 70px; font-size: 20px; }
+.lifesim-ui.menu-compact .menu-pill--sandbox { width: 430px; }
+.menu-compact .menu-pill__icon { width: 42px; height: 42px; border-radius: 21px; }
+.menu-compact .menu-glyph { width: 25px; height: 25px; }
+.menu-compact .menu-pill__title { font-size: 20px; }
+.menu-compact .menu-pill__text .menu-pill__hint { font-size: 15px; }
 
-.cottage--far { right: 7%; bottom: 28%; background-color: #FFE0AB; }
-.cottage--near { right: 24%; }
-.chimney { right: 10%; bottom: 100%; width: 12%; height: 42%; background-color: #C65949; }
-.roof { bottom: 100%; left: -7%; width: 114%; height: 36%; border-radius: 12px; background-color: #EC7155; }
-.cottage--far .roof { background-color: #316397; }
-.door { bottom: 0; left: 40%; width: 20%; height: 72%; background-color: #21659B; border-radius: 24px 24px 0 0; }
-.window { top: 22%; width: 20%; height: 40%; background-color: #61BCEF; border-width: 6px; border-color: white; }
-.window--left { left: 10%; }
-.window--right { right: 10%; }
-.bush { bottom: 20%; height: 11%; width: 13%; border-radius: 90px; background-color: #228973; }
-.bush--left { right: 41%; }
-.bush--right { right: 0; bottom: 24%; }
+.reduced-motion .menu-card,
+.reduced-motion .menu-pill { transition-duration: 0ms; }
+.reduced-motion .menu-card:hover,
+.reduced-motion .menu-pill:hover { translate: 0 0; }
 
-.lifesim-main-menu .rd-menu__entries .button:disabled {
-    -unity-font-style: italic;
-}
+.lifesim-ui .menu-card:disabled,
+.lifesim-ui .menu-pill:disabled { -unity-font-style: italic; }

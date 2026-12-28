@@ -28,7 +28,13 @@ namespace LifeSim.Editor.Animation
 		private const string PreviewPrefix = "__preview__";
 		private const string SourceClipPrefix = "Armature|";
 		private const float BakeFrameRate = 30f;
-		private const float HoldSeconds = 1f / BakeFrameRate;
+		private const string SleepLoopKey = "lie_loop";
+		private const float SleepBreathSeconds = 4f;
+		private const float SleepChestBend = 0.045f;
+		private const float SleepArmLift = 0.18f;
+		private const string ChestBendProperty = "Chest Front-Back";
+		private const string LeftArmLiftProperty = "Left Arm Front-Back";
+		private const string RightArmLiftProperty = "Right Arm Front-Back";
 		private const float SwimLift = 1.2f;
 		private const string BodyHeightProperty = "RootT.y";
 
@@ -36,7 +42,7 @@ namespace LifeSim.Editor.Animation
 		{
 			Direct,
 			Reversed,
-			HeldFirstFrame
+			SleepBreathing
 		}
 
 		private readonly struct ClipSpec
@@ -65,7 +71,7 @@ namespace LifeSim.Editor.Animation
 		{
 			new ClipSpec("interact", LibraryOne, "Interact", true, Variant.Direct),
 			new ClipSpec("lie_enter", LibraryTwo, "LayToIdle", false, Variant.Reversed),
-			new ClipSpec("lie_loop", LibraryTwo, "LayToIdle", true, Variant.HeldFirstFrame),
+			new ClipSpec(SleepLoopKey, LibraryTwo, "LayToIdle", true, Variant.SleepBreathing),
 			new ClipSpec("lie_exit", LibraryTwo, "LayToIdle", false, Variant.Direct),
 			new ClipSpec("swim_loop", LibraryOne, "Swim_Fwd_Loop", true, Variant.Direct, SwimLift),
 			new ClipSpec("swim_idle", LibraryOne, "Swim_Idle_Loop", true, Variant.Direct, SwimLift)
@@ -135,6 +141,17 @@ namespace LifeSim.Editor.Animation
 		[MenuItem(MenuPath)]
 		public static void Build()
 		{
+			Build(false);
+		}
+
+		[MenuItem("LifeSim/Animation/Rebuild Sleep Clip")]
+		public static void RebuildSleep()
+		{
+			Build(true);
+		}
+
+		private static void Build(bool rebuildSleep)
+		{
 			if (EditorApplication.isPlayingOrWillChangePlaymode)
 			{
 				Debug.LogError("Household animation build is not available in Play mode.");
@@ -148,7 +165,7 @@ namespace LifeSim.Editor.Animation
 
 			try
 			{
-				BuildClips();
+				BuildClips(rebuildSleep);
 				BuildHandWork(false, false);
 				BuildHandWork(true, false);
 				BuildSet(false);
@@ -211,13 +228,15 @@ namespace LifeSim.Editor.Animation
 			}
 		}
 
-		private static void BuildClips()
+		private static void BuildClips(bool rebuildSleep)
 		{
 			Dictionary<string, string> scratchByLibrary = new Dictionary<string, string>();
 
 			foreach (ClipSpec spec in Specs.Concat(MaleSpecs))
 			{
-				if (AssetDatabase.LoadAssetAtPath<AnimationClip>(ClipPath(spec.Key)) != null)
+				string path = ClipPath(spec.Key);
+				AnimationClip existing = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+				if (existing != null && (!rebuildSleep || spec.Key != SleepLoopKey))
 				{
 					continue;
 				}
@@ -230,7 +249,16 @@ namespace LifeSim.Editor.Animation
 
 				AnimationClip source = FindClip(scratchPath, spec.SourceClip);
 				AnimationClip clip = Create(source, spec);
-				AssetDatabase.CreateAsset(clip, ClipPath(spec.Key));
+				if (existing == null)
+				{
+					AssetDatabase.CreateAsset(clip, path);
+				}
+				else
+				{
+					EditorUtility.CopySerialized(clip, existing);
+					EditorUtility.SetDirty(existing);
+					UnityEngine.Object.DestroyImmediate(clip);
+				}
 			}
 		}
 
@@ -374,12 +402,15 @@ namespace LifeSim.Editor.Animation
 			foreach (EditorCurveBinding binding in AnimationUtility.GetCurveBindings(source))
 			{
 				AnimationCurve curve = AnimationUtility.GetEditorCurve(source, binding);
-				AnimationUtility.SetEditorCurve(clip, binding, variant == Variant.Reversed ? ReversedCurve(curve, source.length) : HeldCurve(curve));
+				AnimationCurve baked = variant == Variant.Reversed
+					? ReversedCurve(curve, source.length)
+					: SleepCurve(curve.Evaluate(0f), binding.propertyName);
+				AnimationUtility.SetEditorCurve(clip, binding, baked);
 			}
 
 			AnimationClipSettings settings = AnimationUtility.GetAnimationClipSettings(source);
 			settings.startTime = 0f;
-			settings.stopTime = variant == Variant.Reversed ? source.length : HoldSeconds;
+			settings.stopTime = variant == Variant.Reversed ? source.length : SleepBreathSeconds;
 			AnimationUtility.SetAnimationClipSettings(clip, settings);
 
 			return clip;
@@ -407,11 +438,23 @@ namespace LifeSim.Editor.Animation
 			return result;
 		}
 
-		private static AnimationCurve HeldCurve(AnimationCurve curve)
+		private static AnimationCurve SleepCurve(float resting, string property)
 		{
-			float value = curve.Evaluate(0f);
+			if (property == LeftArmLiftProperty || property == RightArmLiftProperty)
+			{
+				resting -= SleepArmLift;
+			}
 
-			return new AnimationCurve(new Keyframe(0f, value, 0f, 0f), new Keyframe(HoldSeconds, value, 0f, 0f));
+			Keyframe start = new Keyframe(0f, resting, 0f, 0f);
+			Keyframe end = new Keyframe(SleepBreathSeconds, resting, 0f, 0f);
+
+			return property == ChestBendProperty
+				? new AnimationCurve(
+					start,
+					new Keyframe(SleepBreathSeconds * 0.5f, resting - SleepChestBend, 0f, 0f),
+					end
+				)
+				: new AnimationCurve(start, end);
 		}
 
 		private static void EnsureFolder(string path)

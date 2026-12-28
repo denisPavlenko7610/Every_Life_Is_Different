@@ -343,7 +343,7 @@ AUD-13 использует существующие `kenney_ui-audio/Audio/clic
 | Simple Stylized Water | https://assetstore.unity.com/packages/vfx/shaders/simple-stylized-water-393128 | Asset Store EULA | 5,9 МБ | вода; URP, Unity 6000.3 |
 | One Click Add Water | https://assetstore.unity.com/packages/package/305970 | Asset Store EULA | 18,3 МБ | вода; URP, Unity 6000.0 |
 | Human Crafting Animations FREE | https://assetstore.unity.com/packages/3d/animations/human-villager-animations-free-157920 | Asset Store EULA | 9,8 МБ | рыбалка, молоток, сбор |
-| KayKit Character Animations | https://kaylousberg.itch.io/kaykit-character-animations | CC0 1.0 | 14 МБ | копание, рыбалка, молоток; перенос не проверен |
+| KayKit Character Animations | https://kaylousberg.itch.io/kaykit-character-animations | CC0 1.0 | 14 МБ | AUD-61: временно импортирован один FBX Rig Medium Simulation. Три клипа лежания проверены на двух ригах Rocketbox, для кровати не подошли. Перенос остальных клипов не проверен |
 | Sea Waves with Tern Calls | https://bigsoundbank.com/sea-waves-and-seagulls-s0267.html | CC0 | OGG 1,6 МБ, 58 с | прибой и птицы |
 | radio_static | https://freesound.org/people/jascha23/sounds/161083/ | CC0 | WAV 8,8 МБ, 63 с | шум эфира |
 | Slow tune through 40 meters | https://freesound.org/s/243546/ | CC0 | WAV 9,2 МБ, 11 мин | поиск волны; слышны чужие голоса, вырезать |

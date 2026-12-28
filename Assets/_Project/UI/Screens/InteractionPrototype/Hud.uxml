@@ -77,6 +77,10 @@
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="bottom-center" class="bottom-center" picking-mode="Ignore">
+                <ui:VisualElement name="first-run-hint" class="panel first-run-hint hidden">
+                    <ui:Label name="first-run-hint-text" class="first-run-hint__text" />
+                    <ui:Button name="first-run-hint-skip" class="button button--secondary first-run-hint__skip" />
+                </ui:VisualElement>
                 <ui:VisualElement name="status" class="panel status hidden">
                     <ui:VisualElement name="status-icon" class="status__icon" picking-mode="Ignore" />
                     <ui:VisualElement class="status__body" picking-mode="Ignore">

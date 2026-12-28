@@ -373,6 +373,33 @@
     align-items: center;
 }
 
+.first-run-hint {
+    width: 460px;
+    max-width: 90%;
+    margin-bottom: 8px;
+    padding: 10px 12px 10px 18px;
+    flex-direction: row;
+    align-items: center;
+    border-width: 2px;
+    border-radius: 22px;
+    background-color: #FFFFFF;
+}
+
+.first-run-hint__text {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin-right: 10px;
+    white-space: normal;
+    font-size: 16px;
+    color: var(--color-text);
+    -unity-font-style: bold;
+}
+
+.lifesim-ui .first-run-hint__skip {
+    flex-shrink: 0;
+    margin: 0;
+}
+
 .time-panel {
     height: 54px;
     padding: 0 9px 0 22px;
@@ -551,6 +578,11 @@
     font-size: 14px;
     flex-shrink: 0;
     max-width: 130px;
+}
+
+.hud-compact .status {
+    align-self: flex-end;
+    margin-right: 20px;
 }
 
 #tooltip-layer > .ui-tooltip {
@@ -1000,6 +1032,9 @@
 
 .pause-card .button {
     margin: var(--space-2) 0 0 0;
+    border-radius: 22px;
+    -unity-font-definition: var(--font-strong);
+    -unity-font-style: var(--font-strong-style);
 }
 
 .save-status {

@@ -87,11 +87,14 @@
             </ui:VisualElement>
             <ui:Label name="settings-status" class="settings-card__status" />
             <ui:VisualElement class="settings-card__footer">
-                <ui:Button name="settings-back" class="button button--secondary" />
-                <ui:Button name="settings-defaults" class="button button--secondary" />
-                <ui:VisualElement class="settings-card__spacer" />
-                <ui:Button name="settings-revert" class="button button--secondary" />
-                <ui:Button name="settings-apply" class="button" />
+                <ui:VisualElement class="settings-card__footer-group">
+                    <ui:Button name="settings-back" class="button button--secondary" />
+                    <ui:Button name="settings-defaults" class="button button--secondary" />
+                </ui:VisualElement>
+                <ui:VisualElement class="settings-card__footer-group settings-card__footer-group--end">
+                    <ui:Button name="settings-revert" class="button button--secondary" />
+                    <ui:Button name="settings-apply" class="button" />
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="settings-confirm" class="settings-confirm hidden">
                 <ui:VisualElement class="ui-dialog settings-confirm__card">

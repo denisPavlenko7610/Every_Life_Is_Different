@@ -26,6 +26,7 @@
     --color-scrim: rgba(43, 20, 82, 0.5);
     --font-size-base: 18px;
     --font-strong: url("project://database/Assets/_Project/Art/Fonts/Noto_Sans,Nunito,Nunito_Sans/Nunito/static/Nunito-ExtraBold.ttf");
+    --font-strong-style: normal;
     -unity-font-definition: url("project://database/Assets/_Project/Art/Fonts/Noto_Sans,Nunito,Nunito_Sans/Nunito/static/Nunito-Regular.ttf");
     font-size: var(--font-size-base);
     color: var(--color-text);
@@ -34,21 +35,25 @@
 .lifesim-ui.lang-ja {
     -unity-font-definition: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansJP-Regular.otf");
     --font-strong: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansJP-Regular.otf");
+    --font-strong-style: bold;
 }
 
 .lifesim-ui.lang-ko {
     -unity-font-definition: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansKR-Regular.otf");
     --font-strong: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansKR-Regular.otf");
+    --font-strong-style: bold;
 }
 
 .lifesim-ui.lang-zh_cn {
     -unity-font-definition: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansSC-Regular.otf");
     --font-strong: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansSC-Regular.otf");
+    --font-strong-style: bold;
 }
 
 .lifesim-ui.lang-zh_tw {
     -unity-font-definition: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansTC-Regular.otf");
     --font-strong: url("project://database/Assets/ThirdPartyAssets/Fonts/NotoSansCJK/NotoSansTC-Regular.otf");
+    --font-strong-style: bold;
 }
 
 .hidden {
@@ -145,7 +150,7 @@
     bottom: 0;
 }
 
-.ui-header { font-size: 24px; -unity-font-style: bold; white-space: normal; }
+.ui-header { font-size: 24px; -unity-font-definition: var(--font-strong); -unity-font-style: var(--font-strong-style); white-space: normal; }
 .ui-secondary { font-size: 16px; color: var(--color-text-secondary); white-space: normal; }
 .ui-caption { white-space: normal; color: var(--color-text-secondary); }
 .ui-card { background-color: var(--color-surface); border-radius: var(--radius-panel); padding: var(--space-3); }
@@ -158,7 +163,7 @@
 .ui-field .unity-base-field__input:focus { border-color: var(--color-focus); }
 .ui-field .unity-base-field__label { color: var(--color-text); }
 .ui-scrim { background-color: var(--color-scrim); align-items: center; justify-content: center; }
-.ui-dialog { width: 500px; max-width: 92%; padding: var(--space-5); background-color: var(--color-surface); border-radius: var(--radius-dialog); }
+.ui-dialog { width: 500px; max-width: 92%; padding: var(--space-5); background-color: var(--color-surface); border-radius: var(--radius-dialog); border-bottom-width: 6px; border-bottom-color: var(--color-border); }
 .ui-tooltip { max-width: 360px; padding: 6px 14px; font-size: 16px; background-color: var(--color-text); color: var(--color-surface); border-radius: var(--radius); white-space: normal; }
 .ui-state { padding: var(--space-3); background-color: var(--color-muted); color: var(--color-text); white-space: normal; border-radius: var(--radius); }
 .ui-state--error { border-left-width: 3px; border-left-color: var(--color-negative); }

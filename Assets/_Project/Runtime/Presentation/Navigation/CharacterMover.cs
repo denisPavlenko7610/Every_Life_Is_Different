@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using LifeSim.Gameplay.Simulation;
 using LifeSim.Presentation.Animation;
 using UnityEngine;
@@ -17,11 +18,15 @@ namespace LifeSim.Presentation.Navigation
 	[DisallowMultipleComponent]
 	public sealed class CharacterMover : MonoBehaviour
 	{
+		public const float WaypointReach = 0.2f;
+
 		private const float DefaultTurnSeconds = 0.6f;
 		private const float SteeringDegreesPerSecond = 420f;
 		private const float Acceleration = 6f;
 		private const float StandingSpeed = 0.4f;
 		private const float MeshLift = 0.035f;
+		private const float SnapDistance = 0.12f;
+		private const float CornerReach = 0.05f;
 
 		[SerializeField] private NavMeshAgent _agent;
 		[SerializeField, Min(0.05f)] private float _sampleDistance = 0.6f;
@@ -33,6 +38,20 @@ namespace LifeSim.Presentation.Navigation
 		private float _turnProgress;
 		private float _turnSeconds;
 		private RootTrack _turnTrack;
+		private PersonTraffic _traffic;
+		private Leg _leg;
+		private Vector3 _goal;
+		private Vector3[] _corners = Array.Empty<Vector3>();
+		private int _nextCorner;
+		private float _throttle = 1f;
+
+		private enum Leg
+		{
+			Direct,
+			Detour,
+			Aside,
+			Hold
+		}
 
 		public MoveStatus Status { get; private set; }
 
@@ -50,6 +69,40 @@ namespace LifeSim.Presentation.Navigation
 
 		public Func<float, RootTrack> TurnTracks { get; set; }
 
+		public bool IsWaiting => IsMoving && (_leg == Leg.Hold || _throttle <= 0f);
+
+		public bool IsHolding => IsMoving && _leg == Leg.Hold;
+
+		public bool IsYielding => IsMoving && (_leg == Leg.Hold || _leg == Leg.Aside);
+
+		public bool IsTravelling => IsMoving && _leg != Leg.Hold && !IsSuspended;
+
+		public Vector3 Position => transform.position;
+
+		public Vector3 Goal => _goal;
+
+		public float Radius => _agent.radius;
+
+		public float TravelSpeed => GaitRules.SpeedOf(Gait);
+
+		public float MaximumFrameTravel => TravelSpeed * _timeScale * Time.maximumDeltaTime;
+
+		public Vector3 Heading
+		{
+			get
+			{
+				if (!IsTravelling)
+				{
+					return transform.forward;
+				}
+
+				Vector3 direction = _agent.steeringTarget - transform.position;
+				direction.y = 0f;
+
+				return direction.sqrMagnitude < CornerReach * CornerReach ? transform.forward : direction.normalized;
+			}
+		}
+
 		private void Awake()
 		{
 			_path = new NavMeshPath();
@@ -65,6 +118,11 @@ namespace LifeSim.Presentation.Navigation
 
 		private void Update()
 		{
+			if (Status == MoveStatus.Idle && _agent.enabled && _timeScale > 0f)
+			{
+				_traffic?.MakeRoom(this, Time.deltaTime * _timeScale);
+			}
+
 			if (Status != MoveStatus.Moving)
 			{
 				return;
@@ -85,9 +143,11 @@ namespace LifeSim.Presentation.Navigation
 				return;
 			}
 
-			if (!_agent.pathPending && _agent.remainingDistance <= _agent.stoppingDistance + _arriveTolerance)
+			AdvanceLeg();
+
+			if (IsMoving && _timeScale > 0f)
 			{
-				Status = MoveStatus.Arrived;
+				_traffic?.Advance(this, Time.deltaTime * _timeScale);
 			}
 		}
 
@@ -95,7 +155,193 @@ namespace LifeSim.Presentation.Navigation
 		{
 			_timeScale = scale;
 			ApplyPace();
+
+			if (scale > 0f)
+			{
+				LimitVelocity();
+			}
+
 			HoldOrRelease();
+		}
+
+		public void UseTraffic(PersonTraffic traffic)
+		{
+			_traffic = traffic;
+			_throttle = 1f;
+			_agent.obstacleAvoidanceType = traffic == null ? ObstacleAvoidanceType.HighQualityObstacleAvoidance : ObstacleAvoidanceType.NoObstacleAvoidance;
+			ApplyPace();
+
+			if (IsYielding)
+			{
+				ResumeTrip();
+			}
+		}
+
+		public void SetThrottle(float throttle)
+		{
+			_throttle = Mathf.Clamp01(throttle);
+			ApplyPace();
+
+			LimitVelocity();
+		}
+
+		private void LimitVelocity()
+		{
+			if (_agent.enabled && _agent.isOnNavMesh && _agent.velocity.magnitude > _agent.speed)
+			{
+				_agent.velocity = Vector3.ClampMagnitude(_agent.velocity, _agent.speed);
+			}
+		}
+
+		public void CopyRoute(List<Vector3> route)
+		{
+			route.Clear();
+			route.Add(transform.position);
+
+			if (!IsTravelling)
+			{
+				return;
+			}
+
+			while (_nextCorner < _corners.Length - 1 && FlatDistance(_corners[_nextCorner], _agent.steeringTarget) > CornerReach)
+			{
+				_nextCorner++;
+			}
+
+			for (int index = _nextCorner; index < _corners.Length; index++)
+			{
+				route.Add(_corners[index]);
+			}
+		}
+
+		public bool TrySnap(Vector3 point, out Vector3 snapped)
+		{
+			bool isFound = NavMesh.SamplePosition(point, out NavMeshHit hit, SnapDistance, Filter());
+			snapped = hit.position;
+
+			return isFound;
+		}
+
+		public bool TryPlan(Vector3 from, Vector3 to, List<Vector3> route)
+		{
+			route.Clear();
+
+			if (!NavMesh.SamplePosition(from, out NavMeshHit start, _sampleDistance, Filter())
+				|| !NavMesh.SamplePosition(to, out NavMeshHit end, _sampleDistance, Filter())
+				|| !NavMesh.CalculatePath(start.position, end.position, Filter(), _path) || _path.status != NavMeshPathStatus.PathComplete)
+			{
+				return false;
+			}
+
+			route.AddRange(_path.corners);
+
+			return route.Count > 0;
+		}
+
+		public bool PlanTrip(List<Vector3> route)
+		{
+			return TryPlan(transform.position, _goal, route);
+		}
+
+		public void Hold()
+		{
+			_leg = Leg.Hold;
+			_throttle = 1f;
+			ApplyPace();
+			_agent.velocity = Vector3.zero;
+			HoldOrRelease();
+		}
+
+		public bool StepAside(Vector3 spot)
+		{
+			return TryTakeLeg(Leg.Aside, spot);
+		}
+
+		public bool DetourBy(Vector3 waypoint)
+		{
+			return TryTakeLeg(Leg.Detour, waypoint);
+		}
+
+		public void ResumeTrip()
+		{
+			if (!TryTakeLeg(Leg.Direct, _goal))
+			{
+				Stop();
+			}
+		}
+
+		public void SettleHere()
+		{
+			Hold();
+			_leg = Leg.Direct;
+			Status = MoveStatus.Arrived;
+		}
+
+		private void AdvanceLeg()
+		{
+			if (_leg == Leg.Hold || _agent.pathPending)
+			{
+				return;
+			}
+
+			float reach = _leg == Leg.Detour ? Mathf.Max(WaypointReach, _agent.speed * Time.deltaTime) : _agent.stoppingDistance + _arriveTolerance;
+
+			if (_agent.remainingDistance > reach)
+			{
+				return;
+			}
+
+			switch (_leg)
+			{
+				case Leg.Direct:
+					Status = MoveStatus.Arrived;
+					break;
+				case Leg.Detour:
+					ResumeTrip();
+					break;
+				case Leg.Aside:
+					Hold();
+					break;
+			}
+		}
+
+		private bool TryTakeLeg(Leg leg, Vector3 destination)
+		{
+			if (!_agent.enabled || !_agent.isOnNavMesh || !TryCalculatePath(destination) || !FollowPath())
+			{
+				return false;
+			}
+
+			_leg = leg;
+			_agent.autoBraking = leg != Leg.Detour;
+			HoldOrRelease();
+
+			return true;
+		}
+
+		private bool FollowPath()
+		{
+			Vector3[] corners = _path.corners;
+
+			if (!_agent.SetPath(_path))
+			{
+				return false;
+			}
+
+			_corners = corners;
+			_nextCorner = Mathf.Min(1, corners.Length);
+
+			return true;
+		}
+
+		private NavMeshQueryFilter Filter()
+		{
+			return new NavMeshQueryFilter { agentTypeID = _agent.agentTypeID, areaMask = _agent.areaMask };
+		}
+
+		private static float FlatDistance(Vector3 first, Vector3 second)
+		{
+			return new Vector2(first.x - second.x, first.z - second.z).magnitude;
 		}
 
 		public bool CanReach(Vector3 destination)
@@ -147,11 +393,16 @@ namespace LifeSim.Presentation.Navigation
 			EndTurn();
 			_agent.isStopped = false;
 
-			if (!_agent.SetPath(_path))
+			if (!FollowPath())
 			{
 				return false;
 			}
 
+			_goal = destination;
+			_leg = Leg.Direct;
+			_throttle = 1f;
+			_agent.autoBraking = true;
+			_traffic?.Forget(this);
 			Status = MoveStatus.Moving;
 			Gait = GaitRules.GaitFor(GaitRules.LengthOf(corners));
 			ApplyPace();
@@ -163,6 +414,11 @@ namespace LifeSim.Presentation.Navigation
 			}
 
 			HoldOrRelease();
+
+			if (_timeScale > 0f && !IsTurning)
+			{
+				_traffic?.BrakeBeforeMoving(this);
+			}
 
 			return true;
 		}
@@ -187,6 +443,7 @@ namespace LifeSim.Presentation.Navigation
 			{
 				EndTurn();
 				HoldOrRelease();
+				_traffic?.BrakeBeforeMoving(this);
 			}
 		}
 
@@ -199,7 +456,7 @@ namespace LifeSim.Presentation.Navigation
 
 		private void HoldOrRelease()
 		{
-			bool isHeld = _timeScale <= 0f || IsTurning;
+			bool isHeld = _timeScale <= 0f || IsTurning || _leg == Leg.Hold;
 
 			if (IsMoving && _agent.enabled && _agent.isOnNavMesh && _agent.isStopped != isHeld)
 			{
@@ -209,7 +466,7 @@ namespace LifeSim.Presentation.Navigation
 
 		private void ApplyPace()
 		{
-			_agent.speed = GaitRules.SpeedOf(Gait) * _timeScale;
+			_agent.speed = GaitRules.SpeedOf(Gait) * _timeScale * _throttle;
 			_agent.acceleration = Acceleration * Mathf.Max(1f, _timeScale * _timeScale);
 			_agent.angularSpeed = SteeringDegreesPerSecond * Mathf.Max(1f, _timeScale);
 		}
@@ -229,6 +486,8 @@ namespace LifeSim.Presentation.Navigation
 		public void Stop()
 		{
 			EndTurn();
+			_leg = Leg.Direct;
+			_throttle = 1f;
 
 			if (_agent.enabled && _agent.isOnNavMesh)
 			{

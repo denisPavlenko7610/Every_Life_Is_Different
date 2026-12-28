@@ -57,14 +57,43 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
-		public void ReversedAndHeldLieClipsAreDerivedFromTheExitClip()
+		public void SleepBreathRaisesBothArmsWithoutMovingTheRoot()
 		{
-			AnimationClip exit = AssetDatabase.LoadAssetAtPath<AnimationClip>(HouseholdAnimationBuilder.ClipPath("lie_exit"));
-			AnimationClip enter = AssetDatabase.LoadAssetAtPath<AnimationClip>(HouseholdAnimationBuilder.ClipPath("lie_enter"));
-			AnimationClip held = AssetDatabase.LoadAssetAtPath<AnimationClip>(HouseholdAnimationBuilder.ClipPath("lie_loop"));
+			AnimationClip exit =
+				AssetDatabase.LoadAssetAtPath<AnimationClip>(HouseholdAnimationBuilder.ClipPath("lie_exit"));
+			AnimationClip enter =
+				AssetDatabase.LoadAssetAtPath<AnimationClip>(HouseholdAnimationBuilder.ClipPath("lie_enter"));
+			AnimationClip sleep =
+				AssetDatabase.LoadAssetAtPath<AnimationClip>(HouseholdAnimationBuilder.ClipPath("lie_loop"));
 
 			Assert.AreEqual(exit.length, enter.length, 0.05f);
-			Assert.Less(held.length, 0.1f);
+			Assert.Greater(sleep.length, 2f);
+
+			foreach (string property in new[] { "Left Arm Front-Back", "Right Arm Front-Back" })
+			{
+				EditorCurveBinding binding = AnimationUtility.GetCurveBindings(sleep).Single(candidate => candidate.propertyName == property);
+				AnimationCurve arm = AnimationUtility.GetEditorCurve(sleep, binding);
+				AnimationCurve originalArm = AnimationUtility.GetEditorCurve(exit, binding);
+
+				Assert.Less(arm.Evaluate(0f), originalArm.Evaluate(0f) - 0.1f, property);
+			}
+
+			foreach (EditorCurveBinding binding in AnimationUtility.GetCurveBindings(sleep))
+			{
+				AnimationCurve curve = AnimationUtility.GetEditorCurve(sleep, binding);
+				float resting = curve.Evaluate(0f);
+				float midpoint = curve.Evaluate(sleep.length * 0.5f);
+
+				Assert.AreEqual(resting, curve.Evaluate(sleep.length), 0.0001f, binding.propertyName);
+				if (binding.propertyName == "Chest Front-Back")
+				{
+					Assert.Greater(Mathf.Abs(midpoint - resting), 0.01f);
+				}
+				else
+				{
+					Assert.AreEqual(resting, midpoint, 0.0001f, binding.propertyName);
+				}
+			}
 		}
 
 		[TestCase(false)]

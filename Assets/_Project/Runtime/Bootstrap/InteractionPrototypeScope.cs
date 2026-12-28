@@ -35,6 +35,7 @@ namespace LifeSim.Bootstrap
 		[SerializeField] private UIDocument _hudDocument;
 		[SerializeField] private AudioMixer _audioMixer;
 		[SerializeField] private AudioClipDefinition[] _audioDefinitions;
+		[SerializeField] private ActionVfxAsset _actionEffects;
 		[SerializeField] private GameDataDefinitionsAsset _definitions;
 		[SerializeField] private string _playerActorId = "actor.a";
 		[SerializeField] private string _playerAccountId = "account.actor.a";
@@ -48,9 +49,9 @@ namespace LifeSim.Bootstrap
 
 		protected override void Configure(ContainerBuilder builder)
 		{
-			if (_definitions == null || _audioMixer == null)
+			if (_definitions == null || _audioMixer == null || _actionEffects == null)
 			{
-				throw new System.InvalidOperationException("InteractionPrototypeScope requires GameDataDefinitionsAsset and AudioMixer references.");
+				throw new System.InvalidOperationException("InteractionPrototypeScope requires GameDataDefinitionsAsset, AudioMixer and ActionVfxAsset references.");
 			}
 
 			GameSessionSettings settings = new GameSessionSettings(_playerActorId, _playerAccountId, StartHour, PrototypeEdition, AutonomyCooldownTicks);
@@ -76,6 +77,7 @@ namespace LifeSim.Bootstrap
 			builder.RegisterEntryPoint<AudioSettingsInitializer>();
 			builder.RegisterEntryPoint<AudioActionSignalBridge>();
 			builder.RegisterEntryPoint<AudioStateDriver>();
+			builder.RegisterInstance(_actionEffects);
 			builder.RegisterComponent(vfx);
 			UiToolkitPointerBlocker pointerBlocker = new UiToolkitPointerBlocker(_hudDocument);
 			builder.RegisterInstance(pointerBlocker);

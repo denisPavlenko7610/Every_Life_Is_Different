@@ -19,9 +19,7 @@ namespace LifeSim.Presentation.UI.HUD
 		private const string HiddenClass = "hidden";
 		private const string ButtonClass = "button";
 		private const string ControlKey = "hud.control_character";
-		private const string MemberKey = "hud.household_member";
 		private const string NameArgument = "name";
-		private const string NumberArgument = "number";
 		private const int MinimumMembers = 2;
 
 		private readonly UIDocument _document;
@@ -137,7 +135,7 @@ namespace LifeSim.Presentation.UI.HUD
 		{
 			for (int index = 0; index < _members.Count; index++)
 			{
-				string name = DisplayName(_members[index], index + 1);
+				string name = ActorNames.DisplayName(_text, _members, _members[index]);
 				Button button = _buttons[index];
 				button.text = Initial(_members[index], index + 1);
 				button.tooltip = _text.Format(ControlKey, new TextArguments().Text(NameArgument, name));
@@ -152,23 +150,11 @@ namespace LifeSim.Presentation.UI.HUD
 			}
 		}
 
-		private string DisplayName(Character character, int number)
-		{
-			return IsNamed(character)
-				? character.Name
-				: _text.Format(MemberKey, new TextArguments().Integer(NumberArgument, number));
-		}
-
 		private static string Initial(Character character, int number)
 		{
-			return IsNamed(character)
+			return ActorNames.IsNamed(character.Id, character.Name)
 				? char.ToUpperInvariant(character.Name[0]).ToString()
 				: number.ToString(System.Globalization.CultureInfo.InvariantCulture);
-		}
-
-		private static bool IsNamed(Character character)
-		{
-			return !string.IsNullOrWhiteSpace(character.Name) && character.Name != character.Id;
 		}
 	}
 }

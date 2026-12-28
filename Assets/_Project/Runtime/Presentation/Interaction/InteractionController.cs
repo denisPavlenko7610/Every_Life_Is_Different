@@ -539,7 +539,7 @@ namespace LifeSim.Presentation.Interaction
 				return;
 			}
 
-			_clips.Play(_mover.IsMoving ? CharacterClipPlayer.WalkKey : CharacterClipPlayer.IdleKey);
+			_clips.Play(_mover.IsMoving && !_mover.IsWaiting ? CharacterClipPlayer.WalkKey : CharacterClipPlayer.IdleKey);
 		}
 
 		private string ResolveLoopKey(string poseKey)

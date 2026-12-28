@@ -18,9 +18,10 @@ namespace LifeSim.Presentation.UI.HUD
 		public const float MinimumRadius = 10f;
 		public const float MaximumRadius = 17f;
 		public const float NaturalRadiusMeters = 0.068f;
-		private const float HeadClearanceMeters = 0.27f;
+		private const float HeadTopMeters = 0.2f;
+		private const float HeadRadiusMeters = 0.1f;
 		private const float GapRadii = 2.2f;
-		private const float MinimumVisibleShare = 0.3f;
+		private const float MinimumVisibleShare = 0.25f;
 		private const decimal HappyPoints = 70m;
 
 		public static ActorMarkerState StateOf(NeedsState needs, bool isAsleep)
@@ -67,9 +68,10 @@ namespace LifeSim.Presentation.UI.HUD
 
 		public static float Lift(float radius, float cameraPitchDegrees)
 		{
-			float visibleShare = Mathf.Max(MinimumVisibleShare, Mathf.Cos(cameraPitchDegrees * Mathf.Deg2Rad));
+			float pitch = cameraPitchDegrees * Mathf.Deg2Rad;
+			float visibleShare = Mathf.Max(MinimumVisibleShare, Mathf.Cos(pitch));
 
-			return HeadClearanceMeters + radius * GapRadii / visibleShare;
+			return HeadTopMeters + (HeadRadiusMeters * Mathf.Sin(pitch) + radius * GapRadii) / visibleShare;
 		}
 
 		public static float Radius(float projectedRadius)

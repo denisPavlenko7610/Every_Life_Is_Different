@@ -60,7 +60,7 @@ MonoBehaviour:
     - _name: placement
       _value: floor
     - _name: actions
-      _value: sit;read;relax
+      _value: sit;read;relax;eat
     - _name: asset_hint
       _value: armchair
     - _name: edition
@@ -3279,7 +3279,7 @@ MonoBehaviour:
     - _name: placement
       _value: floor
     - _name: actions
-      _value: sit;eat;chat
+      _value: sit;eat;relax;chat
     - _name: asset_hint
       _value: padded chair
     - _name: edition
@@ -11776,7 +11776,7 @@ MonoBehaviour:
     - _name: placement
       _value: floor
     - _name: actions
-      _value: sit;relax;chat;watch_tv
+      _value: sit;relax;eat;chat;watch_tv
     - _name: asset_hint
       _value: two seat sofa
     - _name: edition
@@ -32801,4 +32801,4 @@ MonoBehaviour:
       _value: project_progress
     - _name: design_notes_ru
       _value: "\u0418\u0441\u043F\u043E\u043B\u044C\u0437\u043E\u0432\u0430\u0442\u044C \u0431\u0430\u0437\u043E\u0432\u044B\u0439 \u043E\u0431\u044A\u0451\u043C \u0440\u0430\u0431\u043E\u0442 Projects.csv; \u043C\u043D\u043E\u0436\u0438\u0442\u0435\u043B\u0438 \u043F\u0440\u0438\u043C\u0435\u043D\u044F\u044E\u0442\u0441\u044F \u043E\u0434\u0438\u043D \u0440\u0430\u0437."
-  _generatedFingerprint: 992A958B638C11900E6347FDBB90C5E84E0B77CAD742FFD841A0D4EE7465899B
+  _generatedFingerprint: 09B334EDA281B2610F3C1E1CE7338FD76AA79F575012C1FF9F92408249BEF4FD

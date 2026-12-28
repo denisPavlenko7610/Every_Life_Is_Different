@@ -125,6 +125,15 @@ Contracts to know before touching them: [ARCHITECTURE](Docs/Docs/ARCHITECTURE.md
 - When you want to add something that was not asked for, either propose it, or just add it if you are confident the user would agree.
 - End the reply with what you added on your own and why.
 
+## Tests are paused
+
+Owner decision, 2026-12-28: the main part of the game is developed first, testing comes later. Until the owner lifts this:
+
+- Do not run tests (EditMode, PlayMode, performance or `Explicit`), even where this file or a task asks for it. Mark them `NOT RUN`.
+- Compilation and console checks stay mandatory.
+- A non-Gate task whose only `NOT RUN` acceptance items are tests may be closed and removed from `Docs/Tasks.md`; record those tests as `NOT RUN` in `PROJECT_STATUS.md`. Failed checks, other `NOT RUN` items and Gate tasks follow the usual rules.
+- This overrides every other test-running rule in this file, including "Test scope and order" below.
+
 ## Test scope and order
 
 - Match the test run to the change. Do not run every test after a small edit. Where this file says tests must pass, it means the

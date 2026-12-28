@@ -118,6 +118,26 @@ namespace LifeSim.PlayModeTests
 		}
 
 		[UnityTest]
+		public IEnumerator DropdownPopupUsesTheGameTheme()
+		{
+			yield return OpenSettings();
+			DropdownField mode = _root.Q<DropdownField>(GameSettings.DisplayModeId);
+
+			using (NavigationSubmitEvent submit = NavigationSubmitEvent.GetPooled())
+			{
+				submit.target = mode;
+				mode.SendEvent(submit);
+			}
+
+			yield return null;
+			yield return null;
+			VisualElement list = _root.panel.visualTree.Q(className: "unity-base-dropdown__container-inner");
+
+			Assert.IsNotNull(list);
+			Assert.AreEqual(Color.white, list.resolvedStyle.backgroundColor);
+		}
+
+		[UnityTest]
 		public IEnumerator AudioSlidersSetIndependentMixerGroupsAndMasterCanMute()
 		{
 			yield return OpenSettings();
@@ -317,6 +337,7 @@ namespace LifeSim.PlayModeTests
 			yield return null;
 
 			Assert.AreEqual(DisplayStyle.Flex, screen.resolvedStyle.display);
+			Assert.Greater(screen.worldBound.width, 0f, "Settings must stay on screen while the menu card is hidden.");
 			Assert.IsTrue(settings.Page.TryGetRow(GameSettings.LanguageId, out ChoiceRow language));
 			language.Value = LocaleCodes.ChineseSimplified;
 			Click(screen.Q<Button>("settings-apply"));

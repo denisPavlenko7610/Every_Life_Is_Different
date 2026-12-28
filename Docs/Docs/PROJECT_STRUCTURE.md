@@ -28,7 +28,7 @@ Assets/_Project/
       Persistence/       SaveSlotStore, LifeSlots, SaveVersions, SaveFileSystem, SaveMigrationRunner
     Presentation/      LifeSim.Presentation   → Application, Gameplay, RD.DependencyInjection, Input System
       Characters/       CharacterView, CharacterViewFactory
-      Navigation/       CharacterMover, NavMeshTravelRouteProvider
+      Navigation/       CharacterMover, NavMeshTravelRouteProvider, PersonTraffic, TrafficRules
       Animation/ Cameras/ Input/ Interaction/ UI/{Common,HUD,Interaction,MainMenu,Saves}
     Bootstrap/         LifeSim.Bootstrap      → все runtime-слои, RD.DependencyInjection; composition root и SimulationTicker
   Editor/              LifeSim.Editor         только Editor; Content/, Build/, Interaction/, Prototype/, World/ (blueprint, validate, preview, export)

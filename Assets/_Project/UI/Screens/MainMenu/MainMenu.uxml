@@ -1,36 +1,59 @@
-﻿<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
-    <ui:Template name="menu-template" src="project://database/Packages/com.rd.templates.menus/Runtime/UI/MenuScreen.uxml" />
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <ui:Template name="settings-template" src="../Settings/Settings.uxml" />
     <Style src="../Shared/DesignSystem.uss" />
     <Style src="MainMenu.uss" />
-    <ui:VisualElement name="menu-ui" class="ui-layer lifesim-ui lifesim-main-menu">
-        <ui:VisualElement class="ui-layer morning" picking-mode="Ignore">
-            <ui:VisualElement class="sun" picking-mode="Ignore" />
-            <ui:VisualElement class="cloud cloud--high" picking-mode="Ignore" />
-            <ui:VisualElement class="cloud cloud--low" picking-mode="Ignore" />
-            <ui:VisualElement class="hill hill--far" picking-mode="Ignore" />
-            <ui:VisualElement class="hill hill--near" picking-mode="Ignore" />
-            <ui:VisualElement class="tree tree--left" picking-mode="Ignore" />
-            <ui:VisualElement class="tree tree--right" picking-mode="Ignore" />
-            <ui:VisualElement class="cottage cottage--far" picking-mode="Ignore">
-                <ui:VisualElement class="chimney" picking-mode="Ignore" />
-                <ui:VisualElement class="roof" picking-mode="Ignore" />
-                <ui:VisualElement class="door" picking-mode="Ignore" />
-                <ui:VisualElement class="window window--left" picking-mode="Ignore" />
-                <ui:VisualElement class="window window--right" picking-mode="Ignore" />
-            </ui:VisualElement>
-            <ui:VisualElement class="cottage cottage--near" picking-mode="Ignore">
-                <ui:VisualElement class="chimney" picking-mode="Ignore" />
-                <ui:VisualElement class="roof" picking-mode="Ignore" />
-                <ui:VisualElement class="door" picking-mode="Ignore" />
-                <ui:VisualElement class="window window--left" picking-mode="Ignore" />
-                <ui:VisualElement class="window window--right" picking-mode="Ignore" />
-            </ui:VisualElement>
-            <ui:VisualElement class="hill hill--front" picking-mode="Ignore" />
-            <ui:VisualElement class="bush bush--left" picking-mode="Ignore" />
-            <ui:VisualElement class="bush bush--right" picking-mode="Ignore" />
+    <ui:VisualElement name="menu-ui" class="ui-layer lifesim-ui lifesim-main-menu" picking-mode="Ignore">
+        <ui:VisualElement class="menu-shade" picking-mode="Ignore" />
+        <ui:VisualElement name="menu-screen" class="menu-column" picking-mode="Ignore">
+            <ui:VisualElement name="menu-logo" class="menu-logo" picking-mode="Ignore" />
+            <ui:Button name="entry-continue" class="button menu-card">
+                <ui:VisualElement class="menu-card__portrait" picking-mode="Ignore">
+                    <ui:VisualElement name="continue-portrait" class="menu-card__image hidden" picking-mode="Ignore" />
+                    <ui:VisualElement name="continue-silhouette" class="menu-card__silhouette" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="menu-card__text" picking-mode="Ignore">
+                    <ui:Label name="continue-title" class="menu-card__title" picking-mode="Ignore" />
+                    <ui:Label name="continue-place" class="menu-card__place" picking-mode="Ignore" />
+                    <ui:Label name="continue-time" class="menu-card__time" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="menu-card__play" picking-mode="Ignore">
+                    <ui:VisualElement class="menu-glyph menu-glyph--play" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:Button>
+            <ui:Button name="entry-play" class="button menu-pill menu-pill--sandbox">
+                <ui:VisualElement class="menu-pill__icon menu-pill__icon--sandbox" picking-mode="Ignore">
+                    <ui:VisualElement class="menu-glyph menu-glyph--sandbox" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="menu-pill__text" picking-mode="Ignore">
+                    <ui:Label name="play-title" class="menu-pill__title" picking-mode="Ignore" />
+                    <ui:Label name="play-hint" class="menu-pill__hint" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:Button>
+            <ui:Button name="entry-load" class="button menu-pill">
+                <ui:VisualElement class="menu-pill__icon menu-pill__icon--load" picking-mode="Ignore">
+                    <ui:VisualElement class="menu-glyph menu-glyph--load" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:Button>
+            <ui:Button name="entry-settings" class="button menu-pill">
+                <ui:VisualElement class="menu-pill__icon menu-pill__icon--settings" picking-mode="Ignore">
+                    <ui:VisualElement class="menu-glyph menu-glyph--settings" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:Button>
+            <ui:Button name="entry-quit" class="button menu-pill">
+                <ui:VisualElement class="menu-pill__icon menu-pill__icon--quit" picking-mode="Ignore">
+                    <ui:VisualElement class="menu-glyph menu-glyph--quit" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:Button>
+            <ui:Label name="menu-message" class="main-menu__message" picking-mode="Ignore" />
         </ui:VisualElement>
-        <ui:Instance template="menu-template" class="main-menu__template" />
+        <ui:Label name="menu-version" class="menu-version" picking-mode="Ignore" />
+        <ui:VisualElement name="load-screen" class="ui-layer ui-scrim">
+            <ui:VisualElement class="ui-dialog load-card">
+                <ui:Label name="load-title" class="ui-header load-card__title" />
+                <ui:ScrollView name="load-list" class="load-card__list" horizontal-scroller-visibility="Hidden" />
+                <ui:Button name="load-back" class="button button--secondary" />
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:Instance template="settings-template" name="settings-host" class="ui-layer" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

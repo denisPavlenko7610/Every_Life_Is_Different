@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f5254a6d306a24469e1ead821ec158f, type: 3}
+  m_Name: ActionEffects
+  m_EditorClassIdentifier: LifeSim.Presentation::LifeSim.Presentation.Vfx.ActionVfxAsset
+  _glow: {fileID: 2100000, guid: 53627b5bcae131147b716ee3a482fb5d, type: 2}
+  _effects:
+  - Cue: 1
+    Prefab: {fileID: 3776003347647155185, guid: 630379a5b1b664d4da83c9cb6a6dfb57, type: 3}
+    Offset: {x: 0, y: 0.82, z: 0.02}
+  - Cue: 2
+    Prefab: {fileID: 577552311131984346, guid: 39aa9bec5ccb0c04c8f8492eaa8e2fc7, type: 3}
+    Offset: {x: 0, y: 0.92, z: -0.1}
+  - Cue: 4
+    Prefab: {fileID: 1824561139478284581, guid: 5bcefda162fa9734fbd589b0ee28b28a, type: 3}
+    Offset: {x: 0, y: 0.12, z: 0}
+  - Cue: 8
+    Prefab: {fileID: 8732390250690797213, guid: cc7a29161690c2f4e80f8cb3f76e704f, type: 3}
+    Offset: {x: 0, y: 0.95, z: 0.02}
+  - Cue: 16
+    Prefab: {fileID: 4584212677997039589, guid: 040828e0c162cf449a92885b7309e5ec, type: 3}
+    Offset: {x: 0, y: 1.68, z: -0.1}
+  - Cue: 32
+    Prefab: {fileID: 4549787780087271370, guid: 094922c854bd39844b1a9079943adc58, type: 3}
+    Offset: {x: 0, y: 0, z: 0}
+  _places:
+  - Cue: 2
+    DefinitionId: sink_bath
+    Offset: {x: 0, y: 0.69, z: 0}
+  - Cue: 2
+    DefinitionId: sink_kitchen
+    Offset: {x: 0, y: 0.93, z: -0.1}

@@ -3,8 +3,7 @@
     --map-home-soft: #FDF1D6;
     --map-public: var(--color-accent);
     --map-public-soft: var(--color-accent-soft);
-    --map-private: #7C8DA6;
-    --map-private-soft: #E7ECF3;
+    --map-private: #1479A8;
     --map-ink: var(--color-text);
 }
 
@@ -30,6 +29,12 @@
     right: 296px;
 }
 
+.lifesim-ui.hud-compact .map-open {
+    top: 74px;
+    right: 24px;
+    bottom: auto;
+}
+
 .lifesim-ui.build-mode .map-open {
     display: none;
 }
@@ -47,13 +52,9 @@
 
 .map-open__label {
     color: #FFFFFF;
-    -unity-font-style: bold;
+    -unity-font-definition: var(--font-strong);
+    -unity-font-style: var(--font-strong-style);
     font-size: 15px;
-}
-
-.map-vignette {
-    border-width: 56px;
-    border-color: rgba(18, 38, 46, 0.22);
 }
 
 .map-heading {
@@ -84,7 +85,8 @@
 
 .map-city {
     font-size: 30px;
-    -unity-font-style: bold;
+    -unity-font-definition: var(--font-strong);
+    -unity-font-style: var(--font-strong-style);
     color: var(--map-ink);
     white-space: normal;
 }
@@ -133,13 +135,14 @@
 }
 
 .lifesim-ui .map-filters .map-filter.button--active {
-    background-color: var(--map-ink);
-    border-color: var(--map-ink);
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
 }
 
 .map-filter__label {
     font-size: 15px;
-    -unity-font-style: bold;
+    -unity-font-definition: var(--font-strong);
+    -unity-font-style: var(--font-strong-style);
     color: var(--color-text);
 }
 
@@ -225,7 +228,8 @@
 .map-lot__type {
     color: #FFFFFF;
     font-size: 15px;
-    -unity-font-style: bold;
+    -unity-font-definition: var(--font-strong);
+    -unity-font-style: var(--font-strong-style);
     white-space: normal;
     flex-shrink: 1;
 }
@@ -236,7 +240,8 @@
 
 .map-lot__name {
     font-size: 26px;
-    -unity-font-style: bold;
+    -unity-font-definition: var(--font-strong);
+    -unity-font-style: var(--font-strong-style);
     color: var(--map-ink);
     white-space: normal;
 }
@@ -273,7 +278,8 @@
 .map-lot__access {
     white-space: normal;
     font-size: 15px;
-    -unity-font-style: bold;
+    -unity-font-definition: var(--font-strong);
+    -unity-font-style: var(--font-strong-style);
     color: var(--color-positive);
     flex-shrink: 1;
 }
@@ -300,7 +306,8 @@
     margin: 0;
     border-radius: 14px;
     border-bottom-width: 4px;
-    -unity-font-style: bold;
+    -unity-font-definition: var(--font-strong);
+    -unity-font-style: var(--font-strong-style);
 }
 
 .lifesim-ui .map-action--primary {
@@ -371,7 +378,8 @@
 
 .map-pin__label {
     font-size: 15px;
-    -unity-font-style: bold;
+    -unity-font-definition: var(--font-strong);
+    -unity-font-style: var(--font-strong-style);
     color: var(--map-ink);
     white-space: nowrap;
 }

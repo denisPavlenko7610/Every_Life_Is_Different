@@ -7,6 +7,7 @@ namespace LifeSim.Presentation.Navigation
 	public sealed class NavMeshTravelRouteProvider : ITravelRouteProvider
 	{
 		private readonly Dictionary<string, CharacterMover> _movers = new Dictionary<string, CharacterMover>(StringComparer.Ordinal);
+		private readonly PersonTraffic _traffic = new PersonTraffic();
 
 		public void RegisterActor(string actorId, CharacterMover mover)
 		{
@@ -26,6 +27,7 @@ namespace LifeSim.Presentation.Navigation
 			}
 
 			_movers[actorId] = mover;
+			_traffic.Join(mover);
 		}
 
 		public void UnregisterActor(string actorId, CharacterMover mover)
@@ -34,7 +36,15 @@ namespace LifeSim.Presentation.Navigation
 				&& (ReferenceEquals(registered, mover) || registered == null))
 			{
 				_movers.Remove(actorId);
+				_traffic.Leave(registered);
 			}
+		}
+
+		public bool TryGetActor(string actorId, out CharacterMover mover)
+		{
+			mover = null;
+
+			return actorId != null && _movers.TryGetValue(actorId, out mover) && mover != null;
 		}
 
 		public bool TryCreateRoute(string actorId, WorldPosition origin, WorldPosition destination, out TravelRoute route)

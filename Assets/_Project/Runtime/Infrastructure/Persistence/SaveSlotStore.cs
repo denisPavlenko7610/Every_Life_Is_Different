@@ -307,7 +307,7 @@ namespace LifeSim.Infrastructure.Persistence
 			return slots.ConvertAll(slot => slot.Value);
 		}
 
-		private bool TryGetSavedTime(string slotId, out DateTime savedAt)
+		public bool TryGetSavedTime(string slotId, out DateTime savedAt)
 		{
 			savedAt = default;
 

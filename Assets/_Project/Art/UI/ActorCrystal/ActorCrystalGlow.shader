@@ -24,6 +24,15 @@ Shader "LifeSim/ActorCrystalGlow"
 			#pragma fragment Fragment
 			#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
+			static const float OverlayDepthShare = 0.1;
+
+			float4 InFrontOfScene(float4 position)
+			{
+				position.z = lerp(UNITY_NEAR_CLIP_VALUE * position.w, position.z, OverlayDepthShare);
+
+				return position;
+			}
+
 			CBUFFER_START(UnityPerMaterial)
 				float4 _BaseColor;
 				float _Strength;
@@ -39,7 +48,7 @@ Shader "LifeSim/ActorCrystalGlow"
 			Varyings Vertex(float3 position : POSITION)
 			{
 				Varyings output;
-				output.position = TransformObjectToHClip(position);
+				output.position = InFrontOfScene(TransformObjectToHClip(position));
 				output.offset = position.xy * 2.0;
 
 				return output;

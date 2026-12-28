@@ -14,6 +14,8 @@ namespace LifeSim.Presentation.UI.HUD
 		private const float SpinDegreesPerSecond = 80f;
 		private const float RestYawDegrees = 28f;
 		private const float LeanDegrees = 9f;
+		private const float MoonSwayDegrees = 32f;
+		private const float MoonSwaySpeed = 1.2f;
 		private const float BobShare = 0.12f;
 		private const float BobSpeed = 2.4f;
 		private const float PulseShare = 0.09f;
@@ -112,11 +114,10 @@ namespace LifeSim.Presentation.UI.HUD
 			bool pulses = _shown == ActorMarkerState.Critical && !reducedMotion;
 			float pulse = pulses ? 1f + Mathf.Sin(time * PulseSpeed) * PulseShare : 1f;
 			float bob = reducedMotion ? 0f : Mathf.Sin(time * BobSpeed) * BobShare * radius;
-			float yaw = reducedMotion ? RestYawDegrees : Mathf.Repeat(time * SpinDegreesPerSecond, 360f);
 			float shapeScale = _shown == ActorMarkerState.Warning ? PyramidScale : 1f;
 			Transform transform = _object.transform;
 			transform.position = position + Vector3.up * bob;
-			transform.rotation = Quaternion.Euler(LeanDegrees, 0f, 0f) * Quaternion.Euler(0f, yaw, 0f);
+			transform.rotation = RotationOf(_shown, viewRotation, time, reducedMotion);
 			transform.localScale = Vector3.one * (radius * shapeScale * pulse * Mathf.SmoothStep(0f, 1f, _presence));
 			_filter.sharedMesh = MeshOf(_shown);
 			_material.SetColor(BaseColorId, _colors[(int)_shown]);
@@ -138,6 +139,20 @@ namespace LifeSim.Presentation.UI.HUD
 			Release(_glowMesh);
 			Release(_glow);
 			Release(_object);
+		}
+
+		private static Quaternion RotationOf(ActorMarkerState state, Quaternion viewRotation, float time, bool reducedMotion)
+		{
+			if (state == ActorMarkerState.Asleep)
+			{
+				float sway = reducedMotion ? 0f : Mathf.Sin(time * MoonSwaySpeed) * MoonSwayDegrees;
+
+				return viewRotation * Quaternion.Euler(0f, sway, 0f);
+			}
+
+			float yaw = reducedMotion ? RestYawDegrees : Mathf.Repeat(time * SpinDegreesPerSecond, 360f);
+
+			return Quaternion.Euler(LeanDegrees, 0f, 0f) * Quaternion.Euler(0f, yaw, 0f);
 		}
 
 		private void ShowGlow(Quaternion viewRotation, float radius, float bob)

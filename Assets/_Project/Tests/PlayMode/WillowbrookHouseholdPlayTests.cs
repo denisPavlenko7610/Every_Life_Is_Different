@@ -7,6 +7,7 @@ using LifeSim.Application.Session;
 using LifeSim.Bootstrap;
 using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Economy;
+using LifeSim.Presentation.Cameras;
 using LifeSim.Presentation.Characters;
 using LifeSim.Presentation.Interaction;
 using LifeSim.Presentation.UI.Common;
@@ -17,6 +18,8 @@ using NUnit.Framework;
 using RD.DependencyInjection;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -136,6 +139,61 @@ namespace LifeSim.PlayModeTests
 			Assert.AreEqual(SecondActorId, _session.ControlledActorId);
 			Assert.AreEqual(2, Views().Length);
 			Assert.AreSame(ViewOf(SecondActorId).transform, _scope.Container.Resolve<InteractionHudView>().ControlledActorView);
+		}
+
+		[UnityTest, Timeout(120000)]
+		public IEnumerator HoveringAnotherAdultShowsNameAndCurrentAction()
+		{
+			using GameViewInputScope inputScope = new GameViewInputScope();
+			Mouse mouse = InputSystem.AddDevice<Mouse>();
+
+			try
+			{
+				yield return StartFromMenu("entry-play");
+				RegisterSecondAdult();
+				yield return Until(() => Views().Length == 2, "the second adult view");
+				CharacterView second = ViewOf(SecondActorId);
+				InteractionHudView hud = _scope.Container.Resolve<InteractionHudView>();
+				Camera camera = _scope.Container.Resolve<PrototypeCameraController>().ViewCamera;
+
+				yield return PointAt(mouse, camera, second);
+				yield return Until(() => hud.HoverTextValue != null, "the hover caption");
+
+				StringAssert.Contains("2", hud.HoverTextValue);
+				StringAssert.DoesNotContain("\n", hud.HoverTextValue);
+
+				Click("speed-pause");
+				Assert.IsTrue(StartAnyAction(SecondActorId), "no action could be started for the second adult");
+				yield return null;
+
+				StringAssert.Contains("\n", hud.HoverTextValue);
+
+				yield return PointAt(mouse, camera, ViewOf(_session.ControlledActorId));
+				yield return null;
+
+				Assert.IsNull(hud.HoverTextValue);
+			}
+			finally
+			{
+				InputSystem.RemoveDevice(mouse);
+			}
+		}
+
+		private bool StartAnyAction(string actorId)
+		{
+			return UnityEngine.Object.FindObjectsByType<InteractionPoint>()
+				.SelectMany(point => point.Actions.Select(action => InteractionRequests.Command(actorId, point, action)))
+				.Any(command => _session.Queue.ReplaceCurrent(command).Started);
+		}
+
+		private static IEnumerator PointAt(Mouse mouse, Camera camera, CharacterView view)
+		{
+			yield return Settle();
+			Vector3 screen = camera.WorldToScreenPoint(view.GetComponent<CapsuleCollider>().bounds.center);
+			mouse.MakeCurrent();
+			InputSystem.QueueStateEvent(mouse, new MouseState { position = new Vector2(screen.x, screen.y) });
+			yield return null;
+			yield return null;
 		}
 
 		private void RegisterSecondAdult()

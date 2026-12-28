@@ -1,8 +1,10 @@
+using System;
 using System.Collections.Generic;
 using LifeSim.Application.Session;
 using LifeSim.Application.World;
 using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Content;
+using LifeSim.Gameplay.Simulation.Clock;
 using LifeSim.Infrastructure.Content;
 using LifeSim.Infrastructure.Persistence;
 
@@ -23,7 +25,7 @@ namespace LifeSim.Bootstrap
 
 		public string SceneName => TownSceneName;
 
-		public bool HasSave => Slots().Count > 0;
+		public bool HasSave => Slots(_lifeId).Count > 0;
 
 		public static GameDataCatalog LoadCatalog(GameDataDefinitionsAsset definitions)
 		{
@@ -39,11 +41,31 @@ namespace LifeSim.Bootstrap
 			return SaveSlotStore.CreateDefault(catalog, SaveVersions.Generator, SaveVersions.Content);
 		}
 
+		public SavedLife LatestLife()
+		{
+			foreach (SavedLife life in ReadLives())
+			{
+				return life;
+			}
+
+			return null;
+		}
+
+		public IReadOnlyList<SavedLife> Lives()
+		{
+			return new List<SavedLife>(ReadLives());
+		}
+
 		public LoadOutcome PrepareLoad()
+		{
+			return PrepareLoad(_lifeId);
+		}
+
+		public LoadOutcome PrepareLoad(string lifeId)
 		{
 			LoadOutcome newestFailure = LoadOutcome.Missing;
 
-			foreach (string slotId in Slots())
+			foreach (string slotId in Slots(lifeId))
 			{
 				SaveSlotLoadResult result = _store.Load(slotId);
 
@@ -74,13 +96,40 @@ namespace LifeSim.Bootstrap
 			PendingLoad.Discard();
 		}
 
-		private List<string> Slots()
+		private IEnumerable<SavedLife> ReadLives()
+		{
+			HashSet<string> listed = new HashSet<string>(StringComparer.Ordinal);
+
+			foreach (string slotId in Slots(_lifeId))
+			{
+				string lifeId = LifeSlots.LifeOf(slotId);
+
+				if (listed.Contains(lifeId))
+				{
+					continue;
+				}
+
+				SaveSlotLoadResult result = _store.Load(slotId);
+
+				if (!result.Succeeded || !_store.TryGetSavedTime(slotId, out DateTime savedAt))
+				{
+					continue;
+				}
+
+				listed.Add(lifeId);
+				GameClockSnapshot clock = result.Snapshot.Clock;
+
+				yield return new SavedLife(lifeId, GameCalendar.At(clock.Tick, clock.EpochDayOfWeek), savedAt);
+			}
+		}
+
+		private List<string> Slots(string lifeId)
 		{
 			List<string> slots = new List<string>();
 
 			foreach (string slotId in _store.SlotsByNewest())
 			{
-				if (_lifeId == null || LifeSlots.BelongsTo(slotId, _lifeId))
+				if (lifeId == null || LifeSlots.BelongsTo(slotId, lifeId))
 				{
 					slots.Add(slotId);
 				}

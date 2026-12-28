@@ -1,3 +1,7 @@
+using System;
+using System.Collections.Generic;
+using LifeSim.Gameplay.Simulation.Clock;
+
 namespace LifeSim.Application.Session
 {
 	public enum LoadOutcome
@@ -15,9 +19,31 @@ namespace LifeSim.Application.Session
 
 		bool HasSave { get; }
 
+		SavedLife LatestLife();
+
+		IReadOnlyList<SavedLife> Lives();
+
 		LoadOutcome PrepareLoad();
 
+		LoadOutcome PrepareLoad(string lifeId);
+
 		void CancelLoad();
+	}
+
+	public sealed class SavedLife
+	{
+		public SavedLife(string lifeId, GameDateTime gameTime, DateTime savedAtUtc)
+		{
+			LifeId = lifeId;
+			GameTime = gameTime;
+			SavedAtUtc = savedAtUtc;
+		}
+
+		public string LifeId { get; }
+
+		public GameDateTime GameTime { get; }
+
+		public DateTime SavedAtUtc { get; }
 	}
 
 	public interface ISessionSaver

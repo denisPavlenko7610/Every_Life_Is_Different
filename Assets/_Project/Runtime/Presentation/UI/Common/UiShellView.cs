@@ -238,7 +238,7 @@ namespace LifeSim.Presentation.UI.Common
 				_settingsView.Close();
 			}
 
-			_pause.EnableInClassList("hidden", route != UiRoute.Pause && !leaving && !configuring);
+			_pause.EnableInClassList("hidden", route != UiRoute.Pause && !leaving);
 			_pauseCard.EnableInClassList("hidden", leaving || configuring);
 			_leaveCard.EnableInClassList("hidden", !leaving);
 			_returnFocus = route != UiRoute.Pause ? null

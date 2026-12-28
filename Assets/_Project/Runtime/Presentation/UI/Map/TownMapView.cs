@@ -30,6 +30,9 @@ namespace LifeSim.Presentation.UI.Map
 		private const float MaxPinScale = 1.15f;
 		private const float MarkerMargin = 24f;
 		private const float MarkerGap = 8f;
+		private const float MarkerStep = 0.25f;
+		private const int MarkerDirections = 8;
+		private const int MaxMarkerAttempts = 400;
 		private readonly UIDocument _document;
 		private readonly VisualTreeAsset _layout;
 		private readonly TownVisits _visits;
@@ -241,9 +244,9 @@ namespace LifeSim.Presentation.UI.Map
 			Vector2 position = ClampMarker(desired, width, height, area);
 			Rect bounds = MarkerBounds(position, width, height);
 
-			for (int attempt = 0; attempt < _pins.Count * 8 && OverlapsMarker(bounds); attempt++)
+			for (int attempt = 0; attempt < MaxMarkerAttempts && OverlapsMarker(bounds); attempt++)
 			{
-				position = ClampMarker(desired + MarkerOffset(attempt, width, height), width, height, area);
+				position = ClampMarker(desired + MarkerOffset(attempt, height * MarkerStep), width, height, area);
 				bounds = MarkerBounds(position, width, height);
 			}
 
@@ -290,30 +293,28 @@ namespace LifeSim.Presentation.UI.Map
 			return new Rect(position.x - width * 0.5f, position.y - height, width, height);
 		}
 
-		private static Vector2 MarkerOffset(int attempt, float width, float height)
+		private static Vector2 MarkerOffset(int attempt, float step)
 		{
-			int ring = attempt / 8 + 1;
-			float horizontal = (width + MarkerGap) * ring;
-			float vertical = (height + MarkerGap) * ring;
+			float distance = step * (attempt / MarkerDirections + 1);
 
-			switch (attempt % 8)
+			switch (attempt % MarkerDirections)
 			{
 				case 0:
-					return new Vector2(horizontal, 0f);
+					return new Vector2(0f, -distance);
 				case 1:
-					return new Vector2(-horizontal, 0f);
+					return new Vector2(distance, 0f);
 				case 2:
-					return new Vector2(0f, -vertical);
+					return new Vector2(-distance, 0f);
 				case 3:
-					return new Vector2(0f, vertical);
+					return new Vector2(0f, distance);
 				case 4:
-					return new Vector2(horizontal, -vertical);
+					return new Vector2(distance, -distance);
 				case 5:
-					return new Vector2(-horizontal, -vertical);
+					return new Vector2(-distance, -distance);
 				case 6:
-					return new Vector2(horizontal, vertical);
+					return new Vector2(distance, distance);
 				default:
-					return new Vector2(-horizontal, vertical);
+					return new Vector2(-distance, distance);
 			}
 		}
 

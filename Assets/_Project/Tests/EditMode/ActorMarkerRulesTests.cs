@@ -76,6 +76,20 @@ namespace LifeSim.EditModeTests
 			Assert.Greater(ActorMarkerRules.Lift(0.2f, 60f), ActorMarkerRules.Lift(0.2f, 30f));
 		}
 
+		[TestCase(35f)]
+		[TestCase(50f)]
+		[TestCase(75f)]
+		public void TheCrystalStaysOffTheHeadOnScreen(float pitch)
+		{
+			const float Crown = 0.2f;
+			const float HeadRadius = 0.1f;
+			float radius = ActorMarkerRules.NaturalRadiusMeters;
+			float angle = pitch * Mathf.Deg2Rad;
+			float onScreen = (ActorMarkerRules.Lift(radius, pitch) - Crown) * Mathf.Cos(angle);
+
+			Assert.Greater(onScreen - HeadRadius * Mathf.Sin(angle) - radius, radius * 0.5f);
+		}
+
 		[TestCase(1f, ActorMarkerRules.MinimumRadius)]
 		[TestCase(14f, 14f)]
 		[TestCase(500f, ActorMarkerRules.MaximumRadius)]

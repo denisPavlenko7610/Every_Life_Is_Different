@@ -63,6 +63,11 @@ namespace LifeSim.Presentation.Input
 		private void OnDisable()
 		{
 			_candidate = false;
+
+			if (_hud != null)
+			{
+				_hud.Hover(null);
+			}
 		}
 
 		private void Update()
@@ -74,6 +79,7 @@ namespace LifeSim.Presentation.Input
 			}
 
 			_input.Sample();
+			UpdateHover();
 
 			if (_input.Cancel)
 			{
@@ -113,6 +119,48 @@ namespace LifeSim.Presentation.Input
 			return _blocker.IsPointerOverUi(position.x, position.y);
 		}
 
+		private void UpdateHover()
+		{
+			bool canHover = _input.HasPointer && !_input.LeftHeld && _router.AllowsWorldClick && !OverUi(_input.Position);
+			_hud.Hover(canHover ? PersonUnder(_camera.ScreenPointToRay(_input.Position)) : null);
+		}
+
+		private CharacterView PersonUnder(Ray ray)
+		{
+			int count = CastSorted(ray);
+
+			for (int index = 0; index < count; index++)
+			{
+				Collider hit = _hits[index].collider;
+				CharacterView person = hit.GetComponentInParent<CharacterView>();
+
+				if (person != null)
+				{
+					return person;
+				}
+
+				if (hit.GetComponentInParent<InteractionPoint>() == null && !IsSeeThrough(_hits[index].point))
+				{
+					return null;
+				}
+			}
+
+			return null;
+		}
+
+		private int CastSorted(Ray ray)
+		{
+			int count = Physics.RaycastNonAlloc(ray, _hits, _maxRayDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
+			Array.Sort(_hits, 0, count, HitDistanceComparer.Instance);
+
+			return count;
+		}
+
+		private bool IsSeeThrough(Vector3 point)
+		{
+			return _isSeeThrough != null && _isSeeThrough(point);
+		}
+
 		private void HandleWorldClick(Vector2 screenPosition)
 		{
 			_hud.HideMenu();
@@ -135,8 +183,7 @@ namespace LifeSim.Presentation.Input
 
 		private InteractionPoint PointUnder(Ray ray)
 		{
-			int count = Physics.RaycastNonAlloc(ray, _hits, _maxRayDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
-			Array.Sort(_hits, 0, count, HitDistanceComparer.Instance);
+			int count = CastSorted(ray);
 
 			for (int index = 0; index < count; index++)
 			{
@@ -150,7 +197,7 @@ namespace LifeSim.Presentation.Input
 
 				bool isPerson = _hits[index].collider.GetComponentInParent<CharacterView>() != null;
 
-				if (!isPerson && (_isSeeThrough == null || !_isSeeThrough(_hits[index].point)))
+				if (!isPerson && !IsSeeThrough(_hits[index].point))
 				{
 
 					return null;

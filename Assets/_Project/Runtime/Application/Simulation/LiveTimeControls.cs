@@ -13,6 +13,8 @@ namespace LifeSim.Application.Simulation
 			_clock = clock;
 		}
 
+		public event System.Action Changed;
+
 		public void TogglePause()
 		{
 			if (_clock.IsPausedBy(PauseOwnerId))
@@ -23,12 +25,15 @@ namespace LifeSim.Application.Simulation
 			{
 				_clock.RequestPause(PauseOwnerId);
 			}
+
+			Changed?.Invoke();
 		}
 
 		public void SelectSpeed(GameSpeed speed)
 		{
 			_clock.SetSpeed(speed);
 			_clock.ReleasePause(PauseOwnerId);
+			Changed?.Invoke();
 		}
 	}
 }

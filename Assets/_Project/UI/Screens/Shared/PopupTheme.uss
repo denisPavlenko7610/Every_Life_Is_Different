@@ -1,0 +1,31 @@
+.unity-base-dropdown__container-inner {
+    background-color: #FFFFFF;
+    border-width: 2px;
+    border-color: #D9CBF2;
+    border-radius: 18px;
+    padding: 6px;
+}
+
+.unity-base-dropdown__item {
+    min-height: 36px;
+    border-radius: 12px;
+}
+
+.unity-base-dropdown__item:hover,
+.unity-base-dropdown__item:hover > .unity-base-dropdown__item-content {
+    background-color: #EADCFF;
+    border-radius: 12px;
+}
+
+.unity-base-dropdown__item .unity-base-dropdown__label {
+    color: #3B2168;
+}
+
+.unity-base-dropdown__item .unity-base-dropdown__checkmark {
+    -unity-background-image-tint-color: #8A4BE0;
+}
+
+.unity-base-dropdown__container-outer {
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}

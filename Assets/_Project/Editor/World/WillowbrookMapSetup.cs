@@ -6,6 +6,7 @@ using LifeSim.Infrastructure.Content;
 using LifeSim.Presentation.Cameras;
 using LifeSim.Presentation.UI.HUD;
 using LifeSim.Presentation.UI.Interaction;
+using LifeSim.Presentation.Vfx;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -19,6 +20,7 @@ namespace LifeSim.Editor.World
 		private const string HudPath = "Assets/_Project/UI/Screens/InteractionPrototype/";
 		private const string BuildPath = "Assets/_Project/UI/Screens/BuildMode/BuildMode.uxml";
 		private const string MapPath = "Assets/_Project/UI/Screens/TownMap/TownMap.uxml";
+		private const string ActionEffectsPath = "Assets/_Project/Content/Vfx/ActionEffects.asset";
 
 		[MenuItem("LifeSim/World/Configure Willowbrook Session")]
 		public static void ConfigureActiveScene()
@@ -101,6 +103,7 @@ namespace LifeSim.Editor.World
 			serialized.FindProperty("_city").objectReferenceValue = layout;
 			serialized.FindProperty("_definitions").objectReferenceValue = definitions;
 			serialized.FindProperty("_homeGoods").objectReferenceValue = HomeCatalogueBuilder.Load();
+			serialized.FindProperty("_actionEffects").objectReferenceValue = Require<ActionVfxAsset>(ActionEffectsPath);
 			serialized.FindProperty("_hudDocument").objectReferenceValue = document;
 			serialized.FindProperty("_mapLayout").objectReferenceValue = map;
 			serialized.FindProperty("_buildLayout").objectReferenceValue = Require<VisualTreeAsset>(BuildPath);

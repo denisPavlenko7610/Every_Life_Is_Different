@@ -247,7 +247,7 @@ namespace LifeSim.Presentation.Characters
 				return;
 			}
 
-			if (!_mover.IsMoving)
+			if (!_mover.IsMoving || _mover.IsWaiting)
 			{
 				AdvanceIdle();
 

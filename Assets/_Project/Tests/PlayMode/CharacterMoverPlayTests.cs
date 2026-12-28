@@ -17,6 +17,8 @@ namespace LifeSim.PlayModeTests
 		private const float SurfaceY = FloorThickness * 0.5f;
 		private const float WaitLimitRealSeconds = 15f;
 		private const int SettleFrames = 3;
+		private const float FastScale = 10f;
+		private const float SpeedTolerance = 0.01f;
 
 		private NavMeshDataInstance _navMesh;
 		private NavMeshData _navMeshData;
@@ -203,6 +205,18 @@ namespace LifeSim.PlayModeTests
 
 			Assert.AreEqual(MoveStatus.Idle, _mover.Status);
 			Assert.IsFalse(_agent.hasPath);
+		}
+
+		[UnityTest]
+		public IEnumerator SlowingTheClock_SlowsTheBodyAtOnce()
+		{
+			_mover.SetTimeScale(FastScale);
+			Assert.IsTrue(_mover.TryMoveTo(new Vector3(0f, SurfaceY, 5f)));
+			yield return WaitUntil(() => _agent.velocity.magnitude > GaitRules.JogSpeed);
+
+			_mover.SetTimeScale(1f);
+
+			Assert.LessOrEqual(_agent.velocity.magnitude, GaitRules.SpeedOf(_mover.Gait) + SpeedTolerance);
 		}
 
 		private IEnumerator WaitUntil(Func<bool> condition)

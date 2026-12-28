@@ -27,7 +27,7 @@ namespace LifeSim.PlayModeTests
 		private const string ExtraActorId = "actor.temp";
 		private const string ExtraAccountId = "account.actor.temp";
 		private const string ShopId = "external.shop";
-		private const string NewGameKey = "menu.new_game";
+		private const string NewGameKey = "menu.sandbox";
 		private const string MainMenuTitleKey = "menu.main_menu";
 		private const string QuitKey = "menu.exit";
 		private const float FrameSeconds = 0.25f;
@@ -124,7 +124,9 @@ namespace LifeSim.PlayModeTests
 			VisualElement root = bootstrap.GetComponent<UIDocument>().rootVisualElement;
 			string english = ReadAll(text, "en");
 
-			Label heading = root.Q<Label>("menu-title");
+			VisualElement logo = root.Q("menu-logo");
+			Label playTitle = root.Q<Label>("play-title");
+			Assert.IsNotNull(logo.resolvedStyle.backgroundImage.texture);
 			Button play = root.Q<Button>("entry-play");
 			CollectionAssert.IsSubsetOf(new[] { text.Get(NewGameKey) }, TextsOf(root));
 			Assert.IsTrue(play.ClassListContains("button"));
@@ -142,9 +144,8 @@ namespace LifeSim.PlayModeTests
 				Assert.IsFalse(string.IsNullOrWhiteSpace(newGame), locale);
 				Assert.IsFalse(string.IsNullOrWhiteSpace(quit), locale);
 				Assert.IsFalse(title.StartsWith("["), locale + " " + title);
-				Assert.AreEqual(title, heading.text, locale);
-				Assert.AreEqual(newGame, play.text, locale);
-				AssertTextFits(play, locale);
+				Assert.AreEqual(newGame, playTitle.text, locale);
+				AssertTextFits(playTitle, locale);
 
 				if (locale != "en")
 				{
@@ -159,14 +160,14 @@ namespace LifeSim.PlayModeTests
 			yield return Load(MenuSceneName);
 
 			MainMenuBootstrap bootstrap = UnityEngine.Object.FindAnyObjectByType<MainMenuBootstrap>();
-			Button play = bootstrap.GetComponent<UIDocument>().rootVisualElement.Q<Button>("entry-play");
+			Button play = bootstrap.GetComponent<UIDocument>().rootVisualElement.Q<Button>("entry-settings");
 			play.Focus();
 			yield return null;
 			yield return null;
 
 			Assert.AreSame(play, play.focusController.focusedElement);
 			Color32 focus = play.resolvedStyle.borderTopColor;
-			Assert.AreEqual(new Color32(31, 13, 66, 255), focus);
+			Assert.AreEqual(new Color32(138, 75, 224, 255), focus);
 
 			play.text = string.Join(" ", System.Linq.Enumerable.Repeat("Änderungen übernehmen und zur Auswahl zurückkehren", 8));
 			yield return null;

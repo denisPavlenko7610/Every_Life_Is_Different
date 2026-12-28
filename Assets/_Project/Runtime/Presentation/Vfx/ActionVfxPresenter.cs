@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using LifeSim.Application.Session;
 using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Characters;
+using LifeSim.Presentation.Characters;
 using LifeSim.Presentation.Interaction;
+using LifeSim.Presentation.Navigation;
 using LifeSim.Presentation.UI.Settings;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -17,24 +19,40 @@ namespace LifeSim.Presentation.Vfx
 		None = 0,
 		Steam = 1,
 		Water = 2,
-		Dust = 4
+		Dust = 4,
+		Smoke = 8,
+		Shower = 16,
+		Swim = 32
 	}
 
 	[DisallowMultipleComponent]
 	public sealed class ActionVfxPresenter : MonoBehaviour
 	{
-		private const string ParticleShaderName = "Universal Render Pipeline/Particles/Unlit";
 		private const string FoodActionAccentId = FoodActionHandler.PrepareFoodActionId;
 		private const float HighlightLifetime = 3600f;
+		private const float HighlightHeight = 0.09f;
+		private const ActionVfxCue KnownCues = ActionVfxCue.Steam | ActionVfxCue.Water | ActionVfxCue.Dust | ActionVfxCue.Smoke | ActionVfxCue.Shower | ActionVfxCue.Swim;
+
+		private static readonly ActionVfxCue[] Cues =
+		{
+			ActionVfxCue.Steam,
+			ActionVfxCue.Water,
+			ActionVfxCue.Dust,
+			ActionVfxCue.Smoke,
+			ActionVfxCue.Shower,
+			ActionVfxCue.Swim
+		};
 
 		private readonly Dictionary<string, List<ParticleSystem>> _actionEffects = new Dictionary<string, List<ParticleSystem>>(StringComparer.Ordinal);
+		private readonly List<ActionExecution> _awaitingPose = new List<ActionExecution>();
 		private readonly List<ParticleSystem> _transientEffects = new List<ParticleSystem>();
 		private GameSession _session;
 		private InteractionPointRegistry _points;
 		private GameSettings _settings;
+		private NavMeshTravelRouteProvider _actors;
+		private ActionVfxAsset _effects;
 		private ParticleSystem _highlight;
 		private Transform _highlightTarget;
-		private Material _particleMaterial;
 		private bool _started;
 		private bool _restorePending;
 		private bool? _paused;
@@ -61,13 +79,16 @@ namespace LifeSim.Presentation.Vfx
 #endif
 
 		[Inject]
-		public void Construct(GameSession session, InteractionPointRegistry points, GameSettings settings)
+		public void Construct(GameSession session, InteractionPointRegistry points, GameSettings settings, NavMeshTravelRouteProvider actors,
+			ActionVfxAsset effects)
 		{
 			Unsubscribe();
 			ClearAllEffects();
 			_session = session ?? throw new ArgumentNullException(nameof(session));
 			_points = points ?? throw new ArgumentNullException(nameof(points));
 			_settings = settings ?? throw new ArgumentNullException(nameof(settings));
+			_actors = actors ?? throw new ArgumentNullException(nameof(actors));
+			_effects = effects != null ? effects : throw new ArgumentNullException(nameof(effects));
 
 			if (_started && isActiveAndEnabled)
 			{
@@ -78,14 +99,11 @@ namespace LifeSim.Presentation.Vfx
 
 		public static ActionVfxCue CuesForAction(string actionId)
 		{
-			if (FoodActionHandler.IsRecipePreparationActionId(actionId))
-			{
-				return ActionVfxCue.Steam;
-			}
-
 			return actionId switch
 			{
-				"shower" => ActionVfxCue.Steam | ActionVfxCue.Water,
+				FoodActionHandler.CookActionId => ActionVfxCue.Steam | ActionVfxCue.Smoke,
+				"shower" => ActionVfxCue.Shower,
+				"swim" => ActionVfxCue.Swim,
 				"wash_hands" or "wash_dishes" => ActionVfxCue.Water,
 				"clean" or "clean_bathroom" or "clean_fridge" => ActionVfxCue.Dust,
 				_ => ActionVfxCue.None
@@ -94,50 +112,7 @@ namespace LifeSim.Presentation.Vfx
 
 		public bool StartLoop(string ownerId, ActionVfxCue cues, Vector3 position)
 		{
-			if (string.IsNullOrWhiteSpace(ownerId))
-			{
-				throw new ArgumentException("VFX owner id must not be empty.", nameof(ownerId));
-			}
-
-			const ActionVfxCue knownCues = ActionVfxCue.Steam | ActionVfxCue.Water | ActionVfxCue.Dust;
-
-			if ((cues & ~knownCues) != 0)
-			{
-				throw new ArgumentOutOfRangeException(nameof(cues), cues, "Unknown action VFX cue.");
-			}
-
-			StopActionEffect(ownerId);
-
-			if (cues == ActionVfxCue.None || _settings == null || _settings.ReducedMotion || IsPaused)
-			{
-				return false;
-			}
-
-			List<ParticleSystem> systems = new List<ParticleSystem>(3);
-
-			if ((cues & ActionVfxCue.Steam) != 0)
-			{
-				AddLoopEffect(systems, ParticleKind.Steam, position + Vector3.up * 0.7f);
-			}
-
-			if ((cues & ActionVfxCue.Water) != 0)
-			{
-				AddLoopEffect(systems, ParticleKind.Water, position + Vector3.up * 1.1f);
-			}
-
-			if ((cues & ActionVfxCue.Dust) != 0)
-			{
-				AddLoopEffect(systems, ParticleKind.Dust, position + Vector3.up * 0.15f);
-			}
-
-			if (systems.Count == 0)
-			{
-				return false;
-			}
-
-			_actionEffects.Add(ownerId, systems);
-
-			return true;
+			return StartLoop(ownerId, cues, new Pose(position, Quaternion.identity), null, null);
 		}
 
 		public bool StopActionEffect(string ownerId)
@@ -151,7 +126,7 @@ namespace LifeSim.Presentation.Vfx
 
 			foreach (ParticleSystem system in systems)
 			{
-				DestroyEffect(system);
+				LetFade(system);
 			}
 
 			return true;
@@ -240,6 +215,7 @@ namespace LifeSim.Presentation.Vfx
 				ClearHighlight();
 			}
 
+			StartPosedEffects();
 			RemoveFinishedTransientEffects();
 		}
 
@@ -247,12 +223,6 @@ namespace LifeSim.Presentation.Vfx
 		{
 			Unsubscribe();
 			ClearAllEffects();
-
-			if (_particleMaterial != null)
-			{
-				Destroy(_particleMaterial);
-				_particleMaterial = null;
-			}
 		}
 
 		private void Subscribe()
@@ -342,13 +312,41 @@ namespace LifeSim.Presentation.Vfx
 
 		private void StartActionEffect(ActionExecution execution)
 		{
-			if (_settings == null || _settings.ReducedMotion || _actionEffects.ContainsKey(execution.ExecutionId)
+			ActionVfxCue cues = CuesForAction(execution.Command.ActionId);
+
+			if (cues == ActionVfxCue.None || _settings == null || _settings.ReducedMotion || _actionEffects.ContainsKey(execution.ExecutionId)
 				|| !_points.TryGet(execution.Command.TargetId, execution.Command.SlotId, out InteractionPoint point))
 			{
 				return;
 			}
 
-			StartLoop(execution.ExecutionId, CuesForAction(execution.Command.ActionId), point.transform.position);
+			CharacterView actor = _actors.TryGetActor(execution.Command.ActorId, out CharacterMover mover) ? mover.GetComponent<CharacterView>() : null;
+
+			if (actor != null && !actor.IsPosed)
+			{
+				if (!_awaitingPose.Contains(execution))
+				{
+					_awaitingPose.Add(execution);
+				}
+
+				return;
+			}
+
+			StartLoop(execution.ExecutionId, cues, new Pose(point.transform.position, point.transform.rotation), point.DefinitionId, actor);
+		}
+
+		private void StartPosedEffects()
+		{
+			for (int index = _awaitingPose.Count - 1; index >= 0; index--)
+			{
+				ActionExecution execution = _awaitingPose[index];
+				_awaitingPose.RemoveAt(index);
+
+				if (execution.Stage == ActionStage.Perform)
+				{
+					StartActionEffect(execution);
+				}
+			}
 		}
 
 		private void RestoreActiveEffects()
@@ -369,68 +367,56 @@ namespace LifeSim.Presentation.Vfx
 			}
 		}
 
-		private void AddLoopEffect(List<ParticleSystem> systems, ParticleKind kind, Vector3 position)
+		private bool StartLoop(string ownerId, ActionVfxCue cues, Pose place, string definitionId, CharacterView actor)
 		{
-			ParticleSystem system = CreateParticleSystem("VFX." + kind, position, true, ParticleSystemSimulationSpace.World);
-
-			if (system == null)
+			if (string.IsNullOrWhiteSpace(ownerId))
 			{
-				return;
+				throw new ArgumentException("VFX owner id must not be empty.", nameof(ownerId));
 			}
 
-			ConfigureLoop(system, kind);
-			system.Play();
-			systems.Add(system);
+			if ((cues & ~KnownCues) != 0)
+			{
+				throw new ArgumentOutOfRangeException(nameof(cues), cues, "Unknown action VFX cue.");
+			}
+
+			StopActionEffect(ownerId);
+
+			if (cues == ActionVfxCue.None || _settings == null || _settings.ReducedMotion || IsPaused)
+			{
+				return false;
+			}
+
+			List<ParticleSystem> systems = new List<ParticleSystem>();
+
+			foreach (ActionVfxCue cue in Cues)
+			{
+				if ((cues & cue) != 0)
+				{
+					systems.Add(CreateLoop(cue, place, definitionId, actor));
+				}
+			}
+
+			_actionEffects.Add(ownerId, systems);
+
+			return true;
 		}
 
-		private void ConfigureLoop(ParticleSystem system, ParticleKind kind)
+		private ParticleSystem CreateLoop(ActionVfxCue cue, Pose place, string definitionId, CharacterView actor)
 		{
-			ParticleSystem.MainModule main = system.main;
-			ParticleSystem.EmissionModule emission = system.emission;
-			ParticleSystem.ShapeModule shape = system.shape;
-			main.duration = 4f;
-			main.loop = true;
-			main.maxParticles = kind == ParticleKind.Water ? 36 : 24;
-			shape.enabled = true;
-			emission.enabled = true;
+			Vector3 position = place.position + place.rotation * _effects.OffsetOf(cue, definitionId);
+			ParticleSystem system = Instantiate(_effects.PrefabOf(cue), position, place.rotation, transform);
+			system.name = "VFX." + cue;
 
-			switch (kind)
+			if (cue == ActionVfxCue.Swim)
 			{
-				case ParticleKind.Steam:
-					main.startLifetime = new ParticleSystem.MinMaxCurve(1.1f, 1.8f);
-					main.startSpeed = new ParticleSystem.MinMaxCurve(0.15f, 0.4f);
-					main.startSize = new ParticleSystem.MinMaxCurve(0.12f, 0.24f);
-					main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.94f, 0.97f, 1f, 0.48f));
-					main.gravityModifier = -0.08f;
-					shape.shapeType = ParticleSystemShapeType.Cone;
-					shape.angle = 12f;
-					shape.radius = 0.12f;
-					emission.rateOverTime = new ParticleSystem.MinMaxCurve(3f);
-					system.transform.rotation = Quaternion.LookRotation(Vector3.up);
-					break;
-				case ParticleKind.Water:
-					main.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.75f);
-					main.startSpeed = new ParticleSystem.MinMaxCurve(0.7f, 1.2f);
-					main.startSize = new ParticleSystem.MinMaxCurve(0.025f, 0.055f);
-					main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.65f, 0.84f, 1f, 0.72f));
-					main.gravityModifier = 0.65f;
-					shape.shapeType = ParticleSystemShapeType.Cone;
-					shape.angle = 18f;
-					shape.radius = 0.2f;
-					emission.rateOverTime = new ParticleSystem.MinMaxCurve(9f);
-					system.transform.rotation = Quaternion.LookRotation(Vector3.down);
-					break;
-				case ParticleKind.Dust:
-					main.startLifetime = new ParticleSystem.MinMaxCurve(1f, 1.6f);
-					main.startSpeed = new ParticleSystem.MinMaxCurve(0.08f, 0.22f);
-					main.startSize = new ParticleSystem.MinMaxCurve(0.035f, 0.09f);
-					main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.77f, 0.67f, 0.53f, 0.32f));
-					main.gravityModifier = 0.02f;
-					shape.shapeType = ParticleSystemShapeType.Sphere;
-					shape.radius = 0.32f;
-					emission.rateOverTime = new ParticleSystem.MinMaxCurve(4f);
-					break;
+				system.gameObject.AddComponent<SwimWake>().Follow(actor);
 			}
+			else
+			{
+				system.Play(true);
+			}
+
+			return system;
 		}
 
 		private void CreateHighlightVisual()
@@ -441,11 +427,6 @@ namespace LifeSim.Presentation.Vfx
 			}
 
 			_highlight = CreateParticleSystem("VFX.TargetHighlight", Vector3.zero, false, ParticleSystemSimulationSpace.Local, _highlightTarget);
-
-			if (_highlight == null)
-			{
-				return;
-			}
 
 			ParticleSystem.MainModule main = _highlight.main;
 			ParticleSystem.EmissionModule emission = _highlight.emission;
@@ -475,14 +456,10 @@ namespace LifeSim.Presentation.Vfx
 		{
 			ParticleSystem system = CreateParticleSystem(objectName, position, false, ParticleSystemSimulationSpace.Local);
 
-			if (system == null)
-			{
-				return;
-			}
-
 			ParticleSystem.MainModule main = system.main;
 			ParticleSystem.EmissionModule emission = system.emission;
 			main.maxParticles = positions.Length;
+			main.duration = lifetime;
 			main.loop = false;
 			main.startLifetime = lifetime;
 			main.startSpeed = 0f;
@@ -502,8 +479,7 @@ namespace LifeSim.Presentation.Vfx
 			system.Play();
 			system.SetParticles(particles, particles.Length);
 			_transientEffects.Add(system);
-
-			}
+		}
 
 		private ParticleSystem CreateParticleSystem(
 			string objectName,
@@ -512,14 +488,9 @@ namespace LifeSim.Presentation.Vfx
 			ParticleSystemSimulationSpace simulationSpace,
 			Transform parent = null)
 		{
-			if (ParticleMaterial() == null)
-			{
-				return null;
-			}
-
 			GameObject effectObject = new GameObject(objectName);
 			effectObject.transform.SetParent(parent == null ? transform : parent, false);
-			effectObject.transform.localPosition = parent == null ? position : Vector3.up * 0.025f;
+			effectObject.transform.localPosition = parent == null ? position : Vector3.up * HighlightHeight;
 			ParticleSystem system = effectObject.AddComponent<ParticleSystem>();
 			system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 			ParticleSystem.MainModule main = system.main;
@@ -528,32 +499,11 @@ namespace LifeSim.Presentation.Vfx
 			main.simulationSpace = simulationSpace;
 			ParticleSystemRenderer renderer = system.GetComponent<ParticleSystemRenderer>();
 			renderer.renderMode = ParticleSystemRenderMode.Billboard;
-			renderer.sharedMaterial = _particleMaterial;
+			renderer.sharedMaterial = _effects.Glow;
 			renderer.shadowCastingMode = ShadowCastingMode.Off;
 			renderer.receiveShadows = false;
 
 			return system;
-		}
-
-		private Material ParticleMaterial()
-		{
-			if (_particleMaterial != null)
-			{
-				return _particleMaterial;
-			}
-
-			Shader shader = Shader.Find(ParticleShaderName);
-
-			if (shader == null)
-			{
-				return null;
-			}
-
-			_particleMaterial = new Material(shader);
-			_particleMaterial.SetColor("_BaseColor", Color.white);
-			_particleMaterial.renderQueue = (int)RenderQueue.Transparent;
-
-			return _particleMaterial;
 		}
 
 		private void ColorOverLifetime(ParticleSystem system, Color color)
@@ -647,6 +597,7 @@ namespace LifeSim.Presentation.Vfx
 			}
 
 			_actionEffects.Clear();
+			_awaitingPose.Clear();
 		}
 
 		private void ClearTransientEffects()
@@ -673,6 +624,22 @@ namespace LifeSim.Presentation.Vfx
 			_highlightTarget = null;
 		}
 
+		private void LetFade(ParticleSystem system)
+		{
+			if (system == null)
+			{
+				return;
+			}
+
+			if (system.TryGetComponent(out SwimWake wake))
+			{
+				wake.enabled = false;
+			}
+
+			system.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+			_transientEffects.Add(system);
+		}
+
 		private void DestroyEffect(ParticleSystem system)
 		{
 			if (system == null)
@@ -685,12 +652,5 @@ namespace LifeSim.Presentation.Vfx
 		}
 
 		private bool IsPaused => _paused == true || (_session != null && !_session.IsDisposed && _session.Clock.IsPaused);
-
-		private enum ParticleKind
-		{
-			Steam,
-			Water,
-			Dust
-		}
 	}
 }
