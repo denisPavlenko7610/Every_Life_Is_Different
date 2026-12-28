@@ -9,6 +9,7 @@ namespace DynamicWeatherSystem
     /// </summary>
     public static class WeatherParticleUtility
     {
+        private const string OwnParticle          = "Hidden/DWS/Particle";   // in Resources: always in builds
         private const string UrpParticleUnlit     = "Universal Render Pipeline/Particles/Unlit";
         private const string BuiltInParticleUnlit = "Particles/Standard Unlit";
 
@@ -29,16 +30,19 @@ namespace DynamicWeatherSystem
         /// <summary>
         /// Creates a runtime alpha-blended particle material for the active render pipeline.
         /// Order of preference:
-        ///   1. The pipeline's unlit particle shader (URP "Particles/Unlit" or
+        ///   1. The package's own particle shader, which is always included in builds.
+        ///   2. The pipeline's unlit particle shader (URP "Particles/Unlit" or
         ///      Built-in "Particles/Standard Unlit"), found via Shader.Find.
-        ///   2. A copy of the renderer's current material (the pipeline default particle
+        ///   3. A copy of the renderer's current material (the pipeline default particle
         ///      material, which is always included in builds).
         /// Returns null if neither is available.
         /// </summary>
         public static Material CreateTransparentMaterial(ParticleSystemRenderer rend, string name)
         {
             Material mat = null;
-            var shader = Shader.Find(IsBuiltInPipeline ? BuiltInParticleUnlit : UrpParticleUnlit);
+            var shader = Shader.Find(OwnParticle);
+            if (shader == null || !shader.isSupported)
+                shader = Shader.Find(IsBuiltInPipeline ? BuiltInParticleUnlit : UrpParticleUnlit);
 
             if (shader != null && shader.isSupported)
                 mat = new Material(shader);

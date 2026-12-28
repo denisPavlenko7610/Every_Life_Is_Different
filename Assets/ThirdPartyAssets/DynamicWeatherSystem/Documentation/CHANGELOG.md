@@ -1,5 +1,12 @@
 # Changelog — URP Dynamic Weather System
 
+## 1.3.1
+
+### Fixed
+- **Rain and snow could lose their material in builds.** The particle shader was found by name at runtime, so Unity left
+  it out of the build when nothing else in the project used it. The package now has its own small particle shader
+  (`Runtime/Resources/DWS_Particle.shader`), always included. Materials you assign yourself are used as before.
+
 ## 1.3.0
 
 ### New

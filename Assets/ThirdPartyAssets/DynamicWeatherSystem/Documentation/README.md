@@ -1,6 +1,6 @@
 # URP Dynamic Weather System — Documentation
 
-**Version 1.3.0 | Unity 2022.3+ | Universal Render Pipeline only**
+**Version 1.3.1 | Unity 2022.3+ | Universal Render Pipeline only**
 
 > **Updating from 1.0.x?** See [CHANGELOG.md](CHANGELOG.md#upgrading-from-10x). Your scenes and weather states keep working as before.
 
@@ -327,7 +327,7 @@ This free version stays complete and keeps being updated.
 ## FAQ
 
 **Q: The rain particles don't appear.**
-A: The `RainModule` auto-creates a `ParticleSystem`, but needs a URP-compatible particle material. If your project's URP version doesn't include `Particles/Unlit`, create a `ParticleSystem` manually, assign a valid URP material to it, then assign the `ParticleSystem` reference on `RainModule` in the Inspector.
+A: Make sure the current Weather State has *Rain Intensity* above 0 and that your camera is tagged *MainCamera* (or *Follow Target* is set). `RainModule` creates its own `ParticleSystem` and material, in the Editor and in builds. (Up to 1.3.0, builds could lose that material: update to 1.3.1.) To use your own look, assign a *Rain Material*.
 
 **Q: The skybox doesn't change.**
 A: Check the Console for warnings from `SkyModule`. Your skybox material must expose `_Tint` or `_SkyTint` and `_Exposure` properties. Standard URP skyboxes (Procedural, Six Sided) support these. Shader Graph skyboxes may require adding those properties manually.
@@ -355,4 +355,4 @@ A: The current transition is stopped and a runtime snapshot is created capturing
 
 ---
 
-*URP Dynamic Weather System v1.3.0 — © 2024 All rights reserved.*
+*URP Dynamic Weather System v1.3.1 — © 2024 All rights reserved.*
