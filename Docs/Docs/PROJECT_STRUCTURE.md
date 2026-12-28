@@ -7,7 +7,8 @@ v0.4 · предлагаемый стандарт для LifeSim; уточняе
 Assets/_Project/
   Runtime/
     Gameplay/          LifeSim.Gameplay       чистые правила, noEngineReferences, зависимостей нет
-      Actions/           ActionService, ActionExecution, ActionQueueService, SlotReservations, FoodActionHandler
+      Actions/           ActionService (+ ActionChecks, ActionSnapshots), ActionExecution, ActionQueueService,
+                         SlotReservations, FoodActionHandler, SocialActionHandler (+ Social* части)
         Effects/         ActionEffectParser, ActionEffectRun, ActionEffectLedger
       AI/                NpcUtilityPlanner, NpcRandomStreams, utility decision snapshots
       Characters/        Character, CharacterState, CharacterRegistry

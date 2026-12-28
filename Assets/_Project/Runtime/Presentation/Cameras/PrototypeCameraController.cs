@@ -29,6 +29,7 @@ namespace LifeSim.Presentation.Cameras
 		private CameraPose _current;
 		private bool _ready;
 		private bool _orbiting;
+		private Transform _followTarget;
 
 		public event System.Action UserMoved;
 
@@ -41,6 +42,8 @@ namespace LifeSim.Presentation.Cameras
 		public PrototypeCameraSettings Settings => _settings;
 
 		public bool IsTownOverview => _overview;
+
+		public bool IsFollowing => _followTarget != null;
 
 		public bool SmoothMotion
 		{
@@ -108,6 +111,17 @@ namespace LifeSim.Presentation.Cameras
 				ResetDrag();
 			}
 
+			if (_followTarget != null && _router != null && (_router.Contains(UiRoute.Map) || _router.Contains(UiRoute.Build)))
+			{
+				StopFollowing();
+			}
+
+			if (_followTarget != null)
+			{
+				_target.Pivot = _followTarget.position + Vector3.up * CharacterFocusHeight;
+				ConstrainTarget();
+			}
+
 			_current = PrototypeCameraRules.Smooth(_current, _target, _smoothMotion ? _settings.SmoothTime : 0f, deltaTime);
 			ApplyCurrent();
 		}
@@ -120,6 +134,7 @@ namespace LifeSim.Presentation.Cameras
 				return;
 			}
 
+			StopFollowing();
 			EndOverview();
 			_target = _settings.HomePose;
 
@@ -177,6 +192,7 @@ namespace LifeSim.Presentation.Cameras
 				return;
 			}
 
+			StopFollowing();
 			EndOverview();
 			_target = pose;
 			ConstrainTarget();
@@ -188,6 +204,22 @@ namespace LifeSim.Presentation.Cameras
 			FocusOn(feet + Vector3.up * CharacterFocusHeight);
 		}
 
+		public void FollowCharacter(Transform target)
+		{
+			if (target == null || !Initialize())
+			{
+				return;
+			}
+
+			FocusCharacter(target.position);
+			_followTarget = target;
+		}
+
+		public void StopFollowing()
+		{
+			_followTarget = null;
+		}
+
 		public void FocusLot(Bounds lot)
 		{
 			if (!Initialize())
@@ -196,6 +228,7 @@ namespace LifeSim.Presentation.Cameras
 				return;
 			}
 
+			StopFollowing();
 			EndOverview();
 			_target.Pitch = _settings.HomePitch;
 			_target.Pivot = lot.center;
@@ -211,6 +244,8 @@ namespace LifeSim.Presentation.Cameras
 
 				return;
 			}
+
+			StopFollowing();
 
 			if (_overview)
 			{
@@ -276,6 +311,8 @@ namespace LifeSim.Presentation.Cameras
 				return;
 			}
 
+			StopFollowing();
+
 			Vector3 before = _settings.IsTownRig ? PrototypeCameraRules.GroundOffset(_target, _settings.FieldOfView, _camera.aspect, centeredViewport) : Vector3.zero;
 			_target.ViewSize = PrototypeCameraRules.ZoomBy(_target.ViewSize, notches,
 				_settings.ZoomSensitivity, _settings.MinViewSize, MaxSize());
@@ -295,6 +332,8 @@ namespace LifeSim.Presentation.Cameras
 				return;
 			}
 
+			StopFollowing();
+
 			if (!_overview)
 			{
 				_target.Pivot += PrototypeCameraRules.PanDelta(_target.Yaw, input, _settings.PanSpeed, _target.ViewSize, deltaTime);
@@ -309,6 +348,8 @@ namespace LifeSim.Presentation.Cameras
 
 				return;
 			}
+
+			StopFollowing();
 
 			_target = PrototypeCameraRules.Orbit(_target, pointerDelta, _settings.OrbitDegreesPerPixel, _settings.MinPitch, _settings.MaxPitch);
 
@@ -416,6 +457,12 @@ namespace LifeSim.Presentation.Cameras
 			{
 				Vector2 pixelSize = _camera.pixelRect.size;
 				Vector2 delta = new Vector2(_input.Delta.x / pixelSize.x, _input.Delta.y / pixelSize.y) * 2f;
+
+				if (_input.Delta != Vector2.zero)
+				{
+					StopFollowing();
+				}
+
 				_target.Pivot -= PrototypeCameraRules.GroundOffset(_target, _settings.FieldOfView, _camera.aspect, delta);
 				ConstrainTarget();
 

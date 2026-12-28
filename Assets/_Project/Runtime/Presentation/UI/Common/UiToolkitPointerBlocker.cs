@@ -36,6 +36,28 @@ namespace LifeSim.Presentation.UI.Common
 			}
 		}
 
+		public bool IsKeyboardControlFocused
+		{
+			get
+			{
+				foreach (UIDocument document in _documents)
+				{
+					VisualElement focused = document != null
+						? document.rootVisualElement?.focusController?.focusedElement as VisualElement : null;
+
+					for (VisualElement element = focused; element != null; element = element.parent)
+					{
+						if (element.focusable)
+						{
+							return true;
+						}
+					}
+				}
+
+				return false;
+			}
+		}
+
 		public void Register(UIDocument document)
 		{
 			if (document != null && !_documents.Contains(document))

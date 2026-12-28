@@ -107,5 +107,45 @@ namespace LifeSim.PlayModeTests
 				Time.timeScale = previousTimeScale;
 			}
 		}
+
+		[UnityTest]
+		public IEnumerator FollowTracksTransformUntilManualCameraMovement()
+		{
+			yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+			yield return null;
+
+			PrototypeCameraController rig = Object.FindAnyObjectByType<PrototypeCameraController>();
+			Assert.IsNotNull(rig);
+			rig.SmoothMotion = false;
+			GameObject actor = new GameObject("Camera follow fixture");
+			float previousTimeScale = Time.timeScale;
+
+			try
+			{
+				Time.timeScale = 0f;
+				actor.transform.position = new Vector3(20f, 0f, 15f);
+				rig.FollowCharacter(actor.transform);
+				actor.transform.position = new Vector3(24f, 0f, 18f);
+				yield return null;
+				Assert.AreEqual(actor.transform.position + Vector3.up * 0.9f, rig.Target.Pivot);
+
+				rig.PanBy(Vector2.right, 0.2f);
+				Vector3 manuallyMovedPivot = rig.Target.Pivot;
+				actor.transform.position += Vector3.right * 5f;
+				yield return null;
+
+				Assert.IsFalse(rig.IsFollowing);
+				Assert.AreEqual(manuallyMovedPivot, rig.Target.Pivot);
+			}
+			finally
+			{
+				if (actor != null)
+				{
+					Object.Destroy(actor);
+				}
+
+				Time.timeScale = previousTimeScale;
+			}
+		}
 	}
 }

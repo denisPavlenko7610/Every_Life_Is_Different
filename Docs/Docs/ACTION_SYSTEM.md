@@ -10,14 +10,14 @@
 | Presentation-данные | `ActionDefinitionAsset` (Presentation) | только `id`, ключ позы, цена и флаг подтверждения; длительность и эффекты не хранит |
 | Command | `ActionCommand(actorId, targetId, slotId, actionId)` | одна команда для игрока и автономии; immutable список reservation-пар, первые `TargetId`/`SlotId` остаются primary target; единственный специализированный payload `FoodPurchaseRequest` разрешён только для `buy_food` |
 | Персонажи | `CharacterRegistry` / `Character` | явная регистрация; чтение неизвестного id не создаёт состояние (`TryGet`/`Contains`/`Get` бросает) |
-| Исполнение | `ActionService` + `ActionExecution` | lifecycle, резервы, эффекты, `ExecutionChanged` |
+| Исполнение | `ActionService` + `ActionExecution` | lifecycle, резервы, эффекты, `ExecutionChanged`; проверки — `ActionChecks`, снимки — `ActionSnapshots` |
 | Очередь | `ActionQueueService` | порядок player/autonomy, bounded wait для занятых слотов, однократный replan, пропуск недоступной команды и критическое прерывание необязательной автономии |
 | Utility AI | `Gameplay/AI/NpcUtilityPlanner` + `NpcRoutineSchedule` | кандидаты, routine/obligation/trait scoring, hard filters и причина Idle; возвращает обычный `ActionCommand` |
 | Шаг мира | `SimulationStepper` (1 тик = 1 игровая минута) | потребности → `ActionService.Advance(1)` → `ActionQueueService.Advance(1)` |
 
 Параллельных обходных путей нет: HUD и контроллер не применяют эффекты и не продвигают время. Меню игрока ставит действие через `PlayerActionQueue.Enqueue`. Кнопка «Выполнить сейчас» явно заменяет текущее действие, а отмена проверяет `ExecutionId`. Состояние исполнения обновляется через `ExecutionChanged`. Элементы очереди запускает шаг мира.
 
-В Willowbrook команда карты через `TownVisits` ставит `visit_entrance` в общую очередь по ID авторского входа. Успех определяется lifecycle действия и приходом по NavMesh. [Отчёт LD-005](TaskLD-005_Report.md).
+В Willowbrook команда карты через `TownVisits` ставит `visit_entrance` в общую очередь по ID авторского входа. Успех определяется lifecycle действия и приходом по NavMesh. [Отчёт LD-005](../Archive/TaskLD-005_Report.md).
 
 ## 1а. Объекты мира, экземпляры и слоты
 
@@ -83,7 +83,7 @@ Approach  --таймаут / NotifyUnreachable-->  Finished(Failed: ApproachTime
 - Обычный плановый пересчёт выполняется после terminal action event или cooldown, не каждый кадр; активная автономия проверяет критические потребности каждый игровой тик. Конфликт занятого слота вызывает только описанный выше однократный replan. Prototype routines не сериализованы как персональные templates; Task 025 не включает социальные promises. Prototype-сцена NPC roster и utility profile не задаёт; панель диагностики NPC в игровом HUD отсутствует.
 - Очередь продвигается только `SimulationStepper`; пауза часов не запускает действий (T09).
 
-Live HUD читает `PlayerActionQueue`. Перестановка, удаление и запуск команды используют `QueueItemId`, отмена текущего исполнения использует `ExecutionId`. Игровая пауза оставляет перестановку и отмену доступными. [Отчёт UI-04](TaskUI-04_Report.md).
+Live HUD читает `PlayerActionQueue`. Перестановка, удаление и запуск команды используют `QueueItemId`, отмена текущего исполнения использует `ExecutionId`. Игровая пауза оставляет перестановку и отмену доступными. [Отчёт UI-04](../Archive/TaskUI-04_Report.md).
 
 ## 5. Порядок шага (детерминизм)
 

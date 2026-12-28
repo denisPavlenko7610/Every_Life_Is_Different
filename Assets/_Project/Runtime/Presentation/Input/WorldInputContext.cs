@@ -17,6 +17,10 @@ namespace LifeSim.Presentation.Input
 		public bool RightPressed { get; private set; }
 		public bool RightHeld { get; private set; }
 		public bool Cancel { get; private set; }
+		public bool PausePressed { get; private set; }
+		public bool Speed1Pressed { get; private set; }
+		public bool Speed3Pressed { get; private set; }
+		public bool Speed10Pressed { get; private set; }
 		public bool Home { get; private set; }
 		public bool Map { get; private set; }
 		public bool Walls { get; private set; }
@@ -28,6 +32,45 @@ namespace LifeSim.Presentation.Input
 		public bool MiddlePressed { get; private set; }
 		public bool MiddleHeld { get; private set; }
 		public Vector2 Pan { get; private set; }
+		public string PauseKeyDisplayName
+		{
+			get
+			{
+				Keyboard keyboard = Keyboard.current;
+
+				return keyboard != null ? keyboard.spaceKey.displayName : string.Empty;
+			}
+		}
+
+		public string Speed1KeyDisplayName
+		{
+			get
+			{
+				Keyboard keyboard = Keyboard.current;
+
+				return keyboard != null ? keyboard.digit1Key.displayName : string.Empty;
+			}
+		}
+
+		public string Speed3KeyDisplayName
+		{
+			get
+			{
+				Keyboard keyboard = Keyboard.current;
+
+				return keyboard != null ? keyboard.digit2Key.displayName : string.Empty;
+			}
+		}
+
+		public string Speed10KeyDisplayName
+		{
+			get
+			{
+				Keyboard keyboard = Keyboard.current;
+
+				return keyboard != null ? keyboard.digit3Key.displayName : string.Empty;
+			}
+		}
 
 		public void Sample()
 		{
@@ -49,6 +92,10 @@ namespace LifeSim.Presentation.Input
 			RightPressed = HasPointer && mouse.rightButton.wasPressedThisFrame;
 			RightHeld = HasPointer && mouse.rightButton.isPressed;
 			Cancel = keyboard != null && keyboard.escapeKey.wasPressedThisFrame;
+			PausePressed = keyboard != null && keyboard.spaceKey.wasPressedThisFrame;
+			Speed1Pressed = keyboard != null && keyboard.digit1Key.wasPressedThisFrame;
+			Speed3Pressed = keyboard != null && keyboard.digit2Key.wasPressedThisFrame;
+			Speed10Pressed = keyboard != null && keyboard.digit3Key.wasPressedThisFrame;
 			Home = keyboard != null && keyboard.homeKey.wasPressedThisFrame;
 			Map = keyboard != null && keyboard.mKey.wasPressedThisFrame;
 			bool control = keyboard != null && keyboard.ctrlKey.isPressed;

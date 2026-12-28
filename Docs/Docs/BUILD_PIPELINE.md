@@ -10,6 +10,8 @@ v0.4 · уточняет BUILD_RELEASE. Не создаёт рабочий CI и
 | Windows_Full_Steam | Full | Нет | Full App ID | Builds/Steam/Full/ |
 Windows x64. Version, scripting backend, stripping, render settings — выбрать на основе реального проекта. IL2CPP/Mono не переключать автоматически. Build Profiles Unity 6+ поддерживают отдельные сцены/defines; см. https://docs.unity3d.com/6000.0/Documentation/Manual/build-profiles.html . Для старой версии использовать поддерживаемый BuildPipeline API с явным списком сцен; не апгрейдить движок ради этого.
 
+Текущее состояние (AUD-26, 28.12.2026): `ENABLE_RUNTIME_PIPELINE_DEV` не хранится в настройках проекта; `EditorToolAssemblyFilter` убирает MCP из любого Player и Pipeline из релизного.
+
 ## Единая точка сборки
 Будущий Editor build entrypoint (имя условное) `LifeSim.Editor.Build.BuildEntryPoint.Run`. Menu commands: Build Development, Build Demo Test, Build Steam Demo, Build Steam Full. Тот же entrypoint для batchmode. Build Profile window сама по себе может не вызывать custom build scripts; обязательные проверки должны выполняться и для прямого Unity build через подходящие callbacks, либо запрещать shipping build без validated context. Проверить exact API в установленной версии. Не подменять профиль/asset references в рабочем проекте с риском dirty state; использовать явные конфигурации и изолированную рабочую копию; если временная мутация необходима — restore in finally и проверка git diff.
 

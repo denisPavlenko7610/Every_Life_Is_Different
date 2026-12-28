@@ -48,15 +48,15 @@ AUD-36 (27.12.2026, PARTIAL): EditMode-кейсы `KitchenTests` и `KitchenMenu
 
 Общие фикстуры: `ActionTestWorld` (каталог, реестр персонажей). Тесты строят маленький мир целиком (реальные `CharacterRegistry`, `ActionService`, `Ledger`), а не моки.
 
-Live HUD проверяют `LiveHudPlayTests` в InteractionPrototype и `GameSessionTests.RunnerUsesOneClockWithOneOrTwentyFourNpcs` в EditMode. Кадры и ручная проверка описаны в [отчёте UI-03](TaskUI-03_Report.md).
+Live HUD проверяют `LiveHudPlayTests` в InteractionPrototype и `GameSessionTests.RunnerUsesOneClockWithOneOrTwentyFourNpcs` в EditMode. Кадры и ручная проверка описаны в [отчёте UI-03](../Archive/TaskUI-03_Report.md).
 
-Очередь действий проверяют `ActionQueueTests` и `ActionQueueHudPlayTests`. Результаты и кадры в [отчёте UI-04](TaskUI-04_Report.md).
+Очередь действий проверяют `ActionQueueTests` и `ActionQueueHudPlayTests`. Результаты и кадры в [отчёте UI-04](../Archive/TaskUI-04_Report.md).
 
-Контекстное меню проверяют `ContextMenuPlayTests` и `ScreenAnchorTests`: края экрана, обновление доступности, удаление цели, следование за камерой и кольцо героя. Подробности в [отчёте UI-05](TaskUI-05_Report.md).
+Контекстное меню проверяют `ContextMenuPlayTests` и `ScreenAnchorTests`: края экрана, обновление доступности, удаление цели, следование за камерой и кольцо героя. Подробности в [отчёте UI-05](../Archive/TaskUI-05_Report.md).
 
-Уведомления проверяют `NoticeQueueTests` и `NotificationPlayTests`: лимит видимых, группировка, один показ на факт, реальное время на паузе и очистка при смене персонажа. Подробности в [отчёте UI-06](TaskUI-06_Report.md).
+Уведомления проверяют `NoticeQueueTests` и `NotificationPlayTests`: лимит видимых, группировка, один показ на факт, реальное время на паузе и очистка при смене персонажа. Подробности в [отчёте UI-06](../Archive/TaskUI-06_Report.md).
 
-Настройки проверяют `SettingsStorageTests` и `SettingsPlayTests`: хранение языка, маршрут паузы и Esc, смена языка без перезагрузки и после неё, откат дисплея по реальному времени, масштаб UI, уменьшение анимации и фильтр уведомлений. Подробности в [отчёте UI-07](TaskUI-07_Report.md).
+Настройки проверяют `SettingsStorageTests` и `SettingsPlayTests`: хранение языка, маршрут паузы и Esc, смена языка без перезагрузки и после неё, откат дисплея по реальному времени, масштаб UI, уменьшение анимации и фильтр уведомлений. Подробности в [отчёте UI-07](../Archive/TaskUI-07_Report.md).
 
 Audio presentation (Task 087) проверяют `AudioPresentationTests` (Mixer groups, mute/dB mapping, music daypart и cooldown ×1/×3/×10), `AudioPresentationPlayTests` (playlist crossfade, loop owner/pause) и audio lifecycle checks в `InteractionPrototypePlayTests` (cancel, restore loop without jingle); `SettingsPlayTests.AudioSlidersSetIndependentMixerGroupsAndMasterCanMute` проверяет независимые шины. Целевые результаты: EditMode 20/20, PlayMode 6/6; полный PlayMode 124/124. Полный EditMode 690/693 с тремя failures в `SharedModularWorldKitTests` (metric, Sushi registry, prefab overwrite guard), не в аудио. Initial scene cues подключены в AUD-13; ручное прослушивание — NOT RUN (Editor Mute Audio), broader content и standalone build остаются за Task 088.
 
@@ -66,7 +66,7 @@ AUD-14 (27.12.2026): `HouseholdAnimationAssetsTests` 16/16 и `PoseMotionTests` 
 
 Presentation VFX (Task 089, AUD-51) проверяют `ActionVfxPresenterTests` (action→cue mappings, текстура и прозрачность каждого префаба, место воды у раковин; после AUD-51 NOT RUN), menu highlight/material/close и PlayMode cancel/reduced-motion/disable cleanup в `InteractionPrototypePlayTests`; полный PlayMode 124/124. Полный EditMode 690/693 имеет три failures в `SharedModularWorldKitTests`, не в VFX. Ручная оценка кадра/камеры и standalone build — NOT RUN.
 
-Карту Willowbrook проверяют пять `WillowbrookMapPlayTests`: 17 реальных lot IDs, фильтры, поиск по локализованным местам и известным жильцам, стабильность ID при `en → de`, screen-safe bounds и отсутствие пересечений между маркерами/заголовком/панелью времени/карточкой выбранного участка. Широкая проекция проверяется с `Camera.aspect = 21:9` при текущем Game View layout; capture `2560×1440` и ограничение проверки нативного aspect описаны в [отчёте UI-08](TaskUI-08_Report.md).
+Карту Willowbrook проверяют пять `WillowbrookMapPlayTests`: 17 реальных lot IDs, фильтры, поиск по локализованным местам и известным жильцам, стабильность ID при `en → de`, screen-safe bounds и отсутствие пересечений между маркерами/заголовком/панелью времени/карточкой выбранного участка. Широкая проекция проверяется с `Camera.aspect = 21:9` при текущем Game View layout; capture `2560×1440` и ограничение проверки нативного aspect описаны в [отчёте UI-08](../Archive/TaskUI-08_Report.md).
 
 Покупку, готовку и еду через общий `ActionService` (mini item 6) проверяют `KitchenTests` (29/29: отмена без списания, покупка на commit, cooking/take/eat, JSON active/queue snapshot и stale arrival), `ActionTravelTests` (3/3), `SavePersistenceTests` (20/20), NPC cooking save/load test (1/1) и `InteractionPrototypePlayTests.PurchaseAction_IsRegisteredAndValidatesThroughThePrototypeSession` (1/1). Полный EditMode: 693/696; три отказа `SharedModularWorldKitTests` про metric scale, Sushi registry и generated prefab guard. Финальный полный PlayMode: 125/125. Три Console error entries вызваны негативными сценариями тестов: два перехода на намеренно отсутствующую сцену (`LeaveToMenuPlayTests`, сообщения игнорируются тестом) и ожидаемый отказ возврата на NavMesh (`NavigationFailurePlayTests`, `LogAssert.Expect`); `compilationFailed=false`. Ручная покупка через UI, выбор товара/количества и standalone build — NOT RUN.
 
@@ -111,13 +111,13 @@ AUD-12 (27.12.2026): `HomePlan` уже содержит перестановку
 | Task 044 | PASS acceptance: S01, unknown-vs-neutral, clamped metrics, 60-tick repeat attenuation/reset, directional save/load и migration v2→v3. Статусы сосед/коллега/друг отложены до causal event graph Task 047; Agreement remains separate | `RelationshipServiceTests` (4), `SavePersistenceTests` (18); полный EditMode 612/612 |
 | Task 046 | PARTIAL по D39: S02 private conversation privacy PASS; participation/observation/direct message/conversation/public-news channels, reliability/shareability, memory decay и schema v4 roundtrip PASS. Unknown-vacancy selection — NOT RUN до Task 040 | `KnowledgeServiceTests` (3), `SavePersistenceTests` (20), полный EditMode 617/617 |
 | T21 | PASS (PlayMode): цель на другом острове и вне меша отказывается без движения и без ложного `Arrived`, потеря агента или меша на ходу не даёт прибытия, `Resume` вне меша возвращает `false` и обнуляет достижимость; на сцене недостижимая точка подхода даёт `Failed(Unreachable)`, свободный слот и тост, провал возврата на меш логируется, персонаж не «ходит» и следующее действие отказывает | `CharacterMoverPlayTests` (10, синтетический NavMesh из двух островов), `NavigationFailurePlayTests` (3) |
-| T22 | PASS (целевой PlayMode): пауза сохраняет позу и резерв; второй актёр получает SlotOccupied до конца выхода и вступает в Perform после получения слота; stale callback не освобождает новый резерв. EditMode: естественное завершение, замена, повторный callback. | [Task000_Report.md](Task000_Report.md) |
+| T22 | PASS (целевой PlayMode): пауза сохраняет позу и резерв; второй актёр получает SlotOccupied до конца выхода и вступает в Perform после получения слота; stale callback не освобождает новый резерв. EditMode: естественное завершение, замена, повторный callback. | [Task000_Report.md](../Archive/Task000_Report.md) |
 | T24 | PASS частично: `TextService` (формат, плюрализация, fallback); меню и HUD используют один язык, тексты меню есть во всех 13 локалях | `LocalizationTests`, `SessionLifecyclePlayTests` (`MenuText_…`, `Language_…`) |
 | T25 | PASS (EditMode) | `ArchitectureTests` |
 
-LD-002: EditMode CityLayoutTests 3/3 PASS, повторный экспорт Willowbrook сохранён с прежним GUID. UI-01: LiveHudPlayTests 9/9 и SessionLifecyclePlayTests 5/5 PASS, 720p/1440p проверены в Unity. Полный прогон 13.12.2026: EditMode 623/623, PlayMode 59/70, 11 падений из baseline UI-00. [Отчёт UI-01](TaskUI-01_Report.md).
+LD-002: EditMode CityLayoutTests 3/3 PASS, повторный экспорт Willowbrook сохранён с прежним GUID. UI-01: LiveHudPlayTests 9/9 и SessionLifecyclePlayTests 5/5 PASS, 720p/1440p проверены в Unity. Полный прогон 13.12.2026: EditMode 623/623, PlayMode 59/70, 11 падений из baseline UI-00. [Отчёт UI-01](../Archive/TaskUI-01_Report.md).
 
-LD-003: WillowbrookGrayboxPlayTests 1/1 PASS, 22 входа и полные маршруты к парку. UI-02: UiRouterTests 2/2, UiShellPlayTests 5/5 PASS. Полный прогон Unity: EditMode 625/625 PASS, PlayMode 66/76. Все 10 падений уже были в исходном baseline. См. [LD-003](TaskLD-003_Report.md) и [UI-02](TaskUI-02_Report.md).
+LD-003: WillowbrookGrayboxPlayTests 1/1 PASS, 22 входа и полные маршруты к парку. UI-02: UiRouterTests 2/2, UiShellPlayTests 5/5 PASS. Полный прогон Unity: EditMode 625/625 PASS, PlayMode 66/76. Все 10 падений уже были в исходном baseline. См. [LD-003](../Archive/TaskLD-003_Report.md) и [UI-02](../Archive/TaskUI-02_Report.md).
 
 ## Ручная проверка (NOT RUN, нужен владелец)
 

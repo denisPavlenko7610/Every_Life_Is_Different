@@ -9,11 +9,14 @@ using LifeSim.Gameplay.Simulation;
 using LifeSim.Gameplay.Simulation.Clock;
 using LifeSim.Presentation.Cameras;
 using LifeSim.Presentation.Input;
+using LifeSim.Presentation.UI.Common;
 using LifeSim.Presentation.UI.HUD;
 using LifeSim.Presentation.UI.Interaction;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -39,6 +42,7 @@ namespace LifeSim.PlayModeTests
 		private GameClock _clock;
 		private Ledger _ledger;
 		private CharacterRegistry _characters;
+		private UiRouter _router;
 		private IPointerBlocker _blocker;
 		private string _initialLanguage;
 
@@ -61,6 +65,7 @@ namespace LifeSim.PlayModeTests
 			_clock = _session.Clock;
 			_ledger = scope.Container.Resolve(typeof(Ledger), null) as Ledger;
 			_characters = scope.Container.Resolve(typeof(CharacterRegistry), null) as CharacterRegistry;
+			_router = scope.Container.Resolve(typeof(UiRouter), null) as UiRouter;
 			_blocker = scope.Container.Resolve(typeof(IPointerBlocker), null) as IPointerBlocker;
 			_initialLanguage = _text.Language;
 		}
@@ -400,6 +405,85 @@ namespace LifeSim.PlayModeTests
 			Assert.AreEqual(focus, rig.Target.Pivot);
 			Assert.AreEqual(position, actor.Position);
 			Assert.AreEqual(_text.Get("hud.camera_home"), _root.Q<Button>("camera-home").tooltip);
+		}
+
+		[UnityTest]
+		public IEnumerator TimeHotkeysUseLiveModeAndYieldToFocusedControls()
+		{
+			GameViewInputScope input = new GameViewInputScope();
+			Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
+			float previousTimeScale = Time.timeScale;
+			Time.timeScale = 0f;
+
+			try
+			{
+				_clock.SetSpeed(GameSpeed.Normal);
+				yield return PressKey(keyboard, Key.Digit3);
+				Assert.AreEqual(GameSpeed.Fastest, _clock.Speed);
+				yield return PressKey(keyboard, Key.Digit2);
+				Assert.AreEqual(GameSpeed.Fast, _clock.Speed);
+				yield return PressKey(keyboard, Key.Digit1);
+				Assert.AreEqual(GameSpeed.Normal, _clock.Speed);
+				yield return PressKey(keyboard, Key.Space);
+				Assert.IsTrue(_clock.IsPausedBy(LiveHudView.PauseOwnerId));
+				yield return PressKey(keyboard, Key.Space);
+				Assert.IsFalse(_clock.IsPausedBy(LiveHudView.PauseOwnerId));
+
+				TextField textField = new TextField();
+				_root.Add(textField);
+				textField.Focus();
+				yield return PressKey(keyboard, Key.Digit3);
+				Assert.AreEqual(GameSpeed.Normal, _clock.Speed);
+				_root.Remove(textField);
+
+				_root.Q<Button>("speed-3").Focus();
+				yield return PressKey(keyboard, Key.Space);
+				Assert.IsFalse(_clock.IsPausedBy(LiveHudView.PauseOwnerId));
+				Assert.AreEqual(GameSpeed.Fast, _clock.Speed);
+
+				Assert.IsTrue(_router.Open(UiRoute.Pause));
+				GameSpeed speedBeforeMenu = _clock.Speed;
+				yield return PressKey(keyboard, Key.Digit1);
+				Assert.AreEqual(speedBeforeMenu, _clock.Speed);
+				Assert.IsTrue(_router.Close(UiRoute.Pause));
+			}
+			finally
+			{
+				if (_router.Current == UiRoute.Pause)
+				{
+					_router.Close(UiRoute.Pause);
+				}
+
+				Time.timeScale = previousTimeScale;
+				InputSystem.RemoveDevice(keyboard);
+				input.Dispose();
+			}
+		}
+
+		[UnityTest]
+		public IEnumerator PortraitDoubleClickStartsFollowingAndManualPanStopsIt()
+		{
+			PrototypeCameraController rig = Object.FindAnyObjectByType<PrototypeCameraController>();
+			Assert.IsNotNull(rig);
+
+			Click("actor-portrait");
+			Assert.IsFalse(rig.IsFollowing);
+			Click("actor-portrait");
+			Assert.IsTrue(rig.IsFollowing);
+
+			rig.PanBy(Vector2.right, 0.2f);
+
+			Assert.IsFalse(rig.IsFollowing);
+
+			yield return null;
+		}
+
+		private static IEnumerator PressKey(Keyboard keyboard, Key key)
+		{
+			InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
+			yield return null;
+			InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+			yield return null;
 		}
 
 		private void Click(string buttonName)

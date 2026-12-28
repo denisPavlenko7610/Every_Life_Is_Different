@@ -8,6 +8,7 @@ using LifeSim.Gameplay.Needs;
 using LifeSim.Gameplay.Simulation;
 using LifeSim.Gameplay.Simulation.Clock;
 using LifeSim.Presentation.Cameras;
+using LifeSim.Presentation.Input;
 using LifeSim.Presentation.UI.Common;
 using LifeSim.Presentation.UI.Interaction;
 using LifeSim.Presentation.UI.Notifications;
@@ -27,6 +28,7 @@ namespace LifeSim.Presentation.UI.HUD
 		private const string ActiveClass = "button--active";
 		private const string CompactClass = "hud-compact";
 		private const float CompactWidth = 1400f;
+		private const float PortraitDoubleClickSeconds = 0.3f;
 		private const string WarningClass = "need--warning";
 		private const string CriticalClass = "need--critical";
 		private const string WarningMarker = "!";
@@ -61,6 +63,9 @@ namespace LifeSim.Presentation.UI.HUD
 		private string _actorId;
 		private GameClock _clock;
 		private LiveTimeControls _timeControls;
+		private WorldInputContext _input;
+		private UiRouter _router;
+		private UiToolkitPointerBlocker _blocker;
 		private PrototypeCameraController _camera;
 		private CharacterRegistry _characters;
 		private Ledger _ledger;
@@ -97,9 +102,12 @@ namespace LifeSim.Presentation.UI.HUD
 		private bool _needsOpen = true;
 		private string _shownActionId;
 		private bool _hasShownStatus;
+		private string _lastPortraitClickActorId;
+		private float _lastPortraitClickTime = float.NegativeInfinity;
 
 		[Inject]
-		public void Construct(TextService text, GameSession session, LiveTimeControls timeControls)
+		public void Construct(TextService text, GameSession session, LiveTimeControls timeControls, WorldInputContext input, UiRouter router,
+			UiToolkitPointerBlocker blocker)
 		{
 			if (_text != null)
 			{
@@ -111,6 +119,9 @@ namespace LifeSim.Presentation.UI.HUD
 			_actorId = session.ControlledActorId;
 			_clock = session.Clock;
 			_timeControls = timeControls;
+			_input = input;
+			_router = router;
+			_blocker = blocker;
 			_characters = session.Characters;
 			_ledger = session.Ledger;
 			_text.LanguageChanged += OnLanguageChanged;
@@ -147,7 +158,7 @@ namespace LifeSim.Presentation.UI.HUD
 			_camera = FindAnyObjectByType<PrototypeCameraController>();
 			_portrait = _root.Q<Button>("actor-portrait");
 			_portrait.SetEnabled(_camera != null);
-			_portrait.clicked += FocusActor;
+			_portrait.clicked += OnPortraitClicked;
 			_root.Q("camera-toolbar").EnableInClassList(HiddenClass, _camera == null);
 			_needsToggle.clicked += ToggleNeeds;
 			_cameraHome.clicked += ResetCamera;
@@ -182,7 +193,7 @@ namespace LifeSim.Presentation.UI.HUD
 				return;
 			}
 
-			_portrait.clicked -= FocusActor;
+			_portrait.clicked -= OnPortraitClicked;
 			_needsToggle.clicked -= ToggleNeeds;
 			_cameraHome.clicked -= ResetCamera;
 			_zoomIn.clicked -= ZoomIn;
@@ -207,6 +218,9 @@ namespace LifeSim.Presentation.UI.HUD
 			{
 				return;
 			}
+
+			_input.Sample();
+			ApplyTimeHotkeys();
 
 			Character actor = _characters.Get(_session.ControlledActorId);
 			RefreshActor(actor);
@@ -314,7 +328,7 @@ namespace LifeSim.Presentation.UI.HUD
 
 		private void ApplyStaticTexts()
 		{
-			if (_text == null || _pauseButton == null || _rows == null)
+			if (_text == null || _input == null || _pauseButton == null || _rows == null)
 			{
 				return;
 			}
@@ -326,10 +340,10 @@ namespace LifeSim.Presentation.UI.HUD
 			_cameraHome.tooltip = _text.Get(CameraHomeKey);
 			_zoomIn.tooltip = _text.Get(ZoomInKey);
 			_zoomOut.tooltip = _text.Get(ZoomOutKey);
-			_pauseButton.tooltip = _text.Get(PauseKey);
-			_speed1Button.tooltip = _text.Get(Speed1Key);
-			_speed3Button.tooltip = _text.Get(Speed3Key);
-			_speed10Button.tooltip = _text.Get(Speed10Key);
+			_pauseButton.tooltip = TooltipWithKey(_text.Get(PauseKey), _input.PauseKeyDisplayName);
+			_speed1Button.tooltip = TooltipWithKey(_text.Get(Speed1Key), _input.Speed1KeyDisplayName);
+			_speed3Button.tooltip = TooltipWithKey(_text.Get(Speed3Key), _input.Speed3KeyDisplayName);
+			_speed10Button.tooltip = TooltipWithKey(_text.Get(Speed10Key), _input.Speed10KeyDisplayName);
 			_pausedLabel.text = _text.Get(PauseKey);
 			UiLocaleStyle.Apply(_root, _text.Language);
 
@@ -444,6 +458,54 @@ namespace LifeSim.Presentation.UI.HUD
 			ApplyNeedsVisibility();
 		}
 
+		private void ApplyTimeHotkeys()
+		{
+			if (_router != null && _router.Current != UiRoute.Live || _blocker != null && _blocker.IsKeyboardControlFocused)
+			{
+				return;
+			}
+
+			if (_input.PausePressed)
+			{
+				_timeControls.TogglePause();
+			}
+			else if (_input.Speed1Pressed)
+			{
+				_timeControls.SelectSpeed(GameSpeed.Normal);
+			}
+			else if (_input.Speed3Pressed)
+			{
+				_timeControls.SelectSpeed(GameSpeed.Fast);
+			}
+			else if (_input.Speed10Pressed)
+			{
+				_timeControls.SelectSpeed(GameSpeed.Fastest);
+			}
+		}
+
+		private void OnPortraitClicked()
+		{
+			string actorId = _session.ControlledActorId;
+			float now = Time.unscaledTime;
+			bool doubleClick = actorId == _lastPortraitClickActorId && now - _lastPortraitClickTime <= PortraitDoubleClickSeconds;
+			_lastPortraitClickActorId = doubleClick ? null : actorId;
+			_lastPortraitClickTime = doubleClick ? float.NegativeInfinity : now;
+
+			if (doubleClick)
+			{
+				Transform actorView = _toasts != null ? _toasts.ControlledActorView : null;
+
+				if (actorView != null)
+				{
+					_camera.FollowCharacter(actorView);
+
+					return;
+				}
+			}
+
+			FocusActor();
+		}
+
 		private void ApplyNeedsVisibility()
 		{
 			_needsList.EnableInClassList(HiddenClass, !_needsOpen);
@@ -499,6 +561,11 @@ namespace LifeSim.Presentation.UI.HUD
 		private static void SetActive(Button button, bool active)
 		{
 			button.EnableInClassList(ActiveClass, active);
+		}
+
+		private static string TooltipWithKey(string text, string keyName)
+		{
+			return string.IsNullOrEmpty(keyName) ? text : text + " (" + keyName + ")";
 		}
 
 		private sealed class NeedRow

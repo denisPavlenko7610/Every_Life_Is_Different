@@ -4,47 +4,9 @@ GDD — канонический источник обещания игроку,
 раскрывают конкретные системы и процедуры, но не расширяют scope. При противоречии остановиться и запросить решение
 владельца; общие правила работы задают корневой `AGENTS.md` и `Docs/AGENTS.md`.
 
-Отчёт внепланового прототипа размещения
-мебели: [OutOfPlan_BuildPlacement_Report.md](OutOfPlan_BuildPlacement_Report.md).
-Отчёт Task 026 (PASS в scope логического move-контракта; scene/UI Build & Buy и полная layout persistence не входят в
-приёмку): [Task026_Report.md](Task026_Report.md).
-Отчёт Task 027 (PASS по целевым автоматическим проверкам; ручной visual smoke-check NOT
-RUN): [Task027_Report.md](Task027_Report.md).
-Отчёт Task 028 (PASS по headless regression suite и CLI 30-day run; visual verification NOT
-RUN): [Task028_Report.md](Task028_Report.md).
-Отчёт Task 029 (PASS по debug-history tests и EditorWindow; live NPC и цветовой theme capture
-ограничены): [Task029_Report.md](Task029_Report.md).
-Отчёт Task 044 (PASS по directed relationship state и save/schema migration; статусы отложены до Task
-047): [Task044_Report.md](Task044_Report.md).
-Отчёт Task 046 (PARTIAL: S02 privacy, knowledge channels, memory decay и schema v4; vacancy acceptance NOT RUN до Task
-040): [Task046_Report.md](Task046_Report.md).
-Отчёт консолидации очередей
-TASK/LD/UI: [OutOfPlan_TasksConsolidation_Report.md](OutOfPlan_TasksConsolidation_Report.md).
-Отчёт A07/T22: [Task000_Report.md](Task000_Report.md).
-Отчёт UI-00 с кадрами и картой миграции: [TaskUI-00_Report.md](TaskUI-00_Report.md).
-Отчёт UI-01 о компонентах, шрифтах и приёмке: [TaskUI-01_Report.md](TaskUI-01_Report.md).
-Предварительный аудит Willowbrook для LD-002: [TaskLD-002_Report.md](TaskLD-002_Report.md).
+## Архив отчётов
 
-Отчёт LD-003 с кадрами Willowbrook: [TaskLD-003_Report.md](TaskLD-003_Report.md).
-
-Отчёт UI-02 о маршрутах, паузе и фокусе: [TaskUI-02_Report.md](TaskUI-02_Report.md).
-
-Отчёт LD-004 о камере Willowbrook: [TaskLD-004_Report.md](TaskLD-004_Report.md).
-
-Отчёт UI-03 о Live HUD и проверке в 1080p и 720p ([TaskUI-03_Report.md](TaskUI-03_Report.md)).
-
-Отчёт LD-005 о карте Willowbrook и визитах ([TaskLD-005_Report.md](TaskLD-005_Report.md)).
-
-Отчёт LD-006 о модульном world kit (PARTIAL; generated assets/manifest обновлены, full EditMode 696/696 PASS, PlayMode и визуальная приёмка NOT RUN) ([TaskLD-006_Report.md](TaskLD-006_Report.md)).
-
-Отчёт UI-04 об очереди действий ([TaskUI-04_Report.md](TaskUI-04_Report.md)).
-Отчёт UI-05 о контекстном меню и отклике мира ([TaskUI-05_Report.md](TaskUI-05_Report.md)).
-Отчёт UI-06 об уведомлениях и ошибках ([TaskUI-06_Report.md](TaskUI-06_Report.md)).
-Отчёт UI-07 о настройках, локализации и доступности ([TaskUI-07_Report.md](TaskUI-07_Report.md)).
-Отчёт UI-08 об интерактивной карте Willowbrook (PASS, PlayMode 5/5; native 21:9 capture NOT RUN) ([TaskUI-08_Report.md](TaskUI-08_Report.md)).
-
-Отчёт Task 087 об аудиосистеме (acceptance PASS; аудиоконтент ждёт выбора владельца) ([Task087_Report.md](Task087_Report.md)).
-Отчёт Task 089 о presentation VFX (PlayMode suite PASS 124/124; ручная visual/camera оценка NOT RUN) ([Task089_Report.md](Task089_Report.md)).
+Исторические отчёты задач и внеплановых работ: [Docs/Archive/README.md](../Archive/README.md). Текущий статус проекта и готовность систем описаны ниже.
 
 ## Карта документов
 
@@ -76,4 +38,4 @@ TASK/LD/UI: [OutOfPlan_TasksConsolidation_Report.md](OutOfPlan_TasksConsolidatio
 | [BUILD_PIPELINE](BUILD_PIPELINE.md), [BUILD_RELEASE](BUILD_RELEASE.md), [STEAM_INTEGRATION](STEAM_INTEGRATION.md), [STEAM_PAGE](STEAM_PAGE.md), [RELEASE_CHECKLIST](RELEASE_CHECKLIST.md)                                                                                                                                                                                                                                                                                                                                                                                                                    | Перед подготовкой сборок, Steam-страницы или выпуска                                                                                       |
 | [QA_PLAYTEST](QA_PLAYTEST.md), [PERFORMANCE_BUDGET](PERFORMANCE_BUDGET.md)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Для критериев тестирования, игровых проверок и замеров производительности                                                                  |
 | [LEVEL_DESIGN_TASKS](LEVEL_DESIGN_TASKS.md), [UI_DESIGN_TASKS](UI_DESIGN_TASKS.md) (архивы)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Исторические копии исходных очередей; актуальные задачи и критерии — только в [../Tasks.md](../Tasks.md)                                   |
-| [Task021_Report](Task021_Report.md), [OutOfPlan_LocalizationImport_Report](OutOfPlan_LocalizationImport_Report.md), [OutOfPlan_VisualAcceptance_Task005_Report](OutOfPlan_VisualAcceptance_Task005_Report.md), [OutOfPlan_SceneSwitcher_Report](OutOfPlan_SceneSwitcher_Report.md), [OutOfPlan_UnityTemplatesPin_Report](OutOfPlan_UnityTemplatesPin_Report.md), [OutOfPlan_UnityTemplatesAutoUpdate_Report](OutOfPlan_UnityTemplatesAutoUpdate_Report.md), [OutOfPlan_GitHistoryCleanup_Report](OutOfPlan_GitHistoryCleanup_Report.md), [OutOfPlan_AssetLicenses_Report](OutOfPlan_AssetLicenses_Report.md) | Отчёт незакрытой Gate-задачи 021 и отчёты по незакрытым внеплановым работам и блокерам; актуальное состояние см. в `PROJECT_STATUS.md`     |
+| [Архив отчётов](../Archive/README.md) | Исторические результаты и подробные evidence; актуальное состояние см. в `PROJECT_STATUS.md` |

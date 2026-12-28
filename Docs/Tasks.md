@@ -34,7 +34,7 @@
    Из A7 первыми: AUD-36 (еда в городе), AUD-34 → AUD-35 (соседи; без них не начать VIS-06, AUD-09 и 030).
 1. **VIS-06 — визуальный срез** (раздел «Этап V», D43). Не ждёт Gate 021; выполнять по порядку и зависимостям.
 2. **021 — Gate игрового дня.** Пройти игровой день на обычной development-сборке, сценарий A, замеры и Q06. Сейчас
-   Gate не пройдена; история попыток — в [`Task021_Report.md`](Docs/Task021_Report.md). Ошибка Instrumented-сборки —
+   Gate не пройдена; история попыток — в [`Task021_Report.md`](Archive/Task021_Report.md). Ошибка Instrumented-сборки —
    отдельная задача 114.
 3. **030 — Gate автономной недели.** Начинать после PASS Task 021; проверить 7 дней визуально и 30 дней headless,
    собрать метрики застреваний, критических потребностей, отмен и конфликтов слотов.
@@ -73,9 +73,9 @@
 
 | Метка | Задачи |
 |---|---|
-| `Sonnet / Sol` | AUD-09, AUD-24, AUD-25, AUD-26, AUD-27, AUD-28, AUD-31, AUD-32, AUD-36, AUD-40, AUD-43, AUD-44, AUD-46, AUD-47, AUD-48, AUD-49, AUD-50, AUD-52, AUD-53, AUD-55, AUD-57, AUD-63, AUD-64, AUD-67, AUD-68, BLD-06, JL-030, 116, 117, 118, 119, 120, 121, 122, 102.2, 102.3, 102.4, 102.5, 103.2, 103.3, 103.4, 104.2, 104.3, 107.4, 108, 109, 110, 111, 124, 127, 128, 129, 130, 132, 135, 137, 138, 139, 141, 142, 145, 146, SUR-04, SUR-08, SUR-09, SUR-11, SUR-14, SUR-15, SUR-16, SUR-18, SUR-20, SUR-23, SUR-24, SUR-25, SUR-26, SUR-30, SUR-33, SUR-35, SUR-37, SUR-39, SUR-43, SUR-44, SUR-45, SUR-46, SUR-50, SUR-51 |
-| `Opus / Astra` | VIS-06, AUD-22, AUD-23, AUD-34, AUD-35, AUD-38, AUD-41, AUD-45, AUD-54, AUD-56, AUD-58, AUD-59, AUD-60, AUD-65, AUD-66, 021, 114, 030, AUD-33, 115, 101.1, 101.2, 101.3, 102.1, 103.1, 104.1, 105, 106.1, 106.2, 106.3, 106.4, 107.1, 107.2, 107.3, 112, 123, 125, 126, 131, 133, 134, 136, 140, 143, 144, 147, 148, 149, SUR-03, SUR-05, SUR-06, SUR-07, SUR-10, SUR-12, SUR-13, SUR-17, SUR-19, SUR-21, SUR-22, SUR-27, SUR-28, SUR-29, SUR-31, SUR-32, SUR-34, SUR-36, SUR-38, SUR-40, SUR-41, SUR-42, SUR-47, SUR-48, SUR-49 |
-| `Владелец` | AUD-21 (проверка подсказок новым игроком) |
+| `Sonnet / Sol` | AUD-09, AUD-24, AUD-25, AUD-31, AUD-36, AUD-40, AUD-43, AUD-46, AUD-47, AUD-48, AUD-49, AUD-50, AUD-52, AUD-53, AUD-55, AUD-57, AUD-63, AUD-64, AUD-67, BLD-06, JL-030, 116, 117, 118, 119, 120, 121, 122, 102.2, 102.3, 102.4, 102.5, 103.2, 103.3, 103.4, 104.2, 104.3, 107.4, 108, 109, 110, 111, 124, 127, 128, 129, 130, 132, 135, 137, 138, 139, 141, 142, 145, 146, SUR-04, SUR-08, SUR-09, SUR-11, SUR-14, SUR-15, SUR-16, SUR-18, SUR-20, SUR-23, SUR-24, SUR-25, SUR-26, SUR-30, SUR-33, SUR-35, SUR-37, SUR-39, SUR-43, SUR-44, SUR-45, SUR-46, SUR-50, SUR-51 |
+| `Opus / Astra` | VIS-06, AUD-34, AUD-35, AUD-38, AUD-41, AUD-45, AUD-54, AUD-56, AUD-58, AUD-59, AUD-60, AUD-65, AUD-66, 021, 114, 030, AUD-33, 115, 101.1, 101.2, 101.3, 102.1, 103.1, 104.1, 105, 106.1, 106.2, 106.3, 106.4, 107.1, 107.2, 107.3, 112, 123, 125, 126, 131, 133, 134, 136, 140, 143, 144, 147, 148, 149, SUR-03, SUR-05, SUR-06, SUR-07, SUR-10, SUR-12, SUR-13, SUR-17, SUR-19, SUR-21, SUR-22, SUR-27, SUR-28, SUR-29, SUR-31, SUR-32, SUR-34, SUR-36, SUR-38, SUR-40, SUR-41, SUR-42, SUR-47, SUR-48, SUR-49 |
+| `Владелец` | — |
 
 ## 1. Как пользоваться
 
@@ -161,7 +161,7 @@
 | T26 | Scene/prefab/asset migration                                 | Нет missing scripts, сломанных ссылок и необоснованного сброса авторских полей.                                     |
 | T27 | Повторный импорт каталогов                                   | Стабильные IDs/ссылки, точная диагностика, черновые строки не активны.                                              |
 
-**A07/T22 завершён.** Результаты удержания слота, паузы и конкуренции — в [Task000_Report.md](Docs/Task000_Report.md). Общие регрессии PlayMode учтены в PROJECT_STATUS.
+**A07/T22 завершён.** Результаты удержания слота, паузы и конкуренции — в [Task000_Report.md](Archive/Task000_Report.md). Общие регрессии PlayMode учтены в PROJECT_STATUS.
 
 ## 3. Где смотреть фактическое состояние
 
@@ -243,39 +243,16 @@
 - **Сделать:** в Presentation нет вызова социальных действий: меню по NPC, подтверждение, отказ, отмена. Часть VIS-06, делать вместе.
 - **Приёмка:** игрок начинает разговор из меню; PlayMode на согласие, отказ и отмену PASS.
 
-### A3. Вид и удобство
-
-#### AUD-21 · Подсказки первого запуска
-
-`S` · `Владелец` · Зависит: VIS-05 · Прочитать: критерии 073
-
-- **Сделать:** показать три подсказки: камера, выбор предмета, скорость времени; все тексты в 13 локалях. Ранняя часть 073.
-- **Приёмка:** новый игрок выполняет первое действие без объяснений.
-- **Правка сделана, осталось (28.12.2026):** показать новому игроку и убедиться, что первое действие делается без объяснений; агент этого проверить не может, поэтому метка `Владелец`. Кадр `Builds/AUD-21/camera.png`.
-
 ### A4. Код и производительность
-
-#### AUD-22 · Разделить InteractionHudView
-
-`M` · `Opus / Astra` · Зависит: VIS-05 · Прочитать: `ARCHITECTURE`, `CODE_CONVENTIONS`
-
-- **Сделать:** класс около 900 строк: меню, статус, уведомления, кристалл — в отдельные presenter-ы без изменения поведения.
-- **Приёмка:** тесты HUD и меню PASS; публичный контракт сохранён.
-
-#### AUD-23 · Разделить SocialActionHandler и ActionService
-
-`L` · `Opus / Astra` · Зависит: AUD-04 · Прочитать: `ACTION_SYSTEM`
-
-- **Сделать:** обе части около 1200 строк; выделить проверки, эффекты и snapshots, без новых абстракций впрок.
-- **Приёмка:** весь EditMode PASS, формат сохранения не меняется.
 
 #### AUD-24 · Судьба VisualPrototype и крупных builder-ов
 
-`S` · `Sonnet / Sol` · Зависит: VIS-07 · Прочитать: `SCENES_PREFABS`
+`S` · `Sonnet / Sol` `Low` · Зависит: VIS-07 · Прочитать: `SCENES_PREFABS`
 
 - **Сделать:** решить, нужна ли сцена `VisualPrototype`; `SharedModularWorldKitBuilder` (2400 строк) разделить при следующей правке.
 - **Приёмка:** нет неиспользуемых сцен в проверках; решение записано.
 - **Решение (23.12.2026):** удалить сцену, если на неё нет ссылок и её проверки покрыты другой сценой.
+- **Проверка (28.12.2026):** `VisualPrototype.unity` отсутствует в `EditorBuildSettings`, GUID-ссылок и тестовых ссылок на сцену не найдено; сцена содержит generated marker. `unity status` подтвердил Editor `ready`, `unity recompile` прошёл без ошибок и предупреждений; удаление сцены и `.meta` и отдельная Console-проверка ещё не выполнены. Тесты не запускать по решению владельца; задачу оставить открытой.
 
 #### AUD-25 · Замер производительности HUD и сцены
 
@@ -285,29 +262,7 @@
 - **Приёмка:** цифры записаны; регрессии выше бюджета заведены задачами.
 - **Решение (23.12.2026):** ориентир: 4 ядра, 8 ГБ, видеокарта уровня GTX 1050 Ti, 1080p, 60 fps. Измерять на имеющемся ПК и писать его характеристики.
 
-#### AUD-26 · Release-настройки редакторных зависимостей
-
-`S` · `Sonnet / Sol` · Зависит: — · Прочитать: `BUILD_PIPELINE`
-
-- **Сделать:** убедиться, что `unity-mcp` и Pipeline не попадают в релизный player и зафиксированы по версии.
-- **Приёмка:** обычная сборка без их runtime-кода.
-
 ### A5. Документы
-
-#### AUD-27 · Сверить статусы с фактом
-
-`S` · `Sonnet / Sol` · Зависит: — · Прочитать: `IMPLEMENTATION_STATUS`, `PROJECT_STATUS`
-
-- **Сделать:** часть записей устарела (ортографическая камера, удалённый Pipeline, меню без выбора языка); обновить по коду и тестам.
-- **Приёмка:** каждый статус имеет проверяемое подтверждение.
-
-#### AUD-28 · Сократить PROJECT_STATUS и отчёты
-
-`S` · `Sonnet / Sol` · Зависит: AUD-27 · Прочитать: `AGENTS.md`
-
-- **Сделать:** длинные строки-абзацы читать трудно, в `Docs/Docs` десятки отчётов; оставить сводку, старое перенести в архив только с согласия.
-- **Приёмка:** сводка помещается на пару экранов; ссылки не битые.
-- **Решение (23.12.2026):** перенести отчёты в `Docs/Archive` через `git mv`, ничего не удалять, ссылки обновить.
 
 #### AUD-31 · Неиспользуемые начертания шрифтов
 
@@ -342,14 +297,6 @@
   Код: `Assets/_Project/Runtime/Gameplay/Characters/Character.cs`. Тесты: `CharacterTests.cs` (создать).
   Отказы: конструктор `Character(CharacterDefinition definition, CharacterControl control, CharacterState state)`: `definition == null` → `ArgumentNullException`; `state == null` → `ArgumentNullException`.
   - **Передано 23.12.2026:** конструктор `internal`, EditMode assembly не имеет `InternalsVisibleTo`; прямой тест требует решения о reflection или изменении assembly visibility.
-#### AUD-32 · Тесты правил показа
-
-`M` · `Sonnet / Sol` · Зависит: —
-
-- **Сделать:** в `Runtime/Presentation` есть классы без `MonoBehaviour`, которых не касается ни один тест. Покрыть правила: выбор состояния, границы, форматирование.
-- **Список (23.12.2026):** `WallSketch`, `FenceSketch`, `SwimMotion`, `HomeGoodsAsset`, `HomeFurnishings`, `WorldInputContext`, `NavMeshTravelRouteProvider`. `CellRects`, `HomeFenceRuns` и `InteractionPointRegistry` вынесены в JL-099–JL-101.
-- **Приёмка:** у каждого класса с правилами есть EditMode-тест; отрисовка в него не входит.
-
 #### AUD-33 · Недостижимые проверки
 
 `S` · `Opus / Astra` · Зависит: таски «Тесты» из A6
@@ -417,15 +364,6 @@
 
 - **Сделать:** тарелка при еде, книга при чтении, телефон при сообщении — из имеющихся моделей; грязная тарелка видна у раковины, пока её не помыли.
 - **Приёмка:** предмет появляется и исчезает вместе с действием, в том числе при отмене и загрузке; кадры трёх действий.
-
-#### AUD-44 · Клавиши времени и слежение за героем
-
-`S` · `Sonnet / Sol` · Зависит: — · Прочитать: `UI_UX §3, §6`, `UI_DESIGN §3`
-
-- **Проблема:** пауза и скорость меняются только мышью, а камера не умеет следовать за героем.
-- **Сделать:** пробел — пауза, `1`/`2`/`3` — скорость ×1/×3/×10 через `LiveTimeControls` и `WorldInputContext`; нажатие на портрет — фокус, двойное — слежение до ручного сдвига камеры. Клавиши показать в подсказках кнопок.
-- **Решение (23.12.2026):** в меню и текстовых полях клавиши не действуют; пробел на кнопке в фокусе нажимает кнопку, а не паузу. Переназначение — 074.
-- **Приёмка:** PlayMode-тест каждой клавиши, меню и слежения; строительство и карта не сломаны.
 
 #### AUD-45 · Ускорение до конца сна
 
@@ -604,17 +542,6 @@
 - **Сделать:** у душа — войти за шторку, силуэт и вода (эффекты — AUD-51), выйти; у туалета — закрытая дверь или ширма с понятным знаком. Наготы нет.
 - **Приёмка:** кадры входа и выхода без мгновенного исчезновения; отмена и загрузка посреди действия возвращают человека на место.
 
-#### AUD-68 · Забытая временная сцена тестов
-
-`S` · `Sonnet / Sol` · `Low` · Зависит: — · Прочитать: `.gitignore`
-
-- **Статус:** PARTIAL — правило ignore добавлено и проверено; по решению владельца staged-файлы не удаляются. `git ls-files -- 'Assets/InitTestScene*'` находит две сцены и их `.meta`, поэтому критерий удаления не выполнен; задача остаётся открытой и повышена до `Sonnet / Sol`.
-
-- **Проблема:** в Git лежит временная сцена, оставшаяся от прерванного прогона тестов; в ней только объект `Code-based tests runner`.
-- **Шаги:** 1) выполнить `git rm "Assets/InitTestScened632813f-d3a3-422f-8084-6203f4a67248.unity" "Assets/InitTestScened632813f-d3a3-422f-8084-6203f4a67248.unity.meta"`; 2) в конец `.gitignore` добавить строку `/Assets/InitTestScene*`.
-- **Не трогать:** другие сцены и файлы `Assets/`.
-- **Проверка:** `git ls-files Assets | grep InitTest` ничего не печатает; `git check-ignore Assets/InitTestScene1.unity` печатает этот путь.
-
 ## 8. Этап 1 — Бытовой срез (ROADMAP 002–003)
 
 ### 021 · Gate: игровой день без застреваний
@@ -630,7 +557,7 @@
 - **Статус (19.12.2026):** Gate не пройдена. Стандартная сборка registry Pipeline `1.2.0` без Runtime Pipeline прошла
   (0 ошибок, 10 предупреждений), но Development + Runtime Pipeline enabled + `Instrumented` завершилась 55 Player compile
   errors в `IlInterpreter`; Addressables — downstream. Временные настройки восстановлены. Игровой день, сценарий A,
-  метрики, сверка `Parameters.csv` и Q06 — NOT RUN. История попыток — в `Docs/Docs/Task021_Report.md`.
+  метрики, сверка `Parameters.csv` и Q06 — NOT RUN. История попыток — в `Docs/Archive/Task021_Report.md`.
 - **Проверка (21.12.2026):** PASS — `unity status --until-ready` вернул Editor `ready` (Unity `7000.0.0b2`); текущий
   lockfile указывает на локальный `file:com.unity.pipeline`, а в рабочей копии присутствуют staged embedded package и
   helper для Task 021. **NOT RUN** — Editor Console, Runtime Pipeline/`Instrumented` Player build, игровой день,
@@ -804,7 +731,7 @@
 - **Статус (11.12.2026):** PARTIAL: S02 PASS; knowledge channels, memory tick-decay, GameSession ownership и schema v4 /
   migration tests PASS; `KnowledgeServiceTests` 3/3, `SavePersistenceTests` 20/20, полный EditMode 617/617. Acceptance
   «NPC не выбирает неизвестную вакансию» — NOT RUN по решению D39 до появления vacancy candidates в Task 040; задача не
-  закрыта. См. `Docs/Docs/Task046_Report.md`.
+  закрыта. См. `Docs/Archive/Task046_Report.md`.
 
 ### 047 · Журнал событий и причинность
 
@@ -2224,7 +2151,7 @@ W1 можно делать сразу. W2 ждёт Gate 030, W3 — Gate SUR-28 
 География и авторские решения описаны в [LEVEL_DESIGN.md](Docs/LEVEL_DESIGN.md); открытые задачи, зависимости и
 критерии LD ведутся только здесь. Технические и архитектурные контракты см.
 в [ARCHITECTURE](Docs/ARCHITECTURE.md), [ACTION_SYSTEM](Docs/ACTION_SYSTEM.md)
-и [TESTING](Docs/TESTING.md). Зависимость A07/T22 проверена в [Task000_Report.md](Docs/Task000_Report.md).
+и [TESTING](Docs/TESTING.md). Зависимость A07/T22 проверена в [Task000_Report.md](Archive/Task000_Report.md).
 
 | ID     | Задача                                          | Зависимости                          | Основная приёмка                                                                                                                              |
 |--------|-------------------------------------------------|--------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
@@ -2265,11 +2192,11 @@ backend не готов, задача остаётся BLOCKED/preview-only; moc
 
 | ID    | Задача                                  | Зависимости                         | Основная приёмка                                                                                                           |
 |-------|-----------------------------------------|-------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
-| UI-09 | Main menu, pause и saves                | [UI-07](Docs/TaskUI-07_Report.md) + GameFlow/save | Continue/Load/save/recovery отображают реальные slots и ошибки; переход выполняется GameFlow.                              |
+| UI-09 | Main menu, pause и saves                | [UI-07](Archive/TaskUI-07_Report.md) + GameFlow/save | Continue/Load/save/recovery отображают реальные slots и ошибки; переход выполняется GameFlow.                              |
 | UI-10 | New Life wizard                         | UI-09 + generator/character setup   | Стабильный draft, edition/city restrictions, generation только после valid confirmation, cancel очищает preview.           |
 | UI-11 | Inventory, food, shop, recipe picker    | UI-05 + kitchen/ledger              | Read model и typed commands; atomic payment/stock/cook; full/expired/stale conditions показываются честно.                 |
 | UI-12 | Build & Buy                             | UI-08/11 + placement/transactions   | Preview/rotation/rejection reasons из validator, real transactions, cancel не меняет мир, занятую мебель не продаёт.       |
-| UI-13 | Profile, skills, goals, mood            | [завершённый HUD](Docs/TaskUI-03_Report.md) + character features          | Только реально известные данные и backend values; skill/goal progress не считается в UI.                                   |
+| UI-13 | Profile, skills, goals, mood            | [завершённый HUD](Archive/TaskUI-03_Report.md) + character features          | Только реально известные данные и backend values; skill/goal progress не считается в UI.                                   |
 | UI-14 | Relations, social, household            | UI-05/13 + social features          | Knowledge/privacy respected; приглашения/соглашения через реальные use cases; нет фиктивных отношений.                     |
 | UI-15 | Career, vacancies, projects             | UI-05 + employment/project features | Реальные offers, deadlines, status и results; double-click не создаёт две заявки.                                          |
 | UI-16 | Phone, feed, messages, calendar         | UI-06/14/15 + event/schedule data   | Deep links к единственным моделям, игровые даты и visibility policy; события не дублируются.                               |
@@ -2668,7 +2595,7 @@ definitions, CSV draft не активировать. **Приёмка:** skill 
 `Sonnet / Sol`
 
 Contacts по known data с фильтрами и деталями/совместными фактами, access knowledge policy. Call/invite/meet/discuss —
-social intent; место/время из реальных options, календарь общий ID. World menu общий с [контекстным меню](Docs/TaskUI-05_Report.md). Accepted/declined/cancel —
+social intent; место/время из реальных options, календарь общий ID. World menu общий с [контекстным меню](Archive/TaskUI-05_Report.md). Accepted/declined/cancel —
 только actual result; не раскрывать internal scores/secrets. Full household page только при backend:
 membership/budget/permissions, move/marriage/separation с согласием, переключение управляемого взрослого — по D42 в 106.4; children/family
 generation вне scope. **Приёмка:** новый contact после знакомства, приглашение имеет реальный ответ, rejected не

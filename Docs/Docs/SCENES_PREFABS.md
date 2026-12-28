@@ -13,9 +13,9 @@ v0.4 · целевой production-план после визуального п�
 | Test_* | Только тестовый контент, не shipping scenes |
 Для активного города загружается одна городская сцена. Выбор города выполняется при создании мира. Позже bootstrap persistent (additive или DontDestroyOnLoad для ограниченного root, не оба способа без причины); Menu ↔ World через один SceneFlow. Дома и кафе видимы в одном пространстве; техническое additive-разбиение района допустимо после замеров, не означает отдельные профессии или loading screen.
 
-`Assets/_Project/Scenes/Willowbrook.unity` содержит graybox из манифеста v1 и запечённый NavMesh. Просмотр доступен через прямое открытие сцены. [Отчёт LD-003](TaskLD-003_Report.md).
+`Assets/_Project/Scenes/Willowbrook.unity` содержит graybox из манифеста v1 и запечённый NavMesh. Просмотр доступен через прямое открытие сцены. [Отчёт LD-003](../Archive/TaskLD-003_Report.md).
 
-В PlayMode Willowbrook открывает одну городскую сессию. Карта и визиты работают в этой сцене с той же камерой, HUD и очередью действий. [Отчёт LD-005](TaskLD-005_Report.md).
+В PlayMode Willowbrook открывает одну городскую сессию. Карта и визиты работают в этой сцене с той же камерой, HUD и очередью действий. [Отчёт LD-005](../Archive/TaskLD-005_Report.md).
 
 ## Жизненный цикл
 Boot → read edition/config → settings → Menu → create/load validated state → load world scene → bind IDs to views → start ticks → pause/save → unload views/session → Menu. При загрузке не запускать AI до завершения bind. Если map или save невалидны, вернуться в безопасное состояние, не заменяя прежний save. Game clock не зависит от сцены, ownership у session. OnDisable персонажа не уничтожает доменные данные. После возврата в меню уничтожаются session subscriptions, pending paths, async tasks, reservation adapters; не остаются два активных tick runner.
