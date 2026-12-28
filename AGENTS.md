@@ -96,7 +96,7 @@ Owner decision, 2026-12-07; it overrides the older package docs where they diffe
 ## Task list
 - `Docs/Tasks.md` is the only task list until release (numbered, AUD, VIS, BLD, JL, LD and UI tasks): keep new tasks there, not in other docs. Take the task named by the owner, otherwise the next open unblocked one in list order. Read its "Прочитать" line first and work on one task at a time.
 - After a task is done and reported in the chat reply (`PROJECT_STATUS.md` updated), continue with the next open unblocked task from `Docs/Tasks.md` unless the owner specified a different task. Skip blocked tasks, unresolved failed Gates, and "Владелец:" decisions that are not yet made; if the next task is ambiguous, stop and ask the owner.
-- Keep only open tasks in `Tasks.md`. After recording a completed task's acceptance in `PROJECT_STATUS.md`, remove its task entry and retain the stable ID in project history.
+- After recording a completed task's acceptance in `PROJECT_STATUS.md`, either keep its `Tasks.md` card marked complete with its stable ID or remove the card; removal is optional. If removed, retain the stable ID in project history.
 - Do not delete a task that has a failed or NOT RUN acceptance item the owner has not accepted; a Gate task is deleted only when it passed.
 - Report task results in the chat reply only. Never create report, summary or status files for a task (for example `*_Report.md`, `*_SUMMARY.md`, `TASK_RESULT.md`).
 
@@ -131,7 +131,7 @@ Owner decision, 2026-12-28: the main part of the game is developed first, testin
 
 - Do not run tests (EditMode, PlayMode, performance or `Explicit`), even where this file or a task asks for it. Mark them `NOT RUN`.
 - Compilation and console checks stay mandatory.
-- A non-Gate task whose only `NOT RUN` acceptance items are tests may be closed and removed from `Docs/Tasks.md`; record those tests as `NOT RUN` in `PROJECT_STATUS.md`. Failed checks, other `NOT RUN` items and Gate tasks follow the usual rules.
+- A non-Gate task whose only `NOT RUN` acceptance items are tests may be closed; either keep its completed card in `Docs/Tasks.md` or remove it, and record those tests as `NOT RUN` in `PROJECT_STATUS.md`. Failed checks, other `NOT RUN` items and Gate tasks follow the usual rules.
 - This overrides every other test-running rule in this file, including "Test scope and order" below.
 
 ## Test scope and order
@@ -158,11 +158,9 @@ Owner decision, 2026-12-28: the main part of the game is developed first, testin
 
 ## Update the task list after a task
 
-- In the same edit that closes a task (removes it, marks it done or shortens its card), update the tasks that wait for it: search
-  the task document for its ID, including ranges that cover it, in waiting lines, dependency tables, `stage-order` comments and prose.
-- Remove the closed ID from each waiting line or table cell and split a range around it; delete the line when nothing is left.
-- If the result changes what a waiting task has to do (files, APIs, scope, a decision, or a blocker that remains), update its card
-  too. A task that was closed only partly stays listed as a blocker, with what is still missing.
+- Completion still follows each task's acceptance and Gate rules. An accepted task may remain marked complete with its stable ID or be removed; do not remove unfinished work or a Gate that has not passed.
+- A dependency blocks only while its task is listed as open or the current status explicitly records it as incomplete or blocked. A missing task ID is assumed complete for queue selection and does not block by itself; this assumption is not proof that acceptance passed and does not override explicit status evidence.
+- Completed or missing IDs may remain in dependency references, tables and `stage-order` comments. Update waiting tasks only when their actual remaining scope or blocker changes; keep partially complete work explicitly listed with what remains.
 
 ## Task priority
 

@@ -143,7 +143,11 @@ namespace LifeSim.PlayModeTests
 			string cup = _construction.Plan.ItemsOn("table_basic").Single().Id;
 			Assert.IsTrue(_construction.Furnishings.TryGet(cup, out HomeFurniture loadedCup));
 			Assert.AreEqual("table_basic", loadedCup.transform.parent.GetComponent<HomeFurniture>().Item.Id);
-			Assert.AreEqual(1, UnityEngine.Object.FindObjectsByType<CharacterView>().Length);
+			string[] expectedActors = { "actor.a", "actor.willowbrook.daniel", "actor.willowbrook.emma" };
+			CollectionAssert.AreEquivalent(expectedActors, _session.Characters.All.Select(character => character.Id));
+			CollectionAssert.AreEquivalent(
+				expectedActors, UnityEngine.Object.FindObjectsByType<CharacterView>().Select(view => view.ActorId)
+			);
 			Assert.IsEmpty(UnityEngine.Object.FindObjectsByType<PendingLoad>());
 			Assert.IsNull(_scope.Container.Resolve<InteractionHudView>().ToastTextValue);
 		}
@@ -391,7 +395,8 @@ namespace LifeSim.PlayModeTests
 			_construction = _scope.Container.Resolve<HomeConstruction>();
 			_router = _scope.Container.Resolve<UiRouter>();
 			_text = _scope.Container.Resolve<TextService>();
-			_actor = UnityEngine.Object.FindAnyObjectByType<CharacterView>();
+			_actor = UnityEngine.Object.FindObjectsByType<CharacterView>()
+				.Single(view => view.ActorId == _session.ControlledActorId);
 			_root = UnityEngine.Object.FindAnyObjectByType<LiveHudView>().GetComponent<UIDocument>().rootVisualElement;
 		}
 

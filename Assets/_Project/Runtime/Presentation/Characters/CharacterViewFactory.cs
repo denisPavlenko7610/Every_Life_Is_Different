@@ -40,6 +40,17 @@ namespace LifeSim.Presentation.Characters
 			_stagingRoot = stagingRoot.transform;
 		}
 
+		public CharacterView Create(Character character, CharacterCatalog catalog, string presetId, Vector3 position,
+			Quaternion rotation, Transform parent = null)
+		{
+			if (catalog == null)
+			{
+				throw new ArgumentNullException(nameof(catalog));
+			}
+
+			return Create(character, catalog.Get(presetId).Prefab, position, rotation, parent);
+		}
+
 		public CharacterView Create(Character character, GameObject prefab, Vector3 position, Quaternion rotation, Transform parent = null)
 		{
 			if (character == null)

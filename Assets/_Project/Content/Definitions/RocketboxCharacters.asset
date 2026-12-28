@@ -1,0 +1,705 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b44a8f2cfd9022b4097633e4c4b850e1, type: 3}
+  m_Name: RocketboxCharacters
+  m_EditorClassIdentifier: LifeSim.Presentation::LifeSim.Presentation.Characters.CharacterCatalog
+  _entries:
+  - _id: character_business_female_01
+    _prefab: {fileID: 4671078431688002398, guid: 36b31e4ae6ad4db41a7e7a0745ff4660, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 2
+    _playerEligible: 1
+  - _id: character_business_female_02
+    _prefab: {fileID: 4603057324634878444, guid: ccc47ba4e0d794c49a73793a125939fc, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 2
+    _playerEligible: 1
+  - _id: character_business_female_03
+    _prefab: {fileID: 8375232185330528529, guid: d22945a82724bf8468038e98e86b7d80, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 2
+    _playerEligible: 1
+  - _id: character_business_female_04
+    _prefab: {fileID: 8692484388555139045, guid: c9edae15423584f4c9eba831d165058a, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 2
+    _playerEligible: 1
+  - _id: character_business_male_01
+    _prefab: {fileID: 4229184029646152356, guid: 99c4682f46659e743a880188c55b73c1, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 2
+    _playerEligible: 1
+  - _id: character_business_male_02
+    _prefab: {fileID: 5283823708492041288, guid: 72e2f09bb88f6504a89745bdc7c669ab, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 2
+    _playerEligible: 1
+  - _id: character_business_male_03
+    _prefab: {fileID: 6378508799733819594, guid: 24f8868df103b9f4996ec685a32415c3, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 2
+    _playerEligible: 1
+  - _id: character_business_male_04
+    _prefab: {fileID: 4661096957174836249, guid: 399b6afbf9154c342ab4ae4c359b1b73, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 2
+    _playerEligible: 1
+  - _id: character_business_male_05
+    _prefab: {fileID: 1860728367675704344, guid: 410a3fc00796c2b4982a313a304443d5, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 2
+    _playerEligible: 1
+  - _id: character_business_male_06
+    _prefab: {fileID: 5121214785472679630, guid: c599c14bf25163a4ca694d805bd08f5e, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 2
+    _playerEligible: 1
+  - _id: character_business_male_07
+    _prefab: {fileID: 5421167035683720690, guid: 5ae5b3fdef4d29b49a883077694a800c, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 2
+    _playerEligible: 1
+  - _id: character_chef_female_01
+    _prefab: {fileID: 457779357910211988, guid: d23b7d3746662ab46952acfc513a0109, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 3
+    _playerEligible: 1
+  - _id: character_construction_female_01
+    _prefab: {fileID: 152537486897182027, guid: 204fc818125e2ca40936b805261ea15f, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 4
+    _playerEligible: 1
+  - _id: character_construction_male_01
+    _prefab: {fileID: 6374637067417756906, guid: 57b36ac9351486e4f83c029780c70168, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 4
+    _playerEligible: 1
+  - _id: character_construction_male_02
+    _prefab: {fileID: 6647541857786606258, guid: 48ffbe93b23f5e74db13c8d5ede36b3f, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 4
+    _playerEligible: 1
+  - _id: character_construction_male_03
+    _prefab: {fileID: 7860152606746445676, guid: e6484547892a1444cbeecb49fcb2734d, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 4
+    _playerEligible: 1
+  - _id: character_construction_male_04
+    _prefab: {fileID: 3551621645778829483, guid: 11da110e0d828d1458277f14496aa5cd, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 4
+    _playerEligible: 1
+  - _id: character_construction_male_05
+    _prefab: {fileID: 5487734536450917090, guid: 9a816f5385459c647a728e7d60131547, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 4
+    _playerEligible: 1
+  - _id: character_construction_male_06
+    _prefab: {fileID: 6625061135255995825, guid: e6c50e8a0b3681d458e470fcdca1853d, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 4
+    _playerEligible: 1
+  - _id: character_construction_male_07
+    _prefab: {fileID: 5714760359760514828, guid: cd22c0f587685e140aa75822386274dd, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 4
+    _playerEligible: 1
+  - _id: character_construction_male_08
+    _prefab: {fileID: 5108446521827904993, guid: 2bc3b04132b10b7419b6406a090bb2f1, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 4
+    _playerEligible: 1
+  - _id: character_delivery_male_01
+    _prefab: {fileID: 5426826341487810258, guid: 4c81e7eaf61ad0645ba151efa5096cd8, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 5
+    _playerEligible: 1
+  - _id: character_female_adult_01
+    _prefab: {fileID: 6294115749151296688, guid: 91ff7661cc13c174b9b0e5deff93b654, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_female_adult_02
+    _prefab: {fileID: 6315587174150312766, guid: e6b871d1097c08143a765464959be86c, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_female_adult_03
+    _prefab: {fileID: 7719372840220935658, guid: a63b46202e068dd4c8eec257173e61b3, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_female_adult_04
+    _prefab: {fileID: 8108881215566811317, guid: b1a7156fab27a36429138b93744bbe0c, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_female_adult_05
+    _prefab: {fileID: 3643423014365932469, guid: fa075eac09fd39542a9b657837c77d59, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_female_adult_06
+    _prefab: {fileID: 8493730360685449436, guid: 502a8aef76829174d9a6851d8b15b5d1, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_female_adult_07
+    _prefab: {fileID: 3999121441505905246, guid: 924c71bce68248e4984e5e972085a55c, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_female_adult_08
+    _prefab: {fileID: 8048798541308242290, guid: 71865b3612c5dc742a9baacec79d50e6, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_female_adult_09
+    _prefab: {fileID: 7931888934239768786, guid: e82ad913109395b40acfa46fb4c60568, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_female_adult_10
+    _prefab: {fileID: 1787865353841303834, guid: 4582dc46e80497e4cb5462740eef5f5c, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_female_adult_11
+    _prefab: {fileID: 2641598476366476569, guid: 3f35e497eaa31fc4f9b866ae4de4fb65, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_female_adult_12
+    _prefab: {fileID: 3965639909823740075, guid: 648f5e768877b0445b022b3836e0eaaf, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_female_adult_13
+    _prefab: {fileID: 8155304262322720138, guid: c7b3beee0dbbc4e4eb79a226d8e519b5, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_female_adult_14
+    _prefab: {fileID: 4878058625366961599, guid: 83f946c546acfbf4c82af70e3d3b0d63, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_female_adult_15
+    _prefab: {fileID: 2752967158936849429, guid: 4bf0b088362b1bc43921ae336ddcc616, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_female_adult_16
+    _prefab: {fileID: 6713933631435613671, guid: c5f342d05398422488b95de8cf0566b8, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_female_adult_17
+    _prefab: {fileID: 7828280618546442841, guid: 4a2ed1d45f86e7a4dbc851e2453803f1, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_female_child_01
+    _prefab: {fileID: 89462568444747729, guid: ece4772563ca05940a16c1f25837d5c1, type: 3}
+    _sex: 0
+    _age: 0
+    _role: 0
+    _playerEligible: 0
+  - _id: character_female_child_02
+    _prefab: {fileID: 5033274855325522489, guid: c8d54c54978487d47bad054333c98414, type: 3}
+    _sex: 0
+    _age: 0
+    _role: 0
+    _playerEligible: 0
+  - _id: character_female_party_01
+    _prefab: {fileID: 207546052076401412, guid: 611fd5158b6ce294dbe66b186abb0973, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 1
+    _playerEligible: 1
+  - _id: character_female_party_02
+    _prefab: {fileID: 3945670357997361443, guid: 84c03413986cbcb44af150f5dc43fe08, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 1
+    _playerEligible: 1
+  - _id: character_fire_female_01
+    _prefab: {fileID: 8772282484145303599, guid: ad3fc72113a54094fba88b65ef8de9bc, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 6
+    _playerEligible: 1
+  - _id: character_fire_female_02
+    _prefab: {fileID: 8130743870407879551, guid: a8207650b9dae444db9e5e7325f0761f, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 6
+    _playerEligible: 1
+  - _id: character_fire_female_03
+    _prefab: {fileID: 487277538565556883, guid: 183942e985f52dd46ac35a3d427bdd33, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 6
+    _playerEligible: 1
+  - _id: character_fire_male_01
+    _prefab: {fileID: 8022004056445525892, guid: 4fba3c8e0084ccc419989d2a06ad9415, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 6
+    _playerEligible: 1
+  - _id: character_fire_male_02
+    _prefab: {fileID: 762846790585410919, guid: 45341741fa4abc443bd50fef032f8908, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 6
+    _playerEligible: 1
+  - _id: character_fire_male_03
+    _prefab: {fileID: 7524718824393003185, guid: 4c1d17e567eb3dc4cb9562d09e050500, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 6
+    _playerEligible: 1
+  - _id: character_fire_male_04
+    _prefab: {fileID: 9059180291429289868, guid: 0076a1c5cef67bc46a5f4486be5ec66b, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 6
+    _playerEligible: 1
+  - _id: character_fire_male_05
+    _prefab: {fileID: 7335159436432486507, guid: 05dc583845f084f4a840f97bf0f63772, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 6
+    _playerEligible: 1
+  - _id: character_fire_male_06
+    _prefab: {fileID: 5097609598373916179, guid: 2a749f9a02ad0ed48bc381dece98fada, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 6
+    _playerEligible: 1
+  - _id: character_fire_male_07
+    _prefab: {fileID: 6751345544968508951, guid: 392dfad8a0c8b834f80bdd6f5cccc327, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 6
+    _playerEligible: 1
+  - _id: character_gardener_male_01
+    _prefab: {fileID: 5790034309821415566, guid: 20ae88dab56160840bedc498e7335bec, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 7
+    _playerEligible: 1
+  - _id: character_male_adult_01
+    _prefab: {fileID: 3523318361549224633, guid: 33545e8bcf27ded4e8103ebc84adc11d, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_male_adult_02
+    _prefab: {fileID: 2072907855672795589, guid: b519960485c07fe4ca5524b57234b056, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_male_adult_03
+    _prefab: {fileID: 8580318148265450318, guid: 2c9f7f7b282a0aa4bb17e039a18d2924, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_male_adult_04
+    _prefab: {fileID: 1963115934414930019, guid: 69b80cf594d65364abe41131d1d077c3, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_male_adult_05
+    _prefab: {fileID: 394393818639121773, guid: 136c97ba399ce8b468dd01c15ed3f0ec, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_male_adult_06
+    _prefab: {fileID: 2102725300750058839, guid: 8c72500d4b10e3c49b0e10833985673c, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_male_adult_07
+    _prefab: {fileID: 3926235226284839847, guid: a813815f46c00bf4d99a71f6ef67721f, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_male_adult_08
+    _prefab: {fileID: 7898513717596930468, guid: f8264663c6f5b0a479fd3b49564ab83d, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_male_adult_09
+    _prefab: {fileID: 6241386679655628514, guid: 27244d90a6078e64da9bf62208ddd72d, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_male_adult_10
+    _prefab: {fileID: 6976212284420993289, guid: 1f9dc3bff1abd5a4a88fe8a6b0f15cb8, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_male_adult_11
+    _prefab: {fileID: 1615639989618585480, guid: 48e6e526e1e925a458f3d8bcf10e6928, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_male_adult_12
+    _prefab: {fileID: 4466499809027452337, guid: 9ba3890e7f4f75a4da7b7f9396dfc7ee, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_male_adult_13
+    _prefab: {fileID: 2140661330716117091, guid: c13de996cd573e949a492587dbc15082, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_male_adult_14
+    _prefab: {fileID: 4416570378115674574, guid: d6fefce783609094d96aeff50b31fc9b, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_male_adult_15
+    _prefab: {fileID: 8358364925630891656, guid: 414d438f573462f479395d367b31b4c3, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_male_adult_16
+    _prefab: {fileID: 2266466311025699190, guid: 8caa56c54a8e099489bff13307c0fece, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_male_adult_17
+    _prefab: {fileID: 1089337003786264401, guid: ee8f395b2d9d3c148801015ef4aa10b2, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_male_adult_18
+    _prefab: {fileID: 4360371230884081212, guid: ed9db7660b70e1f408cbfa836e3e69b7, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_male_adult_19
+    _prefab: {fileID: 629980670149515007, guid: fb0b65937c76d8042b32899a0d538fa8, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_male_adult_20
+    _prefab: {fileID: 62908437133992108, guid: ec4d56c6f45b7074c858746cf331c0ec, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_male_adult_21
+    _prefab: {fileID: 5407639974559419199, guid: 139b0803d239a4f45aedcab27863b01f, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 0
+    _playerEligible: 1
+  - _id: character_male_child_01
+    _prefab: {fileID: 7025799414117686460, guid: 6c1f7aee4f2dc4746a87390bc360b7c6, type: 3}
+    _sex: 1
+    _age: 0
+    _role: 0
+    _playerEligible: 0
+  - _id: character_male_child_02
+    _prefab: {fileID: 1615661740264857731, guid: 1b93191edbe325d48a8329e19b539a96, type: 3}
+    _sex: 1
+    _age: 0
+    _role: 0
+    _playerEligible: 0
+  - _id: character_medical_female_01
+    _prefab: {fileID: 4557899762073092045, guid: b64c5f9635aeb6840a35abca400234c8, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 8
+    _playerEligible: 1
+  - _id: character_medical_female_02
+    _prefab: {fileID: 5313544182081674153, guid: 479de2f7d441cce43ae05a621bc60da8, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 8
+    _playerEligible: 1
+  - _id: character_medical_female_03
+    _prefab: {fileID: 2035218116337233110, guid: 3ac04b14d103b6543bc07d4a35369bf0, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 8
+    _playerEligible: 1
+  - _id: character_medical_male_01
+    _prefab: {fileID: 4706502974683255517, guid: 2f0dc11b3e41a82438aaf00e821c2774, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 8
+    _playerEligible: 1
+  - _id: character_medical_male_02
+    _prefab: {fileID: 1867031147684653342, guid: 1a866dd87bf60cb46834da8067a4d163, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 8
+    _playerEligible: 1
+  - _id: character_medical_male_03
+    _prefab: {fileID: 1081126735902946320, guid: 6e57ea821e2f4064289dd93fa8fae6f3, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 8
+    _playerEligible: 1
+  - _id: character_medical_male_04
+    _prefab: {fileID: 4681566985609872534, guid: 6f5dfa793092b0e4691dc6f555e25258, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 8
+    _playerEligible: 1
+  - _id: character_medical_male_05
+    _prefab: {fileID: 1405082042030790553, guid: 976618ce2d0fbab4cb0ef8a2c2b92f71, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 8
+    _playerEligible: 1
+  - _id: character_military_female_01
+    _prefab: {fileID: 7043836624159923607, guid: c360dca3303178548860bce67bb2d2fd, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 9
+    _playerEligible: 1
+  - _id: character_military_female_02
+    _prefab: {fileID: 4135316341828584020, guid: a75e13d8d6e01ff428e7975131007c9d, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 9
+    _playerEligible: 1
+  - _id: character_military_male_01
+    _prefab: {fileID: 8371540653822031645, guid: b6fc578209771b743bfed4d2d65a73c6, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 9
+    _playerEligible: 1
+  - _id: character_military_male_02
+    _prefab: {fileID: 1433859301321696147, guid: 924c6dfb8e51f6740910919e4d706bf5, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 9
+    _playerEligible: 1
+  - _id: character_military_male_03
+    _prefab: {fileID: 5555025796291600382, guid: 71707915e5bd8224ba89ef0feb0b8ef1, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 9
+    _playerEligible: 1
+  - _id: character_military_male_04
+    _prefab: {fileID: 5079733306811056278, guid: 10a51397f0aa31841b3fb789c12a1dab, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 9
+    _playerEligible: 1
+  - _id: character_military_male_05
+    _prefab: {fileID: 5106966247003461310, guid: a0b578f6b386bd34895f175c180a08f5, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 9
+    _playerEligible: 1
+  - _id: character_military_male_06
+    _prefab: {fileID: 3329624837471270401, guid: d77b54c9a9ac9294f9a3f1646ba0baee, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 9
+    _playerEligible: 1
+  - _id: character_pilot_female_01
+    _prefab: {fileID: 5401404937754735959, guid: 74d503e444847ea4e9a61996c307d16d, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 10
+    _playerEligible: 1
+  - _id: character_pilot_female_02
+    _prefab: {fileID: 9178288051025790430, guid: 22f91bbc0cce2ef4bbe0765dc5801b70, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 10
+    _playerEligible: 1
+  - _id: character_pilot_male_01
+    _prefab: {fileID: 4585235223927739916, guid: 612a261c2475d474e9a83d2aefb9058b, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 10
+    _playerEligible: 1
+  - _id: character_pilot_male_02
+    _prefab: {fileID: 5500302977230698396, guid: f6fcd3b6ea57f134893123b05bda198a, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 10
+    _playerEligible: 1
+  - _id: character_pilot_male_03
+    _prefab: {fileID: 4213965030331716043, guid: 41be37f122be1d344a938d4a2910a5e8, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 10
+    _playerEligible: 1
+  - _id: character_police_female_01
+    _prefab: {fileID: 1141562624595841397, guid: 1589100b0db55a249a1b9f720e052c10, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 11
+    _playerEligible: 1
+  - _id: character_police_male_01
+    _prefab: {fileID: 9148765068518665091, guid: e85bc1ac299e550478694f0d60858cf4, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 11
+    _playerEligible: 1
+  - _id: character_police_male_02
+    _prefab: {fileID: 7508601126368371454, guid: 32972760985063549a9d2a2a4541f02f, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 11
+    _playerEligible: 1
+  - _id: character_police_male_03
+    _prefab: {fileID: 4067617517062240184, guid: 7d2ab001739fd734ebce26d7305c8105, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 11
+    _playerEligible: 1
+  - _id: character_police_male_04
+    _prefab: {fileID: 7130842484912521891, guid: e8aeedfee0e23c244a15ecb32ef39ebb, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 11
+    _playerEligible: 1
+  - _id: character_police_male_05
+    _prefab: {fileID: 5247497824581846222, guid: ae76bef12839145418a1010310fecdf0, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 11
+    _playerEligible: 1
+  - _id: character_police_male_06
+    _prefab: {fileID: 8253729431616572655, guid: 049f27c650ff80640afc511bdc4024c6, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 11
+    _playerEligible: 1
+  - _id: character_police_male_07
+    _prefab: {fileID: 1246831217781034879, guid: 0836ccae15eed6641bb6de782d94f4b4, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 11
+    _playerEligible: 1
+  - _id: character_security_female_01
+    _prefab: {fileID: 7901129386246782678, guid: cbc679b991129524bbca732f2c7e569f, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 12
+    _playerEligible: 1
+  - _id: character_security_male_01
+    _prefab: {fileID: 6031608060271867717, guid: 7f7f2c03584076243bf6acd752c0c058, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 12
+    _playerEligible: 1
+  - _id: character_sports_female_01
+    _prefab: {fileID: 857757741183426320, guid: 7f601cce3e4868b4490cd0f34ac2e6b5, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 13
+    _playerEligible: 1
+  - _id: character_sports_female_02
+    _prefab: {fileID: 8132555574858403323, guid: d900691e18ba3e944ab1787940679673, type: 3}
+    _sex: 0
+    _age: 1
+    _role: 13
+    _playerEligible: 1
+  - _id: character_sports_male_01
+    _prefab: {fileID: 4707050663206939609, guid: 3798e002153f6d543af62e8e11c12e7d, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 13
+    _playerEligible: 1
+  - _id: character_sports_male_02
+    _prefab: {fileID: 6350330320180864861, guid: 8534a84e46c5303449a49baa58b84ba5, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 13
+    _playerEligible: 1
+  - _id: character_sports_male_03
+    _prefab: {fileID: 2131198738475398065, guid: b763a8a8885003848ae72968867dd848, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 13
+    _playerEligible: 1
+  - _id: character_sports_male_04
+    _prefab: {fileID: 704461409465646681, guid: 4972c0f67e165194aa5bd7897649bf31, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 13
+    _playerEligible: 1
+  - _id: character_wood_male_01
+    _prefab: {fileID: 1267223311680768504, guid: 5eba92df9931a95459e8f55317ed86d4, type: 3}
+    _sex: 1
+    _age: 1
+    _role: 14
+    _playerEligible: 1

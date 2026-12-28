@@ -24,6 +24,8 @@ namespace LifeSim.Bootstrap
 		private readonly TownVisits _visits;
 		private readonly PrototypeCameraController _cameraRig;
 		private readonly GameObject _prefab;
+		private readonly CharacterCatalog _catalog;
+		private readonly Transform _locations;
 		private readonly InteractionHudView _hud;
 		private readonly TownInteractionController _interaction;
 		private readonly Dictionary<string, CharacterView> _views = new Dictionary<string, CharacterView>(StringComparer.Ordinal);
@@ -32,13 +34,18 @@ namespace LifeSim.Bootstrap
 		private int _seenCharacters;
 
 		public WillowbrookHouseholdSpawner(CharacterViewFactory factory, GameSession session, TownVisits visits,
-			PrototypeCameraController cameraRig, InteractionHudView hud, TownInteractionController interaction, [InjectKey("playerPrefab")] GameObject prefab)
+			PrototypeCameraController cameraRig, InteractionHudView hud, TownInteractionController interaction, [InjectKey("playerPrefab")] GameObject prefab,
+			CharacterCatalog catalog,
+			[InjectKey("townLocations")] Transform locations
+		)
 		{
 			_factory = factory;
 			_session = session;
 			_visits = visits;
 			_cameraRig = cameraRig;
 			_prefab = prefab;
+			_catalog = catalog;
+			_locations = locations;
 			_hud = hud;
 			_interaction = interaction;
 		}
@@ -103,23 +110,42 @@ namespace LifeSim.Bootstrap
 		private void SpawnHousehold()
 		{
 			_seenCharacters = _session.Characters.All.Count;
+			int playerIndex = 0;
+			int neighbourIndex = 0;
 
 			foreach (Character character in _session.Characters.All)
 			{
-				if (character.Control != CharacterControl.Player || _views.ContainsKey(character.Id))
+				if (character.Control == CharacterControl.Player)
 				{
+					if (!_views.ContainsKey(character.Id))
+				{
+						Vector3 position = SpawnPosition(_arrival, playerIndex);
+						_views.Add(character.Id, _factory.Create(character, _prefab, position, Quaternion.identity));
+			}
+
+					playerIndex++;
 					continue;
 				}
 
-				_views.Add(character.Id, _factory.Create(character, _prefab, SpawnPosition(_views.Count), Quaternion.identity));
+				if (!_views.ContainsKey(character.Id))
+				{
+					Transform entrance = _locations.Find(WillowbrookScope.ArrivalPath(character.State.HomeId));
+					Vector3 position = SpawnPosition(entrance.position, neighbourIndex);
+					_views.Add(
+						character.Id,
+						_factory.Create(character, _catalog, character.AppearanceId, position, entrance.rotation)
+					);
+				}
+
+				neighbourIndex++;
 			}
 		}
 
-		private Vector3 SpawnPosition(int index)
+		private static Vector3 SpawnPosition(Vector3 arrival, int index)
 		{
-			Vector3 offset = _arrival + Vector3.right * (MemberSpacing * index);
+			Vector3 offset = arrival + Vector3.right * (MemberSpacing * index);
 
-			return NavMesh.SamplePosition(offset, out NavMeshHit hit, PlacementRadius, NavMesh.AllAreas) && index > 0 ? hit.position : _arrival;
+			return NavMesh.SamplePosition(offset, out NavMeshHit hit, PlacementRadius, NavMesh.AllAreas) && index > 0 ? hit.position : arrival;
 		}
 
 		private void OnControlledActorChanged(string actorId)

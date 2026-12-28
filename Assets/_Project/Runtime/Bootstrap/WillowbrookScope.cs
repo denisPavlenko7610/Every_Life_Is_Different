@@ -4,6 +4,7 @@ using LifeSim.Application.Actions;
 using LifeSim.Application.Session;
 using LifeSim.Application.Simulation;
 using LifeSim.Application.World;
+using LifeSim.Gameplay.AI;
 using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Economy;
@@ -46,6 +47,12 @@ namespace LifeSim.Bootstrap
 		private const int StartHour = 8;
 		private const int AutonomyCooldownTicks = 60;
 		private const string NeighbourAccountPrefix = "account.";
+		private const string NeighbourHomeId = "town_willowbrook.h02.home";
+		private const string NeighbourStoragePrefix = "town_willowbrook.h02.";
+		private const string EmmaId = "actor.willowbrook.emma";
+		private const string DanielId = "actor.willowbrook.daniel";
+		private const string EmmaPreset = "character_female_adult_09";
+		private const string DanielPreset = "character_male_adult_08";
 		private const string OnboardingPrefix = "lifesim.onboarding.";
 		private const GameEdition SceneEdition = GameEdition.Full;
 
@@ -63,6 +70,7 @@ namespace LifeSim.Bootstrap
 		[SerializeField] private Transform _locations;
 		[SerializeField] private PrototypeCameraController _cameraRig;
 		[SerializeField] private GameObject _playerPrefab;
+		[SerializeField] private CharacterCatalog _characterCatalog;
 		[SerializeField] private string _homeDwellingId = "town_willowbrook.h01.home";
 		[SerializeField] private string _playerActorId = "actor.a";
 		[SerializeField] private string _playerAccountId = "account.actor.a";
@@ -75,7 +83,8 @@ namespace LifeSim.Bootstrap
 		protected override void Configure(ContainerBuilder builder)
 		{
 			if (_definitions == null || _homeGoods == null || _audioMixer == null || _actionEffects == null || _city == null || _hudDocument == null || _mapLayout == null || _buildLayout == null || _locations == null
-				|| _cameraRig == null || _playerPrefab == null)
+				|| _cameraRig == null || _playerPrefab == null ||
+				_characterCatalog == null)
 			{
 				throw new InvalidOperationException("WillowbrookScope is missing scene references; run LifeSim/World/Configure Willowbrook Session.");
 			}
@@ -107,6 +116,13 @@ namespace LifeSim.Bootstrap
 
 			furnishings.Show(_session.Homes.PlanOf(_homeDwellingId));
 			List<HomeFurnishings> newNeighbours = OpenNeighbourHomes(homes, home, interactionPoints);
+			bool hasNeighbourHousehold = _session.Characters.Contains(EmmaId) && _session.Characters.Contains(DanielId);
+
+			if (hasNeighbourHousehold && !_session.Homes.Contains(NeighbourHomeId))
+			{
+				throw new InvalidOperationException("Willowbrook has no furnished home for its neighbours.");
+			}
+
 			InteractionPoint groceryPoint = GroceryPointInTown();
 
 			if (groceryPoint != null)
@@ -119,6 +135,13 @@ namespace LifeSim.Bootstrap
 				if (!isLoaded || IsStoredIn(storageId, newNeighbours))
 				{
 					_session.Kitchen.AddStartingStock(storageId, StartingStock.Standard);
+
+					if (!isLoaded &&
+						hasNeighbourHousehold &&
+						storageId.StartsWith(NeighbourStoragePrefix, StringComparison.Ordinal))
+					{
+						_session.Kitchen.AddStartingStock(storageId, StartingStock.Standard);
+					}
 				}
 			}
 
@@ -175,6 +198,7 @@ namespace LifeSim.Bootstrap
 			builder.RegisterInstance(_session.Runner);
 			builder.RegisterInstance(visits);
 			builder.RegisterInstance(_playerPrefab).Keyed("playerPrefab");
+			builder.RegisterInstance(_characterCatalog);
 			builder.RegisterComponent(_cameraRig);
 			builder.RegisterComponent(_interactionHud);
 			builder.RegisterComponent(_liveHud);
@@ -228,9 +252,28 @@ namespace LifeSim.Bootstrap
 
 			if (!isLoaded)
 			{
+				NpcUtilityWeights weights = new NpcUtilityWeights(1m, 0m, 1m, 0.15m, 0m, 0m, 0.05m, 0.15m, 0m);
 				GameSessionSettings settings = new GameSessionSettings(_playerActorId, _playerAccountId, StartHour, SceneEdition, AutonomyCooldownTicks,
-					Guid.NewGuid().GetHashCode());
-				_session = GameSession.StartNewWithRouteProvider(settings, catalog, travelRouteProvider);
+					Guid.NewGuid().GetHashCode(),
+					new[] { EmmaId, DanielId },
+					weights
+				);
+				CharacterDefinition[] people =
+				{
+					new CharacterDefinition(
+						_playerActorId,
+						_playerActorId,
+						CharacterDefinition.UnassignedAppearanceId,
+						Array.Empty<string>(),
+						Array.Empty<string>(),
+						Array.Empty<string>()
+					),
+					Neighbour(EmmaId, "Emma", EmmaPreset, "reliable"),
+					Neighbour(DanielId, "Daniel", DanielPreset, "reserved")
+				};
+				_session = GameSession.StartNew(settings, catalog, people, travelRouteProvider);
+				_session.Characters.Get(EmmaId).State.SetHome(NeighbourHomeId);
+				_session.Characters.Get(DanielId).State.SetHome(NeighbourHomeId);
 
 				return new SessionOrigin(LifeSlots.NewLifeId(), false);
 			}
@@ -262,14 +305,27 @@ namespace LifeSim.Bootstrap
 
 				if (isNew)
 				{
-					string accountId = NeighbourAccountPrefix + neighbour.HomeId;
+					bool occupied = neighbour.HomeId == NeighbourHomeId && _session.Characters.Contains(EmmaId);
+					string accountId = occupied
+						? _session.Characters.Get(EmmaId).AccountId
+						: NeighbourAccountPrefix + neighbour.HomeId;
 
 					if (!_session.Ledger.HasAccount(accountId))
 					{
 						_session.Ledger.OpenAccount(accountId, neighbour.HomeId, Money.Zero, _session.Clock.Tick);
 					}
 
-					_session.Homes.Register(neighbour.HomeId, accountId, neighbour.CreateInitialPlan());
+					HomePlan initial = neighbour.CreateInitialPlan();
+
+					if (occupied)
+					{
+						initial.RemoveItem("chair_office");
+						initial.RemoveItem("computer_basic");
+						initial.SetItem(new HomeFurnishing("bed_second", "bed_basic", 1250, 985, 0));
+						initial.SetItem(new HomeFurnishing("yard_seat", "chair_padded", 1550, 370, 0));
+					}
+
+					_session.Homes.Register(neighbour.HomeId, accountId, initial);
 					added.Add(furnishings);
 				}
 
@@ -284,6 +340,24 @@ namespace LifeSim.Bootstrap
 		private static bool IsStoredIn(string storageId, List<HomeFurnishings> homes)
 		{
 			return homes.Exists(home => home.Owns(storageId));
+		}
+
+		private CharacterDefinition Neighbour(string id, string name, string preset, string trait)
+		{
+			if (_characterCatalog.Get(preset).AgeGroup != CharacterCatalog.Age.Adult)
+			{
+				throw new InvalidOperationException("Willowbrook neighbour preset must be an adult: " + preset);
+			}
+
+			return new CharacterDefinition(
+				id,
+				name,
+				preset,
+				new[] { trait },
+				Array.Empty<string>(),
+				Array.Empty<string>(),
+				CharacterAgeGroup.Adult
+			);
 		}
 
 		private void AssignPlayerHomes()
@@ -332,7 +406,7 @@ namespace LifeSim.Bootstrap
 			return child.AddComponent<T>();
 		}
 
-		private static string ArrivalPath(string dwellingId)
+		internal static string ArrivalPath(string dwellingId)
 		{
 			int separator = dwellingId.LastIndexOf('.');
 

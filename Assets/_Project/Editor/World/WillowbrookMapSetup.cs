@@ -4,6 +4,7 @@ using LifeSim.Editor.Characters;
 using LifeSim.Editor.Furniture;
 using LifeSim.Infrastructure.Content;
 using LifeSim.Presentation.Cameras;
+using LifeSim.Presentation.Characters;
 using LifeSim.Presentation.UI.HUD;
 using LifeSim.Presentation.UI.Interaction;
 using LifeSim.Presentation.Vfx;
@@ -21,6 +22,7 @@ namespace LifeSim.Editor.World
 		private const string BuildPath = "Assets/_Project/UI/Screens/BuildMode/BuildMode.uxml";
 		private const string MapPath = "Assets/_Project/UI/Screens/TownMap/TownMap.uxml";
 		private const string ActionEffectsPath = "Assets/_Project/Content/Vfx/ActionEffects.asset";
+		private const string CharacterCatalogPath = "Assets/_Project/Content/Definitions/RocketboxCharacters.asset";
 
 		[MenuItem("LifeSim/World/Configure Willowbrook Session")]
 		public static void ConfigureActiveScene()
@@ -110,6 +112,8 @@ namespace LifeSim.Editor.World
 			serialized.FindProperty("_locations").objectReferenceValue = locations;
 			serialized.FindProperty("_cameraRig").objectReferenceValue = camera;
 			serialized.FindProperty("_playerPrefab").objectReferenceValue = actor;
+			serialized.FindProperty("_characterCatalog").objectReferenceValue =
+				Require<CharacterCatalog>(CharacterCatalogPath);
 			serialized.FindProperty("_liveHud").objectReferenceValue = liveHud;
 			serialized.FindProperty("_interactionHud").objectReferenceValue = interactionHud;
 			serialized.FindProperty("_homeDwellingId").stringValue = "town_willowbrook.h01.home";
