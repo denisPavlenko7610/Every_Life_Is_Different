@@ -29,6 +29,7 @@ namespace LifeSim.Presentation.UI.Settings
 		public const string UiScaleId = "interface.ui-scale";
 		public const string ReducedMotionId = "interface.reduced-motion";
 		public const string SuccessNoticesId = "interface.success-notices";
+		public const string ZoomButtonsId = "interface.zoom-buttons";
 		public const string BorderlessId = "borderless";
 		public const string FullscreenId = "fullscreen";
 		public const string WindowedId = "windowed";
@@ -57,6 +58,7 @@ namespace LifeSim.Presentation.UI.Settings
 		private bool _confirmationRequested;
 		private bool _reducedMotion;
 		private bool _successNotices = true;
+		private bool _zoomButtons;
 		private bool _audioSettingsReady;
 		private float _masterVolume = 1f;
 		private float _musicVolume = 1f;
@@ -94,6 +96,7 @@ namespace LifeSim.Presentation.UI.Settings
 			ui.AddChoice(UiScaleId, "settings.ui_scale", UiScaleOptions(), DefaultUiScalePercent.ToString(CultureInfo.InvariantCulture), ApplyUiScale);
 			ui.AddToggle(ReducedMotionId, "settings.reduced_motion", false, value => SetPreference(ref _reducedMotion, value));
 			ui.AddToggle(SuccessNoticesId, "settings.success_notices", true, value => SetPreference(ref _successNotices, value));
+			ui.AddToggle(ZoomButtonsId, "settings.zoom_buttons", false, value => SetPreference(ref _zoomButtons, value));
 
 			_page.Load();
 			_confirmedMode = _displayMode.Committed;
@@ -112,6 +115,8 @@ namespace LifeSim.Presentation.UI.Settings
 		public bool ReducedMotion => _reducedMotion;
 
 		public bool SuccessNotices => _successNotices;
+
+		public bool ZoomButtons => _zoomButtons;
 
 		public bool IsDisplayConfirmationPending => _displayMode.Committed != _confirmedMode || _resolution.Committed != _confirmedResolution;
 

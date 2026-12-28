@@ -47,7 +47,7 @@ namespace LifeSim.Editor.World
 		private static readonly TownHouseDesign[] Designs =
 		{
 			new TownHouseDesign { Name = "House_h01", Furnished = true, Width = 7f, Depth = 6f, Siding = 0xF2E3C2, Gable = 0xFFFFFF, Roof = 0x6C8296, Door = 0xE2574C, Shutter = 0x5E8CA8, RoofStyle = TownRoofStyle.SideGable, Porch = TownPorchStyle.Portico, Chimney = true, FlowerBoxes = true },
-			new TownHouseDesign { Name = "House_h02", Width = 9f, Depth = 7f, Siding = 0x9CC3D6, Gable = 0xF4F1E8, Roof = 0x5A6470, Door = 0xF2B84B, RoofStyle = TownRoofStyle.CrossGable, Porch = TownPorchStyle.Veranda, Chimney = true },
+			new TownHouseDesign { Name = "House_h02", Furnished = true, Width = 7f, Depth = 6f, Siding = 0x9CC3D6, Gable = 0xF4F1E8, Roof = 0x5A6470, Door = 0xF2B84B, Shutter = 0x4F6F86, RoofStyle = TownRoofStyle.SideGable, Porch = TownPorchStyle.Portico, Chimney = true },
 			new TownHouseDesign { Name = "House_h03", Width = 9f, Depth = 7f, Siding = 0xF6F2E9, Gable = 0xDCE6E4, Roof = 0xB5654A, Door = 0x3F8F8A, Shutter = 0x4F9A93, RoofStyle = TownRoofStyle.CrossGable, Porch = TownPorchStyle.Portico, FlowerBoxes = true },
 			new TownHouseDesign { Name = "House_h04", Width = 13f, Depth = 6f, Doors = new[] { -3f, 3f }, Siding = 0xEDB98C, Gable = 0xFBEBD6, Roof = 0x7C5B4A, Door = 0x3E6E8E, RoofStyle = TownRoofStyle.CrossGable, Porch = TownPorchStyle.Portico, Chimney = true },
 			new TownHouseDesign { Name = "House_h05", Width = 12f, Depth = 8f, Siding = 0xB6CDA4, Gable = 0xF4F1E8, Roof = 0x5F6E60, Door = 0xC94F44, Shutter = 0x54735A, RoofStyle = TownRoofStyle.CrossGable, Porch = TownPorchStyle.Veranda, Chimney = true },
@@ -698,7 +698,11 @@ namespace LifeSim.Editor.World
 
 				if (design.Furnished)
 				{
-					HomeInteriorBuilder.Furnish(home.transform, _layout.cityId + "." + lot.id + ".");
+					string idPrefix = _layout.cityId + "." + lot.id + ".";
+					HomeBuilding building = home.GetComponent<HomeBuilding>();
+					building.Assign(idPrefix + lot.dwellings.Single().id);
+					PrefabUtility.RecordPrefabInstancePropertyModifications(building);
+					HomeInteriorBuilder.Furnish(home.transform, idPrefix);
 				}
 
 				if (isBuiltByPlayer)

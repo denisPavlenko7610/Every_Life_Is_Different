@@ -26,6 +26,7 @@ namespace LifeSim.Editor.Furniture
 		private const float ApproachDistance = 0.55f;
 		private const float CupSlotDistance = 0.1f;
 		private const float SeatHeight = 0.45f;
+		private const float KenneyBedScale = 0.865f;
 		private const float SeatPoseOffset = 0.3f;
 		private const float ScreenHeightFraction = 0.55f;
 		private const float CollapsedSize = 0.05f;
@@ -38,11 +39,11 @@ namespace LifeSim.Editor.Furniture
 			public readonly Vector3 Offset;
 			public readonly bool FacesAway;
 
-			public PartSpec(string model, Vector3 offset)
+			public PartSpec(string model, Vector3 offset, float localScale = 1f)
 			{
 				ModelPath = ModelFolder + model + ".fbx";
 				ImportScale = FurniturePrefabBuilder.ImportScale;
-				LocalScale = Vector3.one;
+				LocalScale = Vector3.one * localScale;
 				Offset = offset;
 				FacesAway = true;
 			}
@@ -133,6 +134,14 @@ namespace LifeSim.Editor.Furniture
 				"book_basic",
 				new[] { new PartSpec("books", Vector3.zero) },
 				new AnchorSpec[0]),
+			new ItemSpec(
+				"bed_basic",
+				new[] { new PartSpec("bedSingle", Vector3.zero, KenneyBedScale) },
+				new[]
+				{
+					new AnchorSpec("approach", bounds => new Pose(new Vector3(0f, 0f, bounds.max.z + ApproachDistance), FacingBack)),
+					new AnchorSpec("lie_pose", bounds => new Pose(new Vector3(0f, bounds.max.y - SeatPoseOffset, 0f), Quaternion.identity))
+				}),
 			new ItemSpec(
 				"bed_comfort",
 				new[] { HousePart("Bed_Single") },

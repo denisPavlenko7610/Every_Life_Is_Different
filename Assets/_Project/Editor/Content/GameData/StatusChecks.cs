@@ -55,7 +55,8 @@ namespace LifeSim.Editor.Content
 
 				if (catalog == ActionsCatalog && status == GameDataDefinitionLoader.ImplementedStatus
 					&& !ActionEffectParser.IsSupported(effectHint)
-					&& !SocialActionHandler.SupportsDefinition(row.Get("id"), effectHint))
+					&& !SocialActionHandler.SupportsDefinition(row.Get("id"), effectHint)
+					&& !HouseholdActionHandler.SupportsStateDefinition(row.Get("id"), effectHint))
 				{
 					report.Add(
 						ValidationSeverity.Error,

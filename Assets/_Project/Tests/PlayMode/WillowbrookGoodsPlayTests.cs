@@ -60,7 +60,7 @@ namespace LifeSim.PlayModeTests
 
 			_scope = UnityEngine.Object.FindAnyObjectByType<WillowbrookScope>();
 			_session = _scope.Session;
-			_building = UnityEngine.Object.FindAnyObjectByType<HomeBuilding>();
+			_building = Array.Find(UnityEngine.Object.FindObjectsByType<HomeBuilding>(), home => home.HomeId == "town_willowbrook.h01.home");
 			_construction = _scope.Container.Resolve<HomeConstruction>();
 			_navigation = _scope.Container.Resolve<HomeNavigation>();
 			_build = _scope.Container.Resolve<BuildModeController>();

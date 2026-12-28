@@ -29,7 +29,7 @@ watch_tv,45,fun:+25,none,tv_and_seat,sit,demo,implemented,"Task 019: требу�
 read_news,5,known_public_facts,none,phone,phone,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.,
 send_message,5,message_command,none,phone,phone,demo,implemented,Исходное определение сохранено. Реализация и доступность анимации не проверены.,
 create_content,60,project_progress,creativity,equipment,typing or camera,full,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.,
-toggle_light,1,light_state,none,lamp,reach,demo,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.,
+toggle_light,1,light_state,none,lamp,interact,demo,implemented,AUD-41: режим лампы (включить / выключить / сама вечером) хранится в плане дома.,
 water_plant,5,plant_care,none,plant,reach,full,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.,
 clean,20,cleanliness:+30,handiness,room,clean,full,existing_definition_unverified,Исходное определение сохранено. Реализация и доступность анимации не проверены.,heavy
 read,45,fun:+20,none,book_or_shelf,sit,demo,implemented,"Task 019: требует книжный шкаф и место для сидения; без неподтверждённой имитации чтения.",

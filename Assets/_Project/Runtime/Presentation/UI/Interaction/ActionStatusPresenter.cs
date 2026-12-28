@@ -13,7 +13,6 @@ namespace LifeSim.Presentation.UI.Interaction
 	{
 		private const string HiddenClass = "hidden";
 		private const string StatusApproachKey = "status.approach";
-		private const string PerformingKey = "hud.action_performing";
 		private const string ActionDoneKey = "notice.action_done";
 		private const string ActionArgumentName = "action";
 		private const string CancelKey = "common.cancel";
@@ -25,8 +24,6 @@ namespace LifeSim.Presentation.UI.Interaction
 		private VisualElement _panel;
 		private VisualElement _icon;
 		private Label _action;
-		private Label _target;
-		private Label _stage;
 		private VisualElement _fill;
 		private Button _cancel;
 		private Action _cancelExecution;
@@ -60,8 +57,6 @@ namespace LifeSim.Presentation.UI.Interaction
 			iconHost.Clear();
 			_icon = ActionIcon.Create();
 			iconHost.Add(_icon);
-			_target = root.Q<Label>("status-target");
-			_stage = root.Q<Label>("status-stage");
 			_fill = root.Q<VisualElement>("status-fill");
 			_cancel = root.Q<Button>("status-cancel");
 		}
@@ -83,7 +78,7 @@ namespace LifeSim.Presentation.UI.Interaction
 		{
 			if (_cancel != null && _text != null)
 			{
-				_cancel.text = _text.Get(CancelKey);
+				_cancel.tooltip = _text.Get(CancelKey);
 			}
 		}
 
@@ -152,11 +147,8 @@ namespace LifeSim.Presentation.UI.Interaction
 			string label = _text.Get(entry.ActionKey);
 			ActionIcon.Show(_icon, execution.Command.ActionId);
 			_action.text = execution.Stage == ActionStage.Approach ? _text.Format(StatusApproachKey, new TextArguments().Text(ActionArgumentName, label)) : label;
-			_target.text = entry.TargetKey == null ? string.Empty : _text.Get(entry.TargetKey);
-			_target.EnableInClassList(HiddenClass, entry.TargetKey == null);
+			_panel.tooltip = entry.TargetKey == null ? _action.text : _action.text + "\n" + _text.Get(entry.TargetKey);
 			bool performing = entry.Stage != ActionStage.Approach;
-			_stage.text = performing ? _text.Get(PerformingKey) : string.Empty;
-			_stage.EnableInClassList(HiddenClass, !performing);
 			_fill.parent.EnableInClassList(HiddenClass, !performing);
 			_fill.style.width = Length.Percent(entry.Progress * 100f);
 			_panel.RemoveFromClassList(HiddenClass);

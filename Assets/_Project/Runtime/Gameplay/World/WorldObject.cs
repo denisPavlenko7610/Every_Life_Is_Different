@@ -49,6 +49,11 @@ namespace LifeSim.Gameplay.World
 
 		public IReadOnlyList<string> SlotIds => _slotIds;
 
+		public bool IsForeignTo(string homeId)
+		{
+			return HomeId != NoHome && !string.IsNullOrEmpty(homeId) && HomeId != homeId;
+		}
+
 		public bool HasSlot(string slotId)
 		{
 			return slotId != null && _slotIds.Contains(slotId);

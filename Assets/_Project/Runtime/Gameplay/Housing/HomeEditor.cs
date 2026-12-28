@@ -125,7 +125,7 @@ namespace LifeSim.Gameplay.Housing
 				return HomeEditFailure.NothingToChange;
 			}
 
-			HomeFurnishing moved = new HomeFurnishing(item.Id, item.Good, edit.FromX, edit.FromZ, edit.Turns, edit.Support);
+			HomeFurnishing moved = new HomeFurnishing(item.Id, item.Good, edit.FromX, edit.FromZ, edit.Turns, edit.Support, item.Light);
 			draft.SetItem(moved);
 
 			foreach (HomeFurnishing carried in draft.ItemsOn(item.Id))

@@ -175,8 +175,47 @@ MonoBehaviour:
     DefinitionId: bed_basic
     Category: 1
     Parts:
-    - Prefab: {fileID: 7113829726954858573, guid: 688e3fd455ae7ce4da9947968142d317, type: 3}
+    - Prefab: {fileID: 4938057571255829946, guid: 8c793d4ec676e4e4e9d597e6f70e8d8e, type: 3}
       DefinitionId: bed_basic
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.324375, z: 0}
+        m_Extent: {x: 0.49391526, y: 0.324375, z: 0.97312504}
+    Actions:
+    - {fileID: 11400000, guid: 2aa86cacdc621304f9e2d8ad79df4da1, type: 2}
+    - {fileID: 11400000, guid: 1402ba51f4a988e409121e4a8b1a5640, type: 2}
+    Footprint:
+      serializedVersion: 2
+      x: -0.49391526
+      y: -0.97312504
+      width: 0.9878305
+      height: 1.9462501
+    KeepsAccess: 1
+    Approach: {x: -0.95, y: 0.36}
+    ApproachYaw: 90
+    PoseHeight: 0.43
+    PoseForward: 0
+    NeedsRoof: 1
+    IsFlat: 0
+    Seat: 0
+    SeatNeed: 0
+    SeatReach: 0
+    FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    SurfaceHeight: 0
+    NeedsSurface: 0
+    Icon: {fileID: 2800000, guid: 016dfaf837bd3ba4f9fdc297519dbfab, type: 3}
+  - Id: bed_comfort
+    DefinitionId: bed_comfort
+    Category: 1
+    Parts:
+    - Prefab: {fileID: 7113829726954858573, guid: 688e3fd455ae7ce4da9947968142d317, type: 3}
+      DefinitionId: bed_comfort
       Position: {x: 0, y: 0, z: 0}
       Bounds:
         m_Center: {x: 0, y: 0.33864382, z: 0}
@@ -209,7 +248,7 @@ MonoBehaviour:
       height: 0
     SurfaceHeight: 0
     NeedsSurface: 0
-    Icon: {fileID: 2800000, guid: 016dfaf837bd3ba4f9fdc297519dbfab, type: 3}
+    Icon: {fileID: 2800000, guid: 43c7d0652827ae143ab5b767d9a03e1f, type: 3}
   - Id: nightstand
     DefinitionId: nightstand
     Category: 1
@@ -866,6 +905,44 @@ MonoBehaviour:
     SurfaceHeight: 0.60389256
     NeedsSurface: 0
     Icon: {fileID: 2800000, guid: 6c4e28bfbbc260c4085cd61774d39135, type: 3}
+  - Id: lamp_floor
+    DefinitionId: lamp_floor
+    Category: 5
+    Parts:
+    - Prefab: {fileID: 1363505502600392867, guid: e6408317427f12e4fba114a0b2ff46d2, type: 3}
+      DefinitionId: lamp_floor
+      Position: {x: 0, y: 0, z: 0}
+      Bounds:
+        m_Center: {x: 0, y: 0.72146815, z: 0}
+        m_Extent: {x: 0.1264017, y: 0.72146815, z: 0.13290668}
+    Actions:
+    - {fileID: 11400000, guid: 73f9fcf8f37639646b4099c353fcab97, type: 2}
+    Footprint:
+      serializedVersion: 2
+      x: -0.1264017
+      y: -0.13290668
+      width: 0.2528034
+      height: 0.26581335
+    KeepsAccess: 1
+    Approach: {x: 0, y: 0.6}
+    ApproachYaw: 180
+    PoseHeight: 0
+    PoseForward: 0
+    NeedsRoof: 1
+    IsFlat: 0
+    Seat: 0
+    SeatNeed: 0
+    SeatReach: 0
+    FacesSeat: 0
+    Surface:
+      serializedVersion: 2
+      x: 0
+      y: 0
+      width: 0
+      height: 0
+    SurfaceHeight: 0
+    NeedsSurface: 0
+    Icon: {fileID: 2800000, guid: 4aec38e5fed24b143a02ef475bd64197, type: 3}
   - Id: plant_large
     DefinitionId: plant_large
     Category: 5

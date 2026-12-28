@@ -62,7 +62,7 @@ namespace LifeSim.PlayModeTests
 			Assert.IsFalse(_root.Q("lot-park").ClassListContains("hidden"));
 			Assert.IsTrue(_root.Q("lot-cafe").ClassListContains("hidden"));
 
-			search.value = _scope.Container.Resolve<TextService>().Get("hud.player");
+			search.value = _scope.Container.Resolve<TextService>().Get("hud.member_name.1");
 			yield return null;
 
 			Assert.IsFalse(_root.Q("lot-h01").ClassListContains("hidden"));

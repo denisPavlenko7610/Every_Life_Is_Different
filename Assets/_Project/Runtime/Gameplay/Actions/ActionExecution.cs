@@ -1,4 +1,5 @@
 using System;
+using LifeSim.Gameplay.Housing;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Simulation;
 
@@ -176,6 +177,7 @@ namespace LifeSim.Gameplay.Actions
 				PurchaseRequest = Command.PurchaseRequest?.CaptureSnapshot(),
 				SocialRequest = Command.SocialRequest?.CaptureSnapshot(),
 				RecipeId = Command.RecipeId,
+				Light = Command.Light,
 				DurationTicks = DurationTicks,
 				ApproachTimeoutTicks = ApproachTimeoutTicks,
 				HasTravelRoute = _travelRoute != null,
@@ -284,7 +286,7 @@ namespace LifeSim.Gameplay.Actions
 
 				if (snapshot.Reservations == null)
 				{
-					command = new ActionCommand(snapshot.ActorId, new[] { new ActionReservation(snapshot.TargetId, snapshot.SlotId) }, snapshot.ActionId, purchaseRequest, socialRequest, snapshot.RecipeId);
+					command = new ActionCommand(snapshot.ActorId, new[] { new ActionReservation(snapshot.TargetId, snapshot.SlotId) }, snapshot.ActionId, purchaseRequest, socialRequest, snapshot.RecipeId, snapshot.Light);
 
 					return true;
 				}
@@ -308,7 +310,7 @@ namespace LifeSim.Gameplay.Actions
 					reservations[index] = new ActionReservation(saved.TargetId, saved.SlotId);
 				}
 
-				command = new ActionCommand(snapshot.ActorId, reservations, snapshot.ActionId, purchaseRequest, socialRequest, snapshot.RecipeId);
+				command = new ActionCommand(snapshot.ActorId, reservations, snapshot.ActionId, purchaseRequest, socialRequest, snapshot.RecipeId, snapshot.Light);
 
 				return command.TargetId == snapshot.TargetId && command.SlotId == snapshot.SlotId;
 			}
@@ -470,6 +472,7 @@ namespace LifeSim.Gameplay.Actions
 		public FoodPurchaseRequestSnapshot PurchaseRequest;
 		public SocialActionRequestSnapshot SocialRequest;
 		public string RecipeId;
+		public HomeLightMode Light;
 		public int DurationTicks;
 		public int ApproachTimeoutTicks;
 		public bool HasTravelRoute;

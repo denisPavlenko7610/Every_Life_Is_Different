@@ -364,7 +364,7 @@ namespace LifeSim.PlayModeTests
 
 			Label name = _root.Q<Label>("actor-name");
 			VisualElement hunger = _root.Q("needs-list")[(int)NeedKind.Hunger];
-			Assert.AreEqual(_text.Get("hud.player"), name.text);
+			Assert.AreEqual(_text.Get("hud.member_name.1"), name.text);
 			Assert.AreNotEqual("7", hunger.Q<Label>(className: "need__value").text);
 
 			CharacterDefinition definition = new CharacterDefinition(playerId, "Casey", CharacterDefinition.UnassignedAppearanceId,

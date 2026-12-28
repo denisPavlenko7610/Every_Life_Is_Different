@@ -163,7 +163,8 @@ namespace LifeSim.Presentation.UI.HUD
 			_selected = selectedIndex < 0 ? 0 : _selected;
 			int extra = Math.Max(0, _entries.Count - PreviewCount);
 			_expanded &= extra > 0;
-			_panel.EnableInClassList(Hidden, _entries.Count == 0 && _resultKey == null);
+			bool isIdle = _session.Actions.CurrentOf(_actions.ActorId) == null;
+			_panel.EnableInClassList(Hidden, isIdle && _entries.Count == 0 && _resultKey == null);
 			_overflow.EnableInClassList(Hidden, !_expanded);
 			_overflowToggle.EnableInClassList(Hidden, extra == 0);
 			_overflowToggle.text = "+" + extra;
@@ -470,6 +471,8 @@ namespace LifeSim.Presentation.UI.HUD
 
 		private void OnExecutionChanged(ActionExecution execution)
 		{
+			_dirty = true;
+
 			if (execution.Command.ActorId != _actions.ActorId || execution.Stage != ActionStage.Finished)
 			{
 				return;

@@ -2,12 +2,20 @@ using System;
 
 namespace LifeSim.Gameplay.Housing
 {
+	public enum HomeLightMode
+	{
+		Auto,
+		On,
+		Off
+	}
+
 	public readonly struct HomeFurnishing : IEquatable<HomeFurnishing>
 	{
 		public const int UnitsPerMeter = 100;
 		public const int TurnsPerCircle = 4;
 
-		public HomeFurnishing(string id, string good, int x, int z, int turns, string support = null)
+		public HomeFurnishing(string id, string good, int x, int z, int turns, string support = null,
+			HomeLightMode light = HomeLightMode.Auto)
 		{
 			if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(good))
 			{
@@ -19,6 +27,7 @@ namespace LifeSim.Gameplay.Housing
 				throw new ArgumentOutOfRangeException(nameof(turns), "Rotation must use quarter turns.");
 			}
 
+			Light = light;
 			Id = id;
 			Good = good;
 			X = x;
@@ -39,6 +48,13 @@ namespace LifeSim.Gameplay.Housing
 
 		public string Support { get; }
 
+		public HomeLightMode Light { get; }
+
+		public HomeFurnishing WithLight(HomeLightMode light)
+		{
+			return new HomeFurnishing(Id, Good, X, Z, Turns, Support, light);
+		}
+
 		public HomePoint Position => new HomePoint((float)X / UnitsPerMeter, (float)Z / UnitsPerMeter);
 
 		public HomePoint PointAt(float localX, float localZ)
@@ -54,7 +70,7 @@ namespace LifeSim.Gameplay.Housing
 			int quarters = (after.Turns - before.Turns + TurnsPerCircle) % TurnsPerCircle;
 			HomePoint offset = Turn(X - before.X, Z - before.Z, quarters);
 
-			return new HomeFurnishing(Id, Good, after.X + (int)offset.X, after.Z + (int)offset.Z, (Turns + quarters) % TurnsPerCircle, Support);
+			return new HomeFurnishing(Id, Good, after.X + (int)offset.X, after.Z + (int)offset.Z, (Turns + quarters) % TurnsPerCircle, Support, Light);
 		}
 
 		public static HomePoint Turn(float localX, float localZ, int turns)
@@ -74,10 +90,15 @@ namespace LifeSim.Gameplay.Housing
 			}
 		}
 
-		public bool Equals(HomeFurnishing other)
+		public bool HasSamePlacement(HomeFurnishing other)
 		{
 			return string.Equals(Id, other.Id, StringComparison.Ordinal) && string.Equals(Good, other.Good, StringComparison.Ordinal)
 				&& X == other.X && Z == other.Z && Turns == other.Turns && string.Equals(Support, other.Support, StringComparison.Ordinal);
+		}
+
+		public bool Equals(HomeFurnishing other)
+		{
+			return HasSamePlacement(other) && Light == other.Light;
 		}
 
 		public override bool Equals(object obj)
@@ -87,7 +108,7 @@ namespace LifeSim.Gameplay.Housing
 
 		public override int GetHashCode()
 		{
-			return HashCode.Combine(Id, Good, X, Z, Turns, Support);
+			return HashCode.Combine(Id, Good, X, Z, Turns, Support, Light);
 		}
 	}
 }

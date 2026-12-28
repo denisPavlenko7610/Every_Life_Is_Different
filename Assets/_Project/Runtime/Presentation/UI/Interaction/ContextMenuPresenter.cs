@@ -34,6 +34,7 @@ namespace LifeSim.Presentation.UI.Interaction
 		private UiRouter _router;
 		private ActionMenuTexts _texts;
 		private KitchenChoiceBuilder _choices;
+		private LightChoiceBuilder _lightChoices;
 		private long _confirmFromMinorUnits;
 		private VisualElement _menu;
 		private Label _title;
@@ -75,6 +76,7 @@ namespace LifeSim.Presentation.UI.Interaction
 			_service = service;
 			_texts = new ActionMenuTexts(text, catalog);
 			_choices = new KitchenChoiceBuilder(text, service, session, _texts);
+			_lightChoices = new LightChoiceBuilder(text, session, _texts);
 			_confirmFromMinorUnits = confirmFromMinorUnits;
 		}
 
@@ -341,7 +343,7 @@ namespace LifeSim.Presentation.UI.Interaction
 			ScrollView picker = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden };
 			picker.AddToClassList(PickerClass);
 
-			foreach (MenuChoice choice in _choices.For(point, action))
+			foreach (MenuChoice choice in IsLight(action) ? _lightChoices.For(point, action) : _choices.For(point, action))
 			{
 				VisualElement entry = ActionMenuElements.Pill(action, choice.Title, choice.Details(), () => Pick(point, choice));
 				entry.userData = choice;
@@ -358,6 +360,11 @@ namespace LifeSim.Presentation.UI.Interaction
 
 			_actions.Add(picker);
 			picker.Q<Button>()?.Focus();
+		}
+
+		private static bool IsLight(ActionDefinitionAsset action)
+		{
+			return action.Id == ActionCommand.ToggleLightActionId;
 		}
 
 		private void ApplyChoice(VisualElement entry, MenuChoice choice)
@@ -472,7 +479,7 @@ namespace LifeSim.Presentation.UI.Interaction
 				return;
 			}
 
-			if (KitchenMenu.IsChoiceAction(action.Id))
+			if (KitchenMenu.IsChoiceAction(action.Id) || IsLight(action))
 			{
 				ShowChoices(point, action);
 

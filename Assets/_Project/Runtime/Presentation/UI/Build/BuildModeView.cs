@@ -21,6 +21,7 @@ namespace LifeSim.Presentation.UI.Build
 		private const string Refused = "build-message--refused";
 		private const string AmountArgument = "amount";
 		private const string CategoryPrefix = "build-goods-";
+		private const string RestBonusKey = "build.rest_bonus";
 
 		private static readonly Dictionary<HomeFloor, string> FloorNames = new Dictionary<HomeFloor, string>
 		{
@@ -218,6 +219,7 @@ namespace LifeSim.Presentation.UI.Build
 				card.Add(icon);
 				card.Add(CardLabel("build-good__name"));
 				card.Add(CardLabel("build-good__price"));
+				card.Add(CardLabel("build-good__bonus"));
 				cards.Add(card);
 				_goods.Add(good.Id, card);
 			}
@@ -354,6 +356,12 @@ namespace LifeSim.Presentation.UI.Build
 				card.Q<Label>(className: "build-good__name").text = _text.Get(entry.NameKey);
 				card.Q<Label>(className: "build-good__price").text = _text.FormatValue(AmountArgument,
 					new TextArguments().Money(AmountArgument, Money.FromMinorUnits(good.Price)));
+
+				if (good.RestBonusPercent > 0)
+				{
+					card.Q<Label>(className: "build-good__bonus").text = _text.Format(RestBonusKey,
+						new TextArguments().Percent(AmountArgument, good.RestBonusPercent));
+				}
 			}
 
 			_search.textEdition.placeholder = _text.Get("build.search");

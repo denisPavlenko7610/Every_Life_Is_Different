@@ -20,10 +20,10 @@
                 <ui:Button name="camera-home" class="button camera-toolbar__button camera-toolbar__button--home">
                     <ui:VisualElement class="sticker-glyph sticker-glyph--home" picking-mode="Ignore" />
                 </ui:Button>
-                <ui:Button name="camera-zoom-out" class="button camera-toolbar__button camera-toolbar__button--out">
+                <ui:Button name="camera-zoom-out" class="button camera-toolbar__button camera-toolbar__button--zoom camera-toolbar__button--out">
                     <ui:VisualElement class="sticker-glyph sticker-glyph--out" picking-mode="Ignore" />
                 </ui:Button>
-                <ui:Button name="camera-zoom-in" class="button camera-toolbar__button camera-toolbar__button--in">
+                <ui:Button name="camera-zoom-in" class="button camera-toolbar__button camera-toolbar__button--zoom camera-toolbar__button--in">
                     <ui:VisualElement class="sticker-glyph sticker-glyph--in" picking-mode="Ignore" />
                 </ui:Button>
             </ui:VisualElement>
@@ -34,7 +34,6 @@
             <ui:VisualElement name="actor-panel" class="panel actor-panel">
                 <ui:VisualElement class="actor-panel__details">
                     <ui:Label name="actor-name" class="actor-panel__name" />
-                    <ui:Label name="actor-status" class="actor-panel__status hidden" />
                 </ui:VisualElement>
                 <ui:Button name="actor-portrait" class="button actor-panel__portrait">
                     <ui:VisualElement name="actor-silhouette" class="actor-panel__silhouette" picking-mode="Ignore" />
@@ -71,6 +70,16 @@
                 </ui:VisualElement>
                 <ui:ScrollView name="queue-overflow" class="queue-overflow hidden" horizontal-scroller-visibility="Hidden" />
                 <ui:VisualElement class="queue-preview-row" picking-mode="Ignore">
+                    <ui:VisualElement name="status" class="panel status hidden">
+                        <ui:VisualElement name="status-icon" class="status__icon" picking-mode="Ignore" />
+                        <ui:VisualElement class="status__body" picking-mode="Ignore">
+                            <ui:Label name="status-text" class="status__text" picking-mode="Ignore" />
+                            <ui:VisualElement name="status-track" class="status__track progress-track" picking-mode="Ignore">
+                                <ui:VisualElement name="status-fill" class="progress-fill" picking-mode="Ignore" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                        <ui:Button name="status-cancel" class="button queue-icon-button status__cancel" text="&#215;" />
+                    </ui:VisualElement>
                     <ui:VisualElement name="queue-preview" class="queue-preview" picking-mode="Ignore" />
                     <ui:Button name="queue-overflow-toggle" class="button queue-overflow-toggle hidden" />
                     <ui:Button name="queue-clear" class="button queue-icon-button queue-clear" text="&#215;" />
@@ -80,20 +89,6 @@
                 <ui:VisualElement name="first-run-hint" class="panel first-run-hint hidden">
                     <ui:Label name="first-run-hint-text" class="first-run-hint__text" />
                     <ui:Button name="first-run-hint-skip" class="button button--secondary first-run-hint__skip" />
-                </ui:VisualElement>
-                <ui:VisualElement name="status" class="panel status hidden">
-                    <ui:VisualElement name="status-icon" class="status__icon" picking-mode="Ignore" />
-                    <ui:VisualElement class="status__body" picking-mode="Ignore">
-                        <ui:Label name="status-text" class="status__text" picking-mode="Ignore" />
-                        <ui:VisualElement class="status__details" picking-mode="Ignore">
-                            <ui:Label name="status-target" class="status__detail" />
-                            <ui:Label name="status-stage" class="status__detail" />
-                        </ui:VisualElement>
-                        <ui:VisualElement name="status-track" class="status__track progress-track">
-                            <ui:VisualElement name="status-fill" class="progress-fill" />
-                        </ui:VisualElement>
-                    </ui:VisualElement>
-                    <ui:Button name="status-cancel" class="button button--secondary status__cancel" />
                 </ui:VisualElement>
                 <ui:Label name="paused-label" class="time-panel__paused hidden" />
                 <ui:VisualElement name="time-panel" class="panel time-panel">

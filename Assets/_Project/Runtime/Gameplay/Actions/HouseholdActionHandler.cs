@@ -17,6 +17,13 @@ namespace LifeSim.Gameplay.Actions
 			_objects = objects ?? throw new ArgumentNullException(nameof(objects));
 		}
 
+		public const string LightStateEffect = "light_state";
+
+		public static bool SupportsStateDefinition(string actionId, string effectHint)
+		{
+			return actionId == ActionCommand.ToggleLightActionId && effectHint == LightStateEffect;
+		}
+
 		public bool Handles(string actionId)
 		{
 			return actionId == "nap"
@@ -27,7 +34,8 @@ namespace LifeSim.Gameplay.Actions
 				|| actionId == "play_game"
 				|| actionId == "watch_tv"
 				|| actionId == "read"
-				|| actionId == "swim";
+				|| actionId == "swim"
+				|| actionId == ActionCommand.ToggleLightActionId;
 		}
 
 		public bool TryCreateEffects(ActionCommand command, ActionDefinition action, out IReadOnlyList<ActionEffect> effects)
@@ -47,7 +55,36 @@ namespace LifeSim.Gameplay.Actions
 				return false;
 			}
 
+			if (action.Id == ActionCommand.ToggleLightActionId)
+			{
+				effects = Array.Empty<ActionEffect>();
+
+				return true;
+			}
+
 			return ActionEffectParser.TryParse(action.EffectHint, null, out effects);
+		}
+
+		public IReadOnlyList<ActionEffect> WithFurnitureBonus(ActionCommand command, IReadOnlyList<ActionEffect> effects)
+		{
+			if (!RestBonus.IsRestAction(command.ActionId))
+			{
+				return effects;
+			}
+
+			int percent = 0;
+
+			foreach (ActionReservation reservation in command.Reservations)
+			{
+				if (_objects.TryGet(reservation.TargetId, out WorldObject target)
+					&& _catalog.TryGetItem(target.DefinitionId, out ItemDefinition item)
+					&& SupportsAction(item, command.ActionId))
+				{
+					percent = Math.Max(percent, RestBonus.PercentOf(item));
+				}
+			}
+
+			return RestBonus.Apply(effects, percent);
 		}
 
 		private bool HasRequiredTarget(ActionCommand command, string actionId, ItemDefinition primary)
@@ -67,6 +104,7 @@ namespace LifeSim.Gameplay.Actions
 				case "use_toilet":
 				case "wash_hands":
 				case "swim":
+				case ActionCommand.ToggleLightActionId:
 					return true;
 				case "read":
 					return primary.Category == "seat"

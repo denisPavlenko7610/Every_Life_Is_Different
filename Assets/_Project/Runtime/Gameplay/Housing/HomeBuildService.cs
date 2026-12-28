@@ -133,6 +133,23 @@ namespace LifeSim.Gameplay.Housing
 			return quote;
 		}
 
+		public bool SetLight(string homeId, string itemId, HomeLightMode light)
+		{
+			HomeState home = Require(homeId);
+
+			if (!home.Plan.TryGetItem(itemId, out HomeFurnishing item) || item.Light == light)
+			{
+				return false;
+			}
+
+			HomePlan plan = home.Plan.Clone();
+			plan.SetItem(item.WithLight(light));
+			home.Plan = plan;
+			Changed?.Invoke(homeId);
+
+			return true;
+		}
+
 		public HomeQuote Undo(string homeId, HomeSurroundings surroundings)
 		{
 			HomeState home = Require(homeId);
@@ -202,7 +219,7 @@ namespace LifeSim.Gameplay.Housing
 
 			HomeRevision revision = from.Peek();
 			HomePlan before = home.Plan;
-			HomeQuote quote = Quote(home, revision.Plan, -revision.Cost, surroundings);
+			HomeQuote quote = Quote(home, WithLightsOf(before, revision.Plan), -revision.Cost, surroundings);
 
 			if (quote.IsAccepted)
 			{
@@ -217,6 +234,21 @@ namespace LifeSim.Gameplay.Housing
 			}
 
 			return quote;
+		}
+
+		private static HomePlan WithLightsOf(HomePlan current, HomePlan target)
+		{
+			HomePlan plan = target.Clone();
+
+			foreach (HomeFurnishing item in current.SortedItems())
+			{
+				if (plan.TryGetItem(item.Id, out HomeFurnishing restored))
+				{
+					plan.SetItem(restored.WithLight(item.Light));
+				}
+			}
+
+			return plan;
 		}
 
 		private HomeQuote Quote(HomeState home, HomePlan plan, Money cost, HomeSurroundings surroundings)

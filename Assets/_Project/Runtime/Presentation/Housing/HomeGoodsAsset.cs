@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Housing;
 using LifeSim.Presentation.Interaction;
@@ -40,18 +41,24 @@ namespace LifeSim.Presentation.Housing
 			foreach (Entry entry in _entries)
 			{
 				long price = 0;
+				int restBonusPercent = 0;
 
 				foreach (Part part in entry.Parts)
 				{
-					price += catalog.TryGetItem(part.DefinitionId, out ItemDefinition definition)
-						? definition.PriceMinorUnits
-						: throw new InvalidOperationException("The catalogue part '" + part.DefinitionId + "' has no definition.");
+					if (!catalog.TryGetItem(part.DefinitionId, out ItemDefinition definition))
+					{
+						throw new InvalidOperationException("The catalogue part '" + part.DefinitionId + "' has no definition.");
+					}
+
+					price += definition.PriceMinorUnits;
+					restBonusPercent = Math.Max(restBonusPercent, RestBonus.PercentOf(definition));
 				}
 
 				HomeObstacle footprint = new HomeObstacle(HomeObstacleKind.Furniture, entry.Footprint.xMin, entry.Footprint.yMin, entry.Footprint.xMax, entry.Footprint.yMax);
 				HomePoint? approach = entry.KeepsAccess ? new HomePoint(entry.Approach.x, entry.Approach.y) : (HomePoint?)null;
 				goods.Add(new HomeGood(entry.Id, entry.Category, price, footprint, approach, entry.NeedsRoof, entry.IsFlat, entry.Seat,
-					new HomeSeatNeed(entry.SeatNeed, entry.SeatReach, entry.FacesSeat), entry.SurfaceArea, entry.NeedsSurface));
+					new HomeSeatNeed(entry.SeatNeed, entry.SeatReach, entry.FacesSeat), entry.SurfaceArea, entry.NeedsSurface,
+					restBonusPercent));
 			}
 
 			return new HomeGoods(goods);
@@ -100,6 +107,8 @@ namespace LifeSim.Presentation.Housing
 			public HomeObstacle? SurfaceArea => Surface.width > 0f && Surface.height > 0f
 				? new HomeObstacle(HomeObstacleKind.Furniture, Surface.xMin, Surface.yMin, Surface.xMax, Surface.yMax)
 				: (HomeObstacle?)null;
+
+			public bool IsLamp => Actions != null && Array.Exists(Actions, action => action.Id == ActionCommand.ToggleLightActionId);
 
 			public bool IsInteractive => Actions != null && Actions.Length > 0;
 

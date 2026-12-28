@@ -8,6 +8,7 @@ using LifeSim.Gameplay.World;
 using LifeSim.Presentation.Cameras;
 using LifeSim.Presentation.Input;
 using LifeSim.Presentation.UI.Common;
+using LifeSim.Presentation.UI.HUD;
 using LifeSim.Presentation.UI.Interaction;
 using LifeSim.Presentation.UI.Notifications;
 using UnityEngine;
@@ -446,7 +447,7 @@ namespace LifeSim.Presentation.UI.Map
 
 			foreach (Character resident in knownResidents)
 			{
-				string name = resident.Id == resident.Name ? _text.Get("hud.player") : resident.Name;
+				string name = ActorNames.DisplayName(_text, knownResidents, resident);
 
 				if (ContainsSearchText(name, query))
 				{
@@ -516,7 +517,7 @@ namespace LifeSim.Presentation.UI.Map
 
 		private void RefreshText(string language)
 		{
-			_root.Q<Label>("map-open-label").text = _text.Get("map.open");
+			_open.tooltip = _text.Get("map.open");
 			_root.Q<Label>("map-city").text = _text.Get("map.city." + _visits.City.Id);
 			_root.Q<Label>("map-hint").text = _text.Get("map.hint");
 			_root.Q<Button>("map-close").tooltip = _text.Get("common.close");
@@ -589,7 +590,7 @@ namespace LifeSim.Presentation.UI.Map
 
 			foreach (Character resident in known)
 			{
-				names.Add(resident.Id == resident.Name ? _text.Get("hud.player") : resident.Name);
+				names.Add(ActorNames.DisplayName(_text, known, resident));
 			}
 
 			return _text.Format("map.residents", new TextArguments().Text("names", string.Join(", ", names)));

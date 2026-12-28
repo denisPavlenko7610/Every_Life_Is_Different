@@ -11,6 +11,9 @@ namespace LifeSim.Presentation.UI.HUD
 		private const string StageName = "HudPortraitStage";
 		private const string HiddenClass = "hidden";
 		private const int TextureSize = 512;
+		private const int StillTextureSize = 256;
+		private const float StillDelaySeconds = 0.4f;
+		private const float StageSpacing = 20f;
 		private const int DepthBits = 24;
 		private const int AntiAliasing = 4;
 		private const float RenderInterval = 1f / 20f;
@@ -28,6 +31,8 @@ namespace LifeSim.Presentation.UI.HUD
 
 		private readonly VisualElement _image;
 		private readonly VisualElement _fallback;
+		private readonly Vector3 _stagePosition;
+		private readonly bool _isStill;
 		private Transform _actor;
 		private GameObject _stage;
 		private Transform _head;
@@ -37,18 +42,20 @@ namespace LifeSim.Presentation.UI.HUD
 		private Material _outlineMaterial;
 		private float _nextRender;
 
-		public ActorPortrait(VisualElement image, VisualElement fallback)
+		public ActorPortrait(VisualElement image, VisualElement fallback, int stageIndex = 0, bool isStill = false)
 		{
 			_image = image ?? throw new ArgumentNullException(nameof(image));
 			_fallback = fallback ?? throw new ArgumentNullException(nameof(fallback));
+			_stagePosition = StagePosition + Vector3.right * (StageSpacing * stageIndex);
+			_isStill = isStill;
 			_image.RegisterCallback<CustomStyleResolvedEvent>(OnStyleResolved);
 		}
 
-		public bool IsVisible => _stage != null;
+		public bool IsVisible => _outlined != null;
 
 		public void Show(Transform actor)
 		{
-			if (_actor == actor && (actor == null || _stage != null))
+			if (_actor == actor && (actor == null || IsVisible))
 			{
 				return;
 			}
@@ -62,8 +69,8 @@ namespace LifeSim.Presentation.UI.HUD
 				CreateStage(source.gameObject);
 			}
 
-			_image.EnableInClassList(HiddenClass, _stage == null);
-			_fallback.EnableInClassList(HiddenClass, _stage != null);
+			_image.EnableInClassList(HiddenClass, !IsVisible);
+			_fallback.EnableInClassList(HiddenClass, IsVisible);
 		}
 
 		public void Tick(float now)
@@ -89,6 +96,11 @@ namespace LifeSim.Presentation.UI.HUD
 			}
 
 			_image.MarkDirtyRepaint();
+
+			if (_isStill)
+			{
+				ReleaseStage();
+			}
 		}
 
 		public void Dispose()
@@ -112,7 +124,7 @@ namespace LifeSim.Presentation.UI.HUD
 		private void CreateStage(GameObject source)
 		{
 			_stage = new GameObject(StageName);
-			_stage.transform.position = StagePosition;
+			_stage.transform.position = _stagePosition;
 			GameObject copy = UnityEngine.Object.Instantiate(source, _stage.transform);
 			copy.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
 
@@ -129,8 +141,9 @@ namespace LifeSim.Presentation.UI.HUD
 			fill.type = LightType.Point;
 			fill.range = FillLightRange;
 			fill.intensity = FillLightIntensity;
-			_raw = new RenderTexture(TextureSize, TextureSize, DepthBits, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = AntiAliasing };
-			_outlined = new RenderTexture(TextureSize, TextureSize, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+			int size = _isStill ? StillTextureSize : TextureSize;
+			_raw = new RenderTexture(size, size, DepthBits, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = AntiAliasing };
+			_outlined = new RenderTexture(size, size, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
 			GameObject cameraObject = new GameObject("Camera");
 			cameraObject.transform.SetParent(_stage.transform, false);
 			_camera = cameraObject.AddComponent<Camera>();
@@ -143,10 +156,17 @@ namespace LifeSim.Presentation.UI.HUD
 			_camera.allowHDR = false;
 			_camera.targetTexture = _raw;
 			_image.style.backgroundImage = Background.FromRenderTexture(_outlined);
-			_nextRender = 0f;
+			_nextRender = _isStill ? Time.unscaledTime + StillDelaySeconds : 0f;
 		}
 
 		private void DestroyStage()
+		{
+			ReleaseStage();
+			ReleaseTexture(_outlined);
+			_outlined = null;
+		}
+
+		private void ReleaseStage()
 		{
 			if (_stage != null)
 			{
@@ -155,12 +175,10 @@ namespace LifeSim.Presentation.UI.HUD
 			}
 
 			ReleaseTexture(_raw);
-			ReleaseTexture(_outlined);
 			_stage = null;
 			_camera = null;
 			_head = null;
 			_raw = null;
-			_outlined = null;
 		}
 
 		private static void ReleaseTexture(RenderTexture texture)

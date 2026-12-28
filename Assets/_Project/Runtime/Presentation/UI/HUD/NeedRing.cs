@@ -7,13 +7,15 @@ namespace LifeSim.Presentation.UI.HUD
 	{
 		private const float StartDegrees = -90f;
 		private const float FullCircleDegrees = 360f;
-		private const float LineShare = 0.12f;
+		private const float DefaultLineShare = 0.12f;
 		private const float InsetShare = 0.05f;
 		private static readonly CustomStyleProperty<Color> RingColorProperty = new CustomStyleProperty<Color>("--ring-color");
 		private static readonly CustomStyleProperty<Color> TrackColorProperty = new CustomStyleProperty<Color>("--ring-track-color");
+		private static readonly CustomStyleProperty<float> LineShareProperty = new CustomStyleProperty<float>("--ring-line-share");
 
 		private Color _ringColor = Color.white;
 		private Color _trackColor = Color.clear;
+		private float _lineShare = DefaultLineShare;
 		private float _share;
 
 		public NeedRing()
@@ -51,6 +53,11 @@ namespace LifeSim.Presentation.UI.HUD
 				_trackColor = trackColor;
 			}
 
+			if (evt.customStyle.TryGetValue(LineShareProperty, out float lineShare))
+			{
+				_lineShare = lineShare;
+			}
+
 			MarkDirtyRepaint();
 		}
 
@@ -64,7 +71,7 @@ namespace LifeSim.Presentation.UI.HUD
 				return;
 			}
 
-			float lineWidth = size * LineShare;
+			float lineWidth = size * _lineShare;
 			float radius = size * (0.5f - InsetShare) - lineWidth * 0.5f;
 			Painter2D painter = context.painter2D;
 			painter.lineWidth = lineWidth;

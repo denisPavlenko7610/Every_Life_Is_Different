@@ -12,6 +12,7 @@ using LifeSim.Presentation.Input;
 using LifeSim.Presentation.UI.Common;
 using LifeSim.Presentation.UI.Interaction;
 using LifeSim.Presentation.UI.Notifications;
+using LifeSim.Presentation.UI.Settings;
 using UnityEngine;
 using UnityEngine.UIElements;
 using RD.DependencyInjection;
@@ -31,10 +32,12 @@ namespace LifeSim.Presentation.UI.HUD
 		private const float PortraitDoubleClickSeconds = 0.3f;
 		private const string WarningClass = "need--warning";
 		private const string CriticalClass = "need--critical";
+		private const string SatisfiedClass = "need--satisfied";
+		private const int SatisfiedPoints = 70;
+		private const string ZoomButtonsClass = "hud-zoom-buttons";
 		private const string WarningMarker = "!";
 		private const string CriticalMarker = "!!";
 		private const string NeedsKey = "hud.needs";
-		private const string PlayerKey = "hud.player";
 		private const string FocusActorKey = "hud.focus_actor";
 		private const string CameraHomeKey = "hud.camera_home";
 		private const string ZoomInKey = "hud.zoom_in";
@@ -50,7 +53,6 @@ namespace LifeSim.Presentation.UI.HUD
 		private const string PhaseKeyPrefix = "time.phase.";
 		private const string NeedKeyPrefix = "need.";
 		private const string NeedClassPrefix = "need--";
-		private const string ActionTextGroup = "action";
 		private const float FullNeedPoints = 100f;
 		private const string DayArgument = "day";
 		private const string TimeArgument = "time";
@@ -73,7 +75,6 @@ namespace LifeSim.Presentation.UI.HUD
 		private VisualElement _root;
 		private VisualElement _timePanel;
 		private Label _actorName;
-		private Label _actorStatus;
 		private ActorPortrait _actorPortrait;
 		private Label _needsToggleLabel;
 		private Label _dayLabel;
@@ -100,20 +101,23 @@ namespace LifeSim.Presentation.UI.HUD
 		private bool _shownPaused;
 		private bool _hasShownControls;
 		private bool _needsOpen = true;
-		private string _shownActionId;
-		private bool _hasShownStatus;
+		private int _shownCharacterCount;
+		private GameSettings _settings;
 		private string _lastPortraitClickActorId;
 		private float _lastPortraitClickTime = float.NegativeInfinity;
 
 		[Inject]
 		public void Construct(TextService text, GameSession session, LiveTimeControls timeControls, WorldInputContext input, UiRouter router,
-			UiToolkitPointerBlocker blocker)
+			UiToolkitPointerBlocker blocker, GameSettings settings)
 		{
 			if (_text != null)
 			{
 				_text.LanguageChanged -= OnLanguageChanged;
+				_settings.PreferencesChanged -= ApplyZoomButtons;
 			}
 
+			_settings = settings;
+			_settings.PreferencesChanged += ApplyZoomButtons;
 			_text = text;
 			_session = session;
 			_actorId = session.ControlledActorId;
@@ -140,7 +144,6 @@ namespace LifeSim.Presentation.UI.HUD
 			_root.RegisterCallback<GeometryChangedEvent>(OnRootGeometryChanged);
 			_timePanel = _root.Q("time-panel");
 			_actorName = _root.Q<Label>("actor-name");
-			_actorStatus = _root.Q<Label>("actor-status");
 			_actorPortrait = new ActorPortrait(_root.Q("actor-image"), _root.Q("actor-silhouette"));
 			_dayLabel = _root.Q<Label>("day-label");
 			_weekdayLabel = _root.Q<Label>("weekday-label");
@@ -209,6 +212,7 @@ namespace LifeSim.Presentation.UI.HUD
 			if (_text != null)
 			{
 				_text.LanguageChanged -= OnLanguageChanged;
+				_settings.PreferencesChanged -= ApplyZoomButtons;
 			}
 		}
 
@@ -224,7 +228,6 @@ namespace LifeSim.Presentation.UI.HUD
 
 			Character actor = _characters.Get(_session.ControlledActorId);
 			RefreshActor(actor);
-			RefreshStatus(actor.Id);
 			RefreshPortrait();
 			RefreshClock();
 			RefreshControls();
@@ -261,18 +264,26 @@ namespace LifeSim.Presentation.UI.HUD
 				name.AddToClassList("need__name");
 				Label value = new Label { pickingMode = PickingMode.Ignore };
 				value.AddToClassList("need__value");
+				Label lowValue = new Label { pickingMode = PickingMode.Ignore };
+				lowValue.AddToClassList("need__low-value");
 				tag.Add(name);
 				tag.Add(value);
 				row.Add(ring);
 				row.Add(marker);
+				row.Add(lowValue);
 				row.Add(tag);
 				_needsList.Add(row);
-				_rows[index] = new NeedRow(row, name, ring, value, marker);
+				_rows[index] = new NeedRow(row, name, ring, value, lowValue, marker);
 			}
 		}
 
 		private void RefreshActor(Character actor)
 		{
+			if (_shownCharacterCount != _characters.All.Count)
+			{
+				RefreshName(actor);
+			}
+
 			if (_actorId == actor.Id)
 			{
 				return;
@@ -289,21 +300,6 @@ namespace LifeSim.Presentation.UI.HUD
 			}
 		}
 
-		private void RefreshStatus(string actorId)
-		{
-			string actionId = _session.Actions.CurrentOf(actorId)?.Command.ActionId;
-
-			if (_hasShownStatus && actionId == _shownActionId)
-			{
-				return;
-			}
-
-			_hasShownStatus = true;
-			_shownActionId = actionId;
-			_actorStatus.text = actionId == null ? string.Empty : _text.Get(ContentTextKeys.Name(ActionTextGroup, actionId));
-			_actorStatus.EnableInClassList(HiddenClass, actionId == null);
-		}
-
 		private void RefreshPortrait()
 		{
 			_actorPortrait.Show(_toasts != null ? _toasts.ControlledActorView : null);
@@ -312,9 +308,8 @@ namespace LifeSim.Presentation.UI.HUD
 
 		private void RefreshName(Character actor)
 		{
-			_actorName.text = actor.Id == actor.Name && actor.Control == CharacterControl.Player
-				? _text.Get(PlayerKey)
-				: actor.Name;
+			_shownCharacterCount = _characters.All.Count;
+			_actorName.text = ActorNames.DisplayName(_text, _characters.All, actor);
 			_actorName.tooltip = _actorName.text;
 		}
 
@@ -323,7 +318,6 @@ namespace LifeSim.Presentation.UI.HUD
 			_shownTick = -1;
 			_shownBalance = long.MinValue;
 			_hasShownControls = false;
-			_hasShownStatus = false;
 		}
 
 		private void ApplyStaticTexts()
@@ -333,6 +327,7 @@ namespace LifeSim.Presentation.UI.HUD
 				return;
 			}
 
+			ApplyZoomButtons();
 			RefreshName(_characters.Get(_session.ControlledActorId));
 			_needsToggleLabel.text = _text.Get(NeedsKey);
 			_needsToggle.tooltip = _needsToggleLabel.text;
@@ -421,7 +416,8 @@ namespace LifeSim.Presentation.UI.HUD
 				{
 					row.ShownPoints = rounded;
 					row.Ring.Share = (float)points / FullNeedPoints;
-					row.Value.text = rounded.ToString(System.Globalization.CultureInfo.InvariantCulture);
+					row.Root.EnableInClassList(SatisfiedClass, rounded >= SatisfiedPoints);
+					row.LowValue.text = row.Value.text = rounded.ToString(System.Globalization.CultureInfo.InvariantCulture);
 				}
 
 				if (row.LevelApplied && level == row.ShownLevel)
@@ -450,6 +446,16 @@ namespace LifeSim.Presentation.UI.HUD
 				string needKey = NeedKeyPrefix + NeedKinds.ParameterName((NeedKind)System.Array.IndexOf(_rows, row));
 				_toasts.Notify(new Notice(NoticeKind.Error, NoticeCategories.Needs, CriticalKey, arguments: new NoticeArgument(NeedArgument, needKey)));
 			}
+		}
+
+		private void ApplyZoomButtons()
+		{
+			if (_root == null)
+			{
+				return;
+			}
+
+			_root.EnableInClassList(ZoomButtonsClass, _settings.ZoomButtons);
 		}
 
 		private void ToggleNeeds()
@@ -570,12 +576,13 @@ namespace LifeSim.Presentation.UI.HUD
 
 		private sealed class NeedRow
 		{
-			public NeedRow(VisualElement root, Label name, NeedRing ring, Label value, Label marker)
+			public NeedRow(VisualElement root, Label name, NeedRing ring, Label value, Label lowValue, Label marker)
 			{
 				Root = root;
 				Name = name;
 				Ring = ring;
 				Value = value;
+				LowValue = lowValue;
 				Marker = marker;
 				ShownPoints = -1;
 			}
@@ -587,6 +594,8 @@ namespace LifeSim.Presentation.UI.HUD
 			public NeedRing Ring { get; }
 
 			public Label Value { get; }
+
+			public Label LowValue { get; }
 
 			public Label Marker { get; }
 

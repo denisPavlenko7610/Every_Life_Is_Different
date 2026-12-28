@@ -17,8 +17,12 @@ namespace LifeSim.Presentation.Interaction
 			{
 				Vector3 approach = point.ApproachPosition;
 				registry.Register(point);
-				objects.Register(point.TargetId, point.DefinitionId, new[] { point.SlotId },
-					approachPosition: new WorldPosition(approach.x, approach.y, approach.z));
+
+				if (!objects.Contains(point.TargetId))
+				{
+					objects.Register(point.TargetId, point.DefinitionId, new[] { point.SlotId },
+						approachPosition: new WorldPosition(approach.x, approach.y, approach.z));
+				}
 			}
 		}
 

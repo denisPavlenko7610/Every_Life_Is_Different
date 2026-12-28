@@ -54,6 +54,11 @@ namespace LifeSim.Presentation.Housing
 			return itemId != null && _furniture.TryGetValue(itemId, out furniture);
 		}
 
+		public bool Owns(string storageId)
+		{
+			return storageId.StartsWith(_idPrefix, StringComparison.Ordinal);
+		}
+
 		public bool Show(HomePlan plan)
 		{
 			HashSet<string> moved = new HashSet<string>(StringComparer.Ordinal);
@@ -69,11 +74,15 @@ namespace LifeSim.Presentation.Housing
 					_furniture.Add(item.Id, HomeFurniture.Create(_root, item, _catalogue.EntryOf(item.Good), position, _idPrefix, Instantiate));
 					isChanged = true;
 				}
-				else if (!furniture.Item.Equals(item))
+				else if (!furniture.Item.HasSamePlacement(item))
 				{
 					furniture.Place(item, position);
 					moved.Add(item.Id);
 					isChanged = true;
+				}
+				else
+				{
+					furniture.SetLight(item.Light);
 				}
 			}
 

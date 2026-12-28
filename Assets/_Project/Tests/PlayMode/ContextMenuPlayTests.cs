@@ -349,8 +349,8 @@ namespace LifeSim.PlayModeTests
 
 			yield return null;
 
-			Assert.AreEqual(_text.Get("common.cancel"), _root.Q<Button>("status-cancel").text);
-			Assert.AreNotEqual("Cancel", _root.Q<Button>("status-cancel").text);
+			Assert.AreEqual(_text.Get("common.cancel"), _root.Q<Button>("status-cancel").tooltip);
+			Assert.AreNotEqual("Cancel", _root.Q<Button>("status-cancel").tooltip);
 		}
 
 		[Test]

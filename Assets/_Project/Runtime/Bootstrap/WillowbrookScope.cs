@@ -1,10 +1,13 @@
 ﻿using System;
+using System.Collections.Generic;
 using LifeSim.Application.Actions;
 using LifeSim.Application.Session;
 using LifeSim.Application.Simulation;
 using LifeSim.Application.World;
 using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Content;
+using LifeSim.Gameplay.Economy;
+using LifeSim.Gameplay.Housing;
 using LifeSim.Gameplay.Kitchen;
 using LifeSim.Gameplay.Simulation;
 using LifeSim.Infrastructure.Content;
@@ -42,6 +45,7 @@ namespace LifeSim.Bootstrap
 	{
 		private const int StartHour = 8;
 		private const int AutonomyCooldownTicks = 60;
+		private const string NeighbourAccountPrefix = "account.";
 		private const string OnboardingPrefix = "lifesim.onboarding.";
 		private const GameEdition SceneEdition = GameEdition.Full;
 
@@ -84,11 +88,12 @@ namespace LifeSim.Bootstrap
 			SaveSlotStore saveStore = SavedGames.CreateStore(catalog);
 			TownVisits visits = new TownVisits(_session, layout.ToDefinition(), layout.ToEntrances(ArrivalAt), _homeDwellingId);
 			AudioCueCatalog audioCatalog = new AudioCueCatalog(_audioDefinitions);
-			HomeBuilding home = transform.parent.GetComponentInChildren<HomeBuilding>();
+			HomeBuilding[] homes = transform.parent.GetComponentsInChildren<HomeBuilding>();
+			HomeBuilding home = Array.Find(homes, candidate => candidate.HomeId == _homeDwellingId);
 
 			if (home == null)
 			{
-				throw new InvalidOperationException("Willowbrook has no furnished home; run LifeSim/World/Dress Willowbrook.");
+				throw new InvalidOperationException("Willowbrook has no furnished player home; run LifeSim/World/Dress Willowbrook.");
 			}
 
 			InteractionPointRegistry interactionPoints = new InteractionPointRegistry();
@@ -101,6 +106,7 @@ namespace LifeSim.Bootstrap
 			}
 
 			furnishings.Show(_session.Homes.PlanOf(_homeDwellingId));
+			List<HomeFurnishings> newNeighbours = OpenNeighbourHomes(homes, home, interactionPoints);
 			InteractionPoint groceryPoint = GroceryPointInTown();
 
 			if (groceryPoint != null)
@@ -108,9 +114,9 @@ namespace LifeSim.Bootstrap
 				InteractionRequests.Register(new[] { groceryPoint }, interactionPoints, _session.Objects);
 			}
 
-			if (!isLoaded)
+			foreach (string storageId in _session.Pantry.StorageIds)
 			{
-				foreach (string storageId in _session.Pantry.StorageIds)
+				if (!isLoaded || IsStoredIn(storageId, newNeighbours))
 				{
 					_session.Kitchen.AddStartingStock(storageId, StartingStock.Standard);
 				}
@@ -149,7 +155,7 @@ namespace LifeSim.Bootstrap
 			builder.RegisterInstance(_session);
 			builder.RegisterInstance(travelRouteProvider);
 			builder.RegisterInstance(interactionPoints);
-			builder.RegisterInstance(home.Cutaway);
+			builder.RegisterInstance(new TownHomes(homes));
 			builder.RegisterInstance(home);
 			builder.RegisterInstance(furnishings);
 			builder.RegisterInstance(new HomeSite(home, _locations.Find(ArrivalPath(_homeDwellingId))));
@@ -238,6 +244,46 @@ namespace LifeSim.Bootstrap
 			_session.Clock.ReleasePause(GameSession.LoadPauseOwnerId);
 
 			return new SessionOrigin(snapshot.Header.saveId, isFromOlderSave);
+		}
+
+		private List<HomeFurnishings> OpenNeighbourHomes(HomeBuilding[] homes, HomeBuilding playerHome, InteractionPointRegistry interactionPoints)
+		{
+			List<HomeFurnishings> added = new List<HomeFurnishings>();
+
+			foreach (HomeBuilding neighbour in homes)
+			{
+				if (neighbour == playerHome)
+				{
+					continue;
+				}
+
+				HomeFurnishings furnishings = new HomeFurnishings(neighbour, _homeGoods, _session, interactionPoints, neighbour.HomeId);
+				bool isNew = !_session.Homes.Contains(neighbour.HomeId);
+
+				if (isNew)
+				{
+					string accountId = NeighbourAccountPrefix + neighbour.HomeId;
+
+					if (!_session.Ledger.HasAccount(accountId))
+					{
+						_session.Ledger.OpenAccount(accountId, neighbour.HomeId, Money.Zero, _session.Clock.Tick);
+					}
+
+					_session.Homes.Register(neighbour.HomeId, accountId, neighbour.CreateInitialPlan());
+					added.Add(furnishings);
+				}
+
+				HomePlan plan = _session.Homes.PlanOf(neighbour.HomeId);
+				neighbour.Show(plan);
+				furnishings.Show(plan);
+			}
+
+			return added;
+		}
+
+		private static bool IsStoredIn(string storageId, List<HomeFurnishings> homes)
+		{
+			return homes.Exists(home => home.Owns(storageId));
 		}
 
 		private void AssignPlayerHomes()

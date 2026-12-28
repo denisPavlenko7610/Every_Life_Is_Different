@@ -15,7 +15,6 @@ namespace LifeSim.Presentation.Lighting
 		private const float NightGlow = 1.8f;
 		private const float HomeLightHeight = 2.6f;
 		private const float HomeLightReach = 0.9f;
-		private const float LitThreshold = 0.01f;
 
 		private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
 
@@ -36,6 +35,7 @@ namespace LifeSim.Presentation.Lighting
 		private Material _runtimeGlow;
 		private Material[] _runtimeWindows;
 		private Light _homeLight;
+		private HomeLamp[] _homeLamps = Array.Empty<HomeLamp>();
 		private Color _glowEmission;
 		private bool _materialsStale = true;
 		private int? _shownMinute;
@@ -119,6 +119,8 @@ namespace LifeSim.Presentation.Lighting
 			{
 				ReplaceMaterials();
 				FitHomeLight();
+				_homeLamps = _home.GetComponentsInChildren<HomeLamp>();
+				ShowHomeLamps();
 				_materialsStale = false;
 			}
 
@@ -127,6 +129,7 @@ namespace LifeSim.Presentation.Lighting
 			if (minute != _shownMinute)
 			{
 				Show(DayLightRules.At(minute));
+				ShowHomeLamps();
 				_shownMinute = minute;
 			}
 
@@ -151,7 +154,7 @@ namespace LifeSim.Presentation.Lighting
 
 		private void ShowLamps(float strength)
 		{
-			bool lit = strength > LitThreshold;
+			bool lit = strength > DayLightRules.LitThreshold;
 
 			for (int index = 0; index < _lamps.Length; index++)
 			{
@@ -160,12 +163,23 @@ namespace LifeSim.Presentation.Lighting
 			}
 
 			_homeLight.color = DayLightRules.HomeLightColor(strength);
-			_homeLight.intensity = DayLightRules.HomeLightIntensity(strength);
 			_runtimeGlow.SetColor(EmissionColor, _glowEmission * Mathf.Lerp(DayGlow, NightGlow, strength));
 
 			for (int index = 0; index < _runtimeWindows.Length; index++)
 			{
 				_runtimeWindows[index].Lerp(_windowDays[index], _windowNights[index], strength);
+			}
+		}
+
+		private void ShowHomeLamps()
+		{
+			int shadowed = 0;
+			_homeLight.intensity = DayLightRules.HomeLightIntensity(LampStrength, _homeLamps.Length > 0);
+
+			foreach (HomeLamp lamp in _homeLamps)
+			{
+				bool isLit = DayLightRules.IsLampLit(lamp.Mode, LampStrength);
+				lamp.Show(isLit, isLit && shadowed++ < DayLightRules.MaxShadowedLamps);
 			}
 		}
 

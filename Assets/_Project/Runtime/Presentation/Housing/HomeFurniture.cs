@@ -19,12 +19,14 @@ namespace LifeSim.Presentation.Housing
 		[SerializeField] private int _z;
 		[SerializeField] private int _turns;
 		[SerializeField] private string _support;
+		[SerializeField] private HomeLightMode _light;
+		[SerializeField] private HomeLamp _lamp;
 		[SerializeField] private InteractionPoint _point;
 		[SerializeField] private Transform _approach;
 		[SerializeField] private Transform _anchor;
 		[SerializeField] private HomeFurniture _seat;
 
-		public HomeFurnishing Item => new HomeFurnishing(_itemId, _goodId, _x, _z, _turns, _support);
+		public HomeFurnishing Item => new HomeFurnishing(_itemId, _goodId, _x, _z, _turns, _support, _light);
 
 		public InteractionPoint Point => _point;
 
@@ -53,6 +55,12 @@ namespace LifeSim.Presentation.Housing
 				furniture.AddPoint(entry, idPrefix);
 			}
 
+			if (entry.IsLamp)
+			{
+				furniture.AddLamp(entry.Height);
+				furniture.SetLight(item.Light);
+			}
+
 			return furniture;
 		}
 
@@ -69,7 +77,18 @@ namespace LifeSim.Presentation.Housing
 			_z = item.Z;
 			_turns = item.Turns;
 			_support = item.Support;
+			SetLight(item.Light);
 			transform.SetLocalPositionAndRotation(position, RotationOf(item.Turns));
+		}
+
+		public void SetLight(HomeLightMode light)
+		{
+			_light = light;
+
+			if (_lamp != null)
+			{
+				_lamp.SetMode(light);
+			}
 		}
 
 		public void StandOn(HomeFurniture support)
@@ -100,6 +119,11 @@ namespace LifeSim.Presentation.Housing
 			_anchor = Marker(AnchorName, isPose ? new Vector3(0f, entry.PoseHeight, entry.PoseForward) : approach, isPose ? Quaternion.identity : facing);
 			_point = gameObject.AddComponent<InteractionPoint>();
 			_point.Configure(idPrefix + _itemId, entry.DefinitionId, idPrefix + SlotPrefix + _itemId, _approach, _anchor, entry.Actions);
+		}
+
+		private void AddLamp(float height)
+		{
+			_lamp = HomeLamp.Create(transform, height);
 		}
 
 		private Transform Marker(string markerName, Vector3 position, Quaternion rotation)

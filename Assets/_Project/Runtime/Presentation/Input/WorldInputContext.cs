@@ -23,6 +23,7 @@ namespace LifeSim.Presentation.Input
 		public bool Speed10Pressed { get; private set; }
 		public bool Home { get; private set; }
 		public bool Map { get; private set; }
+		public bool NextMemberPressed { get; private set; }
 		public bool Walls { get; private set; }
 		public bool Build { get; private set; }
 		public bool Repeat { get; private set; }
@@ -72,6 +73,16 @@ namespace LifeSim.Presentation.Input
 			}
 		}
 
+		public string NextMemberKeyDisplayName
+		{
+			get
+			{
+				Keyboard keyboard = Keyboard.current;
+
+				return keyboard != null ? keyboard.nKey.displayName : string.Empty;
+			}
+		}
+
 		public void Sample()
 		{
 			if (_frame == Time.frameCount)
@@ -98,6 +109,7 @@ namespace LifeSim.Presentation.Input
 			Speed10Pressed = keyboard != null && keyboard.digit3Key.wasPressedThisFrame;
 			Home = keyboard != null && keyboard.homeKey.wasPressedThisFrame;
 			Map = keyboard != null && keyboard.mKey.wasPressedThisFrame;
+			NextMemberPressed = keyboard != null && keyboard.nKey.wasPressedThisFrame;
 			bool control = keyboard != null && keyboard.ctrlKey.isPressed;
 			Build = keyboard != null && !control && keyboard.bKey.wasPressedThisFrame;
 			Repeat = keyboard != null && keyboard.shiftKey.isPressed;

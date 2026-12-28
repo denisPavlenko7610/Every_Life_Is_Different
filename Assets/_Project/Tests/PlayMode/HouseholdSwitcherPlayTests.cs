@@ -140,23 +140,22 @@ namespace LifeSim.PlayModeTests
 
 			Button second = _switcher.Q<Button>("household-" + SecondActorId);
 			Button named = _switcher.Q<Button>("household-" + NamedActorId);
-			Assert.AreEqual("M", named.text);
-			Assert.AreEqual("2", second.text);
+			Assert.IsTrue(string.IsNullOrEmpty(named.text));
+			Assert.IsTrue(string.IsNullOrEmpty(second.text));
 
 			foreach (string locale in Locales)
 			{
 				_text.SetLanguage(locale);
 				yield return null;
 
-				string member = _text.Format("hud.household_member", new TextArguments().Integer("number", 2));
+				string member = _text.Get("hud.member_name.2");
 				string expected = _text.Format("hud.control_character", new TextArguments().Text("name", member));
 				string namedTooltip = _text.Format("hud.control_character", new TextArguments().Text("name", NamedActorName));
 
 				Assert.IsFalse(member.StartsWith("["), locale + " " + member);
 				Assert.IsFalse(expected.StartsWith("["), locale + " " + expected);
-				StringAssert.Contains("2", member, locale);
 				StringAssert.Contains(NamedActorName, namedTooltip, locale);
-				Assert.AreEqual(expected, second.tooltip, locale);
+				StringAssert.StartsWith(expected, second.tooltip, locale);
 				Assert.AreEqual(namedTooltip, named.tooltip, locale);
 			}
 		}

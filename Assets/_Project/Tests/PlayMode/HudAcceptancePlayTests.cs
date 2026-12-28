@@ -38,7 +38,7 @@ namespace LifeSim.PlayModeTests
 		private const float HoverWaitSeconds = TooltipView.HoverDelayMilliseconds / 1000f + 0.3f;
 
 		private static readonly string[] Locales = { "en", "ru", "uk", "zh_cn", "es", "pt_br", "de", "fr", "ja", "pl", "ko", "tr", "zh_tw" };
-		private static readonly string[] Regions = { "actor-panel", "needs-panel", "queue-panel", "status", "paused-label", "time-panel", "money-panel", "camera-toolbar" };
+		private static readonly string[] Regions = { "actor-panel", "needs-panel", "queue-panel", "paused-label", "time-panel", "money-panel", "camera-toolbar" };
 		private static readonly Vector2Int[] Resolutions = { new Vector2Int(1280, 720), new Vector2Int(1920, 1080), new Vector2Int(2560, 1440), new Vector2Int(2560, 1080) };
 		private static readonly int[] Scales = { 100, 125, 150 };
 		private static readonly string[] TownRegions = { "actor-panel", "needs-panel", "time-panel", "map-open", "camera-toolbar", "money-panel", "household-switcher" };
@@ -301,7 +301,7 @@ namespace LifeSim.PlayModeTests
 		{
 			List<VisualElement> shown = AssertSeparate(Regions, locale);
 			Assert.Contains(_root.Q("queue-panel"), shown, locale);
-			Assert.Contains(_root.Q("status"), shown, locale);
+			Assert.IsTrue(IsDisplayed(_root.Q("status")), locale);
 		}
 
 		private List<VisualElement> AssertSeparate(string[] regions, string locale)

@@ -7,7 +7,9 @@ namespace LifeSim.Presentation.UI.HUD
 	public static class ActorNames
 	{
 		private const string MemberKey = "hud.household_member";
+		private const string DefaultNameKeyPrefix = "hud.member_name.";
 		private const string NumberArgument = "number";
+		private const int DefaultNameCount = 4;
 
 		public static bool IsNamed(string id, string name)
 		{
@@ -43,7 +45,11 @@ namespace LifeSim.Presentation.UI.HUD
 				return character.Name;
 			}
 
-			return text.Format(MemberKey, new TextArguments().Integer(NumberArgument, MemberNumber(characters, character.Id)));
+			int number = MemberNumber(characters, character.Id);
+
+			return number > 0 && number <= DefaultNameCount
+				? text.Get(DefaultNameKeyPrefix + number.ToString(System.Globalization.CultureInfo.InvariantCulture))
+				: text.Format(MemberKey, new TextArguments().Integer(NumberArgument, number));
 		}
 	}
 }

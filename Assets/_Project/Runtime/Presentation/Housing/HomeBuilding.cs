@@ -12,6 +12,7 @@ namespace LifeSim.Presentation.Housing
 	{
 		private const string StructureName = "Structure";
 
+		[SerializeField] private string _homeId;
 		[SerializeField] private Vector2 _origin;
 		[SerializeField] private HomePlanSnapshot _initialPlan;
 		[SerializeField] private HomeStyle _style;
@@ -22,6 +23,8 @@ namespace LifeSim.Presentation.Housing
 
 		private readonly List<Mesh> _runtimeMeshes = new List<Mesh>();
 		private HomePlan _shown;
+
+		public string HomeId => _homeId;
 
 		public HomeStyle Style => _style;
 
@@ -44,6 +47,13 @@ namespace LifeSim.Presentation.Housing
 			_porch = porch;
 			_porchArea = porchArea;
 			Rebuild(plan);
+		}
+
+		public void Assign(string homeId)
+		{
+			_homeId = string.IsNullOrWhiteSpace(homeId)
+				? throw new ArgumentException("Home id must not be empty.", nameof(homeId))
+				: homeId;
 		}
 
 		public HomePlan CreateInitialPlan()

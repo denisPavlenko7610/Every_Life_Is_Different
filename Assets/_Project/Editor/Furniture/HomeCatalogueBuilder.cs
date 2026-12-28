@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Housing;
 using LifeSim.Presentation.Housing;
 using LifeSim.Presentation.Interaction;
@@ -22,6 +23,9 @@ namespace LifeSim.Editor.Furniture
 		private const string IconFolder = HousingFolder + "/Icons";
 		private const string ActionFolder = ContentFolder + "/Definitions/Actions/Action_";
 		private const string SwimAction = "Swim";
+		private const string SwimActionId = "swim";
+		private const string LampAction = "ToggleLight";
+		private const string LampPose = "interact";
 		private const int IconSize = 192;
 		private const int IconSamples = 4;
 		private const float IconFieldOfView = 20f;
@@ -53,8 +57,9 @@ namespace LifeSim.Editor.Furniture
 			new GoodSpec("chair_office", HomeGoodCategory.Seating, "Sit") { Approach = new Vector2(0.8f, 0f), Yaw = -SideApproach, Pose = -0.02f, PoseForward = 0.05f, Seat = HomeSeatKind.Chair },
 			new GoodSpec("bed_basic", HomeGoodCategory.Bedroom, "Sleep", "Nap")
 			{
-				Parts = new[] { new PartSpec("bed_comfort", Vector3.zero, "bed_basic") }, Approach = new Vector2(-0.95f, 0.36f), Yaw = SideApproach, Pose = 0.43f, NeedsRoof = true
+				Approach = new Vector2(-0.95f, 0.36f), Yaw = SideApproach, Pose = 0.43f, NeedsRoof = true
 			},
+			new GoodSpec("bed_comfort", HomeGoodCategory.Bedroom, "Sleep", "Nap") { Approach = new Vector2(-0.95f, 0.36f), Yaw = SideApproach, Pose = 0.43f, NeedsRoof = true },
 			new GoodSpec("nightstand", HomeGoodCategory.Bedroom) { Surface = Rect.MinMaxRect(-0.23f, -0.23f, 0.23f, 0.23f) },
 			new GoodSpec("dresser", HomeGoodCategory.Bedroom) { Surface = Rect.MinMaxRect(-0.68f, -0.26f, 0.68f, 0.26f) },
 			new GoodSpec("fridge_basic", HomeGoodCategory.Kitchen, "TakeFood", "StoreFood") { Approach = new Vector2(0f, 0.7f), Yaw = FrontApproach, NeedsRoof = true },
@@ -85,6 +90,7 @@ namespace LifeSim.Editor.Furniture
 				Parts = Bookshelf, Approach = new Vector2(0f, 0.6f), Yaw = FrontApproach, NeedsRoof = true, SeatNeed = HomeSeatKind.Lounge, SeatReach = 6f
 			},
 			new GoodSpec("table_coffee", HomeGoodCategory.Decor) { Surface = RoundTable },
+			new GoodSpec("lamp_floor", HomeGoodCategory.Decor, LampAction) { Approach = new Vector2(0f, 0.6f), Yaw = FrontApproach, NeedsRoof = true },
 			new GoodSpec("plant_large", HomeGoodCategory.Decor),
 			new GoodSpec("rug_small", HomeGoodCategory.Decor) { IsFlat = true }
 		};
@@ -109,6 +115,7 @@ namespace LifeSim.Editor.Furniture
 				AssetDatabase.CreateAsset(asset, AssetPath);
 			}
 
+			EnsureAction(LampAction, ActionCommand.ToggleLightActionId, LampPose);
 			List<HomeGoodsAsset.Entry> entries = new List<HomeGoodsAsset.Entry>();
 
 			foreach (GoodSpec spec in Goods)
@@ -118,7 +125,7 @@ namespace LifeSim.Editor.Furniture
 				entries.Add(entry);
 			}
 
-			asset.Configure(entries.ToArray(), SwimActionAsset());
+			asset.Configure(entries.ToArray(), EnsureAction(SwimAction, SwimActionId, string.Empty));
 			EditorUtility.SetDirty(asset);
 			AssetDatabase.SaveAssets();
 		}
@@ -199,9 +206,9 @@ namespace LifeSim.Editor.Furniture
 			return action != null ? action : throw new InvalidOperationException("Action asset is missing: " + name);
 		}
 
-		private static ActionDefinitionAsset SwimActionAsset()
+		private static ActionDefinitionAsset EnsureAction(string name, string id, string poseKey)
 		{
-			string path = ActionFolder + SwimAction + ".asset";
+			string path = ActionFolder + name + ".asset";
 			ActionDefinitionAsset action = AssetDatabase.LoadAssetAtPath<ActionDefinitionAsset>(path);
 
 			if (action != null)
@@ -211,7 +218,8 @@ namespace LifeSim.Editor.Furniture
 
 			action = ScriptableObject.CreateInstance<ActionDefinitionAsset>();
 			SerializedObject serialized = new SerializedObject(action);
-			serialized.FindProperty("_id").stringValue = "swim";
+			serialized.FindProperty("_id").stringValue = id;
+			serialized.FindProperty("_poseKey").stringValue = poseKey;
 			serialized.ApplyModifiedPropertiesWithoutUndo();
 			AssetDatabase.CreateAsset(action, path);
 

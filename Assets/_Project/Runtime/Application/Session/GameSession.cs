@@ -69,6 +69,7 @@ namespace LifeSim.Application.Session
 			TravelRouteProvider = travelRouteProvider;
 			Weather = new WeatherForecast(settings.Seed, clock.Settings.StartTick);
 			_controlledActorId = settings.PlayerActorId;
+			Actions.ExecutionChanged += OnExecutionChanged;
 		}
 
 		public event Action<string> ControlledActorChanged;
@@ -772,6 +773,53 @@ namespace LifeSim.Application.Session
 			return true;
 		}
 
+		public bool TryGetLight(string targetId, out HomeLightMode light)
+		{
+			light = HomeLightMode.Auto;
+
+			if (!TryFindFurnishing(targetId, out string homeId, out string itemId)
+				|| !Homes.PlanOf(homeId).TryGetItem(itemId, out HomeFurnishing item))
+			{
+				return false;
+			}
+
+			light = item.Light;
+
+			return true;
+		}
+
+		private bool TryFindFurnishing(string targetId, out string homeId, out string itemId)
+		{
+			homeId = null;
+			itemId = null;
+
+			if (!Objects.TryGet(targetId, out WorldObject target) || !Homes.Contains(target.HomeId))
+			{
+				return false;
+			}
+
+			string prefix = target.HomeId.Substring(0, target.HomeId.LastIndexOf('.') + 1);
+
+			if (!targetId.StartsWith(prefix, StringComparison.Ordinal))
+			{
+				return false;
+			}
+
+			homeId = target.HomeId;
+			itemId = targetId.Substring(prefix.Length);
+
+			return true;
+		}
+
+		private void OnExecutionChanged(ActionExecution execution)
+		{
+			if (execution.Command.ActionId == ActionCommand.ToggleLightActionId && execution.Outcome == ActionOutcome.Completed
+				&& TryFindFurnishing(execution.Command.TargetId, out string homeId, out string itemId))
+			{
+				Homes.SetLight(homeId, itemId, execution.Command.Light);
+			}
+		}
+
 		public void Dispose()
 		{
 			if (IsDisposed)
@@ -781,6 +829,7 @@ namespace LifeSim.Application.Session
 			}
 
 			IsDisposed = true;
+			Actions.ExecutionChanged -= OnExecutionChanged;
 			Actions.ReleaseAllPresentationReservations();
 			Runner.Close();
 

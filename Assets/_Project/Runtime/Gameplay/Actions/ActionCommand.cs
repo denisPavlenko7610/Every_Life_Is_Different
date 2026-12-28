@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using LifeSim.Gameplay.Content;
+using LifeSim.Gameplay.Housing;
 
 namespace LifeSim.Gameplay.Actions
 {
@@ -35,7 +36,8 @@ namespace LifeSim.Gameplay.Actions
 			string actionId,
 			FoodPurchaseRequest purchaseRequest,
 			SocialActionRequest socialActionRequest,
-			string recipeId = null)
+			string recipeId = null,
+			HomeLightMode light = HomeLightMode.Auto)
 		{
 			if (string.IsNullOrWhiteSpace(actorId))
 			{
@@ -65,6 +67,11 @@ namespace LifeSim.Gameplay.Actions
 			if (!string.IsNullOrEmpty(recipeId) && !FoodActionHandler.IsRecipePreparationActionId(actionId))
 			{
 				throw new ArgumentException("A chosen recipe requires a preparation action.", nameof(recipeId));
+			}
+
+			if (!Enum.IsDefined(typeof(HomeLightMode), light) || light != HomeLightMode.Auto && actionId != ToggleLightActionId)
+			{
+				throw new ArgumentException("A light mode requires the toggle_light action.", nameof(light));
 			}
 
 			if (reservations == null)
@@ -103,7 +110,10 @@ namespace LifeSim.Gameplay.Actions
 			PurchaseRequest = purchaseRequest;
 			SocialRequest = socialActionRequest;
 			RecipeId = string.IsNullOrEmpty(recipeId) ? null : recipeId;
+			Light = light;
 		}
+
+		public const string ToggleLightActionId = "toggle_light";
 
 		public static ActionCommand CreateSocial(
 			string actorId,
@@ -134,6 +144,8 @@ namespace LifeSim.Gameplay.Actions
 		public SocialActionRequest SocialRequest { get; }
 
 		public string RecipeId { get; }
+
+		public HomeLightMode Light { get; }
 	}
 
 	public sealed class FoodPurchaseRequest

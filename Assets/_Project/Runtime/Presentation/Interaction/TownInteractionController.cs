@@ -9,6 +9,7 @@ using LifeSim.Presentation.Housing;
 using LifeSim.Presentation.Input;
 using LifeSim.Presentation.UI.Interaction;
 using LifeSim.Presentation.Vfx;
+using LifeSim.Gameplay.World;
 using RD.DependencyInjection;
 using UnityEngine;
 
@@ -77,7 +78,7 @@ namespace LifeSim.Presentation.Interaction
 
 		public void OpenMenu(InteractionPoint point, Vector2 screenPosition)
 		{
-			if (!IsControlled)
+			if (!IsControlled || IsInForeignHome(point))
 			{
 				return;
 			}
@@ -88,6 +89,12 @@ namespace LifeSim.Presentation.Interaction
 			{
 				_vfx.ShowHighlight(point);
 			}
+		}
+
+		private bool IsInForeignHome(InteractionPoint point)
+		{
+			return _session.Objects.TryGet(point.TargetId, out WorldObject target)
+				&& target.IsForeignTo(_session.Characters.Get(_actor.ActorId).State.HomeId);
 		}
 
 		public void RequestMove(Vector3 destination)

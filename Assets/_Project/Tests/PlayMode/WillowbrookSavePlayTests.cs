@@ -229,7 +229,7 @@ namespace LifeSim.PlayModeTests
 			Accept(_construction.Apply(SideDoor));
 			HomeNavigation navigation = _scope.Container.Resolve<HomeNavigation>();
 			yield return Until(() => !navigation.IsUpdating, "navigation");
-			HomeBuilding building = UnityEngine.Object.FindAnyObjectByType<HomeBuilding>();
+			HomeBuilding building = Array.Find(UnityEngine.Object.FindObjectsByType<HomeBuilding>(), home => home.HomeId == "town_willowbrook.h01.home");
 			Vector3 target = building.transform.TransformPoint(building.ToLocal((HouseLeft - 3.5f) * HomePlan.CellSize, (HouseFront + 6) * HomePlan.CellSize));
 			Assert.IsTrue(_actor.Mover.CanReach(target));
 			_session.Characters.Get(_actor.ActorId).State.SetPosition(new WorldPosition(target.x, target.y, target.z));

@@ -512,7 +512,7 @@ namespace LifeSim.Gameplay.Housing
 			for (int index = 0; index < items.Count; index++)
 			{
 				HomeFurnishing item = items[index];
-				snapshot.Items[index] = new HomeItemSnapshot { Id = item.Id, Good = item.Good, X = item.X, Z = item.Z, Turns = item.Turns, Support = item.Support };
+				snapshot.Items[index] = new HomeItemSnapshot { Id = item.Id, Good = item.Good, X = item.X, Z = item.Z, Turns = item.Turns, Support = item.Support, Light = item.Light };
 			}
 
 			for (int index = 0; index < finishes.Count; index++)
@@ -623,12 +623,12 @@ namespace LifeSim.Gameplay.Housing
 			foreach (HomeItemSnapshot item in snapshot.Items)
 			{
 				if (item == null || string.IsNullOrWhiteSpace(item.Id) || string.IsNullOrWhiteSpace(item.Good) || item.Turns < 0
-					|| item.Turns >= HomeFurnishing.TurnsPerCircle || restored.TryGetItem(item.Id, out HomeFurnishing _))
+					|| item.Turns >= HomeFurnishing.TurnsPerCircle || !Enum.IsDefined(typeof(HomeLightMode), item.Light) || restored.TryGetItem(item.Id, out HomeFurnishing _))
 				{
 					return false;
 				}
 
-				restored.SetItem(new HomeFurnishing(item.Id, item.Good, item.X, item.Z, item.Turns, item.Support));
+				restored.SetItem(new HomeFurnishing(item.Id, item.Good, item.X, item.Z, item.Turns, item.Support, item.Light));
 			}
 
 			foreach (HomeFurnishing item in restored._items.Values)
@@ -723,6 +723,7 @@ namespace LifeSim.Gameplay.Housing
 		public int Z;
 		public int Turns;
 		public string Support;
+		public HomeLightMode Light;
 	}
 
 	[Serializable]

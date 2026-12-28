@@ -142,7 +142,7 @@ namespace LifeSim.Gameplay.Actions
 					return ActionFailure.UnknownTarget;
 				}
 
-				if (!target.IsAccessible)
+				if (!target.IsAccessible || target.IsForeignTo(actor.State.HomeId))
 				{
 					return ActionFailure.Unavailable;
 				}
@@ -165,9 +165,14 @@ namespace LifeSim.Gameplay.Actions
 
 			if (_householdActionHandler.Handles(command.ActionId))
 			{
-				return _householdActionHandler.TryCreateEffects(command, definition, out effects)
-					? ActionFailure.None
-					: ActionFailure.Unavailable;
+				if (!_householdActionHandler.TryCreateEffects(command, definition, out effects))
+				{
+					return ActionFailure.Unavailable;
+				}
+
+				effects = _householdActionHandler.WithFurnitureBonus(command, effects);
+
+				return ActionFailure.None;
 			}
 
 			if (_foodActionHandler != null && FoodActionHandler.IsFoodActionId(command.ActionId))
@@ -201,6 +206,8 @@ namespace LifeSim.Gameplay.Actions
 			{
 				return ActionFailure.Unavailable;
 			}
+
+			effects = _householdActionHandler.WithFurnitureBonus(command, effects);
 
 			return ActionFailure.None;
 		}
@@ -267,6 +274,11 @@ namespace LifeSim.Gameplay.Actions
 			if (_foodActionHandler != null && FoodActionHandler.IsFoodActionId(definition.Id))
 			{
 				return true;
+			}
+
+			if (definition.Id == ActionCommand.ToggleLightActionId)
+			{
+				return definition.Minutes > 0;
 			}
 
 			if (SocialActionHandler.IsSocialActionId(definition.Id))

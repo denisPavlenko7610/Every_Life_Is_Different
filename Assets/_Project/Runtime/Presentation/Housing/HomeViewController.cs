@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using LifeSim.Application.Session;
 using LifeSim.Presentation.Cameras;
 using LifeSim.Presentation.Input;
 using LifeSim.Presentation.UI.Common;
@@ -9,16 +11,18 @@ namespace LifeSim.Presentation.Housing
 {
 	public sealed class HomeViewController : IStartable, ITickable
 	{
-		private readonly HouseCutaway _home;
+		private readonly IReadOnlyList<HomeBuilding> _homes;
+		private readonly GameSession _session;
 		private readonly PrototypeCameraController _rig;
 		private readonly WorldInputContext _input;
 		private readonly UiRouter _router;
 		private readonly UiToolkitPointerBlocker _blocker;
 
-		public HomeViewController(HouseCutaway home, PrototypeCameraController rig, WorldInputContext input, UiRouter router,
+		public HomeViewController(TownHomes homes, GameSession session, PrototypeCameraController rig, WorldInputContext input, UiRouter router,
 			UiToolkitPointerBlocker blocker)
 		{
-			_home = home;
+			_homes = homes.All;
+			_session = session;
 			_rig = rig;
 			_input = input;
 			_router = router;
@@ -29,7 +33,21 @@ namespace LifeSim.Presentation.Housing
 
 		public WallView View { get; private set; }
 
-		public bool ShowsInterior => _home.ShowsInterior;
+		public bool ShowsInterior
+		{
+			get
+			{
+				foreach (HomeBuilding home in _homes)
+				{
+					if (home.Cutaway.ShowsInterior)
+					{
+						return true;
+					}
+				}
+
+				return false;
+			}
+		}
 
 		public void Start()
 		{
@@ -62,21 +80,41 @@ namespace LifeSim.Presentation.Housing
 
 		public bool IsSeeThrough(Vector3 surfacePoint)
 		{
-			return _home.IsSeeThrough(surfacePoint);
+			foreach (HomeBuilding home in _homes)
+			{
+				if (home.Cutaway.IsSeeThrough(surfacePoint))
+				{
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		private void Refresh()
 		{
-			CameraPose pose = _rig.Current;
-			Vector3 pivot = _home.transform.InverseTransformPoint(pose.Pivot);
-
-			if (_router.Contains(UiRoute.Build) || WallViewRules.ShowsInterior(_home.Footprint, new Vector2(pivot.x, pivot.z), pose.ViewSize, _rig.IsTownOverview))
+			if (_session.IsDisposed)
 			{
-				_home.ShowInterior(View, Quaternion.Euler(0f, pose.Yaw, 0f) * Vector3.forward);
+				return;
 			}
-			else if (_home.ShowsInterior)
+
+			CameraPose pose = _rig.Current;
+			string ownHomeId = _session.Characters.Get(_session.ControlledActorId).State.HomeId;
+
+			foreach (HomeBuilding home in _homes)
 			{
-				_home.ShowWhole();
+				HouseCutaway cutaway = home.Cutaway;
+				Vector3 pivot = cutaway.transform.InverseTransformPoint(pose.Pivot);
+
+				if (home.HomeId == ownHomeId
+					&& (_router.Contains(UiRoute.Build) || WallViewRules.ShowsInterior(cutaway.Footprint, new Vector2(pivot.x, pivot.z), pose.ViewSize, _rig.IsTownOverview)))
+				{
+					cutaway.ShowInterior(View, Quaternion.Euler(0f, pose.Yaw, 0f) * Vector3.forward);
+				}
+				else if (cutaway.ShowsInterior)
+				{
+					cutaway.ShowWhole();
+				}
 			}
 		}
 	}

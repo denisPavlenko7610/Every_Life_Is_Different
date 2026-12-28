@@ -39,7 +39,7 @@ namespace LifeSim.Gameplay.Housing
 	{
 		public HomeGood(string id, HomeGoodCategory category, long price, HomeObstacle footprint, HomePoint? approach = null, bool needsRoof = false,
 			bool isFlat = false, HomeSeatKind seat = HomeSeatKind.None, HomeSeatNeed seatNeed = default, HomeObstacle? surface = null,
-			bool needsSurface = false)
+			bool needsSurface = false, int restBonusPercent = 0)
 		{
 			if (string.IsNullOrWhiteSpace(id))
 			{
@@ -72,6 +72,7 @@ namespace LifeSim.Gameplay.Housing
 			SeatNeed = seatNeed;
 			Surface = surface;
 			NeedsSurface = needsSurface;
+			RestBonusPercent = restBonusPercent;
 		}
 
 		public string Id { get; }
@@ -79,6 +80,8 @@ namespace LifeSim.Gameplay.Housing
 		public HomeGoodCategory Category { get; }
 
 		public long Price { get; }
+
+		public int RestBonusPercent { get; }
 
 		public HomeObstacle Footprint { get; }
 

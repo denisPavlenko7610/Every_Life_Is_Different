@@ -3,7 +3,6 @@
     <ui:VisualElement name="town-map" class="ui-layer" picking-mode="Ignore">
         <ui:Button name="map-open" class="button map-open">
             <ui:VisualElement class="ui-icon ui-icon--map map-open__icon" picking-mode="Ignore" />
-            <ui:Label name="map-open-label" class="map-open__label" picking-mode="Ignore" />
         </ui:Button>
         <ui:VisualElement name="map-overview" class="ui-layer hidden" picking-mode="Ignore">
             <ui:VisualElement name="map-markers" class="ui-layer" picking-mode="Ignore" />

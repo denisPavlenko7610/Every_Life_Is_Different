@@ -1,3 +1,4 @@
+using LifeSim.Gameplay.Housing;
 using LifeSim.Gameplay.Simulation.Clock;
 using UnityEngine;
 
@@ -7,6 +8,9 @@ namespace LifeSim.Presentation.Lighting
 	{
 		public const float HomeDayIntensity = 8f;
 		public const float HomeLampIntensity = 18f;
+		public const float HomeFillBesideLampsIntensity = 5f;
+		public const int MaxShadowedLamps = 4;
+		public const float LitThreshold = 0.01f;
 
 		private static readonly Color HomeDayColor = new Color(1f, 0.95f, 0.86f);
 		private static readonly Color HomeLampColor = new Color(1f, 0.76f, 0.46f);
@@ -59,9 +63,14 @@ namespace LifeSim.Presentation.Lighting
 			return DayLight.Lerp(from.Light, to.Light, Mathf.InverseLerp(from.Minute, to.Minute, minute));
 		}
 
-		public static float HomeLightIntensity(float lamps)
+		public static bool IsLampLit(HomeLightMode mode, float lamps)
 		{
-			return Mathf.Lerp(HomeDayIntensity, HomeLampIntensity, lamps);
+			return mode == HomeLightMode.On || mode == HomeLightMode.Auto && lamps > LitThreshold;
+		}
+
+		public static float HomeLightIntensity(float lamps, bool hasOwnLamps = false)
+		{
+			return Mathf.Lerp(HomeDayIntensity, hasOwnLamps ? HomeFillBesideLampsIntensity : HomeLampIntensity, lamps);
 		}
 
 		public static Color HomeLightColor(float lamps)

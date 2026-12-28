@@ -50,6 +50,17 @@ namespace LifeSim.Tests
 			Assert.That(owner, Is.SameAs(bed));
 		}
 
+		[TestCase("town.h01.home", "town.h02.home", true)]
+		[TestCase("town.h01.home", "town.h01.home", false)]
+		[TestCase("town.h01.home", null, false)]
+		[TestCase("", "town.h02.home", false)]
+		public void IsForeignTo_RefusesOnlyAnotherResidentsHome(string objectHome, string actorHome, bool expected)
+		{
+			_objects.Register("bed", BedDefinition, new[] { "bed.slot" }, homeId: objectHome);
+
+			Assert.That(_objects.Get("bed").IsForeignTo(actorHome), Is.EqualTo(expected));
+		}
+
 		[Test]
 		public void Register_KeepsTheHomeThroughSaving()
 		{
