@@ -36,7 +36,7 @@ namespace LifeSim.Gameplay.Actions
 		{
 			long gameTick = _currentTick();
 
-			if (plan == null || string.IsNullOrWhiteSpace(executionId) || gameTick < 0)
+			if (gameTick < 0)
 			{
 				throw new ArgumentException("A valid completed social action is required.");
 			}

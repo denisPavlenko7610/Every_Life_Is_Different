@@ -139,6 +139,7 @@ namespace LifeSim.Gameplay.AI
 		public string SlotId;
 		public string ActionId;
 		public SocialActionRequestSnapshot SocialRequest;
+		public FoodPurchaseRequestSnapshot PurchaseRequest;
 		public bool IsEligible;
 		public UtilityCandidateRejection Rejection;
 		public long NeedFit;

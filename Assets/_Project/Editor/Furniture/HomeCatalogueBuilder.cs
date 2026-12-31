@@ -51,7 +51,7 @@ namespace LifeSim.Editor.Furniture
 
 		private static readonly GoodSpec[] Goods =
 		{
-			new GoodSpec("sofa_basic", HomeGoodCategory.Seating, "Sit", "Relax", "Eat") { Approach = new Vector2(0f, 0.9f), Yaw = FrontApproach, Pose = 0.09f, PoseForward = 0.27f, Seat = HomeSeatKind.Lounge },
+			new GoodSpec("sofa_basic", HomeGoodCategory.Seating, "Sit", "Relax", "Eat") { Approach = new Vector2(0f, 0.9f), Yaw = FrontApproach, Pose = 0.02f, PoseForward = 0.27f, Seat = HomeSeatKind.Lounge },
 			new GoodSpec("armchair_basic", HomeGoodCategory.Seating, "Sit", "Relax", "Eat") { Approach = new Vector2(0f, 0.9f), Yaw = FrontApproach, Pose = 0.01f, PoseForward = 0.2f, Seat = HomeSeatKind.Lounge },
 			new GoodSpec("chair_padded", HomeGoodCategory.Seating, "Sit", "Eat", "Relax") { Approach = new Vector2(-0.65f, 0f), Yaw = SideApproach, Pose = -0.02f, PoseForward = 0.05f, Seat = HomeSeatKind.Chair },
 			new GoodSpec("chair_office", HomeGoodCategory.Seating, "Sit") { Approach = new Vector2(0.8f, 0f), Yaw = -SideApproach, Pose = -0.02f, PoseForward = 0.05f, Seat = HomeSeatKind.Chair },

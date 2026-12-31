@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Actions.Effects;
 using LifeSim.Gameplay.Characters;
 using LifeSim.Gameplay.Needs;
@@ -13,6 +14,8 @@ namespace LifeSim.Gameplay.AI
 		public const decimal ReliableTraitBias = 0.25m;
 
 		private const string SleepActionId = "sleep";
+		private const string NapActionId = "nap";
+		private const decimal ShoppingPressure = 0.5m;
 		private const decimal SleepNeedThreshold = 85m;
 		private const decimal MealNeedThreshold = 85m;
 		private const decimal HygieneNeedThreshold = 85m;
@@ -24,6 +27,8 @@ namespace LifeSim.Gameplay.AI
 		private const int LunchEndMinute = 14 * GameCalendar.MinutesPerHour;
 		private const int DinnerStartMinute = 18 * GameCalendar.MinutesPerHour;
 		private const int DinnerEndMinute = 20 * GameCalendar.MinutesPerHour;
+		private const int ShoppingStartMinute = 8 * GameCalendar.MinutesPerHour;
+		private const int ShoppingEndMinute = 18 * GameCalendar.MinutesPerHour;
 		private const int ShowerStartMinute = 20 * GameCalendar.MinutesPerHour;
 		private const int ShowerEndMinute = 22 * GameCalendar.MinutesPerHour;
 
@@ -56,6 +61,16 @@ namespace LifeSim.Gameplay.AI
 				bool inSleepWindow = minuteOfDay >= SleepStartMinute || minuteOfDay < SleepEndMinute;
 
 				return ScoreRoutine(actor.Needs, NeedKind.Energy, SleepNeedThreshold, inSleepWindow);
+			}
+
+			if (actionId == NapActionId && HasPositiveEffect(effects, NeedKind.Energy))
+			{
+				return actor.Needs.LevelOf(NeedKind.Energy) == NeedLevel.Normal ? -1m : 0m;
+			}
+
+			if (actionId == FoodPurchaseRequest.ActionId)
+			{
+				return IsInWindow(minuteOfDay, ShoppingStartMinute, ShoppingEndMinute) ? ShoppingPressure : -1m;
 			}
 
 			if (HasPositiveEffect(effects, NeedKind.Hunger))

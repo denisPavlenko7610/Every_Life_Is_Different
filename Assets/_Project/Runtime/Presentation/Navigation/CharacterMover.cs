@@ -21,8 +21,11 @@ namespace LifeSim.Presentation.Navigation
 		public const float WaypointReach = 0.2f;
 
 		private const float DefaultTurnSeconds = 0.6f;
-		private const float SteeringDegreesPerSecond = 420f;
-		private const float Acceleration = 6f;
+		private const float FastestTurn = 300f;
+		private const float TurnSmoothing = 0.16f;
+		private const float LookAhead = 0.5f;
+		private const float SteeringSpeed = 0.1f;
+		private const float Acceleration = 4.5f;
 		private const float StandingSpeed = 0.4f;
 		private const float MeshLift = 0.035f;
 		private const float SnapDistance = 0.12f;
@@ -44,6 +47,8 @@ namespace LifeSim.Presentation.Navigation
 		private Vector3[] _corners = Array.Empty<Vector3>();
 		private int _nextCorner;
 		private float _throttle = 1f;
+		private float _catchUp = 1f;
+		private float _turnVelocity;
 
 		private enum Leg
 		{
@@ -59,9 +64,13 @@ namespace LifeSim.Presentation.Navigation
 
 		public float TurnDegrees { get; private set; }
 
+		public float TurnPlayback => _turnTrack != null ? _turnTrack.Length / _turnSeconds : GaitRules.TurnRate;
+
 		public bool IsTurning => Status == MoveStatus.Moving && TurnDegrees != 0f;
 
 		public bool IsMoving => Status == MoveStatus.Moving;
+
+		private bool IsSpedUp => _timeScale > 1f;
 
 		public bool IsSuspended => _agent != null && !_agent.enabled;
 
@@ -83,7 +92,7 @@ namespace LifeSim.Presentation.Navigation
 
 		public float Radius => _agent.radius;
 
-		public float TravelSpeed => GaitRules.SpeedOf(Gait);
+		public float TravelSpeed => GaitRules.SpeedOf(Gait) * _catchUp;
 
 		public float MaximumFrameTravel => TravelSpeed * _timeScale * Time.maximumDeltaTime;
 
@@ -113,6 +122,7 @@ namespace LifeSim.Presentation.Navigation
 			}
 
 			_agent.baseOffset = -MeshLift;
+			_agent.updateRotation = false;
 			ApplyPace();
 		}
 
@@ -149,6 +159,51 @@ namespace LifeSim.Presentation.Navigation
 			{
 				_traffic?.Advance(this, Time.deltaTime * _timeScale);
 			}
+
+			KeepToRoute();
+			FaceRoute(Time.deltaTime * _timeScale);
+		}
+
+		private void FaceRoute(float seconds)
+		{
+			if (seconds <= 0f || !IsTravelling || IsTurning || _agent.velocity.magnitude < SteeringSpeed * _timeScale)
+			{
+				_turnVelocity = 0f;
+
+				return;
+			}
+
+			Vector3 direction = RouteDirection();
+			float yaw = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
+			float turned = Mathf.SmoothDampAngle(transform.eulerAngles.y, yaw, ref _turnVelocity, TurnSmoothing, FastestTurn, seconds);
+			transform.rotation = Quaternion.Euler(0f, turned, 0f);
+		}
+
+		private Vector3 RouteDirection()
+		{
+			Vector3 heading = Heading;
+			Vector3 corner = _agent.steeringTarget;
+			float distance = FlatDistance(corner, transform.position);
+
+			if (distance >= LookAhead)
+			{
+				return heading;
+			}
+
+			for (int index = _nextCorner; index < _corners.Length - 1; index++)
+			{
+				if (FlatDistance(_corners[index], corner) > CornerReach)
+				{
+					continue;
+				}
+
+				Vector3 next = _corners[index + 1] - _corners[index];
+				next.y = 0f;
+
+				return next.sqrMagnitude < CornerReach * CornerReach ? heading : Vector3.Slerp(next.normalized, heading, 0.5f + distance / LookAhead * 0.5f);
+			}
+
+			return heading;
 		}
 
 		public void SetTimeScale(float scale)
@@ -183,6 +238,39 @@ namespace LifeSim.Presentation.Navigation
 			ApplyPace();
 
 			LimitVelocity();
+		}
+
+		public void SetCatchUp(float factor)
+		{
+			if (Mathf.Approximately(_catchUp, factor))
+			{
+				return;
+			}
+
+			_catchUp = factor;
+			ApplyPace();
+			LimitVelocity();
+		}
+
+		private void KeepToRoute()
+		{
+			if (!IsSpedUp || !IsTravelling || _agent.pathPending || _agent.isStopped)
+			{
+				return;
+			}
+
+			ApplyPace();
+			_agent.velocity = Heading * _agent.speed;
+		}
+
+		private float SpeedToCorner()
+		{
+			if (!IsSpedUp || !IsTravelling || !_agent.isOnNavMesh || !_agent.hasPath || Time.deltaTime <= 0f)
+			{
+				return float.PositiveInfinity;
+			}
+
+			return Mathf.Max(FlatDistance(_agent.steeringTarget, transform.position), CornerReach) / Time.deltaTime;
 		}
 
 		private void LimitVelocity()
@@ -426,11 +514,10 @@ namespace LifeSim.Presentation.Navigation
 		private void BeginTurn(float degrees)
 		{
 			_turnTrack = TurnTracks?.Invoke(degrees);
-			_turnSeconds = _turnTrack != null && _turnTrack.Length > 0f ? _turnTrack.Length / GaitRules.TurnRate : DefaultTurnSeconds;
+			_turnSeconds = _turnTrack != null && _turnTrack.Length > 0f ? GaitRules.TurnSeconds(_turnTrack.Length, degrees) : DefaultTurnSeconds;
 			_turnFrom = transform.eulerAngles.y;
 			_turnProgress = 0f;
 			TurnDegrees = degrees;
-			_agent.updateRotation = false;
 		}
 
 		private void AdvanceTurn()
@@ -451,7 +538,6 @@ namespace LifeSim.Presentation.Navigation
 		{
 			TurnDegrees = 0f;
 			_turnTrack = null;
-			_agent.updateRotation = true;
 		}
 
 		private void HoldOrRelease()
@@ -466,9 +552,8 @@ namespace LifeSim.Presentation.Navigation
 
 		private void ApplyPace()
 		{
-			_agent.speed = GaitRules.SpeedOf(Gait) * _timeScale * _throttle;
+			_agent.speed = Mathf.Min(TravelSpeed * _timeScale * _throttle, SpeedToCorner());
 			_agent.acceleration = Acceleration * Mathf.Max(1f, _timeScale * _timeScale);
-			_agent.angularSpeed = SteeringDegreesPerSecond * Mathf.Max(1f, _timeScale);
 		}
 
 		private bool TryCalculatePath(Vector3 destination)

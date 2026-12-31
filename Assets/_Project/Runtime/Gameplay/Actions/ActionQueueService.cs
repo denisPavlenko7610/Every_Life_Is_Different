@@ -57,6 +57,7 @@ namespace LifeSim.Gameplay.Actions
 			_autonomyCooldownTicks = autonomyCooldownTicks;
 			_chooser = chooser;
 			_autonomousChooser = autonomousChooser;
+			Partners = new ConversationPartners(_service, CurrentSourceOf);
 			_service.ExecutionChanged += OnExecutionChanged;
 		}
 
@@ -81,6 +82,8 @@ namespace LifeSim.Gameplay.Actions
 
 			return _actors.TryGetValue(actorId, out ActorQueue actor) ? actor.Pending : Array.Empty<QueuedAction>();
 		}
+
+		public ConversationPartners Partners { get; }
 
 		public QueueSource CurrentSourceOf(string actorId)
 		{
@@ -159,7 +162,6 @@ namespace LifeSim.Gameplay.Actions
 
 			Dictionary<string, ActorQueue> restored = new Dictionary<string, ActorQueue>(StringComparer.Ordinal);
 			HashSet<int> itemIds = new HashSet<int>();
-			int highestItemId = 0;
 
 			foreach (QueueActorSnapshot savedActor in snapshot.Actors)
 			{
@@ -208,16 +210,9 @@ namespace LifeSim.Gameplay.Actions
 					}
 
 					actor.Items.Add(new QueuedAction(savedItem.Id, command, savedItem.Source, savedItem.SlotWaitStartedAtTick));
-
-					highestItemId = Math.Max(highestItemId, savedItem.Id);
 				}
 
 				restored.Add(savedActor.ActorId, actor);
-			}
-
-			if (snapshot.NextId < highestItemId)
-			{
-				return false;
 			}
 
 			foreach (KeyValuePair<string, ActorQueue> actor in restored)
@@ -372,6 +367,7 @@ namespace LifeSim.Gameplay.Actions
 
 		private SubmitResult ReplaceCurrent(ActionCommand command, int itemId)
 		{
+			Partners.Release(command);
 			bool wasRunning = _service.CurrentOf(command.ActorId) != null;
 			SubmitResult result = _service.Submit(command);
 
@@ -480,7 +476,7 @@ namespace LifeSim.Gameplay.Actions
 				}
 			}
 
-			if (actor.Mode != AutonomyMode.BasicNeeds || actor.PlayerCount > 0 || actor.Items.Count > 0)
+			if (actor.Mode != AutonomyMode.BasicNeeds || actor.Items.Count > 0)
 			{
 				return;
 			}
@@ -561,6 +557,11 @@ namespace LifeSim.Gameplay.Actions
 					continue;
 				}
 
+				if (item.Source == QueueSource.Player)
+				{
+					Partners.Release(item.Command);
+				}
+
 				SubmitResult result = _service.Submit(item.Command);
 
 				if (result.Started)
@@ -638,8 +639,6 @@ namespace LifeSim.Gameplay.Actions
 		{
 			switch (failure)
 			{
-				case ActionFailure.SlotOccupied:
-					return QueueSkipReason.SlotOccupied;
 				case ActionFailure.UnknownTarget:
 				case ActionFailure.UnknownSlot:
 					return QueueSkipReason.TargetUnavailable;
@@ -658,7 +657,7 @@ namespace LifeSim.Gameplay.Actions
 			gameTick = _time;
 
 			if (_autonomousChooser == null || !_autonomousChooser(actorId, _time, out command, out gameTick)
-				|| command.ActorId != actorId || command.Reservations == null || !_isTargetAvailable(command))
+				|| command.ActorId != actorId || !_isTargetAvailable(command))
 			{
 				return false;
 			}
@@ -671,7 +670,6 @@ namespace LifeSim.Gameplay.Actions
 		private static bool SameCommand(ActionCommand left, ActionCommand right)
 		{
 			if (left.ActorId != right.ActorId || left.ActionId != right.ActionId
-				|| left.Reservations == null || right.Reservations == null
 				|| left.Reservations.Count != right.Reservations.Count)
 			{
 				return false;

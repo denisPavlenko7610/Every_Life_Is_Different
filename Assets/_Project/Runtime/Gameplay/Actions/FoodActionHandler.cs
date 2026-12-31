@@ -87,11 +87,6 @@ namespace LifeSim.Gameplay.Actions
 				return false;
 			}
 
-			if (command.PurchaseRequest != null && command.ActionId != BuyFoodActionId)
-			{
-				return false;
-			}
-
 			if (command.ActionId == BuyFoodActionId)
 			{
 				return TryCreateBuyFoodPlan(command, action, actor, target, out plan);
@@ -285,8 +280,7 @@ namespace LifeSim.Gameplay.Actions
 			FoodPurchaseRequest request = plan.PurchaseRequest;
 			long gameTick = _gameTick();
 
-			return request != null
-				&& gameTick >= 0
+			return gameTick >= 0
 				&& _kitchen.Buy(
 					executionId,
 					_characters.Get(command.ActorId).AccountId,
@@ -379,7 +373,7 @@ namespace LifeSim.Gameplay.Actions
 
 			foreach (KeyValuePair<string, int> item in _kitchen.Pantry.StockOf(command.TargetId).Items)
 			{
-				if (item.Value <= 0 || _kitchen.AvailableOf(command.TargetId, item.Key) <= 0
+				if (_kitchen.AvailableOf(command.TargetId, item.Key) <= 0
 					|| !_catalog.TryGetFood(item.Key, out FoodDefinition food) || food.Hunger <= 0m || food.Kind == "ingredient")
 				{
 					continue;
@@ -405,7 +399,7 @@ namespace LifeSim.Gameplay.Actions
 
 			plan = new FoodActionPlan(FoodActionKind.TakeFood, action.Id, selected.Id, string.Empty, command.TargetId, action.Minutes, 0, new string[0]);
 
-			return action.Minutes > 0;
+			return true;
 		}
 
 		private bool TryCreateBuyFoodPlan(ActionCommand command, ActionDefinition action, Character actor, WorldObject target, out FoodActionPlan plan)
@@ -443,8 +437,7 @@ namespace LifeSim.Gameplay.Actions
 
 			if (command.TargetId == storageId)
 			{
-				return target.DefinitionId == FridgeDefinitionId
-					&& (storage.HomeId == WorldObject.NoHome || storage.HomeId == actor.State.HomeId);
+				return storage.HomeId == WorldObject.NoHome || storage.HomeId == actor.State.HomeId;
 			}
 
 			return target.DefinitionId == GroceryCounterDefinitionId
@@ -591,18 +584,7 @@ namespace LifeSim.Gameplay.Actions
 
 				foreach (string storageId in storageIds)
 				{
-					CookFailure failure;
-
-					try
-					{
-						failure = _kitchen.CanBeginCook(recipe.Id, storageId, skillLevel, equipmentIds, _edition);
-					}
-					catch (FormatException)
-					{
-						continue;
-					}
-
-					if (failure != CookFailure.None)
+					if (_kitchen.CanBeginCook(recipe.Id, storageId, skillLevel, equipmentIds, _edition) != CookFailure.None)
 					{
 						continue;
 					}

@@ -33,7 +33,7 @@ namespace LifeSim.Gameplay.Actions
 				throw new ArgumentOutOfRangeException(nameof(kind), "Unknown food action kind.");
 			}
 
-			if (string.IsNullOrWhiteSpace(actionId) || durationTicks <= 0 || skillLevel < 0)
+			if (durationTicks <= 0 || skillLevel < 0)
 			{
 				throw new ArgumentException("Food action plan values are invalid.");
 			}

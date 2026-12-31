@@ -71,7 +71,10 @@ namespace LifeSim.Editor.Animation
 			new HandWorkMotion("wash", CharacterClipPlayer.IdleKey, 6f, 36f, 46f, Wash),
 			new HandWorkMotion("type", SitKey, 8f, 24f, 14f, Type),
 			new HandWorkMotion("eat", SitKey, 8f, 8f, 12f, Eat),
-			new HandWorkMotion("read", SitKey, 10f, 0f, 30f, Read)
+			new HandWorkMotion("read", SitKey, 10f, 0f, 30f, Read),
+			new HandWorkMotion("wave", CharacterClipPlayer.IdleKey, 3f, 0f, 0f, Wave),
+			new HandWorkMotion("listen", CharacterClipPlayer.IdleKey, 6f, 3f, 6f, Listen),
+			new HandWorkMotion("refuse", CharacterClipPlayer.IdleKey, 2.5f, -3f, 4f, Refuse)
 		};
 
 		private static HandWorkFrame Cook(float phase, Vector3 mouth)
@@ -112,14 +115,46 @@ namespace LifeSim.Editor.Animation
 		private static HandWorkFrame Eat(float phase, Vector3 mouth)
 		{
 			float bite = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(0.5f - Mathf.Cos(phase * FullTurn * 2f) * 0.9f));
-			Vector3 lowered = new Vector3(0.15f, 0.72f, 0.34f);
+			Vector3 lowered = new Vector3(0.15f, 0.87f, 0.4f);
 			Vector3 raised = mouth + new Vector3(0.09f, -0.09f, 0.1f);
 			Vector3 wrist = Vector3.Lerp(lowered, raised, bite) + Vector3.forward * (Mathf.Sin(bite * Mathf.PI) * 0.05f);
 			Vector3 fingers = Vector3.Slerp(new Vector3(-0.35f, -0.15f, 0.9f), new Vector3(-0.75f, 0.55f, -0.35f), bite);
 			Vector3 palm = Vector3.Slerp(new Vector3(-0.6f, -0.8f, 0f), new Vector3(-0.4f, -0.1f, -0.9f), bite);
-			HandTarget left = new HandTarget(new Vector3(-0.17f, 0.67f, 0.35f), new Vector3(0.55f, -0.12f, 0.8f), new Vector3(0.1f, -1f, 0f), 0.1f);
+			HandTarget left = new HandTarget(new Vector3(-0.17f, 0.85f, 0.41f), new Vector3(0.55f, -0.12f, 0.8f), new Vector3(0.1f, -1f, 0f), 0.1f);
 
 			return new HandWorkFrame(left, new HandTarget(wrist, fingers, palm, -0.45f));
+		}
+
+		private static HandWorkFrame Wave(float phase, Vector3 mouth)
+		{
+			const float swings = 4f;
+			float swing = Mathf.Sin(phase * FullTurn * swings);
+			HandTarget right = new HandTarget(new Vector3(0.36f + swing * 0.05f, mouth.y - 0.06f, 0.2f), new Vector3(swing * 0.35f, 1f, 0.05f), Vector3.forward, 0.4f);
+
+			return new HandWorkFrame(RestingLeft(), right);
+		}
+
+		private static HandWorkFrame Listen(float phase, Vector3 mouth)
+		{
+			float breath = Mathf.Sin(phase * FullTurn) * 0.006f;
+			HandTarget left = new HandTarget(new Vector3(-0.09f, 1f + breath, 0.23f), new Vector3(0.95f, -0.2f, 0.15f), new Vector3(0f, -0.25f, -1f), 0f);
+			HandTarget right = new HandTarget(new Vector3(0.1f, 1.02f + breath, 0.27f), new Vector3(-0.95f, -0.2f, 0.1f), new Vector3(0f, -0.25f, -1f), 0f);
+
+			return new HandWorkFrame(left, right);
+		}
+
+		private static HandWorkFrame Refuse(float phase, Vector3 mouth)
+		{
+			float shake = Mathf.Sin(phase * FullTurn * 3f) * 0.045f;
+			HandTarget left = new HandTarget(new Vector3(-0.17f - shake, 1.2f, 0.33f), new Vector3(0.1f, 1f, 0.15f), Vector3.forward, 0.45f);
+			HandTarget right = new HandTarget(new Vector3(0.17f + shake, 1.2f, 0.33f), new Vector3(-0.1f, 1f, 0.15f), Vector3.forward, 0.45f);
+
+			return new HandWorkFrame(left, right);
+		}
+
+		private static HandTarget RestingLeft()
+		{
+			return new HandTarget(new Vector3(-0.27f, 0.86f, 0.06f), new Vector3(0.05f, -1f, 0.15f), new Vector3(1f, 0f, 0f), 0f);
 		}
 
 		private static HandWorkFrame Read(float phase, Vector3 mouth)

@@ -40,6 +40,11 @@ namespace LifeSim.Presentation.UI.Interaction
 			return text;
 		}
 
+		public string DurationOf(string actionId)
+		{
+			return Duration(_catalog.TryGetAction(actionId, out ActionDefinition definition) ? definition.Minutes : 0);
+		}
+
 		public string Duration(int totalMinutes)
 		{
 			return _text.Format(DurationKey, new TextArguments().Text(DurationArgument, Span(totalMinutes)));

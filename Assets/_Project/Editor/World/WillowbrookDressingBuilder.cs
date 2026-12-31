@@ -40,7 +40,7 @@ namespace LifeSim.Editor.World
 		private const float RoadLevel = 0.024f;
 		private const float PathLevel = 0.04f;
 		private const float MarkingLevel = 0.036f;
-		private const float TownShadowDistance = 900f;
+		private const float DefaultShadowDistance = 120f;
 
 		private static readonly float[] RoadCenters = { -44f, 44f };
 
@@ -190,7 +190,7 @@ namespace LifeSim.Editor.World
 			Light sun = town.Find("Sun").GetComponent<Light>();
 			sun.color = new Color(1f, 0.94f, 0.82f);
 			sun.intensity = 2f;
-			sun.shadowStrength = 0.7f;
+			sun.shadowStrength = 0.88f;
 			sun.transform.rotation = Quaternion.Euler(46f, -20f, 0f);
 			RenderSettings.sun = sun;
 			RenderSettings.ambientMode = AmbientMode.Trilight;
@@ -208,11 +208,12 @@ namespace LifeSim.Editor.World
 
 			if (profile.TryGet(out ShadowsVolumeOverride shadows))
 			{
-				shadows.maxShadowDistance.Override(TownShadowDistance);
-				shadows.cascadeCount.Override(4);
-				shadows.cascadeSplit0.Override(0.06f);
-				shadows.cascadeSplit1.Override(0.16f);
-				shadows.cascadeSplit2.Override(0.42f);
+				shadows.maxShadowDistance.Override(DefaultShadowDistance);
+				shadows.cascadeCount.overrideState = false;
+				shadows.cascadeSplit0.Override(0.1f);
+				shadows.cascadeSplit1.Override(0.25f);
+				shadows.cascadeSplit2.Override(0.5f);
+				shadows.lastCascadeBorder.Override(0.1f);
 			}
 
 			if (profile.TryGet(out ExposureVolume exposure))
@@ -222,13 +223,21 @@ namespace LifeSim.Editor.World
 
 			if (profile.TryGet(out ColorAdjustments color))
 			{
-				color.contrast.Override(5f);
-				color.saturation.Override(14f);
+				color.contrast.Override(10f);
+				color.saturation.Override(12f);
 			}
 
 			if (profile.TryGet(out Vignette vignette))
 			{
-				vignette.intensity.Override(0f);
+				vignette.intensity.Override(0.14f);
+				vignette.smoothness.Override(0.5f);
+			}
+
+			if (profile.TryGet(out Bloom bloom))
+			{
+				bloom.threshold.Override(1f);
+				bloom.intensity.Override(0.15f);
+				bloom.scatter.Override(0.6f);
 			}
 
 			EditorUtility.SetDirty(profile);

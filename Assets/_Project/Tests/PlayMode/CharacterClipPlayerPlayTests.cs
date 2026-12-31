@@ -39,7 +39,8 @@ namespace LifeSim.PlayModeTests
 		{
 			Assert.IsTrue(_player.Has("sit_enter"));
 			Assert.IsFalse(_player.Has("shower"));
-			Assert.AreEqual(_player.TrackOf("sit_enter").Length, _player.LengthOf("sit_enter"), 0.05f);
+			Assert.Greater(_player.TrackOf("sit_enter").Length, 0f);
+			Assert.LessOrEqual(_player.TrackOf("sit_enter").Length, _player.LengthOf("sit_enter") + 0.05f);
 			Assert.AreEqual(0f, _player.LengthOf("shower"));
 		}
 

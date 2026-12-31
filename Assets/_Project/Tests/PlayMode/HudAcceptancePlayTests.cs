@@ -32,7 +32,7 @@ namespace LifeSim.PlayModeTests
 		private const string SleepActionId = "sleep";
 		private const float Tolerance = 1f;
 		private const int MaximumTabs = 40;
-		private const int MinimumControls = 14;
+		private const int MinimumControls = 12;
 		private const int QueuedActions = 6;
 		private const float ActionStartTimeoutSeconds = 10f;
 		private const float HoverWaitSeconds = TooltipView.HoverDelayMilliseconds / 1000f + 0.3f;

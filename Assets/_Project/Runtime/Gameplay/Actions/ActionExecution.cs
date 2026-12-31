@@ -232,7 +232,7 @@ namespace LifeSim.Gameplay.Actions
 			}
 
 			if (snapshot.Stage == ActionStage.Approach && (snapshot.StageTicks > snapshot.ApproachTimeoutTicks || snapshot.PerformedTicks != 0
-					|| travelRoute != null && (travelRoute.DurationTicks == 0 || snapshot.StageTicks >= travelRoute.DurationTicks))
+					|| travelRoute != null && snapshot.StageTicks >= travelRoute.DurationTicks)
 				|| snapshot.Stage == ActionStage.Perform && (snapshot.StageTicks >= durationTicks || snapshot.PerformedTicks != snapshot.StageTicks)
 				|| snapshot.Stage == ActionStage.Commit && (snapshot.StageTicks != durationTicks || snapshot.PerformedTicks != durationTicks)
 				|| travelRoute != null && snapshot.ApproachTimeoutTicks <= travelRoute.DurationTicks)
@@ -399,6 +399,18 @@ namespace LifeSim.Gameplay.Actions
 		internal bool Complete(bool retainReservations)
 		{
 			if (Stage != ActionStage.Commit)
+			{
+				return false;
+			}
+
+			Finish(ActionOutcome.Completed, ActionFailure.None, retainReservations);
+
+			return true;
+		}
+
+		internal bool CompleteEarly(bool retainReservations)
+		{
+			if (Stage != ActionStage.Perform)
 			{
 				return false;
 			}

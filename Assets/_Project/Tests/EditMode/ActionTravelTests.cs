@@ -133,6 +133,22 @@ namespace LifeSim.Tests
 			objects.Register(BedId, bed.Id, new[] { SlotId }, approachPosition: Destination);
 		}
 
+		[Test]
+		public void StopShort_EndsBeforeDestinationAcrossCornersAndNeverPassesOrigin()
+		{
+			TravelRoute route = new TravelRoute(new[]
+			{
+				new WorldPosition(0f, 0f, 0f),
+				new WorldPosition(4f, 0f, 0f),
+				new WorldPosition(4f, 0f, 1f)
+			}, 1f);
+
+			Assert.That(route.StopShort(0.5f).Destination, Is.EqualTo(new WorldPosition(4f, 0f, 0.5f)));
+			Assert.That(route.StopShort(2f).Destination, Is.EqualTo(new WorldPosition(3f, 0f, 0f)));
+			Assert.That(route.StopShort(10f).Destination, Is.EqualTo(route.Origin));
+			Assert.That(route.StopShort(10f).DurationTicks, Is.Zero);
+		}
+
 		private sealed class FixedTravelRouteProvider : ITravelRouteProvider
 		{
 			private readonly WorldPosition _corner;

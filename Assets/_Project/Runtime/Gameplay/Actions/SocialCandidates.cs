@@ -13,6 +13,8 @@ namespace LifeSim.Gameplay.Actions
 {
 	internal sealed class SocialCandidates
 	{
+		private const float IntroductionRange = 6f;
+
 		private readonly GameDataCatalog _catalog;
 		private readonly CharacterRegistry _characters;
 		private readonly WorldObjectRegistry _objects;
@@ -107,6 +109,67 @@ namespace LifeSim.Gameplay.Actions
 			candidates.Sort(CompareCommands);
 
 			return candidates.AsReadOnly();
+		}
+
+		internal IReadOnlyList<ActionCommand> CreateForPlayer(string actorId, string targetActorId)
+		{
+			List<ActionCommand> choices = new List<ActionCommand>();
+
+			if (actorId == targetActorId || !_characters.TryGet(actorId, out Character actor) || !_characters.TryGet(targetActorId, out Character target))
+			{
+				return choices.AsReadOnly();
+			}
+
+			SocialActionResponse response = ResponseOf(target);
+			string[] targets = { target.Id };
+			AddConversationCandidate(choices, actor.Id, GreetActionId, new SocialActionRequest(targets, response: response));
+
+			if (!_memory.HasContact(actor.Id, target.Id))
+			{
+				return choices.AsReadOnly();
+			}
+
+			AddConversationCandidate(choices, actor.Id, ChatActionId, new SocialActionRequest(targets, response: response));
+
+			if (_memory.TryFindKnownConflict(actor.Id, target.Id, out WorldFact conflict))
+			{
+				AddConversationCandidate(choices, actor.Id, ApologizeActionId, new SocialActionRequest(targets, factId: conflict.Id, response: response));
+			}
+
+			if (_memory.TryFindFlirtWelcome(actor.Id, target.Id, out WorldFact welcome))
+			{
+				AddConversationCandidate(choices, actor.Id, FlirtActionId, new SocialActionRequest(targets, consentFactId: welcome.Id, response: response));
+			}
+
+			foreach (Character other in _characters.All)
+			{
+				if (other.Id != actor.Id && other.Id != target.Id && !_memory.HasContact(target.Id, other.Id) && IsNear(target, other))
+				{
+					SocialActionResponse shared = response == SocialActionResponse.Accepted ? response : ResponseOf(other);
+					AddConversationCandidate(choices, actor.Id, IntroduceActionId, new SocialActionRequest(new[] { target.Id, other.Id }, response: shared));
+				}
+			}
+
+			return choices.AsReadOnly();
+		}
+
+		private static SocialActionResponse ResponseOf(Character target)
+		{
+			return target.Control == CharacterControl.Player ? SocialActionResponse.Accepted : SocialActionResponse.Unspecified;
+		}
+
+		private static bool IsNear(Character first, Character second)
+		{
+			if (!first.State.HasPosition || !second.State.HasPosition)
+			{
+				return false;
+			}
+
+			float x = first.State.Position.X - second.State.Position.X;
+			float y = first.State.Position.Y - second.State.Position.Y;
+			float z = first.State.Position.Z - second.State.Position.Z;
+
+			return x * x + y * y + z * z <= IntroductionRange * IntroductionRange;
 		}
 
 		private bool TryLowestNeed(Character target, out NeedKind need)

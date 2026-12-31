@@ -172,6 +172,28 @@ namespace LifeSim.Gameplay.Simulation
 			return Destination;
 		}
 
+		public TravelRoute StopShort(float distance)
+		{
+			if (distance < 0f || float.IsNaN(distance) || float.IsInfinity(distance))
+			{
+				throw new ArgumentOutOfRangeException(nameof(distance), "Stopping distance must be finite and not negative.");
+			}
+
+			double remainingDistance = _distance - distance;
+			List<WorldPosition> points = new List<WorldPosition> { Origin };
+
+			for (int index = 1; index < _points.Count && remainingDistance > 0d; index++)
+			{
+				WorldPosition from = _points[index - 1];
+				WorldPosition to = _points[index];
+				double segmentDistance = from.DistanceTo(to);
+				points.Add(remainingDistance >= segmentDistance ? to : WorldPosition.Lerp(from, to, (float)(remainingDistance / segmentDistance)));
+				remainingDistance -= segmentDistance;
+			}
+
+			return new TravelRoute(points, SpeedUnitsPerTick);
+		}
+
 		public TravelRouteSnapshot CaptureSnapshot()
 		{
 			WorldPositionSnapshot[] points = new WorldPositionSnapshot[_points.Count];

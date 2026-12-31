@@ -55,6 +55,27 @@ namespace LifeSim.Tests
 			}
 		}
 
+		[TestCase(-0.7f)]
+		[TestCase(0.7f)]
+		public void ChairIsPulledOutForTheBodyAndClearedOnLeaving(float right)
+		{
+			SeatPull pull = new SeatPull(0.4f, 0.12f, 0.5f);
+			Pose approach = ApproachAt(right, 0f);
+			List<string> keys = new List<string>();
+			PoseMotion motion = new PoseMotion(approach, approach, Seat, "sit", "sit_loop", TrackOf, false, pull);
+			Play(motion, keys, false);
+
+			CollectionAssert.Contains(keys, "sit_enter");
+			Assert.AreEqual(pull.Rest, motion.SeatOffset, 0.001f);
+			Assert.Less(Vector3.Distance(Seat.position - Seat.forward * pull.Rest, motion.Current.position), 0.001f);
+
+			motion.Leave();
+			Play(motion, keys, true);
+
+			Assert.AreEqual(pull.Clearance, motion.SeatOffset, 0.001f);
+			Assert.Less(Vector3.Distance(approach.position, motion.Current.position), 0.001f);
+		}
+
 		[TestCase("cook")]
 		[TestCase("wash")]
 		public void WorktopActionsStepUpToTheWorktopAndBack(string poseKey)

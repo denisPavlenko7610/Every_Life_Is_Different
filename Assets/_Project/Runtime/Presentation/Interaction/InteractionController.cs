@@ -238,6 +238,11 @@ namespace LifeSim.Presentation.Interaction
 			}
 		}
 
+		public bool OpenPersonMenu(CharacterView person, Vector2 screenPosition)
+		{
+			return false;
+		}
+
 		private void OnMenuClosed()
 		{
 			_vfx?.ClearHighlight();

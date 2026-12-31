@@ -9,17 +9,19 @@ namespace LifeSim.Presentation.Housing
 	{
 		private readonly HomeBuildService _homes;
 		private readonly HomeBuilding _building;
+		private readonly TownHomes _town;
 		private readonly HomeSite _site;
 		private readonly HomeNavigation _navigation;
 		private readonly HomeFurnishings _furnishings;
 		private readonly string _homeId;
 		private HomeSurroundings _surroundings;
 
-		public HomeConstruction(GameSession session, HomeBuilding building, HomeSite site, HomeNavigation navigation,
+		public HomeConstruction(GameSession session, HomeBuilding building, TownHomes town, HomeSite site, HomeNavigation navigation,
 			HomeFurnishings furnishings, [InjectKey("homeId")] string homeId)
 		{
 			_homes = session.Homes;
 			_building = building;
+			_town = town;
 			_site = site;
 			_navigation = navigation;
 			_furnishings = furnishings;
@@ -46,6 +48,10 @@ namespace LifeSim.Presentation.Housing
 			{
 				_site.ClearPlants(plan, _furnishings.Goods);
 				_navigation.Rebuild();
+			}
+			else if (HasChangedNeighbour())
+			{
+				_navigation.Refresh();
 			}
 		}
 
@@ -82,6 +88,19 @@ namespace LifeSim.Presentation.Housing
 		private HomeSurroundings Surroundings()
 		{
 			return _surroundings ??= _site.Read(_furnishings.FindInUse());
+		}
+
+		private bool HasChangedNeighbour()
+		{
+			foreach (HomeBuilding home in _town.All)
+			{
+				if (home != _building && _homes.Contains(home.HomeId) && !_homes.PlanOf(home.HomeId).HasSameContent(home.CreateInitialPlan()))
+				{
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		private void OnChanged(string homeId)

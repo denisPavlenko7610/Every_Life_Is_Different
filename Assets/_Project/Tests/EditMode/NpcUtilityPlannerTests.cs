@@ -497,6 +497,28 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void SaveLoad_RestoresKeptChoiceWithNonPositiveScore()
+		{
+			using (GameSession session = CreateSession(Seed, false, false, true, false, false, startHour: 10))
+			{
+				Character npc = session.Characters.Get(NpcId);
+				npc.Needs.SetPoints(NeedKind.Hunger, 10m);
+				UtilityDecision first = session.UtilityPlanner.Choose(NpcId, session.Clock.Tick);
+				npc.State.RecordAutonomyAction(first.Command.ActionId, first.Command.TargetId, first.Command.SlotId, session.Clock.Tick);
+				UtilityDecision kept = session.UtilityPlanner.Choose(NpcId, session.Clock.Tick);
+
+				Assert.That(kept.Command.ActionId, Is.EqualTo(first.Command.ActionId));
+				Assert.That(kept.Selected.Score, Is.LessThanOrEqualTo(0m));
+
+				SaveMetadata metadata = new SaveMetadata(Seed, "generator", "content", "build", "save.utility", "Utility session");
+				bool restoreSucceeded = GameSession.TryCreateFromSnapshot(session.Catalog, session.CaptureSnapshot(metadata), out GameSession restored);
+
+				Assert.That(restoreSucceeded, Is.True);
+				restored.Dispose();
+			}
+		}
+
+		[Test]
 		public void SaveLoad_RestoresUtilityBreakdownAndNpcRandomState()
 		{
 			using (GameSession session = CreateSession(Seed, false, false, true, false, false))
@@ -627,12 +649,13 @@ namespace LifeSim.Tests
 			bool includeTies,
 			bool includePaidAccessCases,
 			bool includeOccupiedBed,
-			GameDataCatalog catalog = null)
+			GameDataCatalog catalog = null,
+			int startHour = 8)
 		{
 			GameSessionSettings settings = new GameSessionSettings(
 				PlayerId,
 				PlayerAccountId,
-				8,
+				startHour,
 				GameEdition.Full,
 				60,
 				seed,
@@ -730,7 +753,7 @@ namespace LifeSim.Tests
 				new ActionDefinition(FoodActionHandler.TakeFoodActionId, 1, "none", "", "", "", "", "", EditionAvailability.AllEditions, ContentStatus.Implemented),
 				new ActionDefinition(FoodActionHandler.EatActionId, 1, "hunger:food_value", "", "", "", "", "", EditionAvailability.AllEditions, ContentStatus.Implemented),
 				new ActionDefinition("sleep", 10, "energy:+85", "", "", "", "", "", EditionAvailability.AllEditions, ContentStatus.Implemented),
-				new ActionDefinition("paid_action", 1, "hunger:+10", "", "", "", "", "", EditionAvailability.AllEditions, ContentStatus.Implemented, 10),
+				new ActionDefinition("paid_action", 1, "hunger:+10", "", "", "", "", "", EditionAvailability.AllEditions, ContentStatus.Implemented, 60000),
 				new ActionDefinition("locked_action", 1, "fun:+10", "", "", "", "", "", EditionAvailability.AllEditions, ContentStatus.Implemented)
 			};
 			ItemDefinition[] items =

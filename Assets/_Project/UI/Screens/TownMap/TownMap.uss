@@ -40,6 +40,16 @@
     right: 298px;
 }
 
+.lifesim-ui.home-visit .map-open,
+.home-visit .map-open {
+    right: 136px;
+}
+
+.lifesim-ui.hud-zoom-buttons.home-visit .map-open,
+.home-visit .hud-zoom-buttons .map-open {
+    right: 244px;
+}
+
 .lifesim-ui.hud-compact .map-open {
     top: 74px;
     right: 24px;

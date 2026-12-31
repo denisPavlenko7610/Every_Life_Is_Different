@@ -14,6 +14,8 @@ namespace LifeSim.Gameplay.AI
 {
 	public sealed class NpcUtilityPlanner
 	{
+		private const decimal CloseChoiceNeedShare = 0.1m;
+
 		private readonly GameDataCatalog _catalog;
 		private readonly CharacterRegistry _characters;
 		private readonly WorldObjectRegistry _objects;
@@ -27,6 +29,7 @@ namespace LifeSim.Gameplay.AI
 		private readonly Func<ActionCommand, IReadOnlyList<ActionEffect>> _utilityEffectsOf;
 		private readonly Func<ActionCommand, int?> _durationOf;
 		private readonly ITravelRouteProvider _travelRouteProvider;
+		private readonly FoodShopping _foodShopping;
 		private readonly SortedDictionary<string, UtilityDecision> _lastDecisions = new SortedDictionary<string, UtilityDecision>(StringComparer.Ordinal);
 
 		public NpcUtilityPlanner(
@@ -42,7 +45,8 @@ namespace LifeSim.Gameplay.AI
 			Func<ActionCommand, decimal?> foodValueOf = null,
 			Func<ActionCommand, IReadOnlyList<ActionEffect>> utilityEffectsOf = null,
 			Func<ActionCommand, int?> durationOf = null,
-			ITravelRouteProvider travelRouteProvider = null)
+			ITravelRouteProvider travelRouteProvider = null,
+			FoodShopping foodShopping = null)
 		{
 			_catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
 			_characters = characters ?? throw new ArgumentNullException(nameof(characters));
@@ -73,6 +77,7 @@ namespace LifeSim.Gameplay.AI
 			_utilityEffectsOf = utilityEffectsOf;
 			_durationOf = durationOf;
 			_travelRouteProvider = travelRouteProvider;
+			_foodShopping = foodShopping;
 		}
 
 		public UtilityDecision Choose(string actorId, long currentTick)
@@ -147,12 +152,12 @@ namespace LifeSim.Gameplay.AI
 				return Remember(actorId, CreateDecision(null, UtilityIdleReason.NoPositiveUtility, pending, currentTick));
 			}
 
-			decimal tieBand = _weights.Need / totalWeight;
+			decimal tieBand = CloseChoiceBand(totalWeight);
 			List<PendingCandidate> closeCandidates = new List<PendingCandidate>();
 
 			foreach (PendingCandidate candidate in eligible)
 			{
-				if (bestScore - candidate.Score <= tieBand)
+				if (candidate.Score > 0m && bestScore - candidate.Score <= tieBand)
 				{
 					closeCandidates.Add(candidate);
 				}
@@ -191,6 +196,7 @@ namespace LifeSim.Gameplay.AI
 						SlotId = command.SlotId,
 						ActionId = command.ActionId,
 						SocialRequest = command.SocialRequest?.CaptureSnapshot(),
+						PurchaseRequest = command.PurchaseRequest?.CaptureSnapshot(),
 						IsEligible = candidate.IsEligible,
 						Rejection = candidate.Rejection,
 						NeedFit = NpcUtilitySnapshotValue.Encode(candidate.NeedFit),
@@ -268,7 +274,8 @@ namespace LifeSim.Gameplay.AI
 
 					try
 					{
-						if (!SocialActionRequest.TryRestoreSnapshot(candidate.SocialRequest, out SocialActionRequest socialRequest))
+						if (!SocialActionRequest.TryRestoreSnapshot(candidate.SocialRequest, out SocialActionRequest socialRequest)
+							|| !FoodPurchaseRequest.TryRestoreSnapshot(candidate.PurchaseRequest, out FoodPurchaseRequest purchaseRequest))
 						{
 							return false;
 						}
@@ -280,7 +287,7 @@ namespace LifeSim.Gameplay.AI
 								return false;
 							}
 
-							command = new ActionCommand(saved.ActorId, candidate.TargetId, candidate.SlotId, candidate.ActionId);
+							command = new ActionCommand(saved.ActorId, candidate.TargetId, candidate.SlotId, candidate.ActionId, purchaseRequest);
 						}
 						else if (SocialActionHandler.IsConversationActionId(candidate.ActionId))
 						{
@@ -329,7 +336,7 @@ namespace LifeSim.Gameplay.AI
 				}
 
 				if (selected == null && saved.IdleReason == UtilityIdleReason.None
-					|| selected != null && (!selected.IsEligible || selected.Score <= 0m || saved.IdleReason != UtilityIdleReason.None))
+					|| selected != null && (!selected.IsEligible || saved.IdleReason != UtilityIdleReason.None))
 				{
 					return false;
 				}
@@ -436,6 +443,8 @@ namespace LifeSim.Gameplay.AI
 				}
 			}
 
+			AddShoppingCandidates(actor, candidates);
+
 			foreach (ActionCommand command in _actions.GetAutonomousSocialCandidates(actor.Id))
 			{
 				if (!_catalog.TryGetAction(command.ActionId, out ActionDefinition definition))
@@ -475,6 +484,29 @@ namespace LifeSim.Gameplay.AI
 			}
 
 			return candidates;
+		}
+
+		private void AddShoppingCandidates(Character actor, List<PendingCandidate> candidates)
+		{
+			if (_foodShopping == null
+				|| !_catalog.TryGetAction(FoodPurchaseRequest.ActionId, out ActionDefinition definition) || !definition.IsPlayableIn(_edition))
+			{
+				return;
+			}
+
+			foreach (ActionCommand command in _foodShopping.CommandsFor(actor))
+			{
+				UtilityCandidateRejection rejection = CheckCandidate(actor, _objects.Get(command.TargetId), definition, command);
+				int travelTicks = 0;
+
+				if (rejection == UtilityCandidateRejection.None
+					&& (!_actions.TryGetTravelTicks(command, out travelTicks) || definition.Minutes > int.MaxValue - travelTicks))
+				{
+					rejection = UtilityCandidateRejection.ActionUnavailable;
+				}
+
+				candidates.Add(new PendingCandidate(command, definition, ActionEffectParser.Parse("none"), rejection, definition.Minutes, travelTicks));
+			}
 		}
 
 		private UtilityCandidateRejection CheckSocialCandidate(Character actor, ActionDefinition definition, ActionCommand command)
@@ -648,7 +680,7 @@ namespace LifeSim.Gameplay.AI
 				return null;
 			}
 
-			decimal switchMargin = _weights.Need / totalWeight;
+			decimal switchMargin = CloseChoiceBand(totalWeight);
 
 			foreach (PendingCandidate candidate in candidates)
 			{
@@ -690,6 +722,11 @@ namespace LifeSim.Gameplay.AI
 			}
 
 			return selected;
+		}
+
+		private decimal CloseChoiceBand(decimal totalWeight)
+		{
+			return CloseChoiceNeedShare * _weights.Need / totalWeight;
 		}
 
 		private decimal TotalWeight()

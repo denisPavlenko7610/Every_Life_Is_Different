@@ -18,6 +18,7 @@ namespace LifeSim.Presentation.UI.Settings
 		public const string InterfaceSection = "interface";
 		public const string DisplayModeId = "display.mode";
 		public const string ResolutionId = "display.resolution";
+		public const string QualityId = "display.quality";
 		public const string VSyncId = "display.vsync";
 		public const string FrameRateId = "display.frame-rate";
 		public const string MasterVolumeId = "audio.master-volume";
@@ -76,6 +77,7 @@ namespace LifeSim.Presentation.UI.Settings
 			SettingsSection display = _page.AddSection(DisplaySection, "settings.graphics");
 			_displayMode = display.AddChoice(DisplayModeId, "settings.display_mode", DisplayModes(), ModeId(Screen.fullScreenMode), _ => ApplyDisplay());
 			_resolution = display.AddChoice(ResolutionId, "settings.resolution", Resolutions(out string current), current, _ => ApplyDisplay());
+			display.AddChoice(QualityId, "settings.quality", QualityOptions(), GraphicsQuality.Recommended(SystemInfo.graphicsMemorySize), GraphicsQuality.Apply);
 			display.AddToggle(VSyncId, "settings.vsync", QualitySettings.vSyncCount > 0, value => QualitySettings.vSyncCount = value ? 1 : 0);
 			display.AddChoice(FrameRateId, "settings.fps_limit", FrameRateOptions(), UnlimitedId, ApplyFrameRate);
 
@@ -277,6 +279,16 @@ namespace LifeSim.Presentation.UI.Settings
 			{
 				options.Add(ChoiceOption.Literal(id, width.ToString(CultureInfo.InvariantCulture) + " × " + height.ToString(CultureInfo.InvariantCulture)));
 			}
+		}
+
+		private static List<ChoiceOption> QualityOptions()
+		{
+			return new List<ChoiceOption>
+			{
+				ChoiceOption.Localized(GraphicsQuality.Low, "settings.low"),
+				ChoiceOption.Localized(GraphicsQuality.Medium, "settings.medium"),
+				ChoiceOption.Localized(GraphicsQuality.High, "settings.high")
+			};
 		}
 
 		private static List<ChoiceOption> FrameRateOptions()

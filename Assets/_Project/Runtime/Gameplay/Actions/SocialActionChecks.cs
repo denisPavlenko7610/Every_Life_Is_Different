@@ -110,8 +110,7 @@ namespace LifeSim.Gameplay.Actions
 
 			return command.ActionId == SendMessageActionId
 				&& command.TargetId == request.PhoneInstanceId
-				&& command.Reservations.Count == 1
-				&& command.Reservations[0].TargetId == request.PhoneInstanceId;
+				&& command.Reservations.Count == 1;
 		}
 
 		internal bool HasValidResponseScope(SocialActionRequest request, Character actor)
@@ -179,8 +178,7 @@ namespace LifeSim.Gameplay.Actions
 
 			if (actionId == HelpActionId)
 			{
-				return request.HelpNeed.HasValue
-					&& target.Needs.PointsOf(request.HelpNeed.Value) < NeedsRules.MaximumPoints;
+				return target.Needs.PointsOf(request.HelpNeed.Value) < NeedsRules.MaximumPoints;
 			}
 
 			if (actionId == ApologizeActionId)
@@ -197,15 +195,15 @@ namespace LifeSim.Gameplay.Actions
 
 			if (actionId == SendMessageActionId)
 			{
-				return IsValidMessageRequest(commandTargetId: request.PhoneInstanceId, actor, target, request);
+				return IsValidMessageRequest(actor, target, request);
 			}
 
 			return true;
 		}
 
-		private bool IsValidMessageRequest(string commandTargetId, Character actor, Character target, SocialActionRequest request)
+		private bool IsValidMessageRequest(Character actor, Character target, SocialActionRequest request)
 		{
-			if (commandTargetId != request.PhoneInstanceId || !_objects.TryGet(commandTargetId, out WorldObject phone)
+			if (!_objects.TryGet(request.PhoneInstanceId, out WorldObject phone)
 				|| !phone.IsAccessible || phone.DefinitionId != PhoneDefinitionId
 				|| !_catalog.TryGetItem(phone.DefinitionId, out ItemDefinition item)
 				|| !HasAction(item, SendMessageActionId)

@@ -14,6 +14,8 @@ Orient yourself before edits with `Docs/README.md` and `Docs/Docs/DOCUMENT_INDEX
 
 Name the documents and sections actually read in the task report. The package was unpacked one level deeper: for example, package `Docs/GDD.md` maps to `Docs/Docs/GDD.md` here. Task reports under `Docs/Docs/` are evidence, not task queues. Implement only the current explicit task, not the complete design; existing repository conventions and user instructions take precedence over the package.
 
+When a small, clear fix is quicker to make than to describe as a task (for example, a formatting fix), make it directly instead of adding a task.
+
 ## Rules
 - Use the installed Unity version and existing packages. Never upgrade Unity, change render pipeline, add paid dependencies, enable cloud services or introduce packages without explicit authorization. Inspect manifest and ProjectVersion.txt first. The project runs Unity 7 (`7000.0.0b2`); do not assume a C# feature or API beyond what compiles in the installed Editor.
 - Preserve uncommitted work, assets, GUIDs, .meta files and existing scenes. The user may import assets while you work: re-check `git status` before relying on it. No destructive git commands, no replacing README or AGENTS in an existing repository without reconciliation. Never commit secrets, downloaded ZIP files or paid content. Commit only when asked.
@@ -124,15 +126,6 @@ Contracts to know before touching them: [ARCHITECTURE](Docs/Docs/ARCHITECTURE.md
 
 - When you want to add something that was not asked for, either propose it, or just add it if you are confident the user would agree.
 - End the reply with what you added on your own and why.
-
-## Tests are paused
-
-Owner decision, 2026-12-28: the main part of the game is developed first, testing comes later. Until the owner lifts this:
-
-- Do not run tests (EditMode, PlayMode, performance or `Explicit`), even where this file or a task asks for it. Mark them `NOT RUN`.
-- Compilation and console checks stay mandatory.
-- A non-Gate task whose only `NOT RUN` acceptance items are tests may be closed; either keep its completed card in `Docs/Tasks.md` or remove it, and record those tests as `NOT RUN` in `PROJECT_STATUS.md`. Failed checks, other `NOT RUN` items and Gate tasks follow the usual rules.
-- This overrides every other test-running rule in this file, including "Test scope and order" below.
 
 ## Test scope and order
 

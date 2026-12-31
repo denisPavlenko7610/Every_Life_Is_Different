@@ -12,7 +12,7 @@ namespace LifeSim.Application.Actions
 {
 	public sealed class KitchenMenu
 	{
-		public const string GrocerySellerId = "external.grocery";
+		public const string GrocerySellerId = FoodPurchaseRequest.GrocerySellerId;
 		public const string GroceryCounterTargetId = "town_willowbrook.market.grocery_counter";
 		public const string GroceryCounterSlotId = "town_willowbrook.market.grocery_counter.slot";
 

@@ -84,6 +84,7 @@ namespace LifeSim.Presentation.UI.Interaction
 			_session = session;
 			_text.LanguageChanged += OnLanguageChanged;
 			_service.ExecutionChanged += OnExecutionChanged;
+			_service.SocialActionResolved += OnSocialActionResolved;
 			_session.ControlledActorChanged += OnControlledActorChanged;
 			Status.Bind(text, service, session, playerActions);
 			ActorOverlay.Bind(text, session, settings);
@@ -165,6 +166,11 @@ namespace LifeSim.Presentation.UI.Interaction
 			Menu.Show(point, screenPosition, availability);
 		}
 
+		public void ShowPersonMenu(CharacterView person, Vector2 screenPosition)
+		{
+			Menu.ShowPerson(person, screenPosition);
+		}
+
 		public void ShowCharacterMenu(string characterName, Vector2 screenPosition)
 		{
 			Menu.ShowCharacter(characterName, screenPosition);
@@ -200,6 +206,7 @@ namespace LifeSim.Presentation.UI.Interaction
 			if (_service != null)
 			{
 				_service.ExecutionChanged -= OnExecutionChanged;
+				_service.SocialActionResolved -= OnSocialActionResolved;
 			}
 
 			if (_session != null)
@@ -225,6 +232,11 @@ namespace LifeSim.Presentation.UI.Interaction
 			HideMenu();
 			_notices.Clear();
 			Status.Reset(actorId);
+		}
+
+		private void OnSocialActionResolved(SocialActionResult result)
+		{
+			Status.OnSocialActionResolved(result);
 		}
 
 		private void OnExecutionChanged(ActionExecution execution)

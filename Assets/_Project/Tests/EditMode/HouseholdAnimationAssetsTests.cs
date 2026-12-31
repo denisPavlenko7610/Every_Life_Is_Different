@@ -23,7 +23,7 @@ namespace LifeSim.Tests
 		private const float HighestAnkle = 0.2f;
 		private const float VisitStep = 1f / 15f;
 
-		private static readonly string[] LoopingKeys = { "idle", "walk", "jog", "interact", "sit_loop", "lie_loop", "eat", "type", "read", "cook", "wash", "drink", "phone" };
+		private static readonly string[] LoopingKeys = { "idle", "walk", "jog", "interact", "sit_loop", "lie_loop", "eat", "type", "read", "cook", "wash", "drink", "phone", "talk", "listen", "wave", "refuse" };
 		private static readonly string[] OneShotKeys = {
 			"sit_enter", "sit_enter_left", "sit_enter_right", "sit_exit", "sit_exit_left", "sit_exit_right", "lie_enter", "lie_exit",
 			TurnClips.LeftQuarter, TurnClips.RightQuarter, TurnClips.LeftHalf, TurnClips.RightHalf
@@ -106,7 +106,18 @@ namespace LifeSim.Tests
 			foreach (CharacterClipSet.Entry entry in set.Entries)
 			{
 				Assert.AreEqual(HouseholdAnimationBuilder.ClipPath(entry.Key, isMale), AssetDatabase.GetAssetPath(entry.Clip), entry.Key);
-				Assert.AreEqual(entry.Clip.length, entry.Root.Length, 0.05f, entry.Key);
+
+				if (entry.Clip.isLooping)
+				{
+					Assert.AreEqual(0f, entry.Root.Start, 0.0001f, entry.Key);
+					Assert.AreEqual(entry.Clip.length, entry.Root.Length, 0.05f, entry.Key);
+				}
+				else
+				{
+					Assert.GreaterOrEqual(entry.Root.Start, 0f, entry.Key);
+					Assert.Greater(entry.Root.Length, 0f, entry.Key);
+					Assert.LessOrEqual(entry.Root.Start + entry.Root.Length, entry.Clip.length + 0.05f, entry.Key);
+				}
 			}
 		}
 
@@ -131,7 +142,7 @@ namespace LifeSim.Tests
 		[TestCase("cook", 0.78f, 0.19f)]
 		[TestCase("wash", 0.78f, 0.18f)]
 		[TestCase("type", 0.79f, 0.43f)]
-		[TestCase("eat", 0.59f, 0.23f)]
+		[TestCase("eat", 0.76f, 0.35f)]
 		public void HandsWorkAboveTheSurfaceAndNeverGoThroughIt(string key, float surface, float edge)
 		{
 			foreach (bool isMale in new[] { false, true })

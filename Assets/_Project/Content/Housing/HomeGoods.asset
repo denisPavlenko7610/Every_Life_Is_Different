@@ -21,8 +21,8 @@ MonoBehaviour:
       DefinitionId: sofa_basic
       Position: {x: 0, y: 0, z: 0}
       Bounds:
-        m_Center: {x: 0, y: 0.47750717, z: 0}
-        m_Extent: {x: 0.72136754, y: 0.47750717, z: 0.5508654}
+        m_Center: {x: 0, y: 0.35335526, z: 0}
+        m_Extent: {x: 0.72136754, y: 0.3533553, z: 0.5508654}
     Actions:
     - {fileID: 11400000, guid: f35c9e81493a87f41865587f0c5ca6ae, type: 2}
     - {fileID: 11400000, guid: 1ffd218144b3ed344930e09d44f33741, type: 2}
@@ -36,7 +36,7 @@ MonoBehaviour:
     KeepsAccess: 1
     Approach: {x: 0, y: 0.9}
     ApproachYaw: 180
-    PoseHeight: 0.09
+    PoseHeight: 0.02
     PoseForward: 0.27
     NeedsRoof: 0
     IsFlat: 0
@@ -446,8 +446,8 @@ MonoBehaviour:
       DefinitionId: table_basic
       Position: {x: 0, y: 0, z: 0}
       Bounds:
-        m_Center: {x: 0, y: 0.2868327, z: 0}
-        m_Extent: {x: 0.48524687, y: 0.2868327, z: 0.48524687}
+        m_Center: {x: 0, y: 0.36962336, z: 0}
+        m_Extent: {x: 0.48524687, y: 0.37001413, z: 0.48524687}
     Actions: []
     Footprint:
       serializedVersion: 2
@@ -472,7 +472,7 @@ MonoBehaviour:
       y: -0.33
       width: 0.66
       height: 0.66
-    SurfaceHeight: 0.5736654
+    SurfaceHeight: 0.7396375
     NeedsSurface: 0
     Icon: {fileID: 2800000, guid: 469f0465e3bf4f84cac11f71ff0e0349, type: 3}
   - Id: kettle

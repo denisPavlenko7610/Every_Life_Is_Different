@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using LifeSim.Application.Simulation;
 using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Characters;
@@ -18,10 +19,15 @@ namespace LifeSim.Presentation.Characters
 	[DisallowMultipleComponent]
 	public sealed class CharacterView : MonoBehaviour
 	{
+		private const float GestureFade = 0.4f;
 		private const float RestlessAfterSeconds = 9f;
 		private const float ApproachReach = 0.6f;
+		private const float PartnerTurnSpeed = 150f;
+		private const float RefusalSeconds = 2.5f;
 
 		private static readonly string[] IdleVariations = { "idle_look", "idle_shift", "idle_stretch" };
+
+		private readonly List<Vector3> _remainingRoute = new List<Vector3>();
 
 		private Character _character;
 		private CharacterMover _mover;
@@ -41,9 +47,12 @@ namespace LifeSim.Presentation.Characters
 		private Vector3? _pendingStroll;
 		private SwimMotion _swim;
 		private PoseMotion _pose;
+		private FootPlanter _feet;
+		private SeatSlide _slide;
 		private bool _awaitsPose;
 		private float _idleSeconds;
 		private int _idleTurn;
+		private float _refusalSeconds;
 
 		public Character Character => _character;
 
@@ -89,6 +98,7 @@ namespace LifeSim.Presentation.Characters
 
 			if (clips != null)
 			{
+				_feet = AddFeet(clips);
 				mover.TurnTracks = degrees => clips.TrackOf(TurnClips.KeyFor(degrees));
 			}
 
@@ -101,6 +111,14 @@ namespace LifeSim.Presentation.Characters
 			}
 
 			gameObject.name = character.Id;
+		}
+
+		private FootPlanter AddFeet(CharacterClipPlayer clips)
+		{
+			FootPlanter feet = clips.gameObject.AddComponent<FootPlanter>();
+			feet.Attach(transform);
+
+			return feet;
 		}
 
 		public void BindSimulation(
@@ -119,6 +137,7 @@ namespace LifeSim.Presentation.Characters
 			{
 				CompleteVisualExit();
 				_actions.ExecutionChanged -= OnExecutionChanged;
+				_actions.SocialActionResolved -= OnSocialActionResolved;
 			}
 
 			_routeProvider?.UnregisterActor(_character.Id, _mover);
@@ -130,6 +149,7 @@ namespace LifeSim.Presentation.Characters
 			_interactionPointRegistry = interactionPointRegistry ?? throw new ArgumentNullException(nameof(interactionPointRegistry));
 			_routeProvider.RegisterActor(_character.Id, _mover);
 			_actions.ExecutionChanged += OnExecutionChanged;
+			_actions.SocialActionResolved += OnSocialActionResolved;
 			SyncExecution(_actions.CurrentOf(_character.Id), true);
 		}
 
@@ -143,6 +163,7 @@ namespace LifeSim.Presentation.Characters
 
 			float timeScale = _runner.TimeScale;
 			_mover.SetTimeScale(timeScale);
+			_mover.SetCatchUp(CatchUpFactor());
 			_clips?.SetTimeScale(timeScale);
 
 			if (timeScale > 0f && CurrentExecution != null && CurrentExecution.Stage == ActionStage.Approach
@@ -158,8 +179,32 @@ namespace LifeSim.Presentation.Characters
 				AdvancePose(timeScale);
 				BeginAwaitedPose();
 				AdvanceStroll();
+				FacePartner(timeScale);
 				UpdateLocomotionClip();
+				GuideFeet();
 			}
+		}
+
+		private void GuideFeet()
+		{
+			if (_feet != null)
+			{
+				_feet.Follow(_swim != null ? FootRule.Free() : _pose?.Feet);
+			}
+		}
+
+		private float CatchUpFactor()
+		{
+			if (CurrentExecution?.Route == null || !_mover.IsTravelling || !_awaitsPose && CurrentExecution.Stage != ActionStage.Approach)
+			{
+				return 1f;
+			}
+
+			TravelRoute route = CurrentExecution.Route;
+			float expected = _awaitsPose ? 0f : Mathf.Max(0, route.DurationTicks - CurrentExecution.StageTicks) * route.SpeedUnitsPerTick;
+			_mover.CopyRoute(_remainingRoute);
+
+			return GaitRules.CatchUp(GaitRules.LengthOf(_remainingRoute), expected);
 		}
 
 		public bool StrollTo(Vector3 destination)
@@ -220,6 +265,33 @@ namespace LifeSim.Presentation.Characters
 			SyncExecution(_actions.CurrentOf(_character.Id), false);
 		}
 
+		private void FacePartner(float timeScale)
+		{
+			if (CurrentExecution == null || CurrentExecution.Stage != ActionStage.Perform || _awaitsPose
+				|| !SocialActionHandler.IsConversationActionId(CurrentExecution.Command.ActionId)
+				|| !_routeProvider.TryGetActor(CurrentExecution.Command.TargetId, out CharacterMover partner))
+			{
+				return;
+			}
+
+			float degrees = PartnerTurnSpeed * Time.deltaTime * timeScale;
+			TurnToward(_mover, partner.transform.position, degrees);
+			TurnToward(partner, transform.position, degrees);
+		}
+
+		private static void TurnToward(CharacterMover mover, Vector3 point, float degrees)
+		{
+			Vector3 direction = point - mover.transform.position;
+			direction.y = 0f;
+
+			if (mover.IsMoving || mover.IsSuspended || direction.sqrMagnitude < Mathf.Epsilon)
+			{
+				return;
+			}
+
+			mover.transform.rotation = Quaternion.RotateTowards(mover.transform.rotation, Quaternion.LookRotation(direction), degrees);
+		}
+
 		private void AdvanceStroll()
 		{
 			if (_pendingStroll.HasValue && !_isAtPose && !_isExitingPose)
@@ -238,6 +310,28 @@ namespace LifeSim.Presentation.Characters
 			}
 		}
 
+		private void OnSocialActionResolved(SocialActionResult result)
+		{
+			if (_character != null && ConversationRules.IsRefusedBy(result, _character.Id))
+			{
+				_refusalSeconds = RefusalSeconds;
+			}
+		}
+
+		private string GestureKey()
+		{
+			if (_refusalSeconds > 0f)
+			{
+				_refusalSeconds -= Time.deltaTime * _runner.TimeScale;
+
+				return ConversationRules.RefuseKey;
+			}
+
+			ActionExecution conversation = _actions.ConversationOf(_character.Id);
+
+			return conversation == null ? null : ConversationRules.GestureOf(conversation, _character.Id);
+		}
+
 		private void UpdateLocomotionClip()
 		{
 			if (_clips == null || _isAtPose || _isExitingPose)
@@ -249,6 +343,16 @@ namespace LifeSim.Presentation.Characters
 
 			if (!_mover.IsMoving || _mover.IsWaiting)
 			{
+				string gesture = GestureKey();
+
+				if (gesture != null && _clips.Has(gesture))
+				{
+					_idleSeconds = 0f;
+					ShowClip(gesture, GestureFade);
+
+					return;
+				}
+
 				AdvanceIdle();
 
 				return;
@@ -260,7 +364,7 @@ namespace LifeSim.Presentation.Characters
 
 			if (_clips.CurrentKey == key)
 			{
-				_clips.SetRate(_mover.IsTurning ? GaitRules.TurnRate : GaitRules.PlaybackRate(_mover.Speed, _clips.TrackOf(key).Speed));
+				_clips.SetRate(_mover.IsTurning ? _mover.TurnPlayback : GaitRules.PlaybackRate(_mover.Speed, _clips.TrackOf(key).Speed));
 			}
 		}
 
@@ -308,6 +412,7 @@ namespace LifeSim.Presentation.Characters
 			if (_actions != null)
 			{
 				_actions.ExecutionChanged -= OnExecutionChanged;
+				_actions.SocialActionResolved -= OnSocialActionResolved;
 			}
 
 			_routeProvider?.UnregisterActor(_character?.Id, _mover);
@@ -348,6 +453,10 @@ namespace LifeSim.Presentation.Characters
 				else if (_objects.TryGet(execution.Command.TargetId, out WorldObject target) && target.HasApproachPosition)
 				{
 					approachPosition = ToVector3(target.ApproachPosition);
+				}
+				else if (SocialActionHandler.IsConversationActionId(execution.Command.ActionId) && execution.Route != null)
+				{
+					approachPosition = ToVector3(execution.Route.Destination);
 				}
 				else
 				{
@@ -422,8 +531,9 @@ namespace LifeSim.Presentation.Characters
 
 			SetActorHidden(HidesActor(_interactionPoint, execution.Command.ActionId));
 			string poseKey = PoseKeyOf(_interactionPoint, execution.Command.ActionId);
+			SeatSlide.TryUse(_interactionPoint, out _slide, out SeatPull pull);
 			_pose = new PoseMotion(PoseOf(transform), new Pose(_interactionPoint.ApproachPosition, _interactionPoint.ApproachRotation),
-				new Pose(_interactionPoint.AnchorPosition, _interactionPoint.AnchorRotation), poseKey, ResolveLoopKey(poseKey), TrackOf, resume);
+				new Pose(_interactionPoint.AnchorPosition, _interactionPoint.AnchorRotation), poseKey, ResolveLoopKey(poseKey), TrackOf, resume, pull);
 			_isAtPose = true;
 			ShowPose();
 		}
@@ -498,6 +608,11 @@ namespace LifeSim.Presentation.Characters
 			transform.SetPositionAndRotation(_pose.Current.position, _pose.Current.rotation);
 			ShowClip(_pose.ClipKey, _pose.Fade);
 
+			if (_slide != null)
+			{
+				_slide.Show(_pose.SeatOffset, _runner.TimeScale);
+			}
+
 			if (_clips != null && _clips.CurrentKey == _pose.ClipKey)
 			{
 				_clips.SetRate(_pose.Rate);
@@ -559,6 +674,13 @@ namespace LifeSim.Presentation.Characters
 			_visualExitExecutionId = null;
 			_swim = null;
 			_pose = null;
+
+			if (_slide != null)
+			{
+				_slide.Return();
+			}
+
+			_slide = null;
 			_isExitingPose = false;
 		}
 

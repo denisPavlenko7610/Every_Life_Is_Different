@@ -26,6 +26,15 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void LateBodyHurriesWithinReasonAndEarlyBodyKeepsItsPace()
+		{
+			Assert.AreEqual(1f, GaitRules.CatchUp(5f, 5f), 0.001f);
+			Assert.AreEqual(1f, GaitRules.CatchUp(3f, 5f), 0.001f);
+			Assert.Greater(GaitRules.CatchUp(7f, 5f), 1f);
+			Assert.AreEqual(GaitRules.FastestCatchUp, GaitRules.CatchUp(100f, 5f), 0.001f);
+		}
+
+		[Test]
 		public void PlaybackFollowsSpeedWithinReason()
 		{
 			Assert.AreEqual(1f, GaitRules.PlaybackRate(1.3f, 1.3f), 0.001f);

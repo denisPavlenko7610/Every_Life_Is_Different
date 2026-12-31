@@ -6,6 +6,7 @@ using LifeSim.Presentation.Lighting;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
 namespace LifeSim.Editor.World
@@ -25,13 +26,13 @@ namespace LifeSim.Editor.World
 		private const string EntrancePrefix = "entrance";
 		private const float StreetLampHeight = 3.6f;
 		private const float StreetLampRange = 11f;
-		private const float StreetLampIntensity = 9f;
+		private const float StreetLampIntensity = 22f;
 		private const float DoorLampHeight = 2.2f;
 		private const float DoorLampStandOff = 0.7f;
 		private const float DoorLampRange = 6f;
-		private const float DoorLampIntensity = 4f;
+		private const float DoorLampIntensity = 7f;
 		private const float NightWindowOpacity = 0.85f;
-		private const float NightWindowGlow = 1.3f;
+		private const float NightWindowGlow = 0.75f;
 		private const float NightFacadeGlow = 0.9f;
 
 		private static readonly Color LampColor = new Color(1f, 0.76f, 0.46f);
@@ -51,9 +52,11 @@ namespace LifeSim.Editor.World
 			PrototypeCameraController rig = town == null ? null : town.GetComponentInChildren<PrototypeCameraController>();
 			LightModule weatherLight = UnityEngine.Object.FindAnyObjectByType<LightModule>();
 
-			if (rig == null || weatherLight == null)
+			Volume volume = UnityEngine.Object.FindAnyObjectByType<Volume>();
+
+			if (rig == null || weatherLight == null || volume == null)
 			{
-				throw new InvalidOperationException("The camera rig or the weather light module is missing.");
+				throw new InvalidOperationException("The camera rig, the weather light module or the volume is missing.");
 			}
 
 			GameObject previous = Array.Find(roots, candidate => candidate.name == RootName);
@@ -95,6 +98,7 @@ namespace LifeSim.Editor.World
 			root.AddComponent<DayLightView>().Configure(weatherLight, rig.ViewCamera, glow, LitLamp(glow), new[] { window, facadeWindow },
 				new[] { NightWindow(window, NightWindowPath, NightWindowOpacity, NightWindowGlow), NightWindow(facadeWindow, NightFacadeWindowPath, 1f, NightFacadeGlow) },
 				lamps.ToArray(), intensities.ToArray());
+			root.AddComponent<CameraShadowView>().Configure(rig.ViewCamera, volume);
 
 			Undo.RegisterCreatedObjectUndo(root, "Configure Willowbrook day light");
 			EditorSceneManager.MarkSceneDirty(scene);

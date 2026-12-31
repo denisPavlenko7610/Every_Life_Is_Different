@@ -187,7 +187,7 @@ namespace LifeSim.Presentation.UI.Build
 
 		public void Tick()
 		{
-			_open?.EnableInClassList(Hidden, !_home.ShowsInterior || _build.IsOpen);
+			_open?.EnableInClassList(Hidden, !_home.ShowsOwnInterior || _build.IsOpen);
 		}
 
 		public void Dispose()

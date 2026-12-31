@@ -56,9 +56,11 @@ namespace LifeSim.Editor.World
 
 		public static bool Configure(Transform root)
 		{
-			if (root.GetComponentInChildren<WillowbrookScope>(true) != null)
+			WillowbrookScope existing = root.GetComponentInChildren<WillowbrookScope>(true);
+
+			if (existing != null)
 			{
-				return false;
+				return AssignMissingCatalog(existing);
 			}
 
 			CityLayoutAsset layout = Require<CityLayoutAsset>(WillowbrookGrayboxBuilder.ManifestPath);
@@ -120,6 +122,21 @@ namespace LifeSim.Editor.World
 			serialized.ApplyModifiedProperties();
 
 			return true;
+		}
+
+		private static bool AssignMissingCatalog(WillowbrookScope scope)
+		{
+			SerializedObject serialized = new SerializedObject(scope);
+			SerializedProperty catalog = serialized.FindProperty("_characterCatalog");
+
+			if (catalog.objectReferenceValue != null)
+			{
+				return false;
+			}
+
+			catalog.objectReferenceValue = Require<CharacterCatalog>(CharacterCatalogPath);
+
+			return serialized.ApplyModifiedProperties();
 		}
 
 		private static T Require<T>(string path) where T : UnityEngine.Object

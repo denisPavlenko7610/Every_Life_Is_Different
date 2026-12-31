@@ -15,6 +15,7 @@ namespace LifeSim.Presentation.UI.Interaction
 		private const string StatusApproachKey = "status.approach";
 		private const string ActionDoneKey = "notice.action_done";
 		private const string ActionArgumentName = "action";
+		private const string RefusedKey = "error.consent";
 		private const string CancelKey = "common.cancel";
 
 		private TextService _text;
@@ -28,6 +29,7 @@ namespace LifeSim.Presentation.UI.Interaction
 		private Button _cancel;
 		private Action _cancelExecution;
 		private ActionExecution _tracked;
+		private bool _isRefused;
 		private readonly NoticePresenter _notices;
 
 		public ActionStatusPresenter(NoticePresenter notices)
@@ -103,6 +105,14 @@ namespace LifeSim.Presentation.UI.Interaction
 			}
 		}
 
+		public void OnSocialActionResolved(SocialActionResult result)
+		{
+			if (result.ActorId == _session.ControlledActorId)
+			{
+				_isRefused = result.Response == SocialActionResponse.Declined;
+			}
+		}
+
 		public void OnExecutionChanged(ActionExecution execution)
 		{
 			if (_panel == null || execution.Command.ActorId != _session.ControlledActorId)
@@ -126,7 +136,14 @@ namespace LifeSim.Presentation.UI.Interaction
 			UnbindCancel();
 			_panel.AddToClassList(HiddenClass);
 
-			if (execution.Outcome == ActionOutcome.Completed)
+			bool isRefused = _isRefused;
+			_isRefused = false;
+
+			if (execution.Outcome == ActionOutcome.Completed && isRefused)
+			{
+				_notices.Post(new Notice(NoticeKind.Info, NoticeCategories.Action, RefusedKey, null, execution.ExecutionId, "refused:" + execution.ExecutionId));
+			}
+			else if (execution.Outcome == ActionOutcome.Completed)
 			{
 				_notices.Post(new Notice(NoticeKind.Success, NoticeCategories.Action, ActionDoneKey, null, execution.ExecutionId, "done:" + execution.ExecutionId,
 					false, new NoticeArgument(ActionArgumentName, _playerActions.Describe(execution).ActionKey)));

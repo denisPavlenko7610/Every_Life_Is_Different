@@ -151,6 +151,7 @@ namespace LifeSim.Gameplay.Actions
 	public sealed class FoodPurchaseRequest
 	{
 		public const string ActionId = "buy_food";
+		public const string GrocerySellerId = "external.grocery";
 
 		public FoodPurchaseRequest(string sellerId, string storageId, string foodId, int quantity)
 		{

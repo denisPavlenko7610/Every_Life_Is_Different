@@ -26,6 +26,8 @@ namespace LifeSim.Editor.Furniture
 		private const float ApproachDistance = 0.55f;
 		private const float CupSlotDistance = 0.1f;
 		private const float SeatHeight = 0.45f;
+		private const float DiningTableStretch = 1.29f;
+		private const float SofaStretch = 0.74f;
 		private const float KenneyBedScale = 0.865f;
 		private const float SeatPoseOffset = 0.3f;
 		private const float ScreenHeightFraction = 0.55f;
@@ -48,11 +50,11 @@ namespace LifeSim.Editor.Furniture
 				FacesAway = true;
 			}
 
-			public PartSpec(string modelPath, float localScale, Vector3 offset)
+			public PartSpec(string modelPath, float localScale, Vector3 offset, float stretch = 1f)
 			{
 				ModelPath = modelPath;
 				ImportScale = 0f;
-				LocalScale = Vector3.one * localScale;
+				LocalScale = new Vector3(localScale, localScale, localScale * stretch);
 				Offset = offset;
 				FacesAway = false;
 			}
@@ -169,7 +171,7 @@ namespace LifeSim.Editor.Furniture
 				}),
 			new ItemSpec(
 				"sofa_basic",
-				new[] { HousePart("Couch_Small1") },
+				new[] { HousePart("Couch_Small1", SofaStretch) },
 				new[]
 				{
 					new AnchorSpec("approach", bounds => new Pose(new Vector3(0f, 0f, bounds.max.z + ApproachDistance), FacingBack)),
@@ -185,7 +187,7 @@ namespace LifeSim.Editor.Furniture
 				}),
 			new ItemSpec(
 				"table_basic",
-				new[] { HousePart("Table_RoundSmall") },
+				new[] { HousePart("Table_RoundSmall", DiningTableStretch) },
 				new[]
 				{
 					new AnchorSpec("surface_slot", bounds => new Pose(new Vector3(0f, bounds.max.y, 0f), Quaternion.identity))
@@ -371,9 +373,9 @@ namespace LifeSim.Editor.Furniture
 				})
 		};
 
-		private static PartSpec HousePart(string model)
+		private static PartSpec HousePart(string model, float stretch = 1f)
 		{
-			return new PartSpec(HouseInteriorModelFolder + model + ".fbx", QuaterniusInteriorScale, Vector3.zero);
+			return new PartSpec(HouseInteriorModelFolder + model + ".fbx", QuaterniusInteriorScale, Vector3.zero, stretch);
 		}
 
 		private static PartSpec SushiEnvironmentPart(string model)

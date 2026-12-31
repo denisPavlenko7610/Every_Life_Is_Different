@@ -104,11 +104,6 @@ namespace LifeSim.Gameplay.Characters
 		{
 			string id = definition.Id;
 
-			if (string.IsNullOrWhiteSpace(id))
-			{
-				throw new ArgumentException("Character id must not be empty.", nameof(id));
-			}
-
 			if (!Enum.IsDefined(typeof(CharacterControl), control))
 			{
 				throw new ArgumentOutOfRangeException(nameof(control), "Unknown control kind.");

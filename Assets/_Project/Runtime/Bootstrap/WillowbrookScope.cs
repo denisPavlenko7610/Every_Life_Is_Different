@@ -217,6 +217,7 @@ namespace LifeSim.Bootstrap
 			builder.RegisterEntryPoint<BuildModeView>();
 			builder.RegisterEntryPoint<TownInteractionController>().AsSelf();
 			builder.RegisterEntryPoint<WillowbrookHouseholdSpawner>();
+			builder.RegisterEntryPoint<ConversationBubblesView>();
 			builder.RegisterEntryPoint<TownMapView>();
 			builder.RegisterInstance(new FirstRunHints(new PlayerPrefsKeyValueStore(OnboardingPrefix)));
 			builder.RegisterEntryPoint<FirstRunHintsView>();
@@ -321,8 +322,8 @@ namespace LifeSim.Bootstrap
 					{
 						initial.RemoveItem("chair_office");
 						initial.RemoveItem("computer_basic");
-						initial.SetItem(new HomeFurnishing("bed_second", "bed_basic", 1250, 985, 0));
-						initial.SetItem(new HomeFurnishing("yard_seat", "chair_padded", 1550, 370, 0));
+						initial.SetItem(new HomeFurnishing("bed_second", "bed_basic", 1250, 1036, 3));
+						initial.SetItem(new HomeFurnishing("yard_seat", "chair_padded", 1600, 290, 0));
 					}
 
 					_session.Homes.Register(neighbour.HomeId, accountId, initial);

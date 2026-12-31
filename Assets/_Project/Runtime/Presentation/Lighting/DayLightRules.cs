@@ -15,23 +15,23 @@ namespace LifeSim.Presentation.Lighting
 		private static readonly Color HomeDayColor = new Color(1f, 0.95f, 0.86f);
 		private static readonly Color HomeLampColor = new Color(1f, 0.76f, 0.46f);
 
-		private static readonly DayLight Night = new DayLight(48f, -35f, new Color(0.55f, 0.68f, 1f), 0.2f,
-			new Color(0.24f, 0.31f, 0.52f), new Color(0.2f, 0.25f, 0.4f), new Color(0.12f, 0.13f, 0.2f), new Color(0.07f, 0.1f, 0.2f), 1f);
+		private static readonly DayLight Night = new DayLight(48f, -35f, new Color(0.56f, 0.68f, 1f), 0.36f,
+			new Color(0.21f, 0.27f, 0.5f), new Color(0.17f, 0.2f, 0.36f), new Color(0.09f, 0.1f, 0.17f), new Color(0.07f, 0.1f, 0.2f), 1f);
 
-		private static readonly DayLight Dawn = new DayLight(12f, -75f, new Color(1f, 0.74f, 0.55f), 0.55f,
-			new Color(0.55f, 0.55f, 0.72f), new Color(0.6f, 0.5f, 0.48f), new Color(0.3f, 0.28f, 0.26f), new Color(0.88f, 0.72f, 0.68f), 0.35f);
+		private static readonly DayLight Dawn = new DayLight(14f, -75f, new Color(1f, 0.72f, 0.52f), 0.9f,
+			new Color(0.46f, 0.48f, 0.68f), new Color(0.48f, 0.42f, 0.44f), new Color(0.24f, 0.22f, 0.21f), new Color(0.88f, 0.72f, 0.68f), 0.35f);
 
-		private static readonly DayLight Morning = new DayLight(36f, -48f, new Color(1f, 0.95f, 0.88f), 0.95f,
-			new Color(0.66f, 0.76f, 0.92f), new Color(0.66f, 0.66f, 0.64f), new Color(0.44f, 0.45f, 0.35f), new Color(0.68f, 0.82f, 0.91f), 0f);
+		private static readonly DayLight Morning = new DayLight(36f, -48f, new Color(1f, 0.93f, 0.82f), 1.2f,
+			new Color(0.47f, 0.59f, 0.82f), new Color(0.47f, 0.49f, 0.5f), new Color(0.32f, 0.32f, 0.25f), new Color(0.68f, 0.82f, 0.91f), 0f);
 
-		private static readonly DayLight Noon = new DayLight(56f, -10f, Color.white, 1f,
-			new Color(0.66f, 0.77f, 0.94f), new Color(0.66f, 0.68f, 0.66f), new Color(0.46f, 0.47f, 0.36f), new Color(0.66f, 0.82f, 0.93f), 0f);
+		private static readonly DayLight Noon = new DayLight(54f, -18f, new Color(1f, 0.98f, 0.93f), 1.28f,
+			new Color(0.47f, 0.61f, 0.86f), new Color(0.47f, 0.51f, 0.53f), new Color(0.33f, 0.34f, 0.26f), new Color(0.66f, 0.82f, 0.93f), 0f);
 
-		private static readonly DayLight Evening = new DayLight(20f, 52f, new Color(1f, 0.72f, 0.46f), 0.75f,
-			new Color(0.56f, 0.56f, 0.76f), new Color(0.66f, 0.52f, 0.44f), new Color(0.34f, 0.3f, 0.26f), new Color(0.95f, 0.7f, 0.52f), 0.55f);
+		private static readonly DayLight Evening = new DayLight(22f, 52f, new Color(1f, 0.8f, 0.6f), 1.2f,
+			new Color(0.46f, 0.5f, 0.76f), new Color(0.48f, 0.43f, 0.46f), new Color(0.27f, 0.25f, 0.23f), new Color(0.95f, 0.7f, 0.52f), 0.55f);
 
-		private static readonly DayLight Dusk = new DayLight(9f, 68f, new Color(0.86f, 0.56f, 0.62f), 0.3f,
-			new Color(0.34f, 0.36f, 0.62f), new Color(0.36f, 0.3f, 0.42f), new Color(0.18f, 0.17f, 0.22f), new Color(0.33f, 0.28f, 0.47f), 0.9f);
+		private static readonly DayLight Dusk = new DayLight(12f, 68f, new Color(0.9f, 0.6f, 0.64f), 0.5f,
+			new Color(0.32f, 0.36f, 0.62f), new Color(0.32f, 0.29f, 0.42f), new Color(0.16f, 0.16f, 0.21f), new Color(0.33f, 0.28f, 0.47f), 0.9f);
 
 		private static readonly (int Minute, DayLight Light)[] Keys =
 		{

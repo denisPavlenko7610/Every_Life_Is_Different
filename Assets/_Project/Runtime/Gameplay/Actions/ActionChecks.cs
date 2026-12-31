@@ -11,6 +11,8 @@ namespace LifeSim.Gameplay.Actions
 {
 	internal sealed class ActionChecks
 	{
+		private const float ConversationDistance = 1.1f;
+
 		private readonly GameDataCatalog _catalog;
 		private readonly CharacterRegistry _characters;
 		private readonly WorldObjectRegistry _objects;
@@ -120,7 +122,7 @@ namespace LifeSim.Gameplay.Actions
 
 						if (reservation.TargetId != command.ActorId && _active.CurrentOf(reservation.TargetId) != null)
 						{
-							return ActionFailure.Unavailable;
+							return ActionFailure.SlotOccupied;
 						}
 
 						if (!_active.IsSlotFreeFor(reservation.SlotId, command.ActorId))
@@ -237,8 +239,9 @@ namespace LifeSim.Gameplay.Actions
 			}
 
 			WorldPosition targetPosition;
+			bool isConversation = SocialActionHandler.IsConversationActionId(command.ActionId);
 
-			if (SocialActionHandler.IsConversationActionId(command.ActionId))
+			if (isConversation)
 			{
 				if (_socialActionHandler == null || !_socialActionHandler.TryGetConversationTargetPosition(command, out targetPosition))
 				{
@@ -254,8 +257,18 @@ namespace LifeSim.Gameplay.Actions
 				targetPosition = target.ApproachPosition;
 			}
 
-			return _travelRouteProvider.TryCreateRoute(command.ActorId, actor.State.Position, targetPosition, out travelRoute)
-				&& travelRoute != null && travelRoute.DurationTicks != int.MaxValue;
+			if (!_travelRouteProvider.TryCreateRoute(command.ActorId, actor.State.Position, targetPosition, out travelRoute)
+				|| travelRoute == null || travelRoute.DurationTicks == int.MaxValue)
+			{
+				return false;
+			}
+
+			if (isConversation)
+			{
+				travelRoute = travelRoute.StopShort(ConversationDistance);
+			}
+
+			return true;
 		}
 
 		internal bool HouseholdActionTargetIsValid(ActionCommand command, ActionDefinition definition)
@@ -323,11 +336,6 @@ namespace LifeSim.Gameplay.Actions
 
 					return HasRegisteredCharacterReservation(command, command.ActorId);
 				}
-			}
-
-			if (command.Reservations.Count == 0)
-			{
-				return false;
 			}
 
 			foreach (ActionReservation reservation in command.Reservations)

@@ -10,6 +10,7 @@ namespace LifeSim.Presentation.UI.HUD
 	{
 		private const string Hidden = "hidden";
 		private const string HomeViewClass = "home-view";
+		private const string VisitViewClass = "home-visit";
 		private const string WholeKey = "hud.walls_whole";
 		private const string CutKey = "hud.walls_cut";
 		private const string DownKey = "hud.walls_down";
@@ -40,6 +41,7 @@ namespace LifeSim.Presentation.UI.HUD
 		{
 			_button?.EnableInClassList(Hidden, !_home.ShowsInterior);
 			_document.rootVisualElement?.EnableInClassList(HomeViewClass, _home.ShowsInterior);
+			_document.rootVisualElement?.EnableInClassList(VisitViewClass, _home.ShowsInterior && !_home.ShowsOwnInterior);
 		}
 
 		public void Dispose()

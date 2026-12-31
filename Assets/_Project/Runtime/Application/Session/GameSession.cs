@@ -219,7 +219,7 @@ namespace LifeSim.Application.Session
 			{
 				bool isPlayer = definition.Id == settings.PlayerActorId;
 				string accountId = isPlayer ? settings.PlayerAccountId : "account." + definition.Id;
-				Money startingBalance = isPlayer ? economyRules.StartingBalance : Money.Zero;
+				Money startingBalance = isPlayer || settings.IsNpcActor(definition.Id) ? economyRules.StartingBalance : Money.Zero;
 
 				if (ledger.OpenAccount(accountId, definition.Id, startingBalance, clock.Tick) != OpenAccountStatus.Opened)
 				{
@@ -257,7 +257,7 @@ namespace LifeSim.Application.Session
 
 			if (settings.NpcActorIds.Count > 0)
 			{
-				utilityPlanner = CreateUtilityPlanner(catalog, characters, objects, actions, ledger, randomStreams, settings, foodActionHandler, travelRouteProvider);
+				utilityPlanner = CreateUtilityPlanner(catalog, characters, objects, actions, ledger, randomStreams, settings, kitchen, foodActionHandler, travelRouteProvider);
 				chooser = (string actorId, long queueTick, out ActionCommand command, out long gameTick) =>
 				{
 					gameTick = clock.Tick;
@@ -281,7 +281,8 @@ namespace LifeSim.Application.Session
 				queue.SetMode(npcActorId, AutonomyMode.BasicNeeds);
 			}
 
-			SimulationRunner runner = new SimulationRunner(new GameClockDriver(clock), new SimulationStepper(characters, actions, queue));
+			DailyIncome dailyIncome = new DailyIncome(ledger, characters, economyRules);
+			SimulationRunner runner = new SimulationRunner(new GameClockDriver(clock), new SimulationStepper(characters, actions, queue, dailyIncome));
 			HomeBuildService homes = new HomeBuildService(ledger, () => clock.Tick);
 
 			return new GameSession(settings, catalog, clock, ledger, homes, pantry, kitchen, characters, relationships, worldFacts, knowledge, memory, objects, actions, socialActions, queue, randomStreams, utilityPlanner, runner, travelRouteProvider);
@@ -559,7 +560,7 @@ namespace LifeSim.Application.Session
 
 				if (settings.NpcActorIds.Count > 0)
 				{
-					utilityPlanner = CreateUtilityPlanner(catalog, characters, objects, actions, ledger, randomStreams, settings, foodActionHandler, travelRouteProvider);
+					utilityPlanner = CreateUtilityPlanner(catalog, characters, objects, actions, ledger, randomStreams, settings, kitchen, foodActionHandler, travelRouteProvider);
 					chooser = (string actorId, long queueTick, out ActionCommand command, out long gameTick) =>
 					{
 						gameTick = clock.Tick;
@@ -598,7 +599,8 @@ namespace LifeSim.Application.Session
 					return false;
 				}
 
-				SimulationRunner runner = new SimulationRunner(new GameClockDriver(clock), new SimulationStepper(characters, actions, queue));
+				DailyIncome dailyIncome = new DailyIncome(ledger, characters, EconomyRules.FromCatalog(catalog));
+				SimulationRunner runner = new SimulationRunner(new GameClockDriver(clock), new SimulationStepper(characters, actions, queue, dailyIncome));
 				session = new GameSession(settings, catalog, clock, ledger, homes, pantry, kitchen, characters, relationships, worldFacts, knowledge, memory, objects, actions, socialActions, queue, randomStreams, utilityPlanner, runner, travelRouteProvider)
 				{
 					_controlledActorId = snapshot.ControlledActorId
@@ -715,6 +717,7 @@ namespace LifeSim.Application.Session
 			Ledger ledger,
 			NpcRandomStreams randomStreams,
 			GameSessionSettings settings,
+			KitchenService kitchen,
 			FoodActionHandler foodActionHandler,
 			ITravelRouteProvider travelRouteProvider)
 		{
@@ -732,7 +735,8 @@ namespace LifeSim.Application.Session
 				foodActionHandler.EffectValueOf,
 				foodActionHandler.UtilityEffectsOf,
 				foodActionHandler.DurationOf,
-				travelRouteProvider);
+				travelRouteProvider,
+				new FoodShopping(catalog, kitchen, characters, objects, actions, ledger, settings.Edition));
 		}
 
 		private static bool IsValidHeader(SaveHeader header)

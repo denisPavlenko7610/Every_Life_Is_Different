@@ -36,7 +36,7 @@ namespace LifeSim.PlayModeTests
 		private const string ScenePath = "Assets/_Project/Scenes/Prototypes/InteractionPrototype.unity";
 		private static readonly string[] SettingKeys =
 		{
-			GameSettings.DisplayModeId, GameSettings.ResolutionId, GameSettings.VSyncId, GameSettings.FrameRateId,
+			GameSettings.DisplayModeId, GameSettings.ResolutionId, GameSettings.QualityId, GameSettings.VSyncId, GameSettings.FrameRateId,
 			GameSettings.MasterVolumeId, GameSettings.MusicVolumeId, GameSettings.AmbienceVolumeId, GameSettings.SfxVolumeId,
 			GameSettings.UiVolumeId,
 			GameSettings.UiScaleId, GameSettings.ReducedMotionId, GameSettings.SuccessNoticesId
@@ -135,6 +135,33 @@ namespace LifeSim.PlayModeTests
 
 			Assert.IsNotNull(list);
 			Assert.AreEqual(Color.white, list.resolvedStyle.backgroundColor);
+		}
+
+		[UnityTest]
+		public IEnumerator QualityChangesOnlyAfterApply()
+		{
+			int before = QualitySettings.GetQualityLevel();
+			yield return OpenSettings();
+			DropdownField quality = _root.Q<DropdownField>(GameSettings.QualityId);
+			string initial = QualityName();
+			string target = initial == GraphicsQuality.Low ? GraphicsQuality.Medium : GraphicsQuality.Low;
+
+			try
+			{
+				quality.index = target == GraphicsQuality.Low ? 0 : 1;
+				yield return null;
+
+				Assert.AreEqual(initial, QualityName());
+
+				Click(Settings.Q<Button>("settings-apply"));
+				yield return null;
+
+				Assert.AreEqual(target, QualityName());
+			}
+			finally
+			{
+				QualitySettings.SetQualityLevel(before, true);
+			}
 		}
 
 		[UnityTest]
@@ -367,6 +394,11 @@ namespace LifeSim.PlayModeTests
 		}
 
 		private VisualElement Settings => _root.Q("settings");
+
+		private static string QualityName()
+		{
+			return QualitySettings.names[QualitySettings.GetQualityLevel()];
+		}
 
 		private IEnumerator OpenSettings()
 		{

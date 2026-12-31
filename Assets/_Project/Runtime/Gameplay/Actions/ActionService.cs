@@ -15,6 +15,7 @@ namespace LifeSim.Gameplay.Actions
 		public const string SleepActionId = "sleep";
 		public const int DefaultApproachTimeoutTicks = 60;
 		public const string ExecutionIdPrefix = "exec.";
+		public const int RefusalTicks = 3;
 
 		private readonly GameDataCatalog _catalog;
 		private readonly CharacterRegistry _characters;
@@ -188,6 +189,22 @@ namespace LifeSim.Gameplay.Actions
 			travelTicks = route.DurationTicks;
 
 			return true;
+		}
+
+		public ActionExecution ConversationOf(string actorId)
+		{
+			foreach (ActiveAction active in _active.All)
+			{
+				ActionExecution execution = active.Execution;
+
+				if (execution.Stage == ActionStage.Perform && SocialActionHandler.IsConversationActionId(execution.Command.ActionId)
+					&& HasReservationTarget(execution.Command, actorId))
+				{
+					return execution;
+				}
+			}
+
+			return null;
 		}
 
 		public CookFailure CookFailureOf(ActionCommand command)
@@ -437,7 +454,7 @@ namespace LifeSim.Gameplay.Actions
 						FinishCommit(active);
 					}
 				}
-				else if (active.Execution.Stage == ActionStage.Perform && remainingTicks > 0)
+				else if (active.Execution.Stage == ActionStage.Perform && remainingTicks > 0 && !TryRefuse(active, ref remainingTicks) && remainingTicks > 0)
 				{
 					int ticksUntilCommit = active.Execution.DurationTicks - active.Execution.PerformedTicks;
 
@@ -478,6 +495,27 @@ namespace LifeSim.Gameplay.Actions
 			_scratch.Clear();
 		}
 
+		private bool TryRefuse(ActiveAction active, ref int remainingTicks)
+		{
+			if (active.SocialPlan == null || active.SocialPlan.Accepted)
+			{
+				return false;
+			}
+
+			int refusalTick = Math.Min(RefusalTicks, active.Execution.DurationTicks - 1);
+			int ticksUntilRefusal = Math.Max(0, refusalTick - active.Execution.PerformedTicks);
+			int advancedTicks = Math.Min(remainingTicks, ticksUntilRefusal);
+			active.Execution.Advance(advancedTicks);
+			remainingTicks -= advancedTicks;
+
+			if (advancedTicks < ticksUntilRefusal || !TryRevalidate(active))
+			{
+				return true;
+			}
+
+			return !active.SocialPlan.Accepted && active.Execution.CompleteEarly(_visualExits.IsRequested(active.Execution.ExecutionId));
+		}
+
 		private bool TryRevalidate(ActiveAction active)
 		{
 			ActionFailure failure = _checks.Prepare(
@@ -496,7 +534,13 @@ namespace LifeSim.Gameplay.Actions
 				return false;
 			}
 
-			active.SocialPlan = socialPlan;
+			bool isAgreedChat = active.SocialPlan != null && active.SocialPlan.Accepted
+				&& active.Execution.Command.ActionId == SocialActionHandler.ChatActionId;
+
+			if (!isAgreedChat)
+			{
+				active.SocialPlan = socialPlan;
+			}
 
 			return true;
 		}
@@ -574,8 +618,15 @@ namespace LifeSim.Gameplay.Actions
 
 			if (execution.Outcome == ActionOutcome.Completed)
 			{
-				active.Run.AdvanceTo(execution.PerformedTicks);
-				active.Run.Complete();
+				if (active.SocialPlan == null || active.SocialPlan.Accepted)
+				{
+					active.Run.AdvanceTo(execution.PerformedTicks);
+					active.Run.Complete();
+				}
+				else
+				{
+					active.Run.Cancel();
+				}
 
 				if (active.SocialPlan != null)
 				{

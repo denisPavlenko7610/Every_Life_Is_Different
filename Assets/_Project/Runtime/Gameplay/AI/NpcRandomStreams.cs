@@ -100,11 +100,6 @@ namespace LifeSim.Gameplay.AI
 				}
 			}
 
-			if (restored.Count != _byActor.Count)
-			{
-				return false;
-			}
-
 			foreach (NpcRandomStreamSnapshot saved in snapshot.Streams)
 			{
 				_byActor[saved.ActorId].TryRestoreState(saved.State);

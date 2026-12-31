@@ -483,7 +483,7 @@
 }
 
 .first-run-hint {
-    width: 460px;
+    width: 640px;
     max-width: 90%;
     margin-bottom: 8px;
     padding: 10px 12px 10px 18px;
@@ -502,11 +502,12 @@
 .first-run-hint__text {
     flex-grow: 1;
     flex-shrink: 1;
+    flex-basis: 0;
     margin-right: 10px;
     white-space: normal;
     font-size: 16px;
     color: var(--color-text);
-    -unity-font-style: bold;
+    -unity-font-definition: var(--font-strong);
 }
 
 .lifesim-ui .first-run-hint__skip {
@@ -1221,3 +1222,49 @@
 .notice__close:hover {
     background-color: rgba(59, 33, 104, 0.16);
 }
+
+.speech-bubble {
+    position: absolute;
+    width: 52px;
+    height: 46px;
+    translate: -50% -100%;
+    align-items: center;
+    justify-content: center;
+    border-width: 2px 2px 3px 2px;
+    border-color: var(--color-border);
+    border-radius: 20px;
+    background-color: #FFFFFF;
+}
+
+.speech-bubble__tail {
+    position: absolute;
+    left: 19px;
+    bottom: -7px;
+    width: 12px;
+    height: 12px;
+    rotate: 45deg;
+    border-right-width: 3px;
+    border-bottom-width: 3px;
+    border-color: var(--color-border);
+    background-color: #FFFFFF;
+}
+
+.speech-bubble__glyph {
+    width: 28px;
+    height: 28px;
+    -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: #E8386B;
+    background-image: url("project://database/Assets/_Project/Art/UI/Icons/chat.png");
+}
+
+.speech-bubble--greet .speech-bubble__glyph { background-image: url("project://database/Assets/_Project/Art/UI/Icons/wave.png"); }
+.speech-bubble--introduce .speech-bubble__glyph,
+.speech-bubble--help .speech-bubble__glyph { background-image: url("project://database/Assets/_Project/Art/UI/Icons/social.png"); }
+.speech-bubble--flirt .speech-bubble__glyph { background-image: url("project://database/Assets/_Project/Art/UI/Icons/heart.png"); }
+.speech-bubble--invite .speech-bubble__glyph { background-image: url("project://database/Assets/_Project/Art/UI/Icons/home.png"); }
+.speech-bubble--hunger .speech-bubble__glyph { -unity-background-image-tint-color: #E05A2B; background-image: url("project://database/Assets/_Project/Art/UI/Icons/hunger.png"); }
+.speech-bubble--energy .speech-bubble__glyph { -unity-background-image-tint-color: #C98600; background-image: url("project://database/Assets/_Project/Art/UI/Icons/energy.png"); }
+.speech-bubble--hygiene .speech-bubble__glyph { -unity-background-image-tint-color: #1489B5; background-image: url("project://database/Assets/_Project/Art/UI/Icons/hygiene.png"); }
+.speech-bubble--social .speech-bubble__glyph { -unity-background-image-tint-color: #8A4BE0; background-image: url("project://database/Assets/_Project/Art/UI/Icons/social.png"); }
+.speech-bubble--fun .speech-bubble__glyph { background-image: url("project://database/Assets/_Project/Art/UI/Icons/fun.png"); }
+.speech-bubble--refuse .speech-bubble__glyph { -unity-background-image-tint-color: #C42A55; background-image: url("project://database/Assets/_Project/Art/UI/Icons/refuse.png"); }

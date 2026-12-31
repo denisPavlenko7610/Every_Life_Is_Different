@@ -41,7 +41,7 @@ namespace LifeSim.Gameplay.Kitchen
 
 		public bool TryRestoreSnapshot(FoodStockSnapshot snapshot)
 		{
-			if (snapshot == null || snapshot.Items == null || snapshot.Capacity != Capacity || _quantities.Count > 0 || _totalUnits != 0)
+			if (snapshot == null || snapshot.Items == null || snapshot.Capacity != Capacity || _quantities.Count > 0)
 			{
 				return false;
 			}
@@ -69,10 +69,6 @@ namespace LifeSim.Gameplay.Kitchen
 				}
 			}
 			catch (ArgumentException)
-			{
-				return false;
-			}
-			catch (OverflowException)
 			{
 				return false;
 			}

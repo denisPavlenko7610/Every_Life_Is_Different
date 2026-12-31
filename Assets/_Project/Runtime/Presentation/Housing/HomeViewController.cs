@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using LifeSim.Application.Session;
+using LifeSim.Gameplay.Characters;
 using LifeSim.Presentation.Cameras;
 using LifeSim.Presentation.Input;
 using LifeSim.Presentation.UI.Common;
@@ -40,6 +41,24 @@ namespace LifeSim.Presentation.Housing
 				foreach (HomeBuilding home in _homes)
 				{
 					if (home.Cutaway.ShowsInterior)
+					{
+						return true;
+					}
+				}
+
+				return false;
+			}
+		}
+
+		public bool ShowsOwnInterior
+		{
+			get
+			{
+				string ownHomeId = _session.Characters.Get(_session.ControlledActorId).State.HomeId;
+
+				foreach (HomeBuilding home in _homes)
+				{
+					if (home.HomeId == ownHomeId && home.Cutaway.ShowsInterior)
 					{
 						return true;
 					}
@@ -99,14 +118,14 @@ namespace LifeSim.Presentation.Housing
 			}
 
 			CameraPose pose = _rig.Current;
-			string ownHomeId = _session.Characters.Get(_session.ControlledActorId).State.HomeId;
+			CharacterState controlled = _session.Characters.Get(_session.ControlledActorId).State;
 
 			foreach (HomeBuilding home in _homes)
 			{
 				HouseCutaway cutaway = home.Cutaway;
 				Vector3 pivot = cutaway.transform.InverseTransformPoint(pose.Pivot);
 
-				if (home.HomeId == ownHomeId
+				if ((home.HomeId == controlled.HomeId || IsInside(cutaway, controlled))
 					&& (_router.Contains(UiRoute.Build) || WallViewRules.ShowsInterior(cutaway.Footprint, new Vector2(pivot.x, pivot.z), pose.ViewSize, _rig.IsTownOverview)))
 				{
 					cutaway.ShowInterior(View, Quaternion.Euler(0f, pose.Yaw, 0f) * Vector3.forward);
@@ -116,6 +135,18 @@ namespace LifeSim.Presentation.Housing
 					cutaway.ShowWhole();
 				}
 			}
+		}
+
+		private static bool IsInside(HouseCutaway cutaway, CharacterState state)
+		{
+			if (!state.HasPosition)
+			{
+				return false;
+			}
+
+			Vector3 local = cutaway.transform.InverseTransformPoint(new Vector3(state.Position.X, state.Position.Y, state.Position.Z));
+
+			return cutaway.Footprint.Contains(new Vector2(local.x, local.z));
 		}
 	}
 }

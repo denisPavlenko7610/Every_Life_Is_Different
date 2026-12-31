@@ -166,6 +166,13 @@ namespace LifeSim.Presentation.Input
 			_hud.HideMenu();
 			Ray ray = _camera.ScreenPointToRay(screenPosition);
 
+			CharacterView person = PersonUnder(ray);
+
+			if (person != null && _commands.OpenPersonMenu(person, screenPosition))
+			{
+				return;
+			}
+
 			InteractionPoint point = PointUnder(ray);
 
 			if (point != null)

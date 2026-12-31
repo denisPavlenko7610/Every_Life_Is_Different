@@ -74,7 +74,7 @@ namespace LifeSim.Gameplay.Actions
 					&& CanAcceptConversation(target, actor);
 			}
 
-			return CanAcceptConversation(target, actor);
+			return target.Needs.AllowsHeavyActions && CanAcceptConversation(target, actor);
 		}
 
 		private bool CanAcceptConversation(Character recipient, Character initiator)

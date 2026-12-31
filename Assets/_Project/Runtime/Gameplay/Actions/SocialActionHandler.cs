@@ -271,7 +271,6 @@ namespace LifeSim.Gameplay.Actions
 
 			return IsConversationActionId(command.ActionId)
 				&& command.SocialRequest != null
-				&& command.SocialRequest.TargetActorIds.Count > 0
 				&& _characters.TryGet(command.SocialRequest.TargetActorIds[0], out Character target)
 				&& target.State.HasPosition
 				&& SetPosition(target.State.Position, out position);
@@ -302,6 +301,11 @@ namespace LifeSim.Gameplay.Actions
 		public IReadOnlyList<ActionCommand> CreateAutonomousCandidates(string actorId)
 		{
 			return _candidates.Create(actorId);
+		}
+
+		public IReadOnlyList<ActionCommand> CreatePlayerChoices(string actorId, string targetActorId)
+		{
+			return _candidates.CreateForPlayer(actorId, targetActorId);
 		}
 
 		internal SocialActionResult Commit(SocialActionPlan plan, string executionId)

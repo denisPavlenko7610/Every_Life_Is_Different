@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using LifeSim.Gameplay.Simulation.Clock;
 using UnityEngine;
 
@@ -17,8 +18,11 @@ namespace LifeSim.Presentation.Navigation
 		public const float JogDistance = 14f;
 		public const float TurnInPlaceDegrees = 50f;
 		public const float FullTurnDegrees = 135f;
-		public const float TurnRate = 1.5f;
+		public const float TurnRate = 1.6f;
+		public const float FastestCatchUp = 1.35f;
+		public const float CatchUpDistance = 8f;
 
+		private const float TurnDegreesPerSecond = 110f;
 		private const float SlowestPlayback = 0.6f;
 		private const float FastestPlayback = 1.6f;
 
@@ -37,12 +41,22 @@ namespace LifeSim.Presentation.Navigation
 			return SpeedOf(gait) * GameClockSettings.NormalSpeedSecondsPerGameMinute;
 		}
 
+		public static float TurnSeconds(float clipLength, float degrees)
+		{
+			return Mathf.Max(clipLength / TurnRate, Mathf.Abs(degrees) / TurnDegreesPerSecond);
+		}
+
 		public static float PlaybackRate(float speed, float clipSpeed)
 		{
 			return clipSpeed <= 0f ? 1f : Mathf.Clamp(speed / clipSpeed, SlowestPlayback, FastestPlayback);
 		}
 
-		public static float LengthOf(Vector3[] corners)
+		public static float CatchUp(float remaining, float expectedRemaining)
+		{
+			return Mathf.Lerp(1f, FastestCatchUp, (remaining - expectedRemaining) / CatchUpDistance);
+		}
+
+		public static float LengthOf(IReadOnlyList<Vector3> corners)
 		{
 			if (corners == null)
 			{
@@ -51,7 +65,7 @@ namespace LifeSim.Presentation.Navigation
 
 			float length = 0f;
 
-			for (int index = 1; index < corners.Length; index++)
+			for (int index = 1; index < corners.Count; index++)
 			{
 				length += Vector3.Distance(corners[index - 1], corners[index]);
 			}

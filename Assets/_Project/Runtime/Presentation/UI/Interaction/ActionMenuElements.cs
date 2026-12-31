@@ -1,7 +1,6 @@
 using System;
 using LifeSim.Application.Text;
 using LifeSim.Gameplay.Actions;
-using LifeSim.Presentation.Interaction;
 using LifeSim.Presentation.UI.Common;
 using UnityEngine.UIElements;
 
@@ -11,7 +10,7 @@ namespace LifeSim.Presentation.UI.Interaction
 	{
 		public const string MetaClass = "menu__meta";
 
-		public static VisualElement Pill(ActionDefinitionAsset action, string title, string details, Action clicked)
+		public static VisualElement Pill(string actionId, string title, string details, Action clicked)
 		{
 			VisualElement entry = new VisualElement();
 			entry.AddToClassList("menu__entry");
@@ -19,7 +18,7 @@ namespace LifeSim.Presentation.UI.Interaction
 			button.AddToClassList("button");
 			button.AddToClassList("menu__pill");
 			VisualElement icon = ActionIcon.Create();
-			ActionIcon.Show(icon, action.Id);
+			ActionIcon.Show(icon, actionId);
 			button.Add(icon);
 			VisualElement texts = new VisualElement { pickingMode = PickingMode.Ignore };
 			texts.AddToClassList("menu__texts");

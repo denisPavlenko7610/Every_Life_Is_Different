@@ -383,6 +383,53 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void PlayerChoices_OfferChatAndIntroductionOnlyAfterTheFirstGreeting()
+		{
+			SocialTestWorld world = CreateWorld(includeThird: true);
+			world.Characters.Get(ActorB).State.SetPosition(new WorldPosition(0f, 0f, 0f));
+			world.Characters.Get(ActorC).State.SetPosition(new WorldPosition(2f, 0f, 0f));
+
+			Assert.That(ChoiceIds(world), Is.EqualTo(new[] { SocialActionHandler.GreetActionId }));
+
+			CompleteAction(world, CreateConversation(ActorA, SocialActionHandler.GreetActionId, new[] { ActorB }));
+
+			Assert.That(ChoiceIds(world), Is.EqualTo(new[]
+			{
+				SocialActionHandler.GreetActionId,
+				SocialActionHandler.ChatActionId,
+				SocialActionHandler.IntroduceActionId
+			}));
+			Assert.That(world.SocialActions.CreatePlayerChoices(ActorA, ActorA), Is.Empty);
+		}
+
+		[Test]
+		public void DeclinedConversation_EndsEarlyWithoutChangingNeeds()
+		{
+			SocialTestWorld world = CreateWorld();
+			world.Relationships.ApplyInteraction(ActorA, ActorB, SocialActionHandler.GreetActionId, 0, new RelationshipChange(0, 0, 0, 0, 0));
+			world.Characters.Get(ActorB).Needs.SetPoints(NeedKind.Energy, 1m);
+			decimal before = world.Characters.Get(ActorA).Needs.PointsOf(NeedKind.Social);
+			SocialActionResult result = null;
+			world.Actions.SocialActionResolved += resolved => result = resolved;
+			ActionExecution execution = world.Actions.Submit(
+				CreateConversation(ActorA, SocialActionHandler.ChatActionId, new[] { ActorB })).Execution;
+			world.Actions.NotifyArrived(execution.ExecutionId);
+
+			world.Actions.Advance(ActionService.RefusalTicks - 1);
+			Assert.That(execution.Stage, Is.EqualTo(ActionStage.Perform));
+
+			world.Actions.Advance(1);
+			Assert.That(execution.Stage, Is.EqualTo(ActionStage.Finished));
+			Assert.That(result.Response, Is.EqualTo(SocialActionResponse.Declined));
+			Assert.That(world.Characters.Get(ActorA).Needs.PointsOf(NeedKind.Social), Is.EqualTo(before));
+		}
+
+		private static string[] ChoiceIds(SocialTestWorld world)
+		{
+			return world.SocialActions.CreatePlayerChoices(ActorA, ActorB).Select(choice => choice.ActionId).ToArray();
+		}
+
+		[Test]
 		public void Invite_RequiresKnownLocationAvailableTimeAndPersistsTheOffer()
 		{
 			SocialTestWorld world = CreateWorld();

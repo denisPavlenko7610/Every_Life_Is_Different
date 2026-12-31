@@ -20,6 +20,10 @@
                             <ui:DropdownField name="display.resolution" class="settings-row__control" />
                         </ui:VisualElement>
                         <ui:VisualElement class="settings-row">
+                            <ui:Label name="label-display.quality" class="settings-row__label" />
+                            <ui:DropdownField name="display.quality" class="settings-row__control" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="settings-row">
                             <ui:Label name="label-display.vsync" class="settings-row__label" />
                             <ui:Toggle name="display.vsync" class="settings-row__control settings-row__toggle" />
                         </ui:VisualElement>
@@ -81,6 +85,10 @@
                         <ui:VisualElement class="settings-row">
                             <ui:Label name="label-interface.success-notices" class="settings-row__label" />
                             <ui:Toggle name="interface.success-notices" class="settings-row__control settings-row__toggle" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="settings-row">
+                            <ui:Label name="label-interface.zoom-buttons" class="settings-row__label" />
+                            <ui:Toggle name="interface.zoom-buttons" class="settings-row__control settings-row__toggle" />
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:ScrollView>

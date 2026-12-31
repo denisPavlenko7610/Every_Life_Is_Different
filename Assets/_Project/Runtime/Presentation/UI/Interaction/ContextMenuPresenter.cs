@@ -5,6 +5,7 @@ using LifeSim.Application.Text;
 using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Content;
 using LifeSim.Gameplay.Economy;
+using LifeSim.Presentation.Characters;
 using LifeSim.Presentation.Interaction;
 using LifeSim.Presentation.UI.Common;
 using UnityEngine;
@@ -41,6 +42,8 @@ namespace LifeSim.Presentation.UI.Interaction
 		private VisualElement _actions;
 		private VisualElement _targetMarker;
 		private InteractionPoint _point;
+		private CharacterView _person;
+		private PersonChoiceBuilder _personChoices;
 		private Func<InteractionPoint, ActionDefinitionAsset, ActionAvailability> _availability;
 		private Vector2 _position;
 		private Vector2 _size;
@@ -76,6 +79,7 @@ namespace LifeSim.Presentation.UI.Interaction
 			_service = service;
 			_texts = new ActionMenuTexts(text, catalog);
 			_choices = new KitchenChoiceBuilder(text, service, session, _texts);
+			_personChoices = new PersonChoiceBuilder(text, session, _texts);
 			_lightChoices = new LightChoiceBuilder(text, session, _texts);
 			_confirmFromMinorUnits = confirmFromMinorUnits;
 		}
@@ -104,6 +108,7 @@ namespace LifeSim.Presentation.UI.Interaction
 			}
 
 			_choiceAction = null;
+			_person = null;
 			_point = point;
 			_availability = availability;
 			_title.text = _text.Get(point.LabelKey);
@@ -111,6 +116,25 @@ namespace LifeSim.Presentation.UI.Interaction
 			OpenAt(screenPosition);
 			_hasTarget = true;
 			_anchorOffset = _projector.TryProject(point.transform.position, out Vector2 anchor) ? _position - anchor : Vector2.zero;
+			_refresh?.Pause();
+			_refresh = _menu.schedule.Execute(RefreshAvailability).Every(RefreshMilliseconds);
+		}
+
+		public void ShowPerson(CharacterView person, Vector2 screenPosition)
+		{
+			if (!TryOpenContext())
+			{
+				return;
+			}
+
+			_choiceAction = null;
+			_point = null;
+			_availability = null;
+			_person = person;
+			BuildPersonEntries();
+			OpenAt(screenPosition);
+			_hasTarget = true;
+			_anchorOffset = _projector.TryProject(person.transform.position, out Vector2 anchor) ? _position - anchor : Vector2.zero;
 			_refresh?.Pause();
 			_refresh = _menu.schedule.Execute(RefreshAvailability).Every(RefreshMilliseconds);
 		}
@@ -124,6 +148,7 @@ namespace LifeSim.Presentation.UI.Interaction
 
 			_choiceAction = null;
 			_point = null;
+			_person = null;
 			_availability = null;
 			_hasTarget = false;
 			_title.text = characterName;
@@ -151,7 +176,9 @@ namespace LifeSim.Presentation.UI.Interaction
 				return;
 			}
 
-			if (_point == null || !_point.isActiveAndEnabled)
+			MonoBehaviour target = Target;
+
+			if (target == null || !target.isActiveAndEnabled)
 			{
 				Hide();
 
@@ -163,7 +190,7 @@ namespace LifeSim.Presentation.UI.Interaction
 				return;
 			}
 
-			Vector3 anchor = _point.transform.position;
+			Vector3 anchor = target.transform.position;
 
 			if (!_projector.TryProject(anchor, out Vector2 panelAnchor))
 			{
@@ -190,9 +217,16 @@ namespace LifeSim.Presentation.UI.Interaction
 				return;
 			}
 
-			if (_point == null)
+			if (Target == null)
 			{
 				Hide();
+
+				return;
+			}
+
+			if (_person != null)
+			{
+				RefreshPersonEntries();
 
 				return;
 			}
@@ -223,8 +257,15 @@ namespace LifeSim.Presentation.UI.Interaction
 
 		public void RefreshTexts()
 		{
-			if (!IsOpen || !_hasTarget || _point == null || _confirmation != null)
+			if (!IsOpen || !_hasTarget || Target == null || _confirmation != null)
 			{
+				return;
+			}
+
+			if (_person != null)
+			{
+				BuildPersonEntries();
+
 				return;
 			}
 
@@ -237,6 +278,51 @@ namespace LifeSim.Presentation.UI.Interaction
 
 			_title.text = _text.Get(_point.LabelKey);
 			BuildEntries();
+		}
+
+		private MonoBehaviour Target => _person != null ? _person : _point;
+
+		private void BuildPersonEntries()
+		{
+			_title.text = _personChoices.NameOf(_person.ActorId);
+			_actions.Clear();
+
+			foreach (MenuChoice choice in _personChoices.For(_person.ActorId))
+			{
+				VisualElement entry = ActionMenuElements.Pill(choice.Command.ActionId, choice.Title, choice.Details(), () => PickPerson(choice));
+				entry.userData = choice;
+				ActionMenuElements.ApplyAvailability(entry, _personChoices.AvailabilityOf(choice.Command), _text);
+				_actions.Add(entry);
+			}
+
+			if (_actions.childCount == 0)
+			{
+				_actions.Add(ActionMenuElements.Note(_text.Get(NoneKey)));
+			}
+
+			ArrangeFan();
+		}
+
+		private void RefreshPersonEntries()
+		{
+			foreach (VisualElement entry in _actions.Children())
+			{
+				if (entry.userData is MenuChoice choice)
+				{
+					ActionMenuElements.ApplyAvailability(entry, _personChoices.AvailabilityOf(choice.Command), _text);
+				}
+			}
+		}
+
+		private void PickPerson(MenuChoice choice)
+		{
+			if (_router.Current != UiRoute.Context || _person == null)
+			{
+				return;
+			}
+
+			Hide();
+			CommandChosen?.Invoke(choice.Command);
 		}
 
 		private bool TryOpenContext()
@@ -275,6 +361,7 @@ namespace LifeSim.Presentation.UI.Interaction
 			_targetMarker?.AddToClassList(HiddenClass);
 			_hasTarget = false;
 			_point = null;
+			_person = null;
 			_availability = null;
 			_choiceAction = null;
 
@@ -328,7 +415,7 @@ namespace LifeSim.Presentation.UI.Interaction
 
 		private VisualElement CreateEntry(InteractionPoint point, ActionDefinitionAsset action, ActionAvailability availability)
 		{
-			VisualElement entry = ActionMenuElements.Pill(action, _text.Get(action.LabelKey), _texts.Meta(action), () => OnActionClicked(point, action));
+			VisualElement entry = ActionMenuElements.Pill(action.Id, _text.Get(action.LabelKey), _texts.Meta(action), () => OnActionClicked(point, action));
 			entry.userData = action;
 			ActionMenuElements.ApplyAvailability(entry, availability, _text);
 
@@ -345,7 +432,7 @@ namespace LifeSim.Presentation.UI.Interaction
 
 			foreach (MenuChoice choice in IsLight(action) ? _lightChoices.For(point, action) : _choices.For(point, action))
 			{
-				VisualElement entry = ActionMenuElements.Pill(action, choice.Title, choice.Details(), () => Pick(point, choice));
+				VisualElement entry = ActionMenuElements.Pill(action.Id, choice.Title, choice.Details(), () => Pick(point, choice));
 				entry.userData = choice;
 				ApplyChoice(entry, choice);
 				picker.Add(entry);

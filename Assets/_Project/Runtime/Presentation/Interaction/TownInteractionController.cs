@@ -91,6 +91,18 @@ namespace LifeSim.Presentation.Interaction
 			}
 		}
 
+		public bool OpenPersonMenu(CharacterView person, Vector2 screenPosition)
+		{
+			if (!IsControlled || person.Character == null || person.ActorId == _actor.ActorId)
+			{
+				return false;
+			}
+
+			_hud.ShowPersonMenu(person, screenPosition);
+
+			return true;
+		}
+
 		private bool IsInForeignHome(InteractionPoint point)
 		{
 			return _session.Objects.TryGet(point.TargetId, out WorldObject target)

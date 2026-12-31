@@ -30,6 +30,8 @@ namespace LifeSim.Presentation.Animation
 
 		public string CurrentKey => _target >= 0 ? _set.Entries[_target].Key : null;
 
+		public float TimeScale => _timeScale;
+
 		private void Awake()
 		{
 			_defaultPosition = transform.localPosition;
@@ -137,6 +139,28 @@ namespace LifeSim.Presentation.Animation
 			return index >= 0 ? _set.Entries[index].Root : null;
 		}
 
+		public bool IsFootDown(bool isRight)
+		{
+			if (_weights == null)
+			{
+				return true;
+			}
+
+			float down = 0f;
+
+			for (int index = 0; index < _weights.Length; index++)
+			{
+				RootTrack track = _set.Entries[index].Root;
+
+				if (_weights[index] > 0f && (track == null || track.IsFootDown(isRight, (float)_players[index].GetTime())))
+				{
+					down += _weights[index];
+				}
+			}
+
+			return down > 0.5f;
+		}
+
 		public bool Play(string key, float fadeSeconds = DefaultFade)
 		{
 			_next = -1;
@@ -173,7 +197,7 @@ namespace LifeSim.Presentation.Animation
 
 			if (_target != index && _players != null)
 			{
-				_players[index].SetTime(0d);
+				_players[index].SetTime(_set.Entries[index].Root?.Start ?? 0f);
 				_players[index].SetSpeed(1d);
 			}
 

@@ -106,6 +106,7 @@ namespace LifeSim.Presentation.UI.Onboarding
 
 			_label.text = _text.Get(KeyOf(current.Value));
 			_skip.text = _text.Get(SkipKey);
+			_skip.tooltip = _skip.text;
 		}
 
 		private static string KeyOf(FirstRunHint hint)

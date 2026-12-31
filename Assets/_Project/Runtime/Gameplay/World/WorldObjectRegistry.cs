@@ -154,13 +154,6 @@ namespace LifeSim.Gameplay.World
 				return false;
 			}
 
-			int index = _ordered.IndexOf(current);
-
-			if (index < 0)
-			{
-				return false;
-			}
-
 			WorldObject updated = new WorldObject(
 				current.InstanceId,
 				current.DefinitionId,
@@ -169,7 +162,7 @@ namespace LifeSim.Gameplay.World
 				approachPosition,
 				current.HomeId);
 			_byInstance[instanceId] = updated;
-			_ordered[index] = updated;
+			_ordered[_ordered.IndexOf(current)] = updated;
 
 			foreach (string slotId in updated.SlotIds)
 			{
@@ -204,7 +197,7 @@ namespace LifeSim.Gameplay.World
 
 		public bool TryRestoreSnapshot(WorldObjectRegistrySnapshot snapshot)
 		{
-			if (snapshot == null || snapshot.Objects == null || _byInstance.Count > 0 || _bySlot.Count > 0 || _ordered.Count > 0)
+			if (snapshot == null || snapshot.Objects == null || _byInstance.Count > 0)
 			{
 				return false;
 			}

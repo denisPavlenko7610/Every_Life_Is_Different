@@ -18,6 +18,9 @@ namespace LifeSim.Editor.Animation
 		private const string LibraryOne = "Assets/ThirdPartyAssets/Animations/Universal Animation Library[Standard]/Unity/UAL1_Standard.fbx";
 		private const string LibraryTwo = "Assets/ThirdPartyAssets/Animations/Universal Animation Library 2[Standard]/Unity/UAL2_Standard.fbx";
 		private const string RocketboxFolder = "Assets/ThirdPartyAssets/Animations/Microsoft Rocketbox/";
+		private const string TalkKey = "talk";
+		private const string TalkFemale = "Assets/ThirdPartyAssets/Animations/Human Animations/Animations/Female/Social/Conversation/HumanF@Talk01.fbx";
+		private const string TalkMale = "Assets/ThirdPartyAssets/Animations/Human Animations/Animations/Male/Social/Conversation/HumanM@Talk01.fbx";
 		private const string StandingFile = "idle_breathe_01.fbx";
 		private const string MaleSuffix = "_male";
 		private const string FemalePrefix = "f_";
@@ -100,9 +103,14 @@ namespace LifeSim.Editor.Animation
 			("phone", "cell_phone_textmessage.max", true)
 		};
 
-		private static readonly ClipSpec[] Specs = PersonSpecs(FemalePrefix, string.Empty).Concat(SharedSpecs).ToArray();
+		private static readonly ClipSpec[] Specs = PersonSpecs(FemalePrefix, string.Empty)
+			.Append(new ClipSpec(TalkKey, TalkFemale, null, true, Variant.Direct))
+			.Concat(SharedSpecs)
+			.ToArray();
 
-		private static readonly ClipSpec[] MaleSpecs = PersonSpecs(MalePrefix, MaleSuffix);
+		private static readonly ClipSpec[] MaleSpecs = PersonSpecs(MalePrefix, MaleSuffix)
+			.Append(new ClipSpec(TalkKey + MaleSuffix, TalkMale, null, true, Variant.Direct))
+			.ToArray();
 
 		public static string SetPath(bool isMale)
 		{
@@ -177,6 +185,21 @@ namespace LifeSim.Editor.Animation
 				AssetDatabase.SaveAssets();
 				AssetDatabase.Refresh();
 			}
+		}
+
+		[MenuItem("LifeSim/Animation/Measure Clip Movement")]
+		public static void MeasureClips()
+		{
+			if (EditorApplication.isPlayingOrWillChangePlaymode)
+			{
+				Debug.LogError("Household animation build is not available in Play mode.");
+
+				return;
+			}
+
+			BuildSet(false);
+			BuildSet(true);
+			AssetDatabase.SaveAssets();
 		}
 
 		[MenuItem(HandWorkMenuPath)]

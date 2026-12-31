@@ -568,7 +568,7 @@ namespace LifeSim.Gameplay.Kitchen
 				return Fail(failure);
 			}
 
-			RecipeDefinition recipe = _catalog.TryGetRecipe(recipeId, out RecipeDefinition foundRecipe) ? foundRecipe : null;
+			_catalog.TryGetRecipe(recipeId, out RecipeDefinition recipe);
 			_usedRunIds.Add(runId);
 			List<KeyValuePair<string, int>> ingredients = Aggregate(recipe.Ingredients);
 			List<KeyValuePair<string, int>> outputs = Aggregate(recipe.Outputs);

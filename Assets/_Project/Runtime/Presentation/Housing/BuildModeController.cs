@@ -137,7 +137,7 @@ namespace LifeSim.Presentation.Housing
 			{
 				_router.Close(UiRoute.Build);
 			}
-			else if (_view.ShowsInterior)
+			else if (_view.ShowsOwnInterior)
 			{
 				_router.Open(UiRoute.Build);
 			}

@@ -4,6 +4,8 @@ using LifeSim.Gameplay.Simulation;
 using LifeSim.Presentation.Navigation;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEditor;
+using UnityEngine.AI;
 
 namespace LifeSim.EditModeTests
 {
@@ -68,7 +70,12 @@ namespace LifeSim.EditModeTests
 			GameObject gameObject = new GameObject(name);
 			_gameObjects.Add(gameObject);
 
-			return gameObject.AddComponent<CharacterMover>();
+			CharacterMover mover = gameObject.AddComponent<CharacterMover>();
+			SerializedObject serialized = new SerializedObject(mover);
+			serialized.FindProperty("_agent").objectReferenceValue = gameObject.GetComponent<NavMeshAgent>();
+			serialized.ApplyModifiedPropertiesWithoutUndo();
+
+			return mover;
 		}
 	}
 }

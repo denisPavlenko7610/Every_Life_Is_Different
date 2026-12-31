@@ -413,11 +413,6 @@ namespace LifeSim.Infrastructure.Persistence
 
 		private bool TryValidateSnapshot(GameSessionSnapshot snapshot)
 		{
-			if (snapshot == null || !IsCurrentVersion(snapshot.Header))
-			{
-				return false;
-			}
-
 			if (!GameSession.TryCreateFromSnapshot(_catalog, snapshot, out GameSession validationSession))
 			{
 				return false;

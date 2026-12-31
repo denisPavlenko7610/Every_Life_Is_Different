@@ -47,7 +47,7 @@ AUD-45 проверяют `SimulationStepperTests` (остановка на то
 | GameData CSV и asset bindings | `LifeSim.EditModeTests` | `Assets/_Project/Tests/EditMode/CsvTableTests.cs`, `AssetIntegrityTests.cs` | BOM и quoting CSV, multiline-поля, структурные ошибки, необязательные колонки; GUID-ссылки prefab-ов и ассетов |
 | PlayMode | `LifeSim.PlayModeTests` | `Assets/_Project/Tests/PlayMode` | сцена `InteractionPrototype`: клик-перемещение, действия, меню, HUD, пауза и скорость; переходы игра → меню → игра (`SessionLifecyclePlayTests`) |
 
-AUD-36 (27.12.2026, PARTIAL): EditMode-кейсы `KitchenTests` и `KitchenMenuTests` написаны/обновлены для покупки у прилавка в холодильник дома, отказа при чужом/отсутствующем холодильнике и атомарного lifecycle; они не запускались. Сценовая PlayMode-приёмка прилавка и цепочки покупки в Willowbrook — `NOT RUN`, пока не выполнен `WillowbrookDressingBuilder`.
+AUD-36 (29.12.2026, PASS): цепочка покупки и отказы проверены в игре; `KitchenTests` и `KitchenMenuTests` обновлены, но NOT RUN.
 
 Общие фикстуры: `ActionTestWorld` (каталог, реестр персонажей). Тесты строят маленький мир целиком (реальные `CharacterRegistry`, `ActionService`, `Ledger`), а не моки.
 
@@ -76,6 +76,7 @@ Presentation VFX (Task 089, AUD-51) проверяют `ActionVfxPresenterTests`
 Task 019 PASS (19.12.2026): `Household` targeted run 31/31 (demo availability, labels in 13 locales, household execution/refusal/cancel-repeat, Humanoid clips, pose mapping and private-action visibility), `KitchenTests` 32/32 (food and dish flows), `ActionEffectsTests` 12/12. Полный suite и ручная визуальная оценка NOT RUN.
 
 Task 021 (19.12.2026): embedded Pipeline удалён; manifest/lockfile разрешают registry `1.2.0`. Стандартный `StandaloneWindows64` build PASS (`build_db21b970b1a3`, 0 ошибок, 10 предупреждений). Повторная Development + Runtime Pipeline enabled + `ManagedCodeVariant.Instrumented` build FAIL (`build_2dfd8e029145`): 55 Player compile errors в `IlInterpreter` (`UnityPipeline`/`System.Reflection.Metadata` не найдены), Addressables `SBP ErrorError` downstream. Временные настройки восстановлены; `ProjectSettings.asset` без diff, Runtime Pipeline выключен, defines пусты, variant `Release`; Editor `compiling=false`, `compilationFailed=false`, `consoleErrors=0`. Игровой день, scenario A, замеры/сверка `Parameters.csv` и Q06 — NOT RUN; Gate не пройдена.
+Task 021 (29.12.2026): Gate PASS на обычной Development-сборке: день 1440 минут без потерянных тиков и застреваний, снимки 23/23, сценарий A измерен. EditMode/PlayMode NOT RUN. Итог — в `PROJECT_STATUS.md`.
 
 Task 025 (19.12.2026): полный EditMode `736/736 PASS`, включая `NpcRoutineScheduleTests` (7-дневная acceptance: ночной сон, 2–3 приёма пищи и один душ ежедневно), critical autonomy interruption, player-action guard, same-command lifecycle и obligation/travel scoring. Последний полный PlayMode `121/127 FAIL`: шесть failures в UI shell/queue interaction; `Sleep_CancelledMidwayKeepsOnlyReceivedEnergy` проходит отдельно `1/1`. Headless routine fixture использует deterministic straight-line route proxy; ручная проверка и visual/NavMesh NPC — NOT RUN. Реализован routine-only scope: windows и параметры остаются prototype defaults; social promises из GDD §6.3 и персональные templates не входят в эту задачу.
 

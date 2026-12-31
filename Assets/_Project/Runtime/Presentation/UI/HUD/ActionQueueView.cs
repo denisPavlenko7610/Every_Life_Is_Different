@@ -40,6 +40,7 @@ namespace LifeSim.Presentation.UI.HUD
 		private Button _run;
 		private int _selected;
 		private bool _expanded;
+		private bool _isRefused;
 		private bool _dirty = true;
 		private long _lastTick = -1;
 		private bool _lastPause;
@@ -82,6 +83,7 @@ namespace LifeSim.Presentation.UI.HUD
 			_panel.RegisterCallback<PointerCaptureOutEvent>(OnCaptureLost);
 			_session.Queue.Changed += OnQueueChanged;
 			_session.Actions.ExecutionChanged += OnExecutionChanged;
+			_session.Actions.SocialActionResolved += OnSocialActionResolved;
 			_session.ControlledActorChanged += OnControlledActorChanged;
 			_text.LanguageChanged += OnLanguageChanged;
 			OnLanguageChanged(_text.Language);
@@ -118,6 +120,7 @@ namespace LifeSim.Presentation.UI.HUD
 		{
 			_session.Queue.Changed -= OnQueueChanged;
 			_session.Actions.ExecutionChanged -= OnExecutionChanged;
+			_session.Actions.SocialActionResolved -= OnSocialActionResolved;
 			_session.ControlledActorChanged -= OnControlledActorChanged;
 			_text.LanguageChanged -= OnLanguageChanged;
 			_panel?.UnregisterCallback<PointerDownEvent>(BeginDrag, TrickleDown.TrickleDown);
@@ -481,11 +484,20 @@ namespace LifeSim.Presentation.UI.HUD
 			ActionQueueEntry entry = _actions.Describe(execution);
 			string result = entry.Outcome switch
 			{
-				ActionOutcome.Completed => "common.completed",
+				ActionOutcome.Completed => _isRefused ? "error.consent" : "common.completed",
 				ActionOutcome.Cancelled => "hud.action_cancelled",
 				_ => ActionMessages.KeyFor(entry.Failure) ?? "common.failed"
 			};
+			_isRefused = false;
 			PublishResult(result, entry.ActionKey);
+		}
+
+		private void OnSocialActionResolved(SocialActionResult result)
+		{
+			if (result.ActorId == _actions.ActorId)
+			{
+				_isRefused = result.Response == SocialActionResponse.Declined;
+			}
 		}
 
 		private void PublishResult(string key, string actionKey)
