@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text;
 using LifeSim.Editor.Content;
 using LifeSim.Editor.Furniture;
+using LifeSim.Gameplay.Actions;
 using LifeSim.Gameplay.Content;
 using LifeSim.Infrastructure.Content;
 using LifeSim.Presentation.Housing;
@@ -64,6 +65,19 @@ namespace LifeSim.Editor.Content.Localization
 			ActionMessages.UnreachableKey
 		};
 
+		private static readonly string[] RuntimeActionIds =
+		{
+			SocialActionHandler.GreetActionId,
+			SocialActionHandler.ChatActionId,
+			SocialActionHandler.IntroduceActionId,
+			SocialActionHandler.InviteActionId,
+			SocialActionHandler.HelpActionId,
+			SocialActionHandler.ApologizeActionId,
+			SocialActionHandler.FlirtActionId,
+			SocialActionHandler.SendMessageActionId,
+			ActionCommand.ToggleLightActionId
+		};
+
 		[MenuItem(DryRunMenuPath)]
 		private static void DryRunFromMenu()
 		{
@@ -110,7 +124,7 @@ namespace LifeSim.Editor.Content.Localization
 			GameDataLocalizationImportPlan dataPlan = BuildPlan(sourceTexts, runtimeKeys, issues);
 			List<GameDataLocalizationIssue> finalIssues = new List<GameDataLocalizationIssue>(dataPlan.Issues);
 
-			ValidateExistingCollection(finalIssues);
+			ValidateExistingCollection(dataPlan, finalIssues);
 
 			return new GameDataLocalizationImportPlan(dataPlan.Entries, finalIssues.AsReadOnly(), dataPlan.SourceFingerprint);
 		}
@@ -780,8 +794,17 @@ namespace LifeSim.Editor.Content.Localization
 
 			AddHomeCatalogueKeys(keys);
 			AddKitchenKeys(keys, issues);
+			AddPersonActionKeys(keys);
 
 			return new List<string>(keys);
+		}
+
+		private static void AddPersonActionKeys(SortedSet<string> keys)
+		{
+			foreach (string actionId in RuntimeActionIds)
+			{
+				keys.Add(ContentTextKeys.Name("action", actionId));
+			}
 		}
 
 		private static void AddKitchenKeys(SortedSet<string> keys, List<GameDataLocalizationIssue> issues)
@@ -831,7 +854,7 @@ namespace LifeSim.Editor.Content.Localization
 			}
 		}
 
-		private static void ValidateExistingCollection(List<GameDataLocalizationIssue> issues)
+		private static void ValidateExistingCollection(GameDataLocalizationImportPlan plan, List<GameDataLocalizationIssue> issues)
 		{
 			StringTableCollection collection = LocalizationEditorSettings.GetStringTableCollection(TableName);
 			GameDataLocalizationImportState state = AssetDatabase.LoadAssetAtPath<GameDataLocalizationImportState>(StateAssetPath);
@@ -860,10 +883,41 @@ namespace LifeSim.Editor.Content.Localization
 
 			string currentFingerprint = ComputeCollectionFingerprint(collection);
 
-			if (!IsGeneratedTableUnmodified(state.GeneratedFingerprint, currentFingerprint))
+			if (!IsGeneratedTableUnmodified(state.GeneratedFingerprint, currentFingerprint)
+				&& !CollectionMatchesSourceEntries(collection, plan, currentFingerprint))
 			{
 				AddIssue(issues, "LOC023", collectionPath, 0, string.Empty, "Generated String Table differs from its last imported fingerprint; manual edits block overwrite.");
 			}
+		}
+
+		private static bool CollectionMatchesSourceEntries(
+			StringTableCollection collection,
+			GameDataLocalizationImportPlan plan,
+			string currentFingerprint)
+		{
+			HashSet<string> currentKeys = new HashSet<string>(StringComparer.Ordinal);
+
+			foreach (SharedTableData.SharedTableEntry entry in collection.SharedData.Entries)
+			{
+				currentKeys.Add(entry.Key);
+			}
+
+			List<GameDataLocalizationEntry> matchingEntries = new List<GameDataLocalizationEntry>(currentKeys.Count);
+
+			foreach (GameDataLocalizationEntry entry in plan.Entries)
+			{
+				if (currentKeys.Contains(entry.Key))
+				{
+					matchingEntries.Add(entry);
+				}
+			}
+
+			return matchingEntries.Count == currentKeys.Count &&
+				string.Equals(
+					GameDataLocalizationFingerprint.Compute(matchingEntries),
+					currentFingerprint,
+					StringComparison.Ordinal
+				);
 		}
 
 		private static string ComputeCollectionFingerprint(StringTableCollection collection)

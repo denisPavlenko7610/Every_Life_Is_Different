@@ -47,6 +47,7 @@ namespace LifeSim.Presentation.UI.HUD
 		private const string PauseKey = "hud.pause";
 		private const string Speed1Key = "hud.speed1";
 		private const string Speed3Key = "hud.speed3";
+		private const string SpeedUntilEndKey = "hud.speed_until_action_end";
 		private const string Speed10Key = "hud.speed10";
 		private const string CriticalKey = "need.critical";
 		private const string WeekdayKeyPrefix = "time.weekday.";
@@ -94,6 +95,7 @@ namespace LifeSim.Presentation.UI.HUD
 		private Button _speed1Button;
 		private Button _speed3Button;
 		private Button _speed10Button;
+		private Button _speedUntilEndButton;
 		private NeedRow[] _rows;
 		private long _shownTick = -1;
 		private long _shownBalance = long.MinValue;
@@ -172,6 +174,8 @@ namespace LifeSim.Presentation.UI.HUD
 			_speed1Button = _root.Q<Button>("speed-1");
 			_speed3Button = _root.Q<Button>("speed-3");
 			_speed10Button = _root.Q<Button>("speed-10");
+			_speedUntilEndButton = _root.Q<Button>("speed-until-end");
+			_speedUntilEndButton.clicked += OnSpeedUntilEndClicked;
 			_pauseButton.clicked += OnPauseClicked;
 			_speed1Button.clicked += OnSpeed1Clicked;
 			_speed3Button.clicked += OnSpeed3Clicked;
@@ -205,6 +209,8 @@ namespace LifeSim.Presentation.UI.HUD
 			_speed1Button.clicked -= OnSpeed1Clicked;
 			_speed3Button.clicked -= OnSpeed3Clicked;
 			_speed10Button.clicked -= OnSpeed10Clicked;
+			_speedUntilEndButton.clicked -= OnSpeedUntilEndClicked;
+			_timeControls?.StopAcceleration();
 		}
 
 		private void OnDestroy()
@@ -289,6 +295,7 @@ namespace LifeSim.Presentation.UI.HUD
 				return;
 			}
 
+			_timeControls.StopAcceleration();
 			_actorId = actor.Id;
 			RefreshName(actor);
 			ResetShownState();
@@ -338,6 +345,7 @@ namespace LifeSim.Presentation.UI.HUD
 			_pauseButton.tooltip = TooltipWithKey(_text.Get(PauseKey), _input.PauseKeyDisplayName);
 			_speed1Button.tooltip = TooltipWithKey(_text.Get(Speed1Key), _input.Speed1KeyDisplayName);
 			_speed3Button.tooltip = TooltipWithKey(_text.Get(Speed3Key), _input.Speed3KeyDisplayName);
+			_speedUntilEndButton.tooltip = _text.Get(SpeedUntilEndKey);
 			_speed10Button.tooltip = TooltipWithKey(_text.Get(Speed10Key), _input.Speed10KeyDisplayName);
 			_pausedLabel.text = _text.Get(PauseKey);
 			UiLocaleStyle.Apply(_root, _text.Language);
@@ -374,6 +382,11 @@ namespace LifeSim.Presentation.UI.HUD
 
 		private void RefreshControls()
 		{
+			bool accelerating = _timeControls.IsAccelerating;
+			_speedUntilEndButton.SetEnabled(accelerating || _timeControls.CanAccelerate(_session.Actions.CurrentOf(_actorId)));
+			SetActive(_speedUntilEndButton, accelerating);
+			SetActive(_speed10Button, !accelerating && !_clock.IsPaused && _clock.Speed == GameSpeed.Fastest);
+
 			if (_hasShownControls && _clock.Speed == _shownSpeed && _clock.IsPaused == _shownPaused)
 			{
 				return;
@@ -385,7 +398,6 @@ namespace LifeSim.Presentation.UI.HUD
 			SetActive(_pauseButton, _shownPaused);
 			SetActive(_speed1Button, !_shownPaused && _shownSpeed == GameSpeed.Normal);
 			SetActive(_speed3Button, !_shownPaused && _shownSpeed == GameSpeed.Fast);
-			SetActive(_speed10Button, !_shownPaused && _shownSpeed == GameSpeed.Fastest);
 			_pausedLabel.EnableInClassList(HiddenClass, !_shownPaused);
 		}
 
@@ -557,6 +569,11 @@ namespace LifeSim.Presentation.UI.HUD
 		private void OnSpeed3Clicked()
 		{
 			_timeControls.SelectSpeed(GameSpeed.Fast);
+		}
+
+		private void OnSpeedUntilEndClicked()
+		{
+			_timeControls.ToggleUntilActionEnds(_session.Actions, _session.Queue, _actorId);
 		}
 
 		private void OnSpeed10Clicked()

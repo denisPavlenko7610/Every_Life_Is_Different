@@ -152,6 +152,7 @@ namespace LifeSim.Tests
 
 			TestContext.WriteLine(plan.ToText());
 			CollectionAssert.AreEquivalent(before, after);
+			Assert.IsTrue(plan.CanApply, plan.ToText());
 		}
 
 		[Test]

@@ -28,6 +28,7 @@ hud.pause,Pause,Пауза,Пауза,暂停,Pausa,Pausa,Pause,Pause,一時停�
 hud.speed1,Normal speed,Обычная скорость,Звичайна швидкість,正常速度,Velocidad normal,Velocidade normal,Normales Tempo,Vitesse normale,通常速度,Normalna prędkość,보통 속도,Normal hız,正常速度
 hud.speed3,Fast,Быстро,Швидко,快速,Rápido,Rápido,Schnell,Rapide,高速,Szybko,빠르게,Hızlı,快速
 hud.speed10,Very fast,Очень быстро,Дуже швидко,极快,Muy rápido,Muito rápido,Sehr schnell,Très rapide,超高速,Bardzo szybko,매우 빠르게,Çok hızlı,極快
+hud.speed_until_action_end,Speed up until action ends,Ускорить до конца действия,Прискорити до завершення дії,加速至动作结束,Acelerar hasta que termine la acción,Acelerar até a ação terminar,Bis zum Ende der Aktion beschleunigen,Accélérer jusqu’à la fin de l’action,行動が終わるまで早送り,Przyspiesz do końca czynności,행동이 끝날 때까지 빨리 감기,Eylem bitene kadar hızlandır,加速至動作結束
 hud.actions,Action queue,Очередь действий,Черга дій,行动队列,Cola de acciones,Fila de ações,Aktionswarteschlange,File d’actions,行動キュー,Kolejka czynności,행동 대기열,Eylem sırası,行動佇列
 hud.cancel_action,Cancel action,Отменить действие,Скасувати дію,取消行动,Cancelar acción,Cancelar ação,Aktion abbrechen,Annuler l’action,行動を取り消す,Anuluj czynność,행동 취소,Eylemi iptal et,取消行動
 need.hunger,Hunger,Голод,Голод,饥饿,Hambre,Fome,Hunger,Faim,空腹,Głód,허기,Açlık,飢餓
@@ -526,3 +527,6 @@ build.rest_bonus,Rest +{amount},Отдых +{amount},Відпочинок +{amou
 lamp.turn_on,Turn on,Включить,Увімкнути,打开,Encender,Ligar,Einschalten,Allumer,つける,Włącz,켜기,Aç,打開
 lamp.turn_off,Turn off,Выключить,Вимкнути,关闭,Apagar,Desligar,Ausschalten,Éteindre,消す,Wyłącz,끄기,Kapat,關閉
 lamp.auto,On in the evening,Сама вечером,Сама ввечері,傍晚自动开,Sola al anochecer,Acender à noite,Abends automatisch,Seule le soir,夜は自動,Sama wieczorem,저녁에 자동,Akşamları kendiliğinden,傍晚自動開
+error.person_busy,Busy right now.,Сейчас есть другие дела.,Зараз має справи.,对方正忙。,Ahora está haciendo otra cosa.,Está fazendo outra coisa agora.,Hat gerade zu tun.,A déjà quelque chose à faire.,今は手が離せません。,Ma teraz co innego do zrobienia.,지금은 바빠요.,Şu an meşgul.,對方正忙。
+hint.person_busy,Try again in a little while.,Попробуйте чуть позже.,Спробуйте трохи пізніше.,请稍后再试。,Inténtalo dentro de un rato.,Tente de novo daqui a pouco.,Versuch es etwas später noch einmal.,Réessayez un peu plus tard.,少し後でもう一度試してください。,Spróbuj trochę później.,잠시 후 다시 시도하세요.,Biraz sonra tekrar dene.,請稍後再試。
+settings.ui_volume,UI volume,Громкость интерфейса,Гучність інтерфейсу,界面音量,Volumen de la interfaz,Volume da interface,Lautstärke der Benutzeroberfläche,Volume de l’interface,UI音量,Głośność interfejsu,인터페이스 음량,Arayüz ses düzeyi,介面音量

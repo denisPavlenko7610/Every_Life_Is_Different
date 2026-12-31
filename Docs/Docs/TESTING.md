@@ -38,6 +38,9 @@ unity command console status
 
 ## Где что лежит
 
+AUD-45 проверяют `SimulationStepperTests` (остановка на точном тике, совпадение с ×1 для игрока и NPC, пауза,
+критическая потребность и отмена) и `HudAcceptancePlayTests.UntilEndControlAcceleratesCurrentSleepAndRestoresSpeedOnCancel`.
+
 | Набор | Сборка | Путь | Что проверяет |
 |---|---|---|---|
 | EditMode | `LifeSim.EditModeTests` | `Assets/_Project/Tests/EditMode` | чистые правила без сцены: часы, потребности, действия, очередь, эффекты, экономика, кухня, каталог, локализация, сессия, persistence, архитектура сборок |

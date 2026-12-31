@@ -74,6 +74,39 @@ namespace LifeSim.PlayModeTests
 		}
 
 		[UnityTest]
+		public IEnumerator UntilEndControlAcceleratesCurrentSleepAndRestoresSpeedOnCancel()
+		{
+			Button untilEnd = _root.Q<Button>("speed-until-end");
+			Assert.That(untilEnd.enabledSelf, Is.False);
+
+			InteractionPoint bed = FindBed();
+			_controller.OpenMenu(bed, new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
+			yield return null;
+			Submit(_root.Query<Button>(className: "menu__pill").First());
+			Submit(_root.Q<Button>("speed-3"));
+
+			float deadline = Time.realtimeSinceStartup + ActionStartTimeoutSeconds;
+
+			while (!untilEnd.enabledSelf && Time.realtimeSinceStartup < deadline)
+			{
+				yield return null;
+			}
+
+			Assert.That(untilEnd.enabledSelf, Is.True);
+			Submit(untilEnd);
+			yield return null;
+
+			Assert.That((int)_session.Clock.Speed, Is.EqualTo(10));
+			Assert.That(untilEnd.ClassListContains("button--active"), Is.True);
+
+			Assert.That(_session.Queue.CancelCurrent(_session.ControlledActorId), Is.True);
+			yield return null;
+
+			Assert.That((int)_session.Clock.Speed, Is.EqualTo(3));
+			Assert.That(untilEnd.ClassListContains("button--active"), Is.False);
+		}
+
+		[UnityTest]
 		public IEnumerator BusyHudFitsAndNeverOverlapsInAnyLocale([ValueSource(nameof(Resolutions))] Vector2Int resolution, [ValueSource(nameof(Scales))] int scale)
 		{
 			PlayModeWindow.GetRenderingResolution(out uint previousWidth, out uint previousHeight);

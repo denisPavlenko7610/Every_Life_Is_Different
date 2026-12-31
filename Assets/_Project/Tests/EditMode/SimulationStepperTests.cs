@@ -76,6 +76,85 @@ namespace LifeSim.Tests
 		}
 
 		[Test]
+		public void TemporarySpeedStopsOnTheExactCompletionTick()
+		{
+			ActionQueueService queue = new ActionQueueService(_service, _characters, _ => true, 0);
+			SimulationRunner runner = new SimulationRunner(new GameClockDriver(_clock), new SimulationStepper(_characters, _service, queue));
+			LiveTimeControls controls = new LiveTimeControls(_clock);
+			ActionExecution execution = _service.Submit(new ActionCommand(Actor, Bed, BedSlot, "sleep")).Execution;
+			_service.NotifyArrived(execution.ExecutionId);
+			const string neighbour = "actor.b";
+			_characters.Register(neighbour, CharacterControl.Npc, "account." + neighbour);
+			runner.Advance(1f);
+			_clock.SetSpeed(GameSpeed.Fast);
+			controls.ToggleUntilActionEnds(_service, queue, Actor);
+
+			Assert.That(_clock.Speed, Is.EqualTo(GameSpeed.Fastest));
+
+			double longestStepMilliseconds = 0;
+			System.Diagnostics.Stopwatch stopwatch = new System.Diagnostics.Stopwatch();
+
+			for (int frame = 0; frame <= execution.DurationTicks && controls.IsAccelerating; frame++)
+			{
+				stopwatch.Restart();
+				runner.Advance(1f);
+				stopwatch.Stop();
+				longestStepMilliseconds = System.Math.Max(longestStepMilliseconds, stopwatch.Elapsed.TotalMilliseconds);
+			}
+
+			Assert.That(execution.Outcome, Is.EqualTo(ActionOutcome.Completed));
+			Assert.That(_clock.Tick, Is.EqualTo(execution.DurationTicks));
+			Assert.That(_clock.PendingTicks, Is.Zero);
+			Assert.That(_clock.Speed, Is.EqualTo(GameSpeed.Fast));
+
+			SimulationRunner normal = CreateIndependentRunner(out CharacterRegistry normalCharacters, out ActionService normalActions, out GameClock normalClock);
+			normalCharacters.Register(neighbour, CharacterControl.Npc, "account." + neighbour);
+			ActionExecution normalExecution = normalActions.Submit(new ActionCommand(Actor, Bed, BedSlot, "sleep")).Execution;
+			normalActions.NotifyArrived(normalExecution.ExecutionId);
+
+			while (normalClock.Tick < execution.DurationTicks)
+			{
+				normal.Advance(1f);
+			}
+
+			Assert.That(normalExecution.Outcome, Is.EqualTo(execution.Outcome));
+			Assert.That(_characters.Get(Actor).Needs.PointsOf(NeedKind.Energy),
+				Is.EqualTo(normalCharacters.Get(Actor).Needs.PointsOf(NeedKind.Energy)));
+			Assert.That(_characters.Get(neighbour).Needs.PointsOf(NeedKind.Hunger),
+				Is.EqualTo(normalCharacters.Get(neighbour).Needs.PointsOf(NeedKind.Hunger)));
+			TestContext.WriteLine($"Longest accelerated simulation advance: {longestStepMilliseconds:F3} ms");
+		}
+
+		[Test]
+		public void TemporarySpeedEndsOnPauseCriticalNeedAndCancellation()
+		{
+			ActionQueueService queue = new ActionQueueService(_service, _characters, _ => true, 0);
+			LiveTimeControls controls = new LiveTimeControls(_clock);
+			ActionExecution execution = _service.Submit(new ActionCommand(Actor, Bed, BedSlot, "sleep")).Execution;
+			_service.NotifyArrived(execution.ExecutionId);
+			controls.ToggleUntilActionEnds(_service, queue, Actor);
+			_clock.RequestPause(PauseOwner);
+
+			Assert.That(controls.IsAccelerating, Is.False);
+			Assert.That(_clock.Speed, Is.EqualTo(GameSpeed.Normal));
+			Assert.That(_clock.IsPausedBy(PauseOwner), Is.True);
+
+			_clock.ReleasePause(PauseOwner);
+			controls.ToggleUntilActionEnds(_service, queue, Actor);
+			_characters.Get(Actor).Needs.SetPoints(NeedKind.Hunger, 0m);
+			queue.Advance(1);
+
+			Assert.That(controls.IsAccelerating, Is.False);
+			Assert.That(_clock.Speed, Is.EqualTo(GameSpeed.Normal));
+
+			controls.ToggleUntilActionEnds(_service, queue, Actor);
+			_service.Cancel(Actor);
+
+			Assert.That(controls.IsAccelerating, Is.False);
+			Assert.That(_clock.Speed, Is.EqualTo(GameSpeed.Normal));
+		}
+
+		[Test]
 		public void PauseStopsNeedsAndActionsAndResumeKeepsTheSpeed()
 		{
 			_clock.SetSpeed(GameSpeed.Fast);

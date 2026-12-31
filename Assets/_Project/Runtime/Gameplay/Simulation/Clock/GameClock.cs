@@ -22,6 +22,8 @@ namespace LifeSim.Gameplay.Simulation.Clock
 
 		public GameClockSettings Settings { get; }
 
+		public event Action PauseRequested;
+
 		public long Tick => _tick;
 
 		public GameDateTime Now => GameCalendar.At(_tick, Settings.EpochDayOfWeek);
@@ -114,11 +116,25 @@ namespace LifeSim.Gameplay.Simulation.Clock
 			_speed = speed;
 		}
 
+		public void EndTemporarySpeed(GameSpeed previousSpeed)
+		{
+			SetSpeed(previousSpeed);
+			_progressUnits = 0;
+			_pendingTicks = 0;
+		}
+
 		public bool RequestPause(string ownerId)
 		{
 			RequireOwner(ownerId);
 
-			return _pauseOwners.Add(ownerId);
+			if (!_pauseOwners.Add(ownerId))
+			{
+				return false;
+			}
+
+			PauseRequested?.Invoke();
+
+			return true;
 		}
 
 		public bool ReleasePause(string ownerId)

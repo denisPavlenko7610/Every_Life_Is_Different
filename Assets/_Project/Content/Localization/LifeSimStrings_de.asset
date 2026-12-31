@@ -1817,7 +1817,8 @@ MonoBehaviour:
   - m_Id: 5435872636276736
     m_Localized: 'Kosten: {amount}'
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 4099837158312640596
   - m_Id: 5435872753717248
     m_Localized: "Abrei\xDFen"
     m_Metadata:
@@ -1909,7 +1910,8 @@ MonoBehaviour:
   - m_Id: 5435872757911553
     m_Localized: 'Erstattung: {amount}'
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 4099837158312640596
   - m_Id: 5435872757911554
     m_Localized: Raum
     m_Metadata:
@@ -2954,7 +2956,8 @@ MonoBehaviour:
   - m_Id: 7387329361629184
     m_Localized: Erholung +{amount}
     m_Metadata:
-      m_Items: []
+      m_Items:
+      - rid: 4099837158312640596
   - m_Id: 7388979870584832
     m_Localized: "Bett \u2014 Komfort"
     m_Metadata:
@@ -3005,6 +3008,142 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 7398199055634434
     m_Localized: Zoom-Tasten anzeigen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7681437442179072
+    m_Localized: Hat gerade zu tun.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7681437597368320
+    m_Localized: "Versuch es etwas sp\xE4ter noch einmal."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161030922240
+    m_Localized: Sich entschuldigen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161152557056
+    m_Localized: Plaudern
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161152557057
+    m_Localized: Flirten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161152557058
+    m_Localized: "Begr\xFC\xDFen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161152557059
+    m_Localized: Hilfe anbieten
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161152557060
+    m_Localized: Einander vorstellen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161152557061
+    m_Localized: Einladen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161152557062
+    m_Localized: Nachricht senden
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161169334272
+    m_Localized: "Mach es dir mit einem Buch bequem oder genie\xDFe einen ruhigen Moment zu Hause."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161169334273
+    m_Localized: Ein Platz zum Schlafen und Erholen nach einem langen Tag.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161169334274
+    m_Localized: "Halte deine Haushaltsgegenst\xE4nde ordentlich und griffbereit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161173528576
+    m_Localized: "Ein Sitzplatz f\xFCr konzentriertes Arbeiten am Schreibtisch."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161173528577
+    m_Localized: "Ein Sitzplatz zum Ausruhen und f\xFCr gemeinsame Momente."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161173528578
+    m_Localized: Arbeite, lerne und setze digitale Projekte zu Hause um.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161173528579
+    m_Localized: "Eine Arbeitsfl\xE4che zum Vorbereiten von Zutaten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161173528580
+    m_Localized: "Ein dekoratives Detail, das deinem Raum eine pers\xF6nliche Note verleiht."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161173528581
+    m_Localized: "Halte deine Haushaltsgegenst\xE4nde ordentlich und griffbereit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161173528582
+    m_Localized: Bewahre Zutaten und fertige Mahlzeiten griffbereit auf.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161173528583
+    m_Localized: "Ein h\xFCbscher Wasserkocher f\xFCr die K\xFCchenarbeitsplatte."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161173528584
+    m_Localized: "Halte deine Haushaltsgegenst\xE4nde ordentlich und griffbereit."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161173528585
+    m_Localized: "Ein Hauch Gr\xFCn, der deine Umgebung belebt."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161173528586
+    m_Localized: "Ein dekoratives Detail, das deinem Raum eine pers\xF6nliche Note verleiht."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161173528587
+    m_Localized: "Mach dich frisch und k\xFCmmere dich um deine t\xE4gliche Hygiene."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161177722880
+    m_Localized: "Ein praktischer Platz f\xFCr die t\xE4gliche K\xF6rperpflege."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161177722881
+    m_Localized: "Halte die K\xFCche sauber, indem du benutztes Geschirr sp\xFClst."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161177722882
+    m_Localized: "Platz f\xFCr einen entspannten Abend in guter Gesellschaft."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161177722883
+    m_Localized: "Ein Platz f\xFCr Mahlzeiten, Gespr\xE4che und G\xE4ste."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161177722884
+    m_Localized: "Eine Ablagefl\xE4che f\xFCr Gegenst\xE4nde und allt\xE4gliche T\xE4tigkeiten."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161177722885
+    m_Localized: "Eine unverzichtbare Ausstattung f\xFCr das Badezimmer."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161177722886
+    m_Localized: "Ein dekoratives Detail, das deinem Raum eine pers\xF6nliche Note verleiht."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7682161177722887
+    m_Localized: "Mach eine Pause und genie\xDFe etwas Unterhaltung zu Hause."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8289415115730944
+    m_Localized: Bis zum Ende der Aktion beschleunigen
     m_Metadata:
       m_Items: []
   references:
@@ -3097,3 +3236,6 @@ MonoBehaviour:
         - id: 2228561824137216
         - id: 2289492961447942
         - id: 6325550884438023
+        - id: 5435872636276736
+        - id: 5435872757911553
+        - id: 7387329361629184

@@ -113,6 +113,7 @@
                         <ui:Button name="speed-10" class="button time-controls__button">
                             <ui:VisualElement class="time-controls__glyph time-controls__glyph--10" picking-mode="Ignore" />
                         </ui:Button>
+                        <ui:Button name="speed-until-end" class="button time-controls__button" text="&#x23ED;" />
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
